@@ -9,7 +9,8 @@
     <p class="community_demo">
       Demo mode — there is no back-end yet: the recipe authors below are example
       « Demo profiles » so you can see how profiles and connection requests will work.
-      They are not real members yet; connection requests are simulated in this browser,
+      The green/grey presence dot (Online/Offline) is also a demo example — no real
+      member is connected yet. They are not real members yet; connection requests are simulated in this browser,
       and real accounts, approval and private conversation will come with the back-end.
     </p>
     <ul class="community_stats" *ngIf="!isLoading">
@@ -28,13 +29,16 @@
 
   <section class="chat" *ngIf="tab === 'chat'" aria-label="Conversation">
     <ng-container *ngIf="!withName">
-      <p class="chat_choose">A conversation is addressed to a person from the community — choose their profile first, then send a connection request. Once they approve, you can talk and send recipes.</p>
+      <p class="chat_choose">A conversation is addressed to a person from the community. Here are all the profiles — the dot shows presence: <span class="presence_dot presence_dot--online" aria-hidden="true"></span> Online, <span class="presence_dot presence_dot--offline" aria-hidden="true"></span> Offline (demo example, no real member is connected yet). Open a profile, send a connection request, and once they approve, you can talk and send recipes.</p>
       <div class="people_list">
-        <button type="button" class="people_item" *ngFor="let person of profiles" (click)="openConversation(person.name)">
-          <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+        <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
+          <span class="people_avatar-wrap">
+            <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+            <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+          </span>
+          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty }}</small><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }} · {{ person.online ? 'Online' : 'Offline' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · Request sent' : '' }}</small></span>
           <span aria-hidden="true">→</span>
-        </button>
+        </a>
       </div>
     </ng-container>
 
@@ -43,6 +47,7 @@
         <span class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
         <div>
           <strong>{{ withName }}</strong>
+          <small><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ withOnline ? 'Online' : 'Offline' }}<span *ngIf="withSpecialty"> · {{ withSpecialty }}</span> · demo presence</small>
           <small><a [routerLink]="['/profile', withName]">See profile &amp; recipes</a></small>
         </div>
       </header>
@@ -81,9 +86,12 @@
   <ng-container *ngIf="tab === 'recipes'">
   <h2 class="people_title">People in the community</h2>
   <div class="people_list people_list--row">
-    <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]">
-      <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+    <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
+      <span class="people_avatar-wrap">
+        <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+        <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+      </span>
+      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty }}</small><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }} · {{ person.online ? 'Online' : 'Offline' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · Request sent' : '' }}</small></span>
       <span aria-hidden="true">→</span>
     </a>
   </div>

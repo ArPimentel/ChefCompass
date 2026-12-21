@@ -52,6 +52,8 @@ export class ProfileComponent implements OnInit {
   get initials(): string { return authorInitials(this.name); }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return demoProfile(this.name)?.specialty || ''; }
+  /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
+  get online(): boolean { return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     const mine = storedAuthorName();

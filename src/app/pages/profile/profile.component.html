@@ -7,6 +7,7 @@
       <p *ngIf="isDemoProfile"><span class="profile_demo-badge">Demo profile</span> {{ specialty }} — example author of the demo, not a real member yet. Real accounts will come with the back-end.</p>
       <p *ngIf="!isDemoProfile && !isOwnProfile">Recipe creator</p>
       <p *ngIf="isOwnProfile">This is you — recipes shared from this browser</p>
+      <p class="profile_presence"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ online ? 'Online' : 'Offline' }}<span *ngIf="isDemoProfile"> — demo presence example, no real member is connected yet; real status will come with accounts and the back-end.</span></p>
       <p class="profile_count">{{ recipes.length }} recipe{{ recipes.length === 1 ? '' : 's' }}</p>
     </div>
   </section>

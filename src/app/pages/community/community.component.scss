@@ -213,3 +213,15 @@
 .chat_with { background: rgba(255,247,240,.95); border-radius: 18px; padding: 12px 16px; }
 
 .community_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
+
+/* Présence online/offline d'exemple (demande Arturo 21h58) */
+.people_item { min-height: 64px; }
+.people_avatar-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
+.presence_dot {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff; box-sizing: border-box; vertical-align: middle;
+  &--online { background: #2e9e4f; }
+  &--offline { background: #bdbdbd; }
+}
+.people_avatar-wrap .presence_dot { position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; }
+.chat_choose .presence_dot { margin: 0 2px; }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile } from 'src/app/services/recipies/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
@@ -57,16 +57,31 @@ export class CommunityComponent implements OnInit {
     });
   }
 
-  /** Profils réels déduits des auteurs de recettes présentes. */
-  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean; color: string; isDemo: boolean }[] {
+  /**
+   * Tous les profils : les 8 profils d'exemple (toujours affichés, même
+   * avant chargement des recettes) + le profil local d'Arturo s'il existe.
+   * Présence online/offline d'exemple, stable par profil, étiquetée démo :
+   * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
+   */
+  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean; color: string; isDemo: boolean; specialty: string; online: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
-    return [...byName.entries()].map(([name, count]) => ({
-      name, count, initials: authorInitials(name), color: authorColor(name), isDemo: isDemoProfileName(name),
-      isOwn: name === 'You' || (!!mine && mine.toLowerCase() === name.toLowerCase()),
-      requested: this.hasConnectRequest(name),
-    })).sort((a, b) => Number(a.isOwn) - Number(b.isOwn));
+    const names = new Set<string>(DEMO_PROFILES.map((p) => p.name));
+    for (const name of byName.keys()) names.add(name);
+    if (mine) names.add(mine);
+    return [...names].map((name) => {
+      const demo = demoProfile(name);
+      const isOwn = name === 'You' || (!!mine && mine.toLowerCase() === name.toLowerCase());
+      return {
+        name, count: byName.get(name) || 0, initials: authorInitials(name),
+        color: authorColor(name), isDemo: !!demo, isOwn,
+        specialty: demo?.specialty || (isOwn ? 'Your recipes from this browser' : 'Recipe creator'),
+        // Profil local : présent dans ce navigateur. Exemples : état stable.
+        online: isOwn ? true : !!demo?.online,
+        requested: this.hasConnectRequest(name),
+      };
+    }).sort((a, b) => Number(b.online) - Number(a.online) || Number(a.isOwn) - Number(b.isOwn) || a.name.localeCompare(b.name));
   }
 
   get withInitials(): string { return authorInitials(this.withName); }
@@ -101,6 +116,8 @@ export class CommunityComponent implements OnInit {
   colorOf(recipe: Recipe): string { return authorColor(this.authorOf(recipe)); }
   isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
   get withColor(): string { return authorColor(this.withName); }
+  get withOnline(): boolean { return this.withIsOwn ? true : !!demoProfile(this.withName)?.online; }
+  get withSpecialty(): string { return demoProfile(this.withName)?.specialty || ''; }
 
   get visibleRecipes(): Recipe[] {
     const q = this.filter.trim().toLowerCase();

@@ -33,16 +33,16 @@ const CATEGORY_ALIASES: Record<string, string> = {
  * Répartition stable et logique (pays / catégorie), jamais aléatoire :
  * même recette = même auteur à chaque visite.
  */
-export interface DemoProfile { name: string; specialty: string; color: string; }
+export interface DemoProfile { name: string; specialty: string; color: string; online: boolean; }
 export const DEMO_PROFILES: DemoProfile[] = [
-  { name: 'Sofia M.', specialty: 'Italian kitchen', color: '#2E7D32' },
-  { name: 'Camille R.', specialty: 'French & Belgian classics', color: '#6E1F2B' },
-  { name: 'Emma L.', specialty: 'Desserts & baking', color: '#AD1457' },
-  { name: 'Noah B.', specialty: 'Breakfasts', color: '#E65100' },
-  { name: 'Lucas P.', specialty: 'Side dishes', color: '#1565C0' },
-  { name: 'Mia S.', specialty: 'Fresh sides & salads', color: '#00838F' },
-  { name: 'Diego L.', specialty: 'World flavours', color: '#C62828' },
-  { name: 'Léa D.', specialty: 'Appetizers & sharing', color: '#6A1B9A' },
+  { name: 'Sofia M.', specialty: 'Italian kitchen', color: '#2E7D32', online: true },
+  { name: 'Camille R.', specialty: 'French & Belgian classics', color: '#6E1F2B', online: false },
+  { name: 'Emma L.', specialty: 'Desserts & baking', color: '#AD1457', online: true },
+  { name: 'Noah B.', specialty: 'Breakfasts', color: '#E65100', online: false },
+  { name: 'Lucas P.', specialty: 'Side dishes', color: '#1565C0', online: true },
+  { name: 'Mia S.', specialty: 'Fresh sides & salads', color: '#00838F', online: false },
+  { name: 'Diego L.', specialty: 'World flavours', color: '#C62828', online: true },
+  { name: 'Léa D.', specialty: 'Appetizers & sharing', color: '#6A1B9A', online: false },
 ];
 /** Ancien auteur unique, conservé pour les liens déjà partagés. */
 export const DEMO_AUTHOR = 'ChefCompass';
@@ -50,6 +50,13 @@ export function demoProfile(name: string): DemoProfile | undefined {
   return DEMO_PROFILES.find((p) => p.name.toLowerCase() === (name || '').trim().toLowerCase());
 }
 export function isDemoProfileName(name: string): boolean { return !!demoProfile(name); }
+/**
+ * Présence d'exemple de la démo (demande d'Arturo, 21/12/2026) : point
+ * vert online / gris offline, stable par profil. Ce n'est pas un vrai
+ * statut de connexion : aucun membre réel n'est connecté, le vrai
+ * statut viendra avec les comptes et le back-end.
+ */
+export function demoPresenceOnline(name: string): boolean { return !!demoProfile(name)?.online; }
 /** Couleur d'avatar stable : celle du profil d'exemple, orange sinon. */
 export function authorColor(name: string): string { return demoProfile(name)?.color || '#F96B11'; }
 /** Auteur d'exemple d'une recette démo, déterminé par pays puis catégorie. */
