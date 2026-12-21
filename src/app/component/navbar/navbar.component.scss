@@ -529,6 +529,7 @@ header { gap: 24px; }
   min-width: 48px;
   min-height: 48px;
   padding: 6px 12px;
+  border: 2px solid transparent;
   border-radius: 16px;
   color: #8a8a8a;
   text-decoration: none;
@@ -538,10 +539,16 @@ header { gap: 24px; }
 }
 .links_menu .nav-tab--active {
   color: $primaryColor;
-  background: rgba(249, 107, 17, .12);
+  background: rgba(249, 107, 17, .16);
+  /* Bord orange visible : l'onglet actif reste entouré, y compris
+     sur les pages filles (détail recette depuis Favoris, profil…). */
+  border-color: $primaryColor;
+  box-shadow: inset 0 0 0 1px $primaryColor, 0 4px 14px rgba(249, 107, 17, .25);
   font-weight: 800;
   .links_menu-icon { color: $primaryColor; }
-  /* Étoile Favoris pleine quand on est dans Favoris */
+  div { color: $primaryColor; font-weight: 800; }
+  /* Étoile Favoris pleine et remplie orange quand on est dans
+     Favoris, y compris sur le détail d'un favori. */
   &.nav-tab--favourites .links_menu-icon ::ng-deep svg {
     fill: $primaryColor;
     stroke: $primaryColor;
