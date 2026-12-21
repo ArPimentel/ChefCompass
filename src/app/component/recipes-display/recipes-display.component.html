@@ -1,4 +1,4 @@
-<div *ngIf="recipes">
+<div *ngIf="recipes" [class.favourites-layout]="currentRoute === 'favourites'">
   <ng-container *ngIf="!haveFavorites && currentRoute === 'favourites'">
     <h2>{{ 'You haven\'t added any recipes to your favorites.' | tr }}</h2>
   </ng-container>
@@ -175,4 +175,5 @@
     </section>
   </div>
 
+  <p class="favourites-more" *ngIf="currentRoute === 'favourites' && haveFavorites"><a routerLink="/recipes">{{ 'All Recipes' | tr }} →</a></p>
 </div>

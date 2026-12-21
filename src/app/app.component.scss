@@ -61,3 +61,10 @@ main { min-width: 0; }
   box-shadow: rgba(0, 0, 0, .28) 0 8px 24px;
 }
 @media (max-width: 768px) { .flash-message { top: 14px; } }
+
+/* Correctifs esthétiques Arturo 2026-12-21 : contenu jamais masqué
+   par la barre fixe, y compris demi-écran (barre en deux rangées). */
+@media (min-width: 769px) and (max-width: 1180px) {
+  main { padding-top: 128px; }
+}
+.demo-banner { position: relative; z-index: 1; }

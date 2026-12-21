@@ -17,31 +17,6 @@ export class LogoAndGreetingComponent implements AfterViewInit {
   }
 
   create_animation() {
-    const countdownTimer = anime.timeline({
-      duration: 3000, // 3 seconds countdown timer
-      update: () => {
-        const countdownText = document.getElementById('countdown-text');
-        if (countdownText) {
-          countdownText.textContent = (countdownTimer.duration - countdownTimer.currentTime) / 5000 + 's';
-        }
-      },
-    });
-
-    countdownTimer.add({
-      targets: '.countdown',
-      opacity: 5,
-      duration: 1,
-      fill: '#f96b11',
-    });
-
-    countdownTimer.add({
-      targets: '.countdown',
-      opacity: 100,
-      duration: 6000,
-      delay: 300,
-      fill: '#f96b11',
-    });
-
     const timeline2 = anime.timeline({
       direction: 'linear',
       duration: 3000,
@@ -112,11 +87,11 @@ export class LogoAndGreetingComponent implements AfterViewInit {
       direction: 'normal',
       strokeDashoffset: [anime.setDashoffset, 0],
       easing: 'easeInOutSine',
-      duration: 1000 * 5,
+      duration: 2600,
       fill: '#181a1b',
 
       delay: (el, i) => {
-        return i * 200;
+        return i * 110;
       },
     });
 
@@ -128,11 +103,11 @@ export class LogoAndGreetingComponent implements AfterViewInit {
       direction: 'normal',
       strokeDashoffset: [anime.setDashoffset, 0],
       easing: 'easeInOutSine',
-      duration: 1000 * 5,
+      duration: 2600,
       fill: '#e9e9e9',
 
       delay: (el, i) => {
-        return i * 200;
+        return i * 110;
       },
     });
 
@@ -144,10 +119,10 @@ export class LogoAndGreetingComponent implements AfterViewInit {
       direction: 'static',
       strokeDashoffset: [anime.setDashoffset, 0],
       easing: 'easeInOutSine',
-      duration: 1000 * 5,
+      duration: 2600,
       fill: '#181a1b',
       delay: (el, i) => {
-        return i * 200;
+        return i * 110;
       },
     });
 
@@ -159,10 +134,10 @@ export class LogoAndGreetingComponent implements AfterViewInit {
       direction: 'normal',
       strokeDashoffset: [anime.setDashoffset, 0],
       easing: 'easeInOutSine',
-      duration: 400 * 5 + 500 * 5,
+      duration: 3200,
       fill: '#eeeeee',
       delay: (el, i) => {
-        return i * 600 * 5;
+        return i * 260;
       },
     });
 

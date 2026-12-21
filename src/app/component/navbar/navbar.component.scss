@@ -607,3 +607,53 @@ header { gap: 24px; }
   .links_menu a, .links_menu button { min-width: 0; max-width: 100%; }
   .links_menu div { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 }
+
+/* Correctifs esthétiques Arturo 2026-12-21 : barre fixe propre,
+   demi-écran, icônes sans carrés blancs. */
+header {
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom: 1px solid rgba(249, 107, 17, .16);
+  box-shadow: 0 8px 28px rgba(58, 42, 32, .12);
+  overflow: visible;
+}
+header button, header a, header li, header ul,
+header fa-icon, header lucide-icon,
+.links_menu li, .links_menu ul > button, .links_menu ul > div,
+.search_burger--size, .search_module-button {
+  background: transparent;
+  background-color: transparent;
+}
+header ::ng-deep svg { background: transparent; }
+.nav-logo { background: transparent; border-radius: 0; }
+.search_burger--button { background: #fff7f0; }
+.search_burger--nav { background: #fff; }
+.links_menu .nav-tab--active { background: rgba(249, 107, 17, .16); }
+@media (min-width: 769px) and (max-width: 1180px) {
+  header {
+    height: auto; min-height: 0;
+    flex-wrap: wrap; row-gap: 8px;
+    padding: 10px 16px 12px;
+  }
+  .chefs-compass { order: 1; }
+  .links_menu { order: 2; margin-left: auto; }
+  .links_menu ul { padding: 0; gap: 4px; }
+  .links_menu .nav-tab { padding: 5px 8px; min-height: 46px; }
+  .links_menu div { font-size: .82rem; }
+  .search { order: 3; flex: 1 1 100%; width: 100%; }
+  .search_module { flex: 1 1 auto; width: auto; }
+  .search_module--input { height: 46px; }
+  .search_burger--button { width: 46px; height: 46px; }
+  .brand-name { font-size: 1.05rem; }
+  .nav-logo { height: 40px; width: 40px; }
+}
+@media (min-width: 769px) and (max-width: 860px) {
+  .links_menu div { display: none; }
+  .links_menu .nav-tab { min-width: 44px; padding: 5px 6px; }
+}
+@media (max-width: 768px) {
+  header { top: auto; background: rgba(255,255,255,.96); }
+}
