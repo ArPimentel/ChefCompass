@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Input } from '@angular/core';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials } from 'src/app/services/recipies/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
@@ -18,6 +18,8 @@ export class CardRecipesComponent {
     public userService: UsersService,
     public recipeService: RecipesService
   ) {}
+  get authorName(): string { return recipeAuthor(this.recipe); }
+  get authorInitials(): string { return authorInitials(this.authorName); }
   faStar = faStar;
   faStarSolid = faStarSolid;
 }

@@ -11,6 +11,16 @@
       <h4 class="recipe_origin--back">{{ recipe.category.categoryName }}</h4>
       <h4 class="recipe_origin--back">Country: {{ recipe.country.countryName }}</h4>
     </section>
+    <section class="recipe_author" aria-label="Recipe author">
+      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
+      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" aria-hidden="true">{{ authorInitials }}</span>
+      <div class="recipe_author--text">
+        <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">ChefCompass demo recipe</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
+      </div>
+      <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">See their recipes</a>
+    </section>
     <article class="recipe_information">
       <section class="recipe_information--card">
         <section class="recipe_information--card--time-price">
@@ -103,5 +113,15 @@
       <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
       <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
     </button>
+    <a class="recipe_author" aria-label="Recipe author profile" [routerLink]="['/profile', authorName]">
+      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
+      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" aria-hidden="true">{{ authorInitials }}</span>
+      <div class="recipe_author--text">
+        <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">ChefCompass demo recipe</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
+      </div>
+      <span class="recipe_author--link">See profile &amp; recipes →</span>
+    </a>
   </div>
 </div>

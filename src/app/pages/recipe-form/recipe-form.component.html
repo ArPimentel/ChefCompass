@@ -3,12 +3,10 @@
     <video src="assets/video/video-add-recipe.mp4" autoplay loop muted playsinline></video>
   </div>
   <div class="video-overlay">
-    <h2 class="video-title">Get Ready to Spice Things Up!</h2>
-    <h3 class="video-subtitle">Add Your Recipe to Chef's Compass!</h3>
+    <h2 class="video-title">Add your recipe</h2>
+    <p class="video-subtitle">Four easy steps · only * fields are required</p>
   </div>
   <div class="form-container">
-    <h2 class="form-title"><b>Add</b> Recipe</h2>
-    <p class="form-intro">Four easy steps. Only the fields with a * are required.</p>
     <div class="form-success" *ngIf="successMessage">{{ successMessage }}</div>
     <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate>
 
@@ -46,6 +44,12 @@
           <input class="form_input" formControlName="names" type="text" id="names" placeholder="Example: Arepas with cheese" />
           <p class="form_error" *ngIf="isFieldInvalid('names')">Please give your recipe a name (at least 3 letters).</p>
         </div>
+        <div class="form" *ngIf="!authorKnown">
+          <label for="author" class="form_label">Your first name — your local profile, created once *</label>
+          <input class="form_input" formControlName="author" type="text" id="author" placeholder="Example: Arturo" autocomplete="given-name" />
+          <p class="form_error" *ngIf="isFieldInvalid('author')">Please add your first name so your recipe is signed.</p>
+        </div>
+        <p class="form_signed" *ngIf="authorKnown">Signed by your profile: <strong>{{ recipeForm.get('author')?.value }}</strong></p>
         <div class="form-row">
           <div class="form">
             <label class="form_label" for="categories">Type of dish *</label>

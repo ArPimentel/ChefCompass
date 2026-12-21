@@ -24,6 +24,29 @@ const CATEGORY_ALIASES: Record<string, string> = {
   'side-dish': 'SideDishes',
 };
 
+/** Auteur honnête des 49 recettes de la démo : aucun faux prénom. */
+export const DEMO_AUTHOR = 'ChefCompass';
+
+/** Prénom Community stocké dans ce navigateur (chat), s'il existe. */
+export function storedAuthorName(): string {
+  try { return (localStorage.getItem('chefcompass-chat-name') || '').trim(); } catch { return ''; }
+}
+
+/** Auteur à afficher pour une recette, jamais inventé. */
+export function recipeAuthor(recipe: Recipe): string {
+  const author = (recipe.author || '').trim();
+  if (author) return author;
+  // Ancienne recette locale sans auteur : signée du prénom Community si connu.
+  return storedAuthorName() || 'You';
+}
+
+/** Initiales pour l'avatar quand il n'y a pas de photo de profil. */
+export function authorInitials(name: string): string {
+  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+}
+
 export function normalizeCategory(raw: string): string {
   return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
 }
@@ -85,6 +108,7 @@ export class RecipesService {
       price: raw.price,
       imageUrl: raw.imgUrl,
       description: raw.description,
+      author: DEMO_AUTHOR,
       allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),
       diets: (raw.diet || []).map((d: string, i: number) => ({ id: i, dietName: d })),
       steps: (raw.steps || []).map((s: string, i: number) => ({ id: i, stepDescription: s })),
@@ -126,7 +150,11 @@ export class RecipesService {
   }
 
   private localRecipes(): Recipe[] {
-    try { return JSON.parse(localStorage.getItem('chefcompass-local-recipes') || '[]'); } catch { return []; }
+    try {
+      const list: Recipe[] = JSON.parse(localStorage.getItem('chefcompass-local-recipes') || '[]');
+      const name = storedAuthorName();
+      return list.map((r) => (r.author ? r : { ...r, author: name || 'You' }));
+    } catch { return []; }
   }
   addLocalRecipe(recipe: Recipe): void {
     const all = this.localRecipes(); all.push(recipe);

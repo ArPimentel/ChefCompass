@@ -20,4 +20,8 @@ export interface Recipe {
   diets: Diet[];
   steps: Step[];
   ingredientRecipes: IngredientRecipe[];
+  /** Prénom de la personne qui a créé la recette (démo : « ChefCompass »). */
+  author?: string;
+  /** Photo de profil de l'auteur, si disponible (sinon avatar initiales). */
+  authorPhoto?: string;
 }

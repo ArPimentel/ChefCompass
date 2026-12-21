@@ -22,6 +22,7 @@ export class RecipeFormComponent implements OnInit {
   photoError = '';
   dragOver = false;
   successMessage = '';
+  authorKnown = false;
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
   get ingredients(): FormArray { return this.recipeForm.get('ingredients') as FormArray; }
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
@@ -30,6 +31,7 @@ export class RecipeFormComponent implements OnInit {
   constructor(private router: Router, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3)]],
+      author: ['', [Validators.required, Validators.minLength(2)]],
       categories: ['', Validators.required], country: ['', Validators.required],
       prepTime: [''], cookTime: [''], budget: [''],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
@@ -41,6 +43,9 @@ export class RecipeFormComponent implements OnInit {
     });
   }
   ngOnInit(): void {
+    // Prénom Community déjà connu : pré-rempli, sinon demandé dans le formulaire.
+    const known = (localStorage.getItem('chefcompass-chat-name') || '').trim();
+    if (known) { this.authorKnown = true; this.recipeForm.patchValue({ author: known }); }
     this.addRecipeService.getMultipleQuery().subscribe(([country, allergen, diet, categories]) => {
       this.countries = country; this.allergensData = allergen; this.dietsData = diet; this.categories = categories;
     });
@@ -123,13 +128,15 @@ export class RecipeFormComponent implements OnInit {
     }
     const v = this.recipeForm.value;
     const name = String(v.names || 'Recipe').trim();
+    const author = String(v.author || '').trim().slice(0, 30);
+    if (author) localStorage.setItem('chefcompass-chat-name', author);
     try {
       this.recipeService.addLocalRecipe({
         id: Date.now(), recipeName: name, recipeSlug: name,
         category: { id: 0, categoryName: v.categories || 'MainDishes' },
         country: { id: 0, countryName: v.country || '' },
         prepTime: Number(v.prepTime) || 0, cookTime: Number(v.cookTime) || 0,
-        price: v.budget || '', imageUrl: v.picture || DEFAULT_RECIPE_IMAGE, description: v.description || '',
+        price: v.budget || '', imageUrl: v.picture || DEFAULT_RECIPE_IMAGE, description: v.description || '', author,
         allergens: (v.allergens || []).map((id: number) => ({ id, allergenName: this.allergenName(id) })),
         diets: (v.diets || []).map((id: number) => ({ id, dietName: this.dietName(id) })),
         steps: (v.steps || []).filter((x: string) => x.trim()).map((x: string, i: number) => ({ id: i, stepDescription: x.trim() })),

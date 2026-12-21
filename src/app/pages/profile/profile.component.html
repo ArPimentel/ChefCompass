@@ -1,0 +1,65 @@
+<div class="profile">
+  <section class="profile_head">
+    <img *ngIf="photo" class="profile_photo" [src]="photo" [alt]="name" />
+    <span *ngIf="!photo" class="profile_avatar" aria-hidden="true">{{ initials }}</span>
+    <div class="profile_identity">
+      <h1>{{ name }}</h1>
+      <p *ngIf="isDemoProfile">ChefCompass demo recipes</p>
+      <p *ngIf="!isDemoProfile && !isOwnProfile">Recipe creator</p>
+      <p *ngIf="isOwnProfile">This is you — recipes shared from this browser</p>
+      <p class="profile_count">{{ recipes.length }} recipe{{ recipes.length === 1 ? '' : 's' }}</p>
+    </div>
+  </section>
+
+  <section class="profile_connect" *ngIf="!isOwnProfile">
+    <button type="button" class="profile_connect-btn" *ngIf="!request" (click)="sendConnectRequest()">
+      Connect with {{ name }}
+    </button>
+    <div class="profile_request" *ngIf="request">
+      <p><strong>Request sent — waiting for {{ name }} to approve.</strong></p>
+      <p>Demo: this request is simulated and saved only in this browser. Real approval and private conversation will come with the back-end and user accounts.</p>
+      <button type="button" class="profile_cancel-btn" (click)="cancelConnectRequest()">Cancel request</button>
+    </div>
+    <p class="profile_lock">
+      🔒 Private conversation and sending recipes unlock only after {{ name }} approves your connection request.
+    </p>
+    <button type="button" class="profile_message-btn" disabled title="Available after connection approval">
+      Message {{ name }}
+    </button>
+    <p *ngIf="request"><a [routerLink]="['/community']" [queryParams]="{ with: name }">Open the conversation preview (demo)</a></p>
+  </section>
+
+  <p class="profile_fav-note">★ Add any of these recipes to your list freely — no connection needed.</p>
+
+  <p *ngIf="!isLoading && recipes.length === 0" class="profile_empty">
+    No recipe from {{ name }} in this browser yet.
+  </p>
+
+  <div class="profile_grid">
+    <article class="profile_card" *ngFor="let recipe of recipes">
+      <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
+        <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <div class="profile_card-body">
+          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
+          <p class="profile_card-meta">
+            <span>by {{ name }}</span>
+            <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName }}</span>
+            <span> · {{ converter.calculateTotalTime(recipe) }}</span>
+          </p>
+          <p class="profile_card-description">{{ recipe.description }}</p>
+        </div>
+      </a>
+      <button
+        type="button"
+        class="profile_fav"
+        [ngClass]="{ 'profile_fav--active': userService.isActive(recipe.id) }"
+        (click)="userService.addFavorite(recipe.id)"
+        [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' my list: ' + converter.getFormattedRecipeName(recipe.recipeName)"
+      >
+        <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
+        <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
+        <span>{{ userService.isActive(recipe.id) ? 'In my list' : 'Add to my list' }}</span>
+      </button>
+    </article>
+  </div>
+</div>

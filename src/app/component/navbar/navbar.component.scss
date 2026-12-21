@@ -462,3 +462,44 @@ header { gap: 24px; }
     overflow-y: auto;
   }
 }
+
+/* Retours mobile Arturo 2026-12-21 : recherche décollée des icônes du
+   bas, panneau filtres avec Appliquer / Fermer, jamais bloqué. */
+.filters_head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; font-size: 1.05rem;
+}
+.filters_close {
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: #fff7f0; color: $primaryColor; font-size: 1.05rem;
+  font-weight: bold; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.filters_actions {
+  display: flex; gap: 10px; margin-top: 16px;
+}
+.filters_apply {
+  flex: 1; min-height: 52px; border: none; border-radius: 999px;
+  background: $primaryColor; color: #fff;
+  font-size: 1.02rem; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(249, 107, 17, .35);
+}
+.filters_clear {
+  min-height: 52px; padding: 0 20px; border-radius: 999px;
+  border: 2px solid $primaryColor; background: transparent;
+  color: $primaryColor; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 768px) {
+  header {
+    gap: 14px;
+    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  header .search { padding-bottom: 12px; border-bottom: 1px solid #f3e2d3; }
+  .links_menu ul { padding-top: 2px; }
+  .search_burger--nav {
+    bottom: calc(168px + env(safe-area-inset-bottom));
+    border-radius: 20px;
+    padding: 16px;
+    z-index: 4;
+  }
+}

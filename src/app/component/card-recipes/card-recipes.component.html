@@ -1,22 +1,26 @@
 <article class="card">
-  <a routerLink="{{ recipe.recipeSlug }}">
+  <a class="card_link" routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
-      <img class="card_img--img" [src]="recipe.imageUrl || 'assets/LOGO1.png'" alt="" />
+      <img class="card_img--img" [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+      <span class="card_time">⏱ {{ converter.calculateTotalTime(recipe) }}</span>
     </section>
     <section class="card_information">
       <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
-
-      <div class="card_information--price-duree">
-        <p>{{ converter.getPriceSymbol(recipe.price) }}</p>
-        <p>{{ converter.calculateTotalTime(recipe) }}</p>
-      </div>
+      <p class="card_information--author">
+        <img *ngIf="recipe.authorPhoto" class="card_author-photo" [src]="recipe.authorPhoto" [alt]="authorName" />
+        <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" aria-hidden="true">{{ authorInitials }}</span>
+        <span>by {{ authorName }}</span>
+        <span class="card_price">{{ converter.getPriceSymbol(recipe.price) }}</span>
+      </p>
       <p class="card_information--description">{{ recipe.description }}</p>
     </section>
   </a>
   <button
+    type="button"
     [ngClass]="{ 'card_fav--active': userService.isActive(recipe.id) }"
     class="card_fav"
     (click)="userService.addFavorite(recipe.id)"
+    [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' favourites'"
   >
     <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
     <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>

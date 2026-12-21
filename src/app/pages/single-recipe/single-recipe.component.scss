@@ -78,3 +78,30 @@
 .recipe_share-community { text-align: center; margin: 6px 0 14px;
   a { display: inline-block; background: #F96B11; color: #fff; text-decoration: none; font-weight: bold;
       padding: 10px 24px; border-radius: 25px; min-height: 44px; box-sizing: border-box; } }
+
+/* Auteur de la recette (demande Arturo 2026-12-21) */
+.recipe_author {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: $colorGlass; border-radius: 15px; padding: 14px 18px;
+  margin: 0 auto 24px; max-width: 640px; box-sizing: border-box;
+  &--avatar, &--photo {
+    width: 52px; height: 52px; border-radius: 50%; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    background: $primaryColor; color: #fff; font-weight: bold; font-size: 1.15rem;
+    object-fit: cover;
+  }
+  &--text { flex: 1 1 160px; min-width: 0; }
+  &--name { margin: 0; font-size: 1.05rem; overflow-wrap: break-word; }
+  &--sub { margin: 2px 0 0; opacity: .75; font-size: .9rem; }
+  &--link {
+    color: $primaryColor; font-weight: bold; text-decoration: none;
+    min-height: 44px; display: inline-flex; align-items: center;
+    &:hover { text-decoration: underline; }
+  }
+}
+@media (max-width: 430px) {
+  .recipe_author { padding: 12px 14px; gap: 10px; }
+  .recipe_author--avatar, .recipe_author--photo { width: 44px; height: 44px; font-size: 1rem; }
+}
+.recipe_author { text-decoration: none; color: inherit; margin-top: 28px; margin-bottom: 0; cursor: pointer; }
+.recipe_author:hover .recipe_author--link { text-decoration: underline; }

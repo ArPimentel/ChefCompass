@@ -1,7 +1,8 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
 import { RecipesService } from '../../services/recipies/recipes.service';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { SearchService } from '../../services/search/search.service';
 import { Country } from '../../models/modelRecipe/Country.model';
 import { Allergen } from '../../models/modelRecipe/Allergen.model';
@@ -53,6 +54,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Le panneau filtres ne reste jamais bloqué sur un autre onglet.
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
+      .subscribe(() => { this.showNav = false; });
     this.searchService.getMultipleSearch().subscribe(([country, allergen, diet]) => {
       this.countries = country;
       this.allergens = allergen;
@@ -89,6 +93,23 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   toggleNav() {
     this.showNav = !this.showNav;
+  }
+
+  closeFilters(): void { this.showNav = false; }
+
+  applyFilters(): void {
+    this.searchRecipes();
+    this.showNav = false;
+  }
+
+  clearFilters(): void {
+    this.countriesList = []; this.allergensList = []; this.dietsList = [];
+    this.selectedCountries = ''; this.selectedAllergens = ''; this.selectedDiets = '';
+    this.searchRecipes();
+  }
+
+  get activeFilterCount(): number {
+    return this.countriesList.length + this.allergensList.length + this.dietsList.length;
   }
 
   searchRecipes(): void {

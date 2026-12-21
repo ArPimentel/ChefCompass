@@ -1,26 +1,20 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName } from 'src/app/services/recipies/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 
-export interface ChatMessage {
-  id: number; author: string; text: string; date: string;
-  recipeSlug?: string; recipeName?: string; imageUrl?: string; system?: boolean;
-}
-
 /**
  * Page Community (démo publique, sans back-end) :
- * - chat communautaire local : messages en bulles stockés dans ce
- *   navigateur (localStorage), partage de recettes en cartes cliquables ;
- *   le vrai chat multi-utilisateurs viendra avec le back-end ;
- * - les recettes partagées = les 49 recettes de la démo + les recettes
- *   ajoutées par l'utilisateur, stockées dans ce navigateur ;
- * - les commentaires sont ceux du mécanisme localStorage existant
- *   (UsersService), par recette ;
- * - aucun faux membre, aucun faux chiffre : les compteurs affichés sont
- *   calculés depuis les vraies données locales.
+ * - profils réels présents dans les données (auteurs des recettes) et
+ *   leurs recettes partagées ; aucun faux membre ;
+ * - pas de prénom libre dans le chat : une conversation s'adresse à une
+ *   vraie personne, via son profil, après demande de connexion approuvée ;
+ * - en démo, la demande est simulée/étiquetée et le fil est un aperçu
+ *   honnête verrouillé en attente d'approbation ; conversation privée et
+ *   envoi de recettes réels viendront avec le back-end et les comptes ;
+ * - les recettes locales sont signées par le profil local créé une fois.
  */
 @Component({
   selector: 'app-community',
@@ -34,16 +28,10 @@ export class CommunityComponent implements OnInit {
   commentDrafts: Record<number, string> = {};
   commentErrors: Record<number, string> = {};
   openComments: Record<number, boolean> = {};
-  tab: 'chat' | 'recipes' = 'chat';
-  messages: ChatMessage[] = [];
-  draft = '';
-  username = '';
-  usernameDraft = '';
-  editingName = false;
-  showSharePicker = false;
+  tab: 'chat' | 'recipes' = 'recipes';
   pendingRecipe: Recipe | null = null;
+  withName = '';
   private pendingShareSlug = '';
-  @ViewChild('chatThread') chatThread?: ElementRef<HTMLDivElement>;
 
   constructor(
     private recipesService: RecipesService,
@@ -53,60 +41,50 @@ export class CommunityComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.username = localStorage.getItem('chefcompass-chat-name') || '';
-    this.usernameDraft = this.username;
-    try { this.messages = JSON.parse(localStorage.getItem('chefcompass-chat-messages') || '[]'); } catch { this.messages = []; }
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
+    this.withName = this.route.snapshot.queryParamMap.get('with') || '';
+    const authorParam = this.route.snapshot.queryParamMap.get('author') || '';
+    if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
+    if (this.withName || this.pendingShareSlug) this.tab = 'chat';
     this.recipesService.getAllRecipes().subscribe((all) => {
       // Les recettes ajoutées depuis ce navigateur d'abord (id = Date.now()).
       this.recipes = [...all].sort((a, b) => Number(this.isLocal(b)) - Number(this.isLocal(a)));
       this.isLoading = false;
       if (this.pendingShareSlug) {
         this.pendingRecipe = this.recipes.find((r) => r.recipeSlug === this.pendingShareSlug) || null;
+        if (this.pendingRecipe && !this.withName) this.withName = this.authorOf(this.pendingRecipe);
       }
-      this.scrollChat();
     });
   }
 
-  get shareableRecipes(): Recipe[] {
-    return this.recipes.filter((r) => this.isLocal(r) || this.userService.isActive(r.id));
+  /** Profils réels déduits des auteurs de recettes présentes. */
+  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean }[] {
+    const byName = new Map<string, number>();
+    for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
+    const mine = storedAuthorName();
+    return [...byName.entries()].map(([name, count]) => ({
+      name, count, initials: authorInitials(name),
+      isOwn: name === 'You' || (!!mine && mine.toLowerCase() === name.toLowerCase()),
+      requested: this.hasConnectRequest(name),
+    })).sort((a, b) => Number(a.isOwn) - Number(b.isOwn));
   }
 
-  saveUsername(): void {
-    const name = this.usernameDraft.trim().slice(0, 30);
-    if (!name) return;
-    this.username = name;
-    localStorage.setItem('chefcompass-chat-name', name);
-    this.editingName = false;
+  get withInitials(): string { return authorInitials(this.withName); }
+  get withIsOwn(): boolean {
+    const mine = storedAuthorName();
+    return this.withName === 'You' || (!!mine && mine.toLowerCase() === this.withName.toLowerCase());
+  }
+  get withRequested(): boolean { return this.hasConnectRequest(this.withName); }
+
+  hasConnectRequest(name: string): boolean {
+    try {
+      const all = JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}');
+      return !!all[name];
+    } catch { return false; }
   }
 
-  pickRecipe(recipe: Recipe): void {
-    this.pendingRecipe = recipe;
-    this.showSharePicker = false;
-  }
+  openConversation(name: string): void { this.withName = name; this.tab = 'chat'; }
 
-  sendMessage(): void {
-    const text = this.draft.trim();
-    if (!this.username) { this.editingName = true; return; }
-    if (!text && !this.pendingRecipe) return;
-    const msg: ChatMessage = {
-      id: Date.now(), author: this.username, text, date: new Date().toISOString(),
-      ...(this.pendingRecipe ? {
-        recipeSlug: this.pendingRecipe.recipeSlug,
-        recipeName: this.converter.getFormattedRecipeName(this.pendingRecipe.recipeName),
-        imageUrl: this.pendingRecipe.imageUrl || 'assets/LOGO1.png',
-      } : {}),
-    };
-    this.messages = [...this.messages, msg].slice(-200);
-    try { localStorage.setItem('chefcompass-chat-messages', JSON.stringify(this.messages)); } catch { /* mémoire seulement */ }
-    this.draft = '';
-    this.pendingRecipe = null;
-    this.scrollChat();
-  }
-
-  private scrollChat(): void {
-    setTimeout(() => { const el = this.chatThread?.nativeElement; if (el) el.scrollTop = el.scrollHeight; }, 50);
-  }
 
 
   isLocal(recipe: Recipe): boolean {
@@ -114,9 +92,11 @@ export class CommunityComponent implements OnInit {
   }
 
   authorOf(recipe: Recipe): string {
-    const author = (recipe as any).author;
-    if (author) return String(author);
-    return this.isLocal(recipe) ? 'You — shared from this browser' : 'Community';
+    return recipeAuthor(recipe);
+  }
+
+  initialsOf(recipe: Recipe): string {
+    return authorInitials(this.authorOf(recipe));
   }
 
   get visibleRecipes(): Recipe[] {

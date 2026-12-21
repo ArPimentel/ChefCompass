@@ -8,6 +8,7 @@ import { FavoritesComponent } from './pages/favorites/favorites.component';
 import { RecipeFormComponent } from './pages/recipe-form/recipe-form.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { CommunityComponent } from './pages/community/community.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 
 const routes: Routes = [
   { path: '', component: HomepageComponent },
@@ -16,6 +17,7 @@ const routes: Routes = [
   { path: 'favourites/:name', component: SingleRecipeComponent },
   { path: 'about', component: AboutComponent },
   { path: 'community', component: CommunityComponent },
+  { path: 'profile/:name', component: ProfileComponent },
   { path: 'favourites', component: FavoritesComponent },
   { path: 'add-recipe', component: RecipeFormComponent },
   { path: 'logout', redirectTo: '/', pathMatch: 'full' },

@@ -2,14 +2,14 @@
   <header class="community_hero">
     <h1>Our <b>Community</b></h1>
     <p class="community_intro">
-      Chat with other home chefs, share your recipes and your favourites, and discover what the
+      Meet the people behind the recipes, connect with them, and discover what the
       community is cooking.
     </p>
     <a class="community_cta" routerLink="/add-recipe">Share your recipe</a>
     <p class="community_demo">
-      Demo mode — there is no back-end yet: chat messages, shared recipes and comments stay in
-      this browser and are not sent to other users. The real multi-user chat will come with the
-      back-end and sign-in.
+      Demo mode — there is no back-end yet: profiles shown here are the real authors of the
+      recipes below, connection requests are simulated in this browser, and private conversation
+      will come with the back-end and user accounts.
     </p>
     <ul class="community_stats" *ngIf="!isLoading">
       <li><strong>{{ recipes.length }}</strong> shared recipes</li>
@@ -21,66 +21,71 @@
 
 
   <nav class="community_tabs" aria-label="Community sections">
-    <button type="button" [class.active]="tab === 'chat'" (click)="tab = 'chat'">Chat</button>
-    <button type="button" [class.active]="tab === 'recipes'" (click)="tab = 'recipes'">Shared recipes</button>
+    <button type="button" [class.active]="tab === 'recipes'" (click)="tab = 'recipes'">People &amp; recipes</button>
+    <button type="button" [class.active]="tab === 'chat'" (click)="tab = 'chat'">Conversation</button>
   </nav>
 
-  <section class="chat" *ngIf="tab === 'chat'" aria-label="Community chat">
-    <div class="chat_name" *ngIf="!username || editingName">
-      <label for="chat-username">Your name in the chat</label>
-      <div class="chat_name-row">
-        <input id="chat-username" type="text" [(ngModel)]="usernameDraft" maxlength="30"
-               placeholder="e.g. Arturo" (keyup.enter)="saveUsername()" />
-        <button type="button" (click)="saveUsername()">Save</button>
+  <section class="chat" *ngIf="tab === 'chat'" aria-label="Conversation">
+    <ng-container *ngIf="!withName">
+      <p class="chat_choose">A conversation is addressed to a real person from the community — choose their profile first, then send a connection request. Once they approve, you can talk and send recipes.</p>
+      <div class="people_list">
+        <button type="button" class="people_item" *ngFor="let person of profiles" (click)="openConversation(person.name)">
+          <span class="community_author-avatar people_avatar" aria-hidden="true">{{ person.initials }}</span>
+          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
-      <small>Saved only in this browser. You can change it anytime.</small>
-    </div>
-    <p class="chat_who" *ngIf="username && !editingName">
-      Chatting as <strong>{{ username }}</strong>
-      <button type="button" (click)="editingName = true">Change name</button>
-    </p>
+    </ng-container>
 
-    <div class="chat_thread" #chatThread>
-      <div class="chat_bubble chat_bubble--system">
-        <p><strong>ChefCompass</strong> · Welcome to the community chat! Say hello, share a recipe
-        or a favourite. Demo mode: messages stay in this browser for now.</p>
+    <ng-container *ngIf="withName">
+      <header class="chat_with">
+        <span class="community_author-avatar people_avatar" aria-hidden="true">{{ withInitials }}</span>
+        <div>
+          <strong>{{ withName }}</strong>
+          <small><a [routerLink]="['/profile', withName]">See profile &amp; recipes</a></small>
+        </div>
+      </header>
+
+      <div class="chat_thread">
+        <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
+          <p>This is your own profile. Conversations here are with other community members, from their profile.</p>
+        </div>
+        <div class="chat_bubble chat_bubble--system" *ngIf="!withIsOwn && !withRequested">
+          <p>🔒 To talk with <strong>{{ withName }}</strong> and send them recipes, first send a connection request from their profile. They approve it, then the conversation opens.</p>
+          <p><a [routerLink]="['/profile', withName]">Go to {{ withName }}'s profile to connect</a></p>
+        </div>
+        <ng-container *ngIf="!withIsOwn && withRequested">
+          <div class="chat_bubble chat_bubble--system">
+            <p><strong>Connection request sent — waiting for {{ withName }} to approve.</strong></p>
+            <p>Demo preview: this request is simulated in this browser. The real approval and private conversation will come with the back-end and user accounts. Nothing has been sent to {{ withName }} yet.</p>
+          </div>
+          <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
+            <p>Ready to send after approval:</p>
+            <a class="chat_recipe-card" [routerLink]="['/recipes', pendingRecipe.recipeSlug]">
+              <img [src]="pendingRecipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
+              <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}</span>
+            </a>
+          </div>
+        </ng-container>
       </div>
-      <div class="chat_bubble chat_bubble--mine" *ngFor="let msg of messages">
-        <p class="chat_meta"><strong>{{ msg.author }}</strong> · {{ msg.date | date: 'short' }}</p>
-        <p *ngIf="msg.text">{{ msg.text }}</p>
-        <a class="chat_recipe-card" *ngIf="msg.recipeSlug" [routerLink]="['/recipes', msg.recipeSlug]">
-          <img [src]="msg.imageUrl || 'assets/LOGO1.png'" [alt]="msg.recipeName" />
-          <span>{{ msg.recipeName }}</span>
-        </a>
+
+      <div class="chat_composer" aria-disabled="true">
+        <button type="button" class="chat_attach" disabled title="Available after connection approval" aria-label="Send a recipe (available after approval)">＋</button>
+        <input type="text" disabled [placeholder]="withRequested ? 'Waiting for approval…' : 'Connect first, then write here…'" aria-label="Message (available after connection approval)" />
+        <button type="button" class="chat_send" disabled>Send</button>
       </div>
-    </div>
-
-    <div class="chat_picker" *ngIf="showSharePicker">
-      <p *ngIf="shareableRecipes.length === 0">
-        No local or favourite recipe yet. Add a recipe or tap the heart on one, then share it here.
-      </p>
-      <button type="button" class="chat_picker-item" *ngFor="let recipe of shareableRecipes"
-              (click)="pickRecipe(recipe)">
-        <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
-        <span>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</span>
-      </button>
-    </div>
-
-    <div class="chat_pending" *ngIf="pendingRecipe">
-      <span>Sharing: <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}</strong></span>
-      <button type="button" (click)="pendingRecipe = null" aria-label="Remove shared recipe">✕</button>
-    </div>
-
-    <div class="chat_composer">
-      <button type="button" class="chat_attach" (click)="showSharePicker = !showSharePicker"
-              aria-label="Share a recipe" title="Share a recipe">＋</button>
-      <input type="text" [(ngModel)]="draft" placeholder="Write a message..."
-             aria-label="Write a message" (keyup.enter)="sendMessage()" />
-      <button type="button" class="chat_send" (click)="sendMessage()">Send</button>
-    </div>
+    </ng-container>
   </section>
 
   <ng-container *ngIf="tab === 'recipes'">
+  <h2 class="people_title">People in the community</h2>
+  <div class="people_list people_list--row">
+    <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]">
+      <span class="community_author-avatar people_avatar" aria-hidden="true">{{ person.initials }}</span>
+      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
   <div class="community_filter">
     <input
       type="text"
@@ -102,7 +107,7 @@
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
           <p class="community_card-meta">
-            <span class="community_author">by {{ authorOf(recipe) }}</span>
+            <span class="community_author"><span class="community_author-avatar" aria-hidden="true">{{ initialsOf(recipe) }}</span> by {{ authorOf(recipe) }}</span>
             <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName }}</span>
             <span> · {{ converter.calculateTotalTime(recipe) }}</span>
           </p>

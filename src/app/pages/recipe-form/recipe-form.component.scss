@@ -107,3 +107,48 @@
   .photo-url-row .form_input { flex: 1 1 100%; }
   .form_button--add { width: 100%; min-height: 48px; }
 }
+
+/* Point milieu esthétique/fonctionnel (retour Arturo 2026-12-21) :
+   vidéo vraiment visible en haut, formulaire léger en cartes
+   semi-transparentes aérées par-dessus, guidage inchangé. */
+.video-container::after { background: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.38)); }
+.video-overlay {
+  min-height: 42dvh; justify-content: flex-end; align-items: flex-start;
+  text-align: left; max-width: 680px; margin: 0 auto; width: 100%;
+  padding: 40px 8px 26px;
+}
+.video-title { font-size: clamp(34px, 7vw, 56px); letter-spacing: -.02em; }
+.video-subtitle { font-size: clamp(16px, 3vw, 20px); font-weight: 600; }
+.form-container {
+  background: transparent; box-shadow: none; border-radius: 0;
+  padding: 0 0 8px; margin: 0 auto 40px; max-width: 680px;
+}
+.form-section {
+  background: rgba(255,255,255,.90); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.65); border-radius: 22px;
+  box-shadow: rgba(0,0,0,.20) 0 12px 32px;
+  padding: 22px 24px 18px; margin: 0 0 18px;
+}
+.form-section-title { font-size: 20px; margin-bottom: 14px; }
+.form-intro, .form-hint { color: #6b5a4e; }
+.recipe-form label { margin: 14px 0 6px; font-size: .95rem; }
+.recipe-form .form_input, .recipe-form .form_select, .recipe-form .form_textarea {
+  border: 1px solid #ead9c9; border-radius: 14px; background: rgba(255,255,255,.96);
+  padding: 13px 14px;
+  &:focus { outline: 2px solid rgba(249,107,17,.55); border-color: #F96B11; }
+}
+.photo-drop { border-radius: 18px; background: rgba(255,247,240,.85); min-height: 160px; }
+.photo-preview { border-radius: 14px; }
+.form_button--add { border-radius: 999px; }
+.form-demo-note {
+  background: rgba(20,14,10,.55); color: #fff; border-radius: 14px;
+  padding: 12px 16px; backdrop-filter: blur(8px);
+}
+.recipe-form .form-button { border-radius: 999px; min-height: 54px; }
+.recipe-form .form-button--primary { box-shadow: 0 10px 26px rgba(249,107,17,.45); }
+.form-success { border-radius: 16px; }
+@media (max-width: 560px) {
+  .video-overlay { min-height: 36dvh; padding: 28px 4px 20px; }
+  .form-section { padding: 18px 16px 14px; border-radius: 20px; margin-bottom: 14px; }
+  .form-container { margin-bottom: 28px; }
+}
