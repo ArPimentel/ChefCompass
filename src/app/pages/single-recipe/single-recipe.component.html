@@ -28,7 +28,7 @@
           <p>{{ recipe.description }}</p>
         </section>
       </section>
-      <img [src]="recipe.imageUrl" alt="Recipe Image" class="recipe_information--img" />
+      <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" alt="Recipe Image" class="recipe_information--img" />
     </article>
 
     <article class="recipe_details">

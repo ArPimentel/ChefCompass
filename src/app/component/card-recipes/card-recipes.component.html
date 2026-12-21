@@ -1,7 +1,7 @@
 <article class="card">
   <a routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
-      <img class="card_img--img" [src]="recipe.imageUrl" alt="" />
+      <img class="card_img--img" [src]="recipe.imageUrl || 'assets/LOGO1.png'" alt="" />
     </section>
     <section class="card_information">
       <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>

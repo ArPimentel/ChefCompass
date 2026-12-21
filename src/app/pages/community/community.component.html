@@ -1,0 +1,86 @@
+<section class="community">
+  <header class="community_hero">
+    <h1>Our <b>Community</b></h1>
+    <p class="community_intro">
+      Chef's Compass grows with the people who cook. Browse the recipes shared by the community,
+      leave a comment on the ones you tried, and share your own dish so other home chefs can
+      discover it.
+    </p>
+    <a class="community_cta" routerLink="/add-recipe">Share your recipe</a>
+    <p class="community_demo">
+      Demo mode — there is no back-end yet: recipes you share and comments you write stay in this
+      browser and are not sent to other users.
+    </p>
+    <ul class="community_stats" *ngIf="!isLoading">
+      <li><strong>{{ recipes.length }}</strong> shared recipes</li>
+      <li><strong>{{ countryCount }}</strong> countries</li>
+      <li><strong>{{ localCount }}</strong> shared from this browser</li>
+      <li><strong>{{ commentCount }}</strong> comments in this browser</li>
+    </ul>
+  </header>
+
+  <div class="community_filter">
+    <input
+      type="text"
+      [(ngModel)]="filter"
+      placeholder="Filter community recipes, countries..."
+      aria-label="Filter community recipes"
+    />
+  </div>
+
+  <p class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">
+    No community recipe matches your filter yet.
+    <a routerLink="/add-recipe">Be the first to share one</a>.
+  </p>
+
+  <div class="community_grid">
+    <article class="community_card" *ngFor="let recipe of visibleRecipes">
+      <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
+        <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <div class="community_card-body">
+          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
+          <p class="community_card-meta">
+            <span class="community_author">by {{ authorOf(recipe) }}</span>
+            <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName }}</span>
+            <span> · {{ converter.calculateTotalTime(recipe) }}</span>
+          </p>
+          <p class="community_card-description">{{ recipe.description }}</p>
+        </div>
+      </a>
+
+      <div class="community_comments">
+        <button type="button" class="community_comments-toggle" (click)="toggleComments(recipe)">
+          Comments ({{ userService.getCommentsByRecipeId(recipe.id).length }})
+        </button>
+        <ng-container *ngIf="openComments[recipe.id]">
+          <p class="community_comments-empty" *ngIf="commentsOf(recipe).length === 0">
+            No comment in this browser yet. Tell the cook what you thought!
+          </p>
+          <ul class="community_comments-list">
+            <li *ngFor="let comment of commentsOf(recipe)">
+              <p>{{ comment.content }}</p>
+              <small>{{ comment.date | date: 'mediumDate' }} · saved in this browser</small>
+            </li>
+          </ul>
+          <div class="community_comments-form">
+            <input
+              type="text"
+              [(ngModel)]="commentDrafts[recipe.id]"
+              placeholder="Write a comment..."
+              [attr.aria-label]="'Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)"
+              (keyup.enter)="addComment(recipe)"
+            />
+            <button type="button" (click)="addComment(recipe)">Post</button>
+          </div>
+          <p class="community_comments-error" *ngIf="commentErrors[recipe.id]">{{ commentErrors[recipe.id] }}</p>
+        </ng-container>
+      </div>
+    </article>
+  </div>
+
+  <footer class="community_share">
+    <h2>Cooked something worth sharing?</h2>
+    <p>Add your recipe and it will appear here, in this browser, right away.</p>
+    <a class="community_cta" routerLink="/add-recipe">Add your recipe</a>
+  </footer>
+</section>

@@ -27,6 +27,7 @@ import { ErrorModalComponent } from './component/error-modal/error-modal.compone
 import { LoginModalComponent } from './component/login-modal/login-modal.component';
 import { WarningModalComponent } from './component/warning-modal/warning-modal.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
+import { CommunityComponent } from './pages/community/community.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
@@ -50,6 +51,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     LoginModalComponent,
     WarningModalComponent,
     NotfoundComponent,
+    CommunityComponent,
     LogoAndGreetingComponent,
   ],
   imports: [
