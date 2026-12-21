@@ -53,3 +53,10 @@
 .modal { box-sizing: border-box; padding: 16px; }
 .modal .modal-content { width: min(400px, 92vw); box-sizing: border-box; max-height: 90dvh; overflow-y: auto; }
 .modal .modal-content form .form-group input { font-size: 16px; min-height: 44px; box-sizing: border-box; width: 100%; }
+
+/* LOGIN CLOSE FIX 2026-12-21 */
+.modal { z-index: 1050; }
+.modal .modal-content { position: relative; }
+.modal-close { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; border: none; border-radius: 50%; background: #f3f3f3; color: #222; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-action { min-height: 48px; margin-top: 10px; cursor: pointer; }
+.modal-continue { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; color: #F96B11; font-weight: 600; text-align: center; }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 
@@ -39,4 +39,11 @@ export class LoginModalComponent implements OnInit {
   onClose(): void {
     this.bsModalRef.hide();
   }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) { this.onClose(); }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void { this.onClose(); }
 }

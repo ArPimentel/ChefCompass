@@ -8,6 +8,6 @@ export class AppComponent implements OnInit {
   ngOnInit(): void { this.updateNavbarPosition(); }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
-  showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {} }); }
+  showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false }); }
   updateNavbarPosition(): void { this.isNavbarAbove = window.innerWidth > 768; }
 }

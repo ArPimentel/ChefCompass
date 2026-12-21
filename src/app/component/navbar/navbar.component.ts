@@ -75,7 +75,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   showLoginModal(): void {
     this.modalService.show(LoginModalComponent, {
-      initialState: {},
+      initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false,
     });
   }
 
