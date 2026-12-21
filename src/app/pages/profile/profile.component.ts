@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, DEMO_AUTHOR } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, demoProfile, authorColor } from 'src/app/services/recipies/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
@@ -14,6 +14,8 @@ interface ConnectRequest { status: 'pending'; date: string; }
  * - ses recettes, ajoutables librement à ses favoris, sans connexion ;
  * - « Connect » envoie une demande simulée, étiquetée démo, stockée dans
  *   ce navigateur (état envoyé / en attente, annulable) ;
+ * - les 8 auteurs des 49 recettes sont des profils d'exemple étiquetés
+ *   « Demo profile », pas de vrais membres ;
  * - la conversation privée et l'envoi de recettes n'existent qu'après
  *   approbation de l'autre personne : approbation réelle et messagerie
  *   viendront avec le back-end et les comptes. Aucun faux utilisateur.
@@ -48,7 +50,9 @@ export class ProfileComponent implements OnInit {
   }
 
   get initials(): string { return authorInitials(this.name); }
-  get isDemoProfile(): boolean { return this.name === DEMO_AUTHOR; }
+  get isDemoProfile(): boolean { return !!demoProfile(this.name); }
+  get specialty(): string { return demoProfile(this.name)?.specialty || ''; }
+  get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     const mine = storedAuthorName();
     return this.name === 'You' || (!!mine && mine.toLowerCase() === this.name.toLowerCase());

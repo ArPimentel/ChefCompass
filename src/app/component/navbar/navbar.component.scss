@@ -503,3 +503,14 @@ header { gap: 24px; }
     z-index: 4;
   }
 }
+
+/* La barre du bas (recherche + navigation) reste toujours visible,
+   y compris sur la page ajout recette avec vidéo plein écran :
+   au-dessus du contenu (z 2) et de la barre d'action du formulaire. */
+@media (max-width: 768px) {
+  /* Cause du bug /add-recipe : formulaire et vidéo en z-index 2
+     recouvraient la barre d'onglets en z-index 1 pendant le scroll.
+     La barre reste fixe, pleine largeur, au-dessus de tout le
+     contenu de page (formulaire z 2, barre d'action z 90). */
+  header { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; }
+}

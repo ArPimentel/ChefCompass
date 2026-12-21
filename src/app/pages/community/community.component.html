@@ -7,9 +7,10 @@
     </p>
     <a class="community_cta" routerLink="/add-recipe">Share your recipe</a>
     <p class="community_demo">
-      Demo mode — there is no back-end yet: profiles shown here are the real authors of the
-      recipes below, connection requests are simulated in this browser, and private conversation
-      will come with the back-end and user accounts.
+      Demo mode — there is no back-end yet: the recipe authors below are example
+      « Demo profiles » so you can see how profiles and connection requests will work.
+      They are not real members yet; connection requests are simulated in this browser,
+      and real accounts, approval and private conversation will come with the back-end.
     </p>
     <ul class="community_stats" *ngIf="!isLoading">
       <li><strong>{{ recipes.length }}</strong> shared recipes</li>
@@ -27,11 +28,11 @@
 
   <section class="chat" *ngIf="tab === 'chat'" aria-label="Conversation">
     <ng-container *ngIf="!withName">
-      <p class="chat_choose">A conversation is addressed to a real person from the community — choose their profile first, then send a connection request. Once they approve, you can talk and send recipes.</p>
+      <p class="chat_choose">A conversation is addressed to a person from the community — choose their profile first, then send a connection request. Once they approve, you can talk and send recipes.</p>
       <div class="people_list">
         <button type="button" class="people_item" *ngFor="let person of profiles" (click)="openConversation(person.name)">
-          <span class="community_author-avatar people_avatar" aria-hidden="true">{{ person.initials }}</span>
-          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+          <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -39,7 +40,7 @@
 
     <ng-container *ngIf="withName">
       <header class="chat_with">
-        <span class="community_author-avatar people_avatar" aria-hidden="true">{{ withInitials }}</span>
+        <span class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
         <div>
           <strong>{{ withName }}</strong>
           <small><a [routerLink]="['/profile', withName]">See profile &amp; recipes</a></small>
@@ -81,8 +82,8 @@
   <h2 class="people_title">People in the community</h2>
   <div class="people_list people_list--row">
     <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]">
-      <span class="community_author-avatar people_avatar" aria-hidden="true">{{ person.initials }}</span>
-      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
+      <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.count }} recipe{{ person.count === 1 ? '' : 's' }}{{ person.isOwn ? ' · you' : '' }}{{ person.isDemo ? ' · Demo profile' : '' }}{{ person.requested ? ' · request sent' : '' }}</small></span>
       <span aria-hidden="true">→</span>
     </a>
   </div>
@@ -107,7 +108,7 @@
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
           <p class="community_card-meta">
-            <span class="community_author"><span class="community_author-avatar" aria-hidden="true">{{ initialsOf(recipe) }}</span> by {{ authorOf(recipe) }}</span>
+            <span class="community_author"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> by {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">Demo profile</span></span>
             <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName }}</span>
             <span> · {{ converter.calculateTotalTime(recipe) }}</span>
           </p>

@@ -59,3 +59,5 @@
   box-shadow: rgba(0, 0, 0, .22) 0 4px 14px;
   &--active { color: $primaryColor; }
 }
+
+.card_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }

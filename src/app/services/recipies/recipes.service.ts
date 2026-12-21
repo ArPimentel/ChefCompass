@@ -24,8 +24,45 @@ const CATEGORY_ALIASES: Record<string, string> = {
   'side-dish': 'SideDishes',
 };
 
-/** Auteur honnête des 49 recettes de la démo : aucun faux prénom. */
+/**
+ * Profils d'exemple de la démo (demande d'Arturo, 21/12/2026) : pour que
+ * le principe auteur -> profil -> connexion avant chat soit compréhensible,
+ * les 49 recettes sont réparties entre 8 profils d'exemple, étiquetés
+ * « Demo profile » partout dans l'interface. Ce ne sont pas de vrais
+ * membres ; les vrais comptes viendront avec le back-end.
+ * Répartition stable et logique (pays / catégorie), jamais aléatoire :
+ * même recette = même auteur à chaque visite.
+ */
+export interface DemoProfile { name: string; specialty: string; color: string; }
+export const DEMO_PROFILES: DemoProfile[] = [
+  { name: 'Sofia M.', specialty: 'Italian kitchen', color: '#2E7D32' },
+  { name: 'Camille R.', specialty: 'French & Belgian classics', color: '#6E1F2B' },
+  { name: 'Emma L.', specialty: 'Desserts & baking', color: '#AD1457' },
+  { name: 'Noah B.', specialty: 'Breakfasts', color: '#E65100' },
+  { name: 'Lucas P.', specialty: 'Side dishes', color: '#1565C0' },
+  { name: 'Mia S.', specialty: 'Fresh sides & salads', color: '#00838F' },
+  { name: 'Diego L.', specialty: 'World flavours', color: '#C62828' },
+  { name: 'Léa D.', specialty: 'Appetizers & sharing', color: '#6A1B9A' },
+];
+/** Ancien auteur unique, conservé pour les liens déjà partagés. */
 export const DEMO_AUTHOR = 'ChefCompass';
+export function demoProfile(name: string): DemoProfile | undefined {
+  return DEMO_PROFILES.find((p) => p.name.toLowerCase() === (name || '').trim().toLowerCase());
+}
+export function isDemoProfileName(name: string): boolean { return !!demoProfile(name); }
+/** Couleur d'avatar stable : celle du profil d'exemple, orange sinon. */
+export function authorColor(name: string): string { return demoProfile(name)?.color || '#F96B11'; }
+/** Auteur d'exemple d'une recette démo, déterminé par pays puis catégorie. */
+export function demoAuthorFor(country: string, category: string, id: number): string {
+  const c = (country || '').trim().toLowerCase();
+  if (c === 'italy') return 'Sofia M.';
+  if (c === 'france' || c === 'belgium') return 'Camille R.';
+  if (category === 'Desserts') return 'Emma L.';
+  if (category === 'Breakfasts') return 'Noah B.';
+  if (category === 'SideDishes') return id % 2 === 0 ? 'Lucas P.' : 'Mia S.';
+  if (category === 'Appetizers' && c !== 'mexico') return 'Léa D.';
+  return 'Diego L.';
+}
 
 /** Prénom Community stocké dans ce navigateur (chat), s'il existe. */
 export function storedAuthorName(): string {
@@ -108,7 +145,7 @@ export class RecipesService {
       price: raw.price,
       imageUrl: raw.imgUrl,
       description: raw.description,
-      author: DEMO_AUTHOR,
+      author: demoAuthorFor(raw.country_of_origin, categoryName, raw.recipe_id),
       allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),
       diets: (raw.diet || []).map((d: string, i: number) => ({ id: i, dietName: d })),
       steps: (raw.steps || []).map((s: string, i: number) => ({ id: i, stepDescription: s })),

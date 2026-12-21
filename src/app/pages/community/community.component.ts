@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RecipesService, recipeAuthor, authorInitials, storedAuthorName } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName } from 'src/app/services/recipies/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
@@ -58,12 +58,12 @@ export class CommunityComponent implements OnInit {
   }
 
   /** Profils réels déduits des auteurs de recettes présentes. */
-  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean }[] {
+  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean; color: string; isDemo: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
     return [...byName.entries()].map(([name, count]) => ({
-      name, count, initials: authorInitials(name),
+      name, count, initials: authorInitials(name), color: authorColor(name), isDemo: isDemoProfileName(name),
       isOwn: name === 'You' || (!!mine && mine.toLowerCase() === name.toLowerCase()),
       requested: this.hasConnectRequest(name),
     })).sort((a, b) => Number(a.isOwn) - Number(b.isOwn));
@@ -98,6 +98,9 @@ export class CommunityComponent implements OnInit {
   initialsOf(recipe: Recipe): string {
     return authorInitials(this.authorOf(recipe));
   }
+  colorOf(recipe: Recipe): string { return authorColor(this.authorOf(recipe)); }
+  isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
+  get withColor(): string { return authorColor(this.withName); }
 
   get visibleRecipes(): Recipe[] {
     const q = this.filter.trim().toLowerCase();

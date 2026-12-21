@@ -8,8 +8,8 @@
       <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
       <p class="card_information--author">
         <img *ngIf="recipe.authorPhoto" class="card_author-photo" [src]="recipe.authorPhoto" [alt]="authorName" />
-        <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" aria-hidden="true">{{ authorInitials }}</span>
-        <span>by {{ authorName }}</span>
+        <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
+        <span>by {{ authorName }}<span *ngIf="isDemoAuthor" class="card_demo-badge">Demo profile</span></span>
         <span class="card_price">{{ converter.getPriceSymbol(recipe.price) }}</span>
       </p>
       <p class="card_information--description">{{ recipe.description }}</p>

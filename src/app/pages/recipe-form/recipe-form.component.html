@@ -149,8 +149,10 @@
       </section>
 
       <p class="form-demo-note">Demo — your recipe is saved in this browser. You will find it with the search bar and on the Community page.</p>
-      <button class="form-button form-button--primary" type="submit">✓ Add my recipe</button>
-      <button class="form-button" type="button" (click)="onCancel()">Cancel</button>
+      <div class="form-actions" aria-label="Recipe actions">
+        <button class="form-button" type="button" (click)="onCancel()">Cancel</button>
+        <button class="form-button form-button--primary" type="submit">✓ Add my recipe</button>
+      </div>
     </form>
   </div>
 </div>

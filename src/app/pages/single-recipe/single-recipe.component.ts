@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { RecipesService, recipeAuthor, authorInitials, DEMO_AUTHOR } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName } from 'src/app/services/recipies/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { faStar, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/free-solid-svg-icons';
@@ -28,9 +28,10 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); }
-  get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : DEMO_AUTHOR; }
+  get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
   get authorInitials(): string { return authorInitials(this.authorName); }
-  get isDemoAuthor(): boolean { return this.authorName === DEMO_AUTHOR; }
+  get isDemoAuthor(): boolean { return isDemoProfileName(this.authorName); }
+  get authorColor(): string { return authorColor(this.authorName); }
   setTempRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.tempRating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; }
   resetTempRating(): void { this.tempRating = this.rating; }
   setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; }

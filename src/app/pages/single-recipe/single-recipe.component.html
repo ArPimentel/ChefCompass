@@ -13,10 +13,10 @@
     </section>
     <section class="recipe_author" aria-label="Recipe author">
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
-      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" aria-hidden="true">{{ authorInitials }}</span>
+      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">ChefCompass demo recipe</p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">Demo profile — example author, not a real member yet</p>
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
       </div>
       <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">See their recipes</a>
@@ -115,10 +115,10 @@
     </button>
     <a class="recipe_author" aria-label="Recipe author profile" [routerLink]="['/profile', authorName]">
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
-      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" aria-hidden="true">{{ authorInitials }}</span>
+      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">ChefCompass demo recipe</p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">Demo profile — example author, not a real member yet</p>
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
       </div>
       <span class="recipe_author--link">See profile &amp; recipes →</span>

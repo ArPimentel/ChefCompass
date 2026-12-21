@@ -152,3 +152,31 @@
   .form-section { padding: 18px 16px 14px; border-radius: 20px; margin-bottom: 14px; }
   .form-container { margin-bottom: 28px; }
 }
+
+/* Barre d'action permanente (retour Arturo 21h55) : Cancel / Add my
+   recipe toujours visibles pendant tout le scroll, sans attendre le
+   bas du formulaire. Fixe au-dessus de la navigation mobile
+   (recherche + menu, ~160px + safe-area), fond lisible par-dessus
+   la vidéo, jamais masquée par elle. */
+.form-actions {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 90; width: min(680px, calc(100vw - 24px)); box-sizing: border-box;
+  display: flex; gap: 12px; align-items: stretch;
+  background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+  border: 1px solid rgba(249,107,17,.25); border-radius: 999px;
+  box-shadow: rgba(0,0,0,.28) 0 14px 34px; padding: 10px;
+  .form-button { margin-top: 0; flex: 1 1 0; min-height: 54px; }
+  .form-button--primary { flex: 1.6 1 0; }
+}
+/* Le bas du formulaire ne passe jamais sous la barre fixe. */
+.form-container { padding-bottom: 104px; }
+@media (max-width: 768px) {
+  .form-actions {
+    bottom: calc(172px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px); padding: 8px; gap: 8px;
+    .form-button { min-height: 52px; padding: 12px 10px; font-size: 15px; }
+    .form-button--primary { font-size: 17px; }
+  }
+  .form-container { padding-bottom: 112px; }
+}
