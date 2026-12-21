@@ -76,6 +76,15 @@ export class UsersService {
     };
   }
 
+  /** Après suppression de ta recette : favori et commentaires locaux retirés aussi. */
+  forgetRecipe(recipeId: number): void {
+    this.favoriteIds = this.favoriteIds.filter((id) => id !== recipeId);
+    this.write('chefcompass-favorites', this.favoriteIds);
+    this.comments = this.comments.filter((c) => c.recipeId !== recipeId);
+    this.write('chefcompass-comments', this.comments);
+    this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
+  }
+
   /** Ton profil local, pour signer commentaires et notes. */
   get localProfileName(): string { return storedAuthorName() || 'You'; }
   get localProfileInitials(): string { return authorInitials(this.localProfileName); }
@@ -93,9 +102,9 @@ export class UsersService {
     const a = DEMO_PROFILES[Math.abs(recipeId) % DEMO_PROFILES.length];
     const b = DEMO_PROFILES[(Math.abs(recipeId) + 3) % DEMO_PROFILES.length];
     return [
-      { recipeId, author: a.name, demo: true, score: 5, date: '',
+      { recipeId, author: a.name, demo: true, score: 4 + (Math.abs(recipeId) % 3) * 0.5, date: '',
         content: 'Example comment: I tried this recipe and loved the flavours!' },
-      { recipeId, author: b.name, demo: true, score: 4.5, date: '',
+      { recipeId, author: b.name, demo: true, score: 3.5 + (Math.abs(recipeId) % 4) * 0.5, date: '',
         content: 'Example comment: clear steps, I will make it again this weekend.' },
     ];
   }
@@ -104,6 +113,13 @@ export class UsersService {
     const local = this.comments.filter((c) => c.recipeId === recipeId)
       .map((c) => ({ ...c, author: c.author || this.localProfileName }));
     return [...this.exampleComments(recipeId), ...local];
+  }
+
+  /** Note moyenne d'une version précise (commentaires d'exemple + les tiens). */
+  averageRating(recipeId: number): number {
+    const scored = this.getCommentsByRecipeId(recipeId).filter((c) => c.score > 0);
+    if (!scored.length) return 0;
+    return Math.round((scored.reduce((sum, c) => sum + c.score, 0) / scored.length) * 10) / 10;
   }
 
   localCommentCount(recipeId?: number): number {

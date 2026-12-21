@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Input } from '@angular/core';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions } from 'src/app/services/recipies/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
@@ -11,13 +11,26 @@ import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
   templateUrl: './card-recipes.component.html',
   styleUrls: ['./card-recipes.component.scss'],
 })
-export class CardRecipesComponent {
+export class CardRecipesComponent implements OnInit {
   @Input() recipe!: Recipe;
+  /** Versions du même plat par d'autres auteurs (badge sur la carte). */
+  versions: Recipe[] = [];
   constructor(
     public converter: ConverterRecipesService,
     public userService: UsersService,
     public recipeService: RecipesService
   ) {}
+  ngOnInit(): void {
+    this.recipeService.getAllRecipes().subscribe((all) => {
+      this.versions = recipeVersions(this.recipe, all);
+    });
+  }
+  get versionAuthors(): { name: string; initials: string; color: string }[] {
+    return this.versions.slice(0, 3).map((v) => {
+      const name = recipeAuthor(v);
+      return { name, initials: authorInitials(name), color: authorColor(name) };
+    });
+  }
   get authorName(): string { return recipeAuthor(this.recipe); }
   get authorInitials(): string { return authorInitials(this.authorName); }
   get authorColor(): string { return authorColor(this.authorName); }

@@ -24,4 +24,8 @@ export interface Recipe {
   author?: string;
   /** Photo de profil de l'auteur, si disponible (sinon avatar initiales). */
   authorPhoto?: string;
+  /** Plat commun : même dishKey = versions du même plat par des auteurs différents. */
+  dishKey?: string;
+  /** Variante créée pour la démo, étiquetée comme exemple dans l'interface. */
+  demoVersion?: boolean;
 }

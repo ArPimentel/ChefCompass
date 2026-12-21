@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { Allergen } from '../../models/modelRecipe/Allergen.model';
 import { Diet } from '../../models/modelRecipe/Diet.model';
 import { Country } from '../../models/modelRecipe/Country.model';
@@ -9,7 +10,7 @@ import { Category } from '../../models/modelRecipe/Category.model';
 import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
 import { minArrayLength } from './Validators/minArrayLength.validators';
 
-export const DEFAULT_RECIPE_IMAGE = 'assets/LOGO1.png';
+export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
 @Component({ selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss'] })
 export class RecipeFormComponent implements OnInit {
@@ -23,12 +24,13 @@ export class RecipeFormComponent implements OnInit {
   dragOver = false;
   successMessage = '';
   authorKnown = false;
+  editing: Recipe | null = null;
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
   get ingredients(): FormArray { return this.recipeForm.get('ingredients') as FormArray; }
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
 
-  constructor(private router: Router, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService) {
+  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3)]],
       author: ['', [Validators.required, Validators.minLength(2)]],
@@ -48,6 +50,45 @@ export class RecipeFormComponent implements OnInit {
     if (known) { this.authorKnown = true; this.recipeForm.patchValue({ author: known }); }
     this.addRecipeService.getMultipleQuery().subscribe(([country, allergen, diet, categories]) => {
       this.countries = country; this.allergensData = allergen; this.dietsData = diet; this.categories = categories;
+      if (this.editing) this.prefillAllergensDiets(this.editing);
+    });
+    // Mode Modifier : seulement une de tes recettes locales, préremplie.
+    const editId = Number(this.route.snapshot.queryParamMap.get('edit'));
+    if (editId && this.recipeService.isLocalRecipe(editId)) {
+      this.recipeService.getAllRecipes().subscribe((all) => {
+        const found = all.find((r) => r.id === editId);
+        if (found && !this.editing) { this.editing = found; this.prefill(found); }
+      });
+    }
+  }
+  private prefill(r: Recipe): void {
+    this.recipeForm.patchValue({
+      names: r.recipeName, author: r.author || '', categories: r.category?.categoryName || '',
+      country: r.country?.countryName || '', prepTime: r.prepTime || '', cookTime: r.cookTime || '',
+      budget: r.price || '', description: r.description || '',
+      picture: r.imageUrl && !r.imageUrl.includes('chefcompass-logo') ? r.imageUrl : '',
+    });
+    if (r.imageUrl && !r.imageUrl.includes('chefcompass-logo')) this.photoPreview = r.imageUrl;
+    while (this.ingredients.length) this.ingredients.removeAt(0);
+    (r.ingredientRecipes || []).forEach((i) => this.ingredients.push(this.formBuilder.group({
+      ingredient: [i.ingredient.ingredientName, Validators.required], quantity: [i.quantity || ''],
+    })));
+    if (!this.ingredients.length) this.ingredients.push(this.ingredientGroup());
+    while (this.steps.length) this.steps.removeAt(0);
+    (r.steps || []).forEach((st) => this.steps.push(this.formBuilder.control(st.stepDescription, Validators.required)));
+    if (!this.steps.length) this.steps.push(this.formBuilder.control('', Validators.required));
+    this.prefillAllergensDiets(r);
+  }
+  private prefillAllergensDiets(r: Recipe): void {
+    while (this.allergens.length) this.allergens.removeAt(0);
+    (r.allergens || []).forEach((a) => {
+      const found = this.allergensData.find((x) => x.allergenName.toLowerCase() === a.allergenName.toLowerCase());
+      if (found) this.allergens.push(this.formBuilder.control(found.id));
+    });
+    while (this.diets.length) this.diets.removeAt(0);
+    (r.diets || []).forEach((d) => {
+      const found = this.dietsData.find((x) => x.dietName.toLowerCase() === d.dietName.toLowerCase());
+      if (found) this.diets.push(this.formBuilder.control(found.id));
     });
   }
   private ingredientGroup(): FormGroup {
@@ -130,9 +171,9 @@ export class RecipeFormComponent implements OnInit {
     const name = String(v.names || 'Recipe').trim();
     const author = String(v.author || '').trim().slice(0, 30);
     if (author) localStorage.setItem('chefcompass-chat-name', author);
-    try {
-      this.recipeService.addLocalRecipe({
-        id: Date.now(), recipeName: name, recipeSlug: name,
+    const recipeData = {
+        id: this.editing ? this.editing.id : Date.now(), recipeName: name,
+        recipeSlug: this.editing ? this.editing.recipeSlug : name,
         category: { id: 0, categoryName: v.categories || 'MainDishes' },
         country: { id: 0, countryName: v.country || '' },
         prepTime: Number(v.prepTime) || 0, cookTime: Number(v.cookTime) || 0,
@@ -141,14 +182,36 @@ export class RecipeFormComponent implements OnInit {
         diets: (v.diets || []).map((id: number) => ({ id, dietName: this.dietName(id) })),
         steps: (v.steps || []).filter((x: string) => x.trim()).map((x: string, i: number) => ({ id: i, stepDescription: x.trim() })),
         ingredientRecipes: (v.ingredients || []).filter((x: any) => x.ingredient.trim()).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient.trim() }, quantity: x.quantity || '' })),
-      } as any);
+      } as any;
+    try {
+      if (this.editing) this.recipeService.updateLocalRecipe(recipeData);
+      else this.recipeService.addLocalRecipe(recipeData);
     } catch {
       this.photoError = 'Your browser storage is full. Remove the photo or choose a smaller one, then try again.';
       return;
     }
-    this.successMessage = `✓ "${name}" is saved in this browser. Opening your recipe…`;
-    setTimeout(() => this.router.navigate(['/recipes', name]), 1400);
+    this.successMessage = this.editing
+      ? `✓ "${name}" is updated in this browser. Opening your recipe…`
+      : `✓ "${name}" is saved in this browser. Opening your recipe…`;
+    const slug = this.editing ? this.editing.recipeSlug : name;
+    setTimeout(() => this.router.navigate(['/recipes', slug]), 1400);
   }
-  onCancel(): void { this.router.navigate(['/recipes']); }
+  onCancel(): void {
+    // Annuler ramène à la page d'où l'on venait, sinon à l'accueil,
+    // avec un message clair pour savoir où l'on se trouve.
+    let target = '/';
+    try {
+      const before = sessionStorage.getItem('chefcompass-before-add') || '';
+      if (before.startsWith('/') && before !== '/add-recipe') target = before;
+    } catch { /* accueil par défaut */ }
+    const page = target === '/' ? 'Home'
+      : target.startsWith('/community') ? 'Community'
+      : target.startsWith('/favourites') ? 'Favourites'
+      : target.startsWith('/profile/') ? 'the profile page'
+      : target.startsWith('/recipes/') ? 'the recipe page'
+      : 'All Recipes';
+    try { sessionStorage.setItem('chefcompass-flash', `Add cancelled — you are back on ${page}.`); } catch {}
+    this.router.navigateByUrl(target);
+  }
   isFieldInvalid(fieldName: string): boolean { const f = this.recipeForm.get(fieldName); return f ? f.invalid && (f.dirty || f.touched || this.isFormSubmitted) : false; }
 }

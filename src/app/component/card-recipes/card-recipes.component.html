@@ -1,8 +1,14 @@
 <article class="card">
   <a class="card_link" routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
-      <img class="card_img--img" [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+      <img class="card_img--img" [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
       <span class="card_time">⏱ {{ converter.calculateTotalTime(recipe) | tr }}</span>
+      <span class="card_versions" *ngIf="versions.length > 1">
+        <span class="card_versions--avatars" aria-hidden="true">
+          <span *ngFor="let a of versionAuthors" class="card_versions--avatar" [style.background]="a.color">{{ a.initials }}</span>
+        </span>
+        {{ versions.length }} {{ 'versions' | tr }}
+      </span>
     </section>
     <section class="card_information">
       <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>

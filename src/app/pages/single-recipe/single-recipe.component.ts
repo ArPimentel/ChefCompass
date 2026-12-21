@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions } from 'src/app/services/recipies/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { faStar, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/free-solid-svg-icons';
@@ -13,17 +13,24 @@ import { WarningModalComponent } from '../../component/warning-modal/warning-mod
 import { SuccessModalComponent } from '../../component/success-modal/success-modal.component';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
-  recipe!: Recipe; routeSubscription!: Subscription; commentText = ''; isLoading = true;
-  isUserCreateRecipe = false; rating = 0; tempRating = 0; isCommentTooShort = false;
+  recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
+  isUserCreateRecipe = false; confirmDelete = false; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
   constructor(private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private dialog: MatDialog) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
       if (!name) { this.router.navigate(['/recipes']); return; }
-      this.recipesService.getRecipeByName(name).subscribe((recipe: Recipe) => {
-        if (recipe) { this.recipe = recipe; this.isLoading = false; this.isUserCreateRecipe = this.userService.isCreateRecipe(recipe.id); }
-        else this.router.navigate(['/recipes']);
+      this.recipesService.getAllRecipes().subscribe((all) => {
+        const wanted = name.toLowerCase();
+        const recipe = all.find((r) => r.recipeSlug.toLowerCase() === wanted)
+          || all.find((r) => r.recipeName.toLowerCase() === wanted);
+        if (recipe) {
+          this.recipe = recipe; this.isLoading = false;
+          this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
+          // Un plat, plusieurs versions : les autres auteurs du même plat.
+          this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
+        } else this.router.navigate(['/recipes']);
       });
     });
   }
@@ -32,6 +39,13 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   get authorInitials(): string { return authorInitials(this.authorName); }
   get isDemoAuthor(): boolean { return isDemoProfileName(this.authorName); }
   get authorColor(): string { return authorColor(this.authorName); }
+  /** Garde l'onglet d'origine : détail depuis Favoris reste dans Favoris. */
+  get versionBase(): string { return this.router.url.startsWith('/favourites') ? '/favourites' : '/recipes'; }
+  versionAuthor(v: Recipe): string { return recipeAuthor(v); }
+  versionInitials(v: Recipe): string { return authorInitials(recipeAuthor(v)); }
+  versionColor(v: Recipe): string { return authorColor(recipeAuthor(v)); }
+  versionIsDemo(v: Recipe): boolean { return isDemoProfileName(recipeAuthor(v)); }
+  versionRating(v: Recipe): number { return this.userService.averageRating(v.id); }
   setTempRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.tempRating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; }
   resetTempRating(): void { this.tempRating = this.rating; }
   setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; }
@@ -42,14 +56,12 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     this.userService.addComment(recipeId, comment.trim(), this.rating);
     this.commentText = ''; this.rating = 0; this.tempRating = 0; this.isCommentTooShort = false;
   }
-  deleteRecipe(id: number): void {
-    this.deleteService.deleteById(id).subscribe(() => {
-      const dialogRef = this.dialog.open(SuccessModalComponent, { data: { message: 'Demo — deleting a recipe requires the back-end, nothing was deleted.' } });
-      setTimeout(() => dialogRef.close(), 4000);
-    });
-  }
-  openWarningModal(): void {
-    const dialogRef = this.dialog.open(WarningModalComponent, { data: { message: 'Demo — deleting a recipe requires the back-end.' } });
-    dialogRef.afterClosed().subscribe((result) => { if (result) this.deleteRecipe(this.recipe.id); });
+  /** Supprimer : seulement ta recette locale, après confirmation claire. */
+  deleteMine(): void {
+    if (!this.recipesService.isLocalRecipe(this.recipe.id)) return;
+    const name = this.authorName;
+    if (this.recipesService.deleteLocalRecipe(this.recipe.id)) this.userService.forgetRecipe(this.recipe.id);
+    try { sessionStorage.setItem('chefcompass-flash', 'Your recipe was deleted everywhere in this browser.'); } catch {}
+    this.router.navigate(['/profile', name]);
   }
 }

@@ -91,6 +91,49 @@ export function authorInitials(name: string): string {
   return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
 
+/**
+ * Un plat, plusieurs versions (demande d'Arturo, 21/12/2026) :
+ * plusieurs chefs peuvent partager le même plat. Chaque version est une
+ * recette à part entière, signée par son auteur, avec son slug unique,
+ * sa note, ses commentaires et son favori. Le dishKey regroupe les
+ * versions du même plat (même nom, accents et « Classic » ignorés),
+ * y compris pour les recettes locales ajoutées depuis ce navigateur :
+ * ajouter « Guacamole » crée ta version du guacamole.
+ */
+export function dishKeyForName(name: string): string {
+  return (name || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[-_]+/g, ' ')
+    .replace(/^classic\s+/, '')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+export function recipeDishKey(recipe: Recipe): string {
+  return recipe.dishKey || dishKeyForName(recipe.recipeName);
+}
+/** Toutes les versions du même plat que cette recette, elle comprise. */
+export function recipeVersions(recipe: Recipe, all: Recipe[]): Recipe[] {
+  const key = recipeDishKey(recipe);
+  return all.filter((r) => recipeDishKey(r) === key);
+}
+function authorSlug(name: string): string {
+  return dishKeyForName(name).replace(/ /g, '-') || 'you';
+}
+/** Slug unique par version : le plat garde son slug, les autres versions
+ *  portent l'auteur (guacamole--lea-d), pour ouvrir la bonne version. */
+function uniqueSlugs(recipes: Recipe[]): Recipe[] {
+  const seen = new Set<string>();
+  return recipes.map((r) => {
+    let slug = (r.recipeSlug || r.recipeName || '').trim();
+    if (seen.has(slug.toLowerCase())) {
+      slug = `${slug}--${authorSlug(recipeAuthor(r))}`;
+      if (seen.has(slug.toLowerCase())) slug = `${slug}-${Math.abs(r.id)}`;
+    }
+    seen.add(slug.toLowerCase());
+    return slug === r.recipeSlug ? r : { ...r, recipeSlug: slug };
+  });
+}
+
 export function normalizeCategory(raw: string): string {
   return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
 }
@@ -133,7 +176,7 @@ export class RecipesService {
     this.allRecipes$ = this.http
       .get<any[]>(this.recipesUrl)
       .pipe(
-        map((raw) => [...raw.map((r) => this.toRecipe(r)), ...this.localRecipes()]),
+        map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])),
         shareReplay(1)
       );
     this.loadRecipes();
@@ -152,7 +195,12 @@ export class RecipesService {
       price: raw.price,
       imageUrl: raw.imgUrl,
       description: raw.description,
-      author: demoAuthorFor(raw.country_of_origin, categoryName, raw.recipe_id),
+      // Vrais doublons des données : même plat, autre auteur d'exemple,
+      // pour montrer les versions (tiramisu, œufs brouillés).
+      author: raw.recipe_id === 28 ? 'Emma L.'
+        : raw.recipe_id === 38 ? 'Diego L.'
+        : demoAuthorFor(raw.country_of_origin, categoryName, raw.recipe_id),
+      dishKey: dishKeyForName(raw.recipe_name),
       allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),
       diets: (raw.diet || []).map((d: string, i: number) => ({ id: i, dietName: d })),
       steps: (raw.steps || []).map((s: string, i: number) => ({ id: i, stepDescription: s })),
@@ -164,6 +212,36 @@ export class RecipesService {
         };
       }),
     } as Recipe;
+  }
+
+  /**
+   * Quelques variantes démo étiquetées (profils d'exemple déjà étiquetés,
+   * aucun faux membre réel) pour montrer le modèle « un plat, plusieurs
+   * versions » sur des plats connus. Pas de duplication en masse des 49.
+   */
+  private withDemoVersions(base: Recipe[]): Recipe[] {
+    const specs: { from: number; author: string; prep?: number; cook?: number }[] = [
+      { from: 4, author: 'Léa D.', prep: 12 },   // Guacamole, version Léa
+      { from: 4, author: 'Mia S.', prep: 8 },    // Guacamole, version Mia
+      { from: 3, author: 'Camille R.', cook: 50 }, // Spaghetti bolognese, version Camille
+      { from: 1, author: 'Emma L.', prep: 25 },  // Chocolate cake, version Emma
+      { from: 13, author: 'Mia S.', prep: 8 },   // Pancakes, version Mia
+    ];
+    const variants = specs.flatMap((spec, i) => {
+      const src = base.find((r) => r.id === spec.from);
+      if (!src) return [];
+      return [{
+        ...src,
+        id: -(1000 + spec.from * 10 + i),
+        author: spec.author,
+        authorPhoto: undefined,
+        demoVersion: true,
+        prepTime: spec.prep ?? src.prepTime,
+        cookTime: spec.cook ?? src.cookTime,
+        description: `Demo version example — same dish, ${spec.author}'s version. ${src.description}`,
+      } as Recipe];
+    });
+    return [...base, ...variants];
   }
 
   getRecipes(): Observable<Recipe[]> {
@@ -180,7 +258,12 @@ export class RecipesService {
 
   getRecipeByName(nameId: string): Observable<any> {
     return this.getAllRecipes().pipe(
-      map((recipes) => recipes.find((r) => r.recipeSlug.toLowerCase() === (nameId || '').toLowerCase()))
+      map((recipes) => {
+        const wanted = (nameId || '').toLowerCase();
+        // Slug exact d'abord (la bonne version), sinon ancien lien par nom de plat.
+        return recipes.find((r) => r.recipeSlug.toLowerCase() === wanted)
+          || recipes.find((r) => recipeDishKey(r) === dishKeyForName(nameId || ''));
+      })
     );
   }
 
@@ -204,8 +287,42 @@ export class RecipesService {
     const all = this.localRecipes(); all.push(recipe);
     localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
     this.allRecipes$ = this.http.get<any[]>(this.recipesUrl).pipe(
-      map((raw) => [...raw.map((r) => this.toRecipe(r)), ...this.localRecipes()]), shareReplay(1));
+      map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])), shareReplay(1));
     this.loadRecipes();
+  }
+  /** Recette locale de ce navigateur ? Seules celles-ci sont modifiables/supprimables. */
+  isLocalRecipe(id: number): boolean {
+    return this.localRecipes().some((r) => r.id === id);
+  }
+  private refreshAll(): void {
+    this.allRecipes$ = this.http.get<any[]>(this.recipesUrl).pipe(
+      map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])),
+      shareReplay(1));
+    this.loadRecipes();
+  }
+  /** Modifie une de tes recettes locales, enregistrée dans ce navigateur. */
+  updateLocalRecipe(recipe: Recipe): boolean {
+    const all = this.localRecipes();
+    const i = all.findIndex((r) => r.id === recipe.id);
+    if (i < 0) return false;
+    all[i] = { ...recipe, dishKey: dishKeyForName(recipe.recipeName) };
+    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
+    this.refreshAll();
+    return true;
+  }
+  /** Supprime une de tes recettes locales partout (liste, communauté, profil). */
+  deleteLocalRecipe(id: number): boolean {
+    const all = this.localRecipes();
+    if (!all.some((r) => r.id === id)) return false;
+    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all.filter((r) => r.id !== id)));
+    this.refreshAll();
+    return true;
+  }
+  /** Met à jour auteur/photo sur toutes tes recettes locales (profil modifié). */
+  updateLocalAuthor(name: string, photo: string): void {
+    const all = this.localRecipes().map((r) => ({ ...r, author: name, authorPhoto: photo || undefined }));
+    if (all.length) localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
+    this.refreshAll();
   }
   saveRecipe(_recipe: any): Observable<any> { throw new Error('Démo — nécessite le back-end'); }
 
@@ -258,12 +375,21 @@ export class RecipesService {
         return true;
       });
 
+      // Liste/recherche : une carte par plat (la version principale),
+      // le badge « N versions » sur la carte montre les autres auteurs.
+      const seenDishes = new Set<string>();
+      const grouped = filtered.filter((r) => {
+        const key = recipeDishKey(r);
+        if (seenDishes.has(key)) return false;
+        seenDishes.add(key);
+        return true;
+      });
       this.recipes = {
-        desserts: filtered.filter((r) => r.category.categoryName === 'Desserts'),
-        mainDishes: filtered.filter((r) => r.category.categoryName === 'MainDishes'),
-        appetizers: filtered.filter((r) => r.category.categoryName === 'Appetizers'),
-        breakfasts: filtered.filter((r) => r.category.categoryName === 'Breakfasts'),
-        sideDishes: filtered.filter((r) => r.category.categoryName === 'SideDishes'),
+        desserts: grouped.filter((r) => r.category.categoryName === 'Desserts'),
+        mainDishes: grouped.filter((r) => r.category.categoryName === 'MainDishes'),
+        appetizers: grouped.filter((r) => r.category.categoryName === 'Appetizers'),
+        breakfasts: grouped.filter((r) => r.category.categoryName === 'Breakfasts'),
+        sideDishes: grouped.filter((r) => r.category.categoryName === 'SideDishes'),
       };
       this.recipesSubject.next(this.recipes);
     });

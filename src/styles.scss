@@ -63,3 +63,18 @@ input, select, textarea, button { max-width: 100%; }
 .comment_card { border: 1px solid #F96B11; border-radius: 15px; background: #fff; padding: 12px 16px; margin-bottom: 14px; }
 .comment_card p { border: none !important; padding: 8px 0 !important; margin: 0 !important; }
 .comment_meta { opacity: .75; }
+
+/* Titre visible de chaque page principale : on sait où l'on est,
+   en plus de l'onglet actif orange (demande Arturo 2026-12-21). */
+.page-title {
+  margin: 18px auto 4px; padding: 0 16px; max-width: 1100px;
+  font-size: 1.7rem; line-height: 1.2; color: #3a2a20;
+}
+@media (max-width: 768px) {
+  .page-title { margin-top: 18px; font-size: 1.45rem; }
+}
+
+.home-brand { display: flex; align-items: center; gap: 12px; max-width: 1100px; margin: 10px auto 0; padding: 0 16px; box-sizing: border-box; }
+.home-brand img { width: 72px; height: 72px; }
+.home-brand strong { font-size: 1.9rem; font-weight: 800; color: #3a2a20; }
+@media (max-width: 768px) { .home-brand img { width: 56px; height: 56px; } .home-brand strong { font-size: 1.5rem; } }

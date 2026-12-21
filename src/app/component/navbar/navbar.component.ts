@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
-import { RecipesService } from '../../services/recipies/recipes.service';
+import { RecipesService, storedAuthorName } from '../../services/recipies/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SearchService } from '../../services/search/search.service';
@@ -101,9 +101,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   /** Onglet parent logique, pour toujours savoir où l'on est posé. */
-  isActiveTab(tab: 'recipes' | 'community' | 'favourites' | 'add-recipe'): boolean {
+  isActiveTab(tab: 'home' | 'recipes' | 'community' | 'favourites' | 'add-recipe'): boolean {
     const path = this.currentPath;
     switch (tab) {
+      case 'home':
+        return path === '/';
       case 'add-recipe':
         return path === '/add-recipe';
       case 'favourites':
@@ -111,9 +113,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
       case 'community':
         return path === '/community' || path.startsWith('/profile/');
       case 'recipes':
-        return path === '/' || path === '/recipes' || path.startsWith('/recipes/');
+        return path === '/recipes' || path.startsWith('/recipes/');
     }
   }
+
+  get myProfileName(): string { return storedAuthorName(); }
 
   toggleNav() {
     this.showNav = !this.showNav;

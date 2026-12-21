@@ -5,7 +5,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
-import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User } from 'lucide-angular';
+import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Home } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -69,7 +69,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     FormsModule,
     ReactiveFormsModule,
     MatDialogModule,
-    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User }),
+    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Home }),
     CommonModule,
     MatButtonModule,
     MatInputModule,

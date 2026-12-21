@@ -571,3 +571,26 @@ header { gap: 24px; }
 @media (max-width: 768px) {
   .community-hats ::ng-deep svg { width: 15px; height: 15px; }
 }
+
+/* Accueil dans la barre du bas mobile (demande Arturo 2026-12-21) :
+   maison + libellé, actif orange bord visible à l'accueil, barre
+   fixe toujours visible pendant le scroll (z-index 100 ci-dessus).
+   Six entrées flexibles (Accueil, Communauté trois chapeaux,
+   Favoris, Ajouter, Recettes, Connexion), zones >= 48px à 360px. */
+@media (max-width: 768px) {
+  .links_menu ul { gap: 1px; }
+  .links_menu li, .links_menu ul > button, .links_menu ul > div { flex: 1 1 0; min-width: 0; }
+  .links_menu .nav-tab { min-width: 0; padding: 4px 1px; }
+  .links_menu div { font-size: 10.5px; overflow-wrap: break-word; }
+  .links_menu-icon, .login-icon { font-size: 21px; }
+  .community-hats ::ng-deep svg { width: 13px; height: 13px; }
+}
+
+/* Logo ChefCompass : chapeau orange + aiguille boussole, nom à côté,
+   lisible en petit format, même logo partout. */
+.nav-logo { height: 46px; width: 46px; flex: 0 0 auto; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-name { font-size: 1.22rem; font-weight: 800; color: #3a2a20; letter-spacing: .2px; }
+.brand-text .slogan { font-size: .8rem; }
+
+@media (max-width: 768px) { .nav-myprofile { display: none; } }

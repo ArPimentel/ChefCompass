@@ -13,7 +13,7 @@ const FR: Record<string, string> = {
   'Filters': 'Filtres', 'Recipe filters': 'Filtres des recettes', 'Close filters': 'Fermer les filtres',
   'countries': 'Pays', 'allergens': 'Allergènes', 'diets': 'Régimes', 'pays': 'Pays',
   'Clear all': 'Tout effacer', 'Apply filters': 'Appliquer les filtres',
-  'Logout': 'Se déconnecter', 'Login': 'Se connecter', 'Community': 'Communauté',
+  'Logout': 'Se déconnecter', 'Login': 'Se connecter', 'Home': 'Accueil', 'Community': 'Communauté',
   'Favourites': 'Favoris', 'Favorites': 'Favoris', 'Add Recipes': 'Ajouter', 'All Recipes': 'Recettes',
   'Welcome to Chef\'s Compass': 'Bienvenue sur Chef\'s Compass',
   'Here We Go!': 'C\'est parti !',
@@ -26,6 +26,30 @@ const FR: Record<string, string> = {
   'Github': 'GitHub', 'Linkedin': 'LinkedIn',
   'Demo profile': 'Profil démo',
   'Demo profile — example author, not a real member yet': 'Profil démo — auteur d’exemple, pas encore un vrai membre',
+  'versions': 'versions', 'version': 'version', 'Demo version': 'Version démo',
+  'My profile': 'Mon profil', 'Edit my profile': 'Modifier mon profil',
+  'My name': 'Mon nom', 'My specialty': 'Ma spécialité', 'My photo': 'Ma photo',
+  'Example: Venezuelan home cooking': 'Exemple : cuisine familiale vénézuélienne',
+  '✓ Save my profile': '✓ Enregistrer mon profil', '✓ Profile saved in this browser.': '✓ Profil enregistré dans ce navigateur.',
+  'Demo: this is your local profile in this browser, not a real account yet. Real accounts will come with the back-end.':
+    'Démo : c’est ton profil local dans ce navigateur, pas encore un vrai compte. Les vrais comptes arriveront avec le back-end.',
+  'My favourite recipes': 'Mes recettes favorites',
+  'No favourites yet — tap the star on a recipe to add it here.': 'Pas encore de favori — touche l’étoile d’une recette pour l’ajouter ici.',
+  'Connection requests I sent': 'Demandes de connexion envoyées',
+  'No connection request sent yet.': 'Aucune demande de connexion envoyée pour l’instant.',
+  'My shared recipes': 'Mes recettes partagées',
+  '✏️ Edit': '✏️ Modifier', '🗑 Delete': '🗑 Supprimer',
+  '✏️ Edit my recipe': '✏️ Modifier ma recette', '🗑 Delete my recipe': '🗑 Supprimer ma recette',
+  'Edit my recipe': 'Modifier ma recette', '✓ Save my changes': '✓ Enregistrer mes modifications',
+  'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.':
+    'Supprimer cette recette partout ? Elle disparaîtra de la liste, de la Communauté, de ton profil et de tes favoris. C’est définitif.',
+  'Yes, delete my recipe': 'Oui, supprimer ma recette', 'Keep my recipe': 'Garder ma recette',
+  'Your recipe was deleted everywhere in this browser.': 'Ta recette a été supprimée partout dans ce navigateur.',
+
+  'Other versions of this dish': 'Autres versions de ce plat',
+  'See this version →': 'Voir cette version →',
+  'One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.':
+    'Un plat, plusieurs versions — chaque version appartient à son auteur. L’étoile favori enregistre la version exacte que tu choisis.',
   'by': 'par', 'Add to favourites': 'Ajouter aux favoris', 'Remove from favourites': 'Retirer des favoris',
   'You haven\'t added any recipes to your favorites.': 'Tu n’as pas encore ajouté de recette à tes favoris.',
   'Budget': 'Budget', 'Country:': 'Pays :', 'Cook Time:': 'Cuisson :', 'Total Time:': 'Temps total :',
@@ -250,6 +274,7 @@ const ES: Record<string, string> = {
   "Apply filters": "Aplicar los filtros",
   "Logout": "Cerrar sesión",
   "Login": "Iniciar sesión",
+  "Home": "Inicio",
   "Community": "Comunidad",
   "Favourites": "Favoritos",
   "Favorites": "Favoritos",
@@ -271,6 +296,30 @@ const ES: Record<string, string> = {
   "Linkedin": "LinkedIn",
   "Demo profile": "Perfil demo",
   "Demo profile — example author, not a real member yet": "Perfil demo — autor de ejemplo, aún no es un miembro real",
+  "versions": "versiones", "version": "versión", "Demo version": "Versión demo",
+  "My profile": "Mi perfil", "Edit my profile": "Editar mi perfil",
+  "My name": "Mi nombre", "My specialty": "Mi especialidad", "My photo": "Mi foto",
+  "Example: Venezuelan home cooking": "Ejemplo: cocina casera venezolana",
+  "✓ Save my profile": "✓ Guardar mi perfil", "✓ Profile saved in this browser.": "✓ Perfil guardado en este navegador.",
+  "Demo: this is your local profile in this browser, not a real account yet. Real accounts will come with the back-end.":
+    "Demo: es tu perfil local en este navegador, aún no es una cuenta real. Las cuentas reales llegarán con el back-end.",
+  "My favourite recipes": "Mis recetas favoritas",
+  "No favourites yet — tap the star on a recipe to add it here.": "Aún no hay favoritos — toca la estrella de una receta para añadirla aquí.",
+  "Connection requests I sent": "Solicitudes de conexión enviadas",
+  "No connection request sent yet.": "Aún no has enviado ninguna solicitud de conexión.",
+  "My shared recipes": "Mis recetas compartidas",
+  "✏️ Edit": "✏️ Editar", "🗑 Delete": "🗑 Eliminar",
+  "✏️ Edit my recipe": "✏️ Editar mi receta", "🗑 Delete my recipe": "🗑 Eliminar mi receta",
+  "Edit my recipe": "Editar mi receta", "✓ Save my changes": "✓ Guardar mis cambios",
+  "Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.":
+    "¿Eliminar esta receta en todas partes? Desaparecerá de la lista, la Comunidad, tu perfil y tus favoritos. No se puede deshacer.",
+  "Yes, delete my recipe": "Sí, eliminar mi receta", "Keep my recipe": "Conservar mi receta",
+  "Your recipe was deleted everywhere in this browser.": "Tu receta se eliminó en todas partes en este navegador.",
+
+  "Other versions of this dish": "Otras versiones de este plato",
+  "See this version →": "Ver esta versión →",
+  "One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.":
+    "Un plato, varias versiones — cada versión pertenece a su autor. La estrella de favorito guarda la versión exacta que eliges.",
   "by": "por",
   "Add to favourites": "Añadir a favoritos",
   "Remove from favourites": "Quitar de favoritos",
@@ -604,6 +653,7 @@ export class LanguageService {
       .replace(/\(no cooking required\)/gi, '(sans cuisson)')
       .replace(/\bOnline\b/g, 'En ligne')
       .replace(/\bOffline\b/g, 'Hors ligne')
+      .replace(/Demo version example — same dish, (.+?)'s version\./g, 'Version démo d’exemple — même plat, la version de $1.')
       .replace(/Demo profile/g, 'Profil démo')
       .replace(/shared recipes/g, 'recettes partagées')
       .replace(/shared recipe\b/g, 'recette partagée')
@@ -640,7 +690,14 @@ export class LanguageService {
       .replace(/^by (.+)$/, 'par $1')
       .replace(/^Attach this recipe to my request to (.+)$/, 'Joindre cette recette à ma demande à $1')
       .replace(/^✓ "(.+)" is saved in this browser\. Opening your recipe…$/, '✓ « $1 » est enregistrée dans ce navigateur. Ouverture de ta recette…')
+      .replace(/^✓ "(.+)" is updated in this browser\. Opening your recipe…$/, '✓ « $1 » est modifiée dans ce navigateur. Ouverture de ta recette…')
       .replace(/ · with (.+)$/, ' · avec $1')
+      .replace(/^Add cancelled — you are back on Home\.$/, 'Ajout annulé, tu es de retour sur l’Accueil.')
+      .replace(/^Add cancelled — you are back on Community\.$/, 'Ajout annulé, tu es de retour sur la Communauté.')
+      .replace(/^Add cancelled — you are back on Favourites\.$/, 'Ajout annulé, tu es de retour sur les Favoris.')
+      .replace(/^Add cancelled — you are back on All Recipes\.$/, 'Ajout annulé, tu es de retour sur Toutes les recettes.')
+      .replace(/^Add cancelled — you are back on the profile page\.$/, 'Ajout annulé, tu es de retour sur le profil.')
+      .replace(/^Add cancelled — you are back on the recipe page\.$/, 'Ajout annulé, tu es de retour sur la recette.')
       .replace(/ · you$/, ' · toi');
     return out;
   }
@@ -652,6 +709,7 @@ export class LanguageService {
       .replace(/\(no cooking required\)/gi, '(sin cocción)')
       .replace(/\bOnline\b/g, 'En línea')
       .replace(/\bOffline\b/g, 'Desconectado')
+      .replace(/Demo version example — same dish, (.+?)'s version\./g, 'Versión demo de ejemplo — mismo plato, la versión de $1.')
       .replace(/Demo profile/g, 'Perfil demo')
       .replace(/shared recipes/g, 'recetas compartidas')
       .replace(/shared recipe\b/g, 'receta compartida')
@@ -687,7 +745,14 @@ export class LanguageService {
       .replace(/^by (.+)$/, 'por $1')
       .replace(/^Attach this recipe to my request to (.+)$/, 'Adjuntar esta receta a mi solicitud a $1')
       .replace(/^✓ "(.+)" is saved in this browser\. Opening your recipe…$/, '✓ «$1» se guardó en este navegador. Abriendo tu receta…')
+      .replace(/^✓ "(.+)" is updated in this browser\. Opening your recipe…$/, '✓ «$1» se actualizó en este navegador. Abriendo tu receta…')
       .replace(/ · with (.+)$/, ' · con $1')
+      .replace(/^Add cancelled — you are back on Home\.$/, 'Añadido cancelado, estás de vuelta en Inicio.')
+      .replace(/^Add cancelled — you are back on Community\.$/, 'Añadido cancelado, estás de vuelta en la Comunidad.')
+      .replace(/^Add cancelled — you are back on Favourites\.$/, 'Añadido cancelado, estás de vuelta en Favoritos.')
+      .replace(/^Add cancelled — you are back on All Recipes\.$/, 'Añadido cancelado, estás de vuelta en Todas las recetas.')
+      .replace(/^Add cancelled — you are back on the profile page\.$/, 'Añadido cancelado, estás de vuelta en el perfil.')
+      .replace(/^Add cancelled — you are back on the recipe page\.$/, 'Añadido cancelado, estás de vuelta en la receta.')
       .replace(/ · you$/, ' · tú');
     return out;
   }

@@ -1,12 +1,14 @@
 <div class="profile">
+  <h1 class="page-title profile_page-title" *ngIf="isOwnProfile">{{ 'My profile' | tr }}</h1>
   <section class="profile_head">
-    <img *ngIf="photo" class="profile_photo" [src]="photo" [alt]="name" />
-    <span *ngIf="!photo" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
+    <img *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" />
+    <span *ngIf="!(isOwnProfile ? ownPhoto : photo)" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
     <div class="profile_identity">
       <h1>{{ name }}</h1>
       <p *ngIf="isDemoProfile"><span class="profile_demo-badge">{{ 'Demo profile' | tr }}</span> {{ specialty | tr }} {{ '— example author of the demo, not a real member yet. Real accounts will come with the back-end.' | tr }}</p>
       <p *ngIf="!isDemoProfile && !isOwnProfile">{{ 'Recipe creator' | tr }}</p>
-      <p *ngIf="isOwnProfile">{{ 'This is you — recipes shared from this browser' | tr }}</p>
+      <p *ngIf="isOwnProfile">{{ 'This is you — recipes shared from this browser' | tr }}<span *ngIf="ownSpecialty"> · {{ ownSpecialty }}</span></p>
+      <p *ngIf="isOwnProfile" class="profile_demo-note">{{ 'Demo: this is your local profile in this browser, not a real account yet. Real accounts will come with the back-end.' | tr }}</p>
       <p class="profile_presence"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }}<span *ngIf="isDemoProfile"> {{ '— demo presence example, no real member is connected yet; real status will come with accounts and the back-end.' | tr }}</span></p>
       <p class="profile_count">{{ recipes.length }} {{ 'recipe' | tr }}{{ recipes.length === 1 ? '' : 's' }}</p>
     </div>
@@ -31,6 +33,43 @@
     <p *ngIf="request"><a [routerLink]="['/community']" [queryParams]="{ with: name }">{{ 'Open the conversation preview (demo)' | tr }}</a></p>
   </section>
 
+  <section class="profile_mine" *ngIf="isOwnProfile">
+    <button type="button" class="profile_connect-btn" *ngIf="!editingProfile" (click)="startEditProfile()">{{ 'Edit my profile' | tr }}</button>
+    <p class="profile_saved" *ngIf="profileSaved">{{ '✓ Profile saved in this browser.' | tr }}</p>
+    <form class="profile_edit" *ngIf="editingProfile" (ngSubmit)="saveProfile()">
+      <label>{{ 'My name' | tr }}<input type="text" [(ngModel)]="editName" name="editName" maxlength="30" required /></label>
+      <label>{{ 'My specialty' | tr }}<input type="text" [(ngModel)]="editSpecialty" name="editSpecialty" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" /></label>
+      <label>{{ 'My photo' | tr }}<input type="file" accept="image/*" (change)="onProfilePhoto($event)" /></label>
+      <img *ngIf="editPhoto" class="profile_edit-photo" [src]="editPhoto" [alt]="editName" />
+      <div class="profile_edit-actions">
+        <button type="submit" class="profile_connect-btn">{{ '✓ Save my profile' | tr }}</button>
+        <button type="button" class="profile_cancel-btn" (click)="editingProfile = false">{{ 'Cancel' | tr }}</button>
+      </div>
+    </form>
+
+    <h2>{{ 'My favourite recipes' | tr }} ({{ myFavorites.length }})</h2>
+    <p *ngIf="myFavorites.length === 0">{{ 'No favourites yet — tap the star on a recipe to add it here.' | tr }}</p>
+    <ul class="profile_mini-list">
+      <li *ngFor="let recipe of myFavorites">
+        <a [routerLink]="['/recipes', recipe.recipeSlug]">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</a>
+        <span> · {{ 'by' | tr }} {{ recipe.author }}</span>
+      </li>
+    </ul>
+
+    <h2>{{ 'Connection requests I sent' | tr }} ({{ sentRequests.length }})</h2>
+    <p *ngIf="sentRequests.length === 0">{{ 'No connection request sent yet.' | tr }}</p>
+    <ul class="profile_mini-list">
+      <li *ngFor="let req of sentRequests">
+        <a [routerLink]="['/profile', req.name]">{{ req.name }}</a>
+        <span *ngIf="req.recipeName"> · {{ 'Recipe attached:' | tr }} {{ req.recipeName }}</span>
+        <span> · {{ 'waiting for approval' | tr }}</span>
+        <button type="button" class="profile_cancel-btn profile_cancel-btn--small" (click)="cancelSentRequest(req.name)">{{ 'Cancel request' | tr }}</button>
+      </li>
+    </ul>
+
+    <h2>{{ 'My shared recipes' | tr }} ({{ recipes.length }})</h2>
+  </section>
+
   <p class="profile_fav-note">{{ '★ Add any of these recipes to your list freely — no connection needed.' | tr }}</p>
 
   <p *ngIf="!isLoading && recipes.length === 0" class="profile_empty">
@@ -40,7 +79,7 @@
   <div class="profile_grid">
     <article class="profile_card" *ngFor="let recipe of recipes">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <img [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
         <div class="profile_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
           <p class="profile_card-meta">
@@ -62,6 +101,15 @@
         <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
         <span>{{ (userService.isActive(recipe.id) ? 'In my list' : 'Add to my list') | tr }}</span>
       </button>
+      <div class="profile_own-actions" *ngIf="isMine(recipe)">
+        <a class="profile_edit-btn" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit' | tr }}</a>
+        <button type="button" class="profile_delete-btn" *ngIf="confirmDeleteId !== recipe.id" (click)="confirmDeleteId = recipe.id">{{ '🗑 Delete' | tr }}</button>
+      </div>
+      <div class="profile_confirm" *ngIf="isMine(recipe) && confirmDeleteId === recipe.id">
+        <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
+        <button type="button" class="profile_delete-btn" (click)="deleteMine(recipe)">{{ 'Yes, delete my recipe' | tr }}</button>
+        <button type="button" class="profile_cancel-btn" (click)="confirmDeleteId = null">{{ 'Keep my recipe' | tr }}</button>
+      </div>
     </article>
   </div>
 </div>

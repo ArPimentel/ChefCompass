@@ -3,7 +3,7 @@
     <video src="assets/video/video-add-recipe.mp4" autoplay loop muted playsinline></video>
   </div>
   <div class="video-overlay">
-    <h2 class="video-title">{{ 'Add your recipe' | tr }}</h2>
+    <h2 class="video-title">{{ (editing ? 'Edit my recipe' : 'Add your recipe') | tr }}</h2>
     <p class="video-subtitle">{{ 'Four easy steps · only * fields are required' | tr }}</p>
   </div>
   <div class="form-container">
@@ -151,7 +151,7 @@
       <p class="form-demo-note">{{ 'Demo — your recipe is saved in this browser. You will find it with the search bar and on the Community page.' | tr }}</p>
       <div class="form-actions" [attr.aria-label]="'Recipe actions' | tr">
         <button class="form-button" type="button" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
-        <button class="form-button form-button--primary" type="submit">{{ '✓ Add my recipe' | tr }}</button>
+        <button class="form-button form-button--primary" type="submit">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
       </div>
     </form>
   </div>

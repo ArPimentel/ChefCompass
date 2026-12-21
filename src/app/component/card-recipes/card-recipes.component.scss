@@ -61,3 +61,21 @@
 }
 
 .card_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
+
+/* Badge versions : un plat, plusieurs auteurs (demande Arturo 2026-12-21) */
+.card_versions {
+  position: absolute; right: 12px; bottom: 12px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(255, 255, 255, .94); color: #B85C00;
+  border: 1px solid #F5C98B; padding: 4px 10px 4px 6px;
+  border-radius: 999px; font-size: .8rem; font-weight: 800;
+  box-shadow: rgba(0, 0, 0, .18) 0 4px 12px;
+}
+.card_versions--avatars { display: inline-flex; }
+.card_versions--avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: .6rem; font-weight: bold;
+  border: 2px solid #fff; margin-left: -7px;
+  &:first-child { margin-left: 0; }
+}

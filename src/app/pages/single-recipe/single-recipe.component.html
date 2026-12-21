@@ -1,8 +1,14 @@
 <div class="container">
   <div class="recipe">
-    <button *ngIf="isUserCreateRecipe" class="recipe_delete" (click)="openWarningModal()">
-      <fa-icon [icon]="faTrash"></fa-icon>
-    </button>
+    <div class="recipe_own-actions" *ngIf="isUserCreateRecipe">
+      <a class="recipe_edit-btn" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit my recipe' | tr }}</a>
+      <button type="button" class="recipe_delete-btn" *ngIf="!confirmDelete" (click)="confirmDelete = true">{{ '🗑 Delete my recipe' | tr }}</button>
+    </div>
+    <div class="recipe_confirm" *ngIf="isUserCreateRecipe && confirmDelete">
+      <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
+      <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
+      <button type="button" class="recipe_keep-btn" (click)="confirmDelete = false">{{ 'Keep my recipe' | tr }}</button>
+    </div>
     <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
     <p class="recipe_share-community">
       <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">{{ 'Send this recipe to someone →' | tr }}</a>
@@ -20,6 +26,23 @@
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared from this browser' | tr }}</p>
       </div>
       <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">{{ 'See their recipes' | tr }}</a>
+    </section>
+    <section class="recipe_versions" *ngIf="otherVersions.length > 0">
+      <h2>{{ 'Other versions of this dish' | tr }} ({{ otherVersions.length + 1 }} {{ 'versions' | tr }})</h2>
+      <p class="recipe_versions--intro">{{ 'One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.' | tr }}</p>
+      <div class="recipe_versions--list">
+        <a class="recipe_version" *ngFor="let v of otherVersions" [routerLink]="[versionBase, v.recipeSlug]">
+          <img *ngIf="v.authorPhoto" class="recipe_version--photo" [src]="v.authorPhoto" [alt]="versionAuthor(v)" />
+          <span *ngIf="!v.authorPhoto" class="recipe_version--avatar" [style.background]="versionColor(v)" aria-hidden="true">{{ versionInitials(v) }}</span>
+          <span class="recipe_version--text">
+            <strong>{{ versionAuthor(v) }}</strong>
+            <span *ngIf="versionIsDemo(v)" class="recipe_version--badge">{{ 'Demo profile' | tr }}</span>
+            <span *ngIf="v.demoVersion" class="recipe_version--badge">{{ 'Demo version' | tr }}</span>
+            <small>★ {{ versionRating(v) }} · ⏱ {{ converter.calculateTotalTime(v) | tr }}</small>
+          </span>
+          <span class="recipe_version--link">{{ 'See this version →' | tr }}</span>
+        </a>
+      </div>
     </section>
     <article class="recipe_information">
       <section class="recipe_information--card">
@@ -41,7 +64,7 @@
           <p>{{ recipe.description | tr }}</p>
         </section>
       </section>
-      <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" alt="Recipe Image" class="recipe_information--img" />
+      <img [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" alt="Recipe Image" class="recipe_information--img" />
     </article>
 
     <article class="recipe_details">

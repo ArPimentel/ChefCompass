@@ -108,3 +108,43 @@
 }
 .recipe_author { text-decoration: none; color: inherit; margin-top: 28px; margin-bottom: 0; cursor: pointer; }
 .recipe_author:hover .recipe_author--link { text-decoration: underline; }
+
+/* Autres versions du même plat (demande Arturo 2026-12-21) */
+.recipe_versions {
+  max-width: 640px; margin: 0 auto 24px; box-sizing: border-box;
+  background: $colorGlass; border-radius: 15px; padding: 16px 18px;
+  h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  &--intro { margin: 0 0 12px; opacity: .8; font-size: .92rem; }
+  &--list { display: flex; flex-direction: column; gap: 10px; }
+}
+.recipe_version {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: rgba(255, 255, 255, .75); border: 1px solid #F5C98B;
+  border-radius: 14px; padding: 10px 14px; min-height: 56px;
+  box-sizing: border-box; color: inherit; text-decoration: none;
+  &:hover { border-color: $primaryColor; box-shadow: inset 0 0 0 1px $primaryColor; }
+  &--avatar, &--photo {
+    width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: bold; object-fit: cover;
+  }
+  &--text { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    small { opacity: .8; } }
+  &--badge { align-self: flex-start; padding: 1px 7px; border-radius: 999px;
+    background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B;
+    font-size: .62rem; font-weight: 700; }
+  &--link { color: $primaryColor; font-weight: bold; }
+}
+
+/* Modifier/supprimer ma recette locale (demande Arturo 2026-12-21) */
+.recipe_own-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 auto 16px; max-width: 640px; }
+.recipe_edit-btn, .recipe_delete-btn, .recipe_keep-btn {
+  min-height: 48px; padding: 0 22px; border-radius: 25px; font-weight: bold; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: .98rem;
+}
+.recipe_edit-btn { background: $primaryColor; color: #fff; border: none; }
+.recipe_delete-btn { background: transparent; color: #C62828; border: 2px solid #C62828; }
+.recipe_keep-btn { background: transparent; color: $primaryColor; border: 2px solid $primaryColor; }
+.recipe_confirm { max-width: 640px; margin: 0 auto 16px; background: #FFF3E0; border: 1px solid #F5C98B;
+  border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
+  p { margin: 0; line-height: 1.45; } }

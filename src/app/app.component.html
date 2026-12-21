@@ -5,6 +5,7 @@
       <app-navbar></app-navbar>
     </ng-container>
     <main>
+      <p class="flash-message" *ngIf="flashMessage" role="status">{{ flashMessage | tr }}</p>
       <router-outlet></router-outlet>
     </main>
     <ng-container *ngIf="!isNavbarAbove">
