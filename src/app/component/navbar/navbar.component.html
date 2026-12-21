@@ -17,12 +17,13 @@
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
         [attr.placeholder]="'Dishes,ingredients...' | tr"
+        [attr.aria-label]="'Search recipes' | tr"
       />
     </div>
     <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
     <div class="search_burger" [ngStyle]="{ height: showNav ? '50px' : '26px' }">
       <div class="search_burger--size" [ngStyle]="{ 'min-height': showNav ? '110px' : '0px' }">
-        <button class="search_burger--button" (click)="toggleNav()">
+        <button class="search_burger--button" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr">
           <fa-icon
             [ngStyle]="{ color: showNav ? '#F96B11FF' : '' }"
             class="search_burger--button-icon"

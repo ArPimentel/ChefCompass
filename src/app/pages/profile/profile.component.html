@@ -95,7 +95,7 @@
         class="profile_fav"
         [ngClass]="{ 'profile_fav--active': userService.isActive(recipe.id) }"
         (click)="userService.addFavorite(recipe.id)"
-        [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' my list: ' + converter.getFormattedRecipeName(recipe.recipeName)"
+        [attr.aria-label]="((userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' my list: ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr"
       >
         <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
         <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>

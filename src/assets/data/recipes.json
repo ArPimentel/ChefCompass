@@ -1700,7 +1700,38 @@
   ],
   "imgUrl": "https://www.thespruceeats.com/thmb/FxTobUKOXKRm04EkO8lEJ2atR0A=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/gazpacho-andaluz-spanish-cold-tomato-soup-3083558-hero-01-8dd745933dff4d07924152b22f84ae55.jpg",
   "description": "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days."
+},
+{
+  "recipe_id": 50,
+  "recipe_type": "Breakfast",
+  "recipe_name": "arepa-venezolana",
+  "country_of_origin": "Venezuela",
+  "prep_time": "15 minutes",
+  "cook_time": "15 minutes",
+  "price": 8,
+  "ingredients": [
+    "Precooked white corn flour (such as P.A.N.): 2 cups",
+    "Warm water: 2 1/2 cups",
+    "Fine salt: 1 teaspoon",
+    "Neutral oil: 1 tablespoon, plus a little for the pan",
+    "Fillings to taste: reina pepiada (chicken and avocado), grated cheese, or perico (scrambled eggs with tomato and onion)"
+  ],
+  "allergens": [],
+  "diet": [
+    "vegetarian",
+    "vegan"
+  ],
+  "steps": [
+    "Mix the warm water, salt and oil in a large bowl. Add the precooked corn flour little by little, mixing with your hand so no lumps form.",
+    "Knead for 2 to 3 minutes until the dough is soft, smooth and does not crack at the edges. If it feels dry, add warm water one spoonful at a time.",
+    "Cover and let the dough rest for 5 minutes so the flour fully hydrates.",
+    "Divide into 6 balls. Flatten each one between your palms into a disc about 1 cm thick, smoothing the edges with wet fingers.",
+    "Heat a lightly oiled pan or griddle over medium heat. Cook the arepas 5 to 7 minutes on the first side, until golden with toasted spots.",
+    "Flip and cook 5 to 7 minutes on the second side. They should sound slightly hollow when tapped; if needed, finish 5 minutes in a 180°C oven.",
+    "Rest 2 minutes, then split each arepa open like a pocket with a knife, scooping out a little soft crumb if you like.",
+    "Fill while warm: reina pepiada, grated cheese, perico, or any filling you love. Serve immediately."
+  ],
+  "imgUrl": "",
+  "description": "Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico."
 }
 ]
-
-  

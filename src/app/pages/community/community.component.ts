@@ -4,6 +4,7 @@ import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorC
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { LanguageService } from '../../services/language/language.service';
 
 /**
  * Page Community (démo publique, sans back-end) :
@@ -40,7 +41,8 @@ export class CommunityComponent implements OnInit {
     private recipesService: RecipesService,
     public userService: UsersService,
     public converter: ConverterRecipesService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    public language: LanguageService
   ) {}
 
   ngOnInit(): void {

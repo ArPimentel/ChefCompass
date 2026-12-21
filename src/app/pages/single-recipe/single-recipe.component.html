@@ -64,7 +64,7 @@
           <p>{{ recipe.description | tr }}</p>
         </section>
       </section>
-      <img [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" alt="Recipe Image" class="recipe_information--img" />
+      <img [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="'Recipe Image' | tr" class="recipe_information--img" />
     </article>
 
     <article class="recipe_details">
@@ -133,7 +133,7 @@
           <small class="comment_meta">
             <span *ngIf="userService.commentIsDemo(comment)">{{ 'Demo profile — example comment, not a real member yet' | tr }}</span>
             <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your local profile · saved in this browser' | tr }}</span>
-            <span *ngIf="comment.date"> · {{ comment.date | date: 'mediumDate' }}</span>
+            <span *ngIf="comment.date"> · {{ language.formatDate(comment.date) }}</span>
           </small>
         </div>
       </section>
@@ -144,6 +144,7 @@
     <button
       [ngClass]="{ 'recipe_fav--active': userService.isActive(recipe.id) }"
       class="recipe_fav"
+      [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from favourites' : 'Add to favourites') | tr"
       (click)="userService.addFavorite(recipe.id)"
     >
       <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>

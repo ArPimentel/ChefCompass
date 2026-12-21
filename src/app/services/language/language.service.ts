@@ -204,9 +204,17 @@ const FR: Record<string, string> = {
   'Rating': 'Note',
   'Example comment: I tried this recipe and loved the flavours!': 'Commentaire d’exemple : j’ai essayé cette recette et j’ai adoré les saveurs !',
   'Example comment: clear steps, I will make it again this weekend.': 'Commentaire d’exemple : étapes claires, je la referai ce week-end.',
+  'waiting for approval': 'en attente d’approbation',
+  'Waiting for approval…': 'En attente d’approbation…',
+  'Connect first, then write here…': 'Connecte-toi d’abord, puis écris ici…',
+  'Search recipes': 'Rechercher des recettes',
+  'Previous recipes': 'Recettes précédentes', 'Next recipes': 'Recettes suivantes',
+  'Settings': 'Réglages', 'Share recipe': 'Partager la recette', 'Country': 'Pays',
+  'Remove from my list': 'Retirer de ma liste',
 };
 
 const DESCRIPTIONS_FR: Record<string, string> = {
+  'Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico.': 'Galettes de maïs vénézuéliennes dorées, croustillantes dehors et moelleuses dedans, ouvertes et garnies de reina pepiada, fromage ou perico.',
   'Indulgent and moist chocolate cake, perfect for chocoholics and special occasions.': 'Gâteau au chocolat fondant et moelleux, parfait pour les chocoholics et les grandes occasions.',
   'Luscious Italian dessert with layers of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa.': 'Délicieux dessert italien en couches de biscuits imbibés de café et de mascarpone crémeux, saupoudré de cacao.',
   'Hearty Italian pasta dish with rich tomato sauce, ground beef, and aromatic herbs.': 'Plat de pâtes italien généreux, sauce tomate riche, bœuf haché et herbes aromatiques.',
@@ -546,9 +554,18 @@ const ES: Record<string, string> = {
   "Rating": "Valoración",
   "Example comment: I tried this recipe and loved the flavours!": "Comentario de ejemplo: probé esta receta y me encantaron los sabores.",
   "Example comment: clear steps, I will make it again this weekend.": "Comentario de ejemplo: pasos claros, la haré de nuevo este fin de semana.",
+  "waiting for approval": "esperando aprobación",
+  "Waiting for approval…": "Esperando aprobación…",
+  "Connect first, then write here…": "Conéctate primero y luego escribe aquí…",
+  "Search recipes": "Buscar recetas",
+  "Previous recipes": "Recetas anteriores", "Next recipes": "Recetas siguientes",
+  "Settings": "Ajustes", "Share recipe": "Compartir la receta", "Country": "País",
+  "Remove from my list": "Quitar de mi lista",
+  "'s profile to connect": "para conectarse",
 };
 
 const DESCRIPTIONS_ES: Record<string, string> = {
+  "Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico.": "Arepas venezolanas doradas, crujientes por fuera y suaves por dentro, abiertas y rellenas con reina pepiada, queso o perico.",
   "Indulgent and moist chocolate cake, perfect for chocoholics and special occasions.": "Pastel de chocolate jugoso y húmedo, perfecto para los amantes del chocolate y las ocasiones especiales.",
   "Luscious Italian dessert with layers of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa.": "Delicioso postre italiano con capas de bizcochos empapados en café y mascarpone cremoso, espolvoreado con cacao.",
   "Hearty Italian pasta dish with rich tomato sauce, ground beef, and aromatic herbs.": "Plato italiano contundente de pasta con rica salsa de tomate, carne molida y hierbas aromáticas.",
@@ -637,6 +654,15 @@ export class LanguageService {
     return this.lang === 'es' ? this.patternsEs(s) : this.patterns(s);
   }
 
+  /** Date dans la langue active (commentaires), ex. 21 déc. 2026 / Dec 21, 2026 / 21 dic 2026. */
+  formatDate(value: string | null | undefined): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    try { return new Intl.DateTimeFormat(this.lang, { dateStyle: 'medium' }).format(d); }
+    catch { return d.toLocaleDateString(); }
+  }
+
   private countryName(name: string): string | null {
     const entry = Object.entries((countriesList as any).countries || {})
       .find(([, c]: any) => c.name === name);
@@ -660,6 +686,12 @@ export class LanguageService {
       .replace(/(\d+) recipes?\b/g, '$1 recettes')
       .replace(/Request sent/g, 'Demande envoyée')
       .replace(/waiting for approval/g, 'en attente d’approbation')
+      .replace(/, request sent/g, ', demande envoyée')
+      .replace(/^Send this recipe to (.+), (Online|Offline)$/, (_m, n, st) => 'Envoyer cette recette à ' + n + ', ' + (st === 'Online' ? 'en ligne' : 'hors ligne'))
+      .replace(/^(.+), (Online|Offline)(, demande envoyée)?$/, (_m, n, st, r) => n + ', ' + (st === 'Online' ? 'en ligne' : 'hors ligne') + (r || ''))
+      .replace(/^Comment on (.+)$/, 'Commenter $1')
+      .replace(/^Add to my list: (.+)$/, 'Ajouter à ma liste : $1')
+      .replace(/^Remove from my list: (.+)$/, 'Retirer de ma liste : $1')
       .replace(/Recipe attached/g, 'Recette jointe')
       .replace(/with ([A-ZÀ-Ÿ][\wÀ-ÿ' -]*)$/, 'avec $1');
     // Phrases dynamiques fréquentes avec nom de profil
@@ -716,6 +748,12 @@ export class LanguageService {
       .replace(/(\d+) recipes?\b/g, '$1 recetas')
       .replace(/Request sent/g, 'Solicitud enviada')
       .replace(/waiting for approval/g, 'esperando aprobación')
+      .replace(/, request sent/g, ', solicitud enviada')
+      .replace(/^Send this recipe to (.+), (Online|Offline)$/, (_m, n, st) => 'Enviar esta receta a ' + n + ', ' + (st === 'Online' ? 'en línea' : 'desconectado'))
+      .replace(/^(.+), (Online|Offline)(, solicitud enviada)?$/, (_m, n, st, r) => n + ', ' + (st === 'Online' ? 'en línea' : 'desconectado') + (r || ''))
+      .replace(/^Comment on (.+)$/, 'Comentar $1')
+      .replace(/^Add to my list: (.+)$/, 'Añadir a mi lista: $1')
+      .replace(/^Remove from my list: (.+)$/, 'Quitar de mi lista: $1')
       .replace(/Recipe attached/g, 'Receta adjunta')
       .replace(/with ([A-ZÀ-Ÿ][\wÀ-ÿ' -]*)$/, 'con $1');
     out = out

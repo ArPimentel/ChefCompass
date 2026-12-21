@@ -1,5 +1,5 @@
 <div class="success-modal">
   <button type="button" class="success-modal-close" (click)="dialogRef.close()" [attr.aria-label]="'Close' | tr">✕</button>
-  <h2><p><b>{{ 'Recipes' | tr }}</b> {{data.message}}</p></h2>
+  <h2><p><b>{{ 'Recipes' | tr }}</b> {{ data.message | tr }}</p></h2>
   <button type="button" class="success-modal-button" (click)="dialogRef.close()">{{ 'Close' | tr }}</button>
 </div>

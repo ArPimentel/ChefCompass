@@ -9,6 +9,7 @@ import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/
 import { UsersService } from 'src/app/services/users/users.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { DeleteRecipeService } from '../../services/delete/delete-recipe.service';
+import { LanguageService } from '../../services/language/language.service';
 import { WarningModalComponent } from '../../component/warning-modal/warning-modal.component';
 import { SuccessModalComponent } from '../../component/success-modal/success-modal.component';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
@@ -16,7 +17,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
   isUserCreateRecipe = false; confirmDelete = false; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private dialog: MatDialog) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private dialog: MatDialog) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');

@@ -198,7 +198,7 @@ export class RecipesService {
       // Vrais doublons des données : même plat, autre auteur d'exemple,
       // pour montrer les versions (tiramisu, œufs brouillés).
       author: raw.recipe_id === 28 ? 'Emma L.'
-        : raw.recipe_id === 38 ? 'Diego L.'
+        : raw.recipe_id === 38 || raw.recipe_id === 50 ? 'Diego L.'
         : demoAuthorFor(raw.country_of_origin, categoryName, raw.recipe_id),
       dishKey: dishKeyForName(raw.recipe_name),
       allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),

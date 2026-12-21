@@ -45,7 +45,7 @@
           <p class="chat_choose"><strong>{{ 'Step 1 — Choose the person' | tr }}</strong> {{ 'who will receive this recipe. Nothing is sent until you choose someone and confirm.' | tr }}</p>
           <div class="people_list">
             <button type="button" class="people_item" *ngFor="let person of recipientChoices" (click)="chooseRecipient(person.name)"
-              [attr.aria-label]="'Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')">
+              [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
                 <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
                 <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
@@ -139,7 +139,7 @@
 
       <div class="chat_composer" aria-disabled="true">
         <button type="button" class="chat_attach" disabled [attr.title]="'Available after connection approval' | tr" [attr.aria-label]="'Send a recipe (available after approval)' | tr">＋</button>
-        <input type="text" disabled [placeholder]="withRequested ? 'Waiting for approval…' : 'Connect first, then write here…'" [attr.aria-label]="'Message (available after connection approval)' | tr" />
+        <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
         <button type="button" class="chat_send" disabled>{{ 'Send' | tr }}</button>
       </div>
     </ng-container>
@@ -207,7 +207,7 @@
               <small>
                 <span *ngIf="userService.commentIsDemo(comment)">{{ 'Demo profile — example comment, not a real member yet' | tr }}</span>
                 <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your local profile · saved in this browser' | tr }}</span>
-                <span *ngIf="comment.date"> · {{ comment.date | date: 'mediumDate' }}</span>
+                <span *ngIf="comment.date"> · {{ language.formatDate(comment.date) }}</span>
               </small>
             </li>
           </ul>
@@ -220,7 +220,7 @@
               type="text"
               [(ngModel)]="commentDrafts[recipe.id]"
               [attr.placeholder]="'Write a comment...' | tr"
-              [attr.aria-label]="'Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)"
+              [attr.aria-label]="('Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr"
               (keyup.enter)="addComment(recipe)"
             />
             <button type="button" (click)="addComment(recipe)">{{ 'Post' | tr }}</button>

@@ -19,11 +19,11 @@
             <p class="photo-drop-text"><strong>{{ 'Tap here to choose a photo' | tr }}</strong><br />{{ 'or drag and drop it here' | tr }}</p>
             <p class="photo-drop-hint">{{ 'Optional — without a photo, we show the ChefCompass logo.' | tr }}</p>
           </ng-container>
-          <img *ngIf="photoPreview" class="photo-preview" [src]="photoPreview" alt="Your recipe photo" />
+          <img *ngIf="photoPreview" class="photo-preview" [src]="photoPreview" [alt]="'Your recipe photo' | tr" />
         </div>
         <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
         <div class="photo-actions" *ngIf="photoPreview">
-          <span class="photo-name">{{ photoName }}</span>
+          <span class="photo-name">{{ photoName | tr }}</span>
           <button type="button" class="photo-btn" (click)="photoInput.click()">{{ 'Change photo' | tr }}</button>
           <button type="button" class="photo-btn photo-btn--remove" (click)="removePhoto()">{{ 'Remove' | tr }}</button>
         </div>
@@ -87,7 +87,7 @@
             <label class="form_label" for="budget">{{ 'Budget' | tr }}</label>
             <select class="form_select" id="budget" formControlName="budget">
               <option value="">{{ 'Choose…' | tr }}</option>
-              <option *ngFor="let b of budgetOptions" [value]="b">{{ b }}</option>
+              <option *ngFor="let b of budgetOptions" [value]="b">{{ b | tr }}</option>
             </select>
           </div>
         </div>

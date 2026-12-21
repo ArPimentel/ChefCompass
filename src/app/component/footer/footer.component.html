@@ -7,7 +7,7 @@
       <p>{{ '© 2023 Chef\'s Compass. All rights reserved' | tr }}</p>
     </div>
       <div class="about">
-      <a [routerLink]="['/about']" class="about_logo">
+      <a [routerLink]="['/about']" class="about_logo" [attr.aria-label]="'About' | tr">
           <fa-icon [icon]="faPeopleGroup" size="xl"></fa-icon>
       </a>
 
