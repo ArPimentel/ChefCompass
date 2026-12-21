@@ -57,6 +57,13 @@ src/app/
   style/       variables et mixins SCSS partagés
 ```
 
+## Animation d’introduction
+
+L’animation d’introduction utilise **Anime.js** avec un **SVG** : les lettres
+sont des chemins SVG dont le contour se dessine progressivement à l’écran.
+
+Voir le résumé simplifié : [docs/animation-introduction.md](docs/animation-introduction.md)
+
 ## État du projet
 
 Prototype d'apprentissage, pas une application de production :
