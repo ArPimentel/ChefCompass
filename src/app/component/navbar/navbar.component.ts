@@ -42,6 +42,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   dietsList: string[] = [];
   selectedDiets = '';
   showNav = false;
+  currentPath = '/';
 
   constructor(
     private recipesService: RecipesService,
@@ -55,8 +56,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Le panneau filtres ne reste jamais bloqué sur un autre onglet.
+    this.currentPath = this.pathOf(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => { this.showNav = false; });
+      .subscribe((e) => {
+        this.showNav = false;
+        this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
+      });
     this.searchService.getMultipleSearch().subscribe(([country, allergen, diet]) => {
       this.countries = country;
       this.allergens = allergen;
@@ -89,6 +94,25 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authUserService.logout();
+  }
+
+  private pathOf(url: string): string {
+    return (url || '/').split(/[?#]/)[0] || '/';
+  }
+
+  /** Onglet parent logique, pour toujours savoir où l'on est posé. */
+  isActiveTab(tab: 'recipes' | 'community' | 'favourites' | 'add-recipe'): boolean {
+    const path = this.currentPath;
+    switch (tab) {
+      case 'add-recipe':
+        return path === '/add-recipe';
+      case 'favourites':
+        return path === '/favourites' || path.startsWith('/favourites/');
+      case 'community':
+        return path === '/community' || path.startsWith('/profile/');
+      case 'recipes':
+        return path === '/' || path === '/recipes' || path.startsWith('/recipes/');
+    }
   }
 
   toggleNav() {

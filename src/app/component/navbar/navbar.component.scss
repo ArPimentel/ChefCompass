@@ -514,3 +514,44 @@ header { gap: 24px; }
      contenu de page (formulaire z 2, barre d'action z 90). */
   header { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; }
 }
+
+/* Onglet actif orange (retour Arturo 2026-12-21) : on sait toujours
+   où l'on est posé. Community, Favoris (étoile), Ajouter une
+   recette et Toutes les recettes, desktop comme mobile ; les
+   routes filles gardent l'onglet parent (détail -> recettes,
+   profil/conversation -> Community). */
+.links_menu .nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: #8a8a8a;
+  text-decoration: none;
+  transition: color .2s ease, background-color .2s ease;
+  .links_menu-icon { color: #8a8a8a; transition: color .2s ease; }
+  &:hover { color: $primaryColor; .links_menu-icon { color: $primaryColor; } }
+}
+.links_menu .nav-tab--active {
+  color: $primaryColor;
+  background: rgba(249, 107, 17, .12);
+  font-weight: 800;
+  .links_menu-icon { color: $primaryColor; }
+  /* Étoile Favoris pleine quand on est dans Favoris */
+  &.nav-tab--favourites .links_menu-icon ::ng-deep svg {
+    fill: $primaryColor;
+    stroke: $primaryColor;
+  }
+}
+@media (max-width: 768px) {
+  .links_menu .nav-tab {
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 2px;
+    border-radius: 14px;
+  }
+}

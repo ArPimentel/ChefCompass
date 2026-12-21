@@ -90,25 +90,25 @@
         <div>Login</div>
       </button>
       <li>
-        <a routerLink="/community">
+        <a routerLink="/community" class="nav-tab" [class.nav-tab--active]="isActiveTab('community')" [attr.aria-current]="isActiveTab('community') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="chef-hat"></lucide-icon>
           <div>Community</div>
         </a>
       </li>
       <li>
-        <a routerLink="favourites">
+        <a routerLink="/favourites" class="nav-tab nav-tab--favourites" [class.nav-tab--active]="isActiveTab('favourites')" [attr.aria-current]="isActiveTab('favourites') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="star"></lucide-icon>
           <div>Favourites</div>
         </a>
       </li>
       <li>
-        <a [routerLink]="['/add-recipe']" rel="noopener" title="About" class="about-link logo">
+        <a [routerLink]="['/add-recipe']" rel="noopener" title="Add Recipes" class="nav-tab" [class.nav-tab--active]="isActiveTab('add-recipe')" [attr.aria-current]="isActiveTab('add-recipe') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="plus"></lucide-icon>
           <div>Add Recipes</div>
         </a>
       </li>
       <li>
-        <a routerLink="/recipes">
+        <a routerLink="/recipes" class="nav-tab" [class.nav-tab--active]="isActiveTab('recipes')" [attr.aria-current]="isActiveTab('recipes') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="utensils"></lucide-icon>
           <div>All Recipes</div>
         </a>
