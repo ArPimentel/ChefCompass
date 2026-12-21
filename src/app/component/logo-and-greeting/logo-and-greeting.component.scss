@@ -71,4 +71,5 @@ svg { width: min(1000px, 94vw); height: auto; }
    sans compteur ni numéros, lettres qui se dessinent seulement. */
 .countdown-container, #countdown-text { display: none !important; }
 svg { width: min(540px, 88vw); }
-.black-background { opacity: .28; background-color: rgb(255, 214, 178); animation: none; }
+/* Arturo 2026-12-22 : aucun fond sous l'animation, comme un PNG. */
+.black-background { display: none; }

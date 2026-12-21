@@ -2,8 +2,6 @@
 @use './app/style/_variables' as *;
 @import url('https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@300;400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
-@import '@angular/material/prebuilt-themes/deeppurple-amber.css';
 @import url('https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@300;400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
@@ -83,3 +81,8 @@ input, select, textarea, button { max-width: 100%; }
 .home-brand { min-width: 0; }
 .home-brand img { flex: 0 0 auto; }
 .home-brand strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Arturo 2026-12-22 : aucun lien violet navigateur (visité). */
+a:visited { color: inherit; }
+/* Dialogues Material sans thème violet : blanc, neutre. */
+.mat-mdc-dialog-container .mdc-dialog__surface { background: #fff; border-radius: 16px; }

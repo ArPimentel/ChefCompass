@@ -71,12 +71,13 @@
   max-width: 620px; width: min(620px, 94vw);
   margin: 18px 0 28px clamp(12px, 5vw, 72px);
   padding: 18px 20px;
-  background: rgba(255, 255, 255, .72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(249, 107, 17, .16);
-  border-radius: 24px;
-  box-shadow: 0 14px 36px rgba(58, 42, 32, .14);
+  /* Arturo 2026-12-22 : aucun fond translucide/flouté, rien dessous. */
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 .contents .button { padding: .85rem 1.4rem; margin-top: .5rem; border-radius: 999px; }
 .contents_img { max-width: min(180px, 55vw); }

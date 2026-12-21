@@ -24,6 +24,10 @@
       margin: 0 1vh;
       cursor: pointer;
       fill: black;
+      /* Arturo 2026-12-22 : icône paramètres violette (lien visité
+         navigateur) -> neutre, jamais violet. */
+      color: #333;
+      &:visited { color: #333; }
       &:hover {
         scale: 1.2;
         color: $primaryColor;

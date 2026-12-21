@@ -148,9 +148,11 @@
   transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
   img { width: 24px; height: 24px; object-fit: contain; filter: none; }
   &:hover {
-    background: #fff7f0; opacity: 1;
+    /* Arturo 2026-12-22 : aucun cadre/fond orange en superposition,
+       hover discret seulement. */
+    background: #fff; opacity: 1; border: none; outline: none;
     transform: translateY(-50%) scale(1.06);
-    box-shadow: 0 8px 24px rgba(249, 107, 17, .28);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
     img { filter: none; }
   }
 }
