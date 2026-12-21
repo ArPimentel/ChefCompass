@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import * as countriesList from 'countries-list';
 
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
 const FR: Record<string, string> = {
@@ -234,6 +234,323 @@ const DESCRIPTIONS_FR: Record<string, string> = {
   'A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.': 'Soupe froide et fraîche de tomates mûres, concombre, poivron rouge et pointe d’ail, saveurs d’été.',
 };
 
+const ES: Record<string, string> = {
+  "Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.": "Demo pública — las recetas son datos locales de demostración; favoritos, comentarios y recetas añadidas se quedan en tu navegador. Iniciar sesión y eliminar necesitan el back-end.",
+  "Global flavours from your kitchen": "Los sabores del mundo desde tu cocina",
+  "Dishes,ingredients...": "Platos, ingredientes…",
+  "Dishes...": "Platos…",
+  "Filters": "Filtros",
+  "Recipe filters": "Filtros de recetas",
+  "Close filters": "Cerrar los filtros",
+  "countries": "Países",
+  "allergens": "Alérgenos",
+  "diets": "Dietas",
+  "pays": "Países",
+  "Clear all": "Borrar todo",
+  "Apply filters": "Aplicar los filtros",
+  "Logout": "Cerrar sesión",
+  "Login": "Iniciar sesión",
+  "Community": "Comunidad",
+  "Favourites": "Favoritos",
+  "Favorites": "Favoritos",
+  "Add Recipes": "Añadir",
+  "All Recipes": "Recetas",
+  "Welcome to Chef's Compass": "Bienvenido a Chef's Compass",
+  "Here We Go!": "¡Vamos!",
+  "About": "Acerca de",
+  "About The": "Acerca del",
+  "Team": "Equipo",
+  "Our": "Nuestro",
+  "Web Developer": "Desarrollador web",
+  "Web application": "Aplicación web",
+  "Chef’s Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chef’s Compass show you the way.": "Chef’s Compass te ayuda a encontrar una receta según tus antojos y los ingredientes que tienes en tu cocina. ¿No sabes cómo usarlos bien? Deja que Chef’s Compass te muestre el camino.",
+  "Page not found": "Página no encontrada",
+  "Return Home": "Volver al inicio",
+  "© 2023 Chef's Compass. All rights reserved": "© 2023 Chef’s Compass. Todos los derechos reservados",
+  "Github": "GitHub",
+  "Linkedin": "LinkedIn",
+  "Demo profile": "Perfil demo",
+  "Demo profile — example author, not a real member yet": "Perfil demo — autor de ejemplo, aún no es un miembro real",
+  "by": "por",
+  "Add to favourites": "Añadir a favoritos",
+  "Remove from favourites": "Quitar de favoritos",
+  "You haven't added any recipes to your favorites.": "Aún no has añadido ninguna receta a tus favoritos.",
+  "Budget": "Presupuesto",
+  "Country:": "País:",
+  "Cook Time:": "Cocción:",
+  "Total Time:": "Tiempo total:",
+  "Ingredients": "Ingredientes",
+  "Steps": "Pasos",
+  "Recipe by": "Receta de",
+  "Shared from this browser": "Compartida desde este navegador",
+  "shared from this browser": "compartida desde este navegador",
+  "See profile & recipes →": "Ver el perfil y las recetas →",
+  "See profile & recipes": "Ver el perfil y las recetas",
+  "Recipe author profile": "Perfil del autor de la receta",
+  "Recipe author": "Autor de la receta",
+  "Send this recipe to someone →": "Enviar esta receta a alguien →",
+  "Comments": "Comentarios",
+  "comments in this browser": "comentarios en este navegador",
+  "Write a comment...": "Escribir un comentario…",
+  "Post": "Publicar",
+  "Your comment must be at least 5 characters long.": "Tu comentario debe tener al menos 5 caracteres.",
+  "No comments yet — demo comments stay in your browser.": "Aún no hay comentarios — los comentarios de la demo se quedan en tu navegador.",
+  "No comment in this browser yet. Tell the cook what you thought!": "Aún no hay comentarios en este navegador. ¡Dile al cocinero qué te pareció!",
+  "Comment must be at least 5 characters.": "El comentario debe tener al menos 5 caracteres.",
+  "Add your recipe": "Añade tu receta",
+  "Share your recipe": "Comparte tu receta",
+  "Four easy steps · only * fields are required": "Cuatro pasos fáciles · solo los campos * son obligatorios",
+  "About your recipe": "Sobre tu receta",
+  "Tell us about it *": "Cuéntanos *",
+  "Your first name — your local profile, created once *": "Tu nombre — tu perfil local, creado una sola vez *",
+  "Signed by your profile:": "Firmada por tu perfil:",
+  "Example: Arturo": "Ejemplo: Arturo",
+  "Recipe name *": "Nombre de la receta *",
+  "Example: Arepas with cheese": "Ejemplo: Arepas con queso",
+  "Please give your recipe a name (at least 3 letters).": "Ponle un nombre a tu receta (al menos 3 letras).",
+  "Please add your first name so your recipe is signed.": "Añade tu nombre para firmar tu receta.",
+  "Example: A family recipe from Venezuela, crispy outside and soft inside. Perfect for breakfast.": "Ejemplo: Una receta familiar de Venezuela, crujiente por fuera y suave por dentro. Perfecta para el desayuno.",
+  "Please write a short description (at least 20 characters).": "Escribe una descripción corta (al menos 20 caracteres).",
+  "Type of dish *": "Tipo de plato *",
+  "Choose…": "Elegir…",
+  "Please choose a type of dish.": "Elige un tipo de plato.",
+  "Country *": "País *",
+  "Please choose a country.": "Elige un país.",
+  "Preparation (minutes)": "Preparación (minutos)",
+  "Cooking (minutes)": "Cocción (minutos)",
+  "Photo of your dish": "Foto de tu plato",
+  "Tap here to choose a photo": "Toca aquí para elegir una foto",
+  "or drag and drop it here": "o arrástrala y suéltala aquí",
+  "Change photo": "Cambiar la foto",
+  "Remove": "Quitar",
+  "Optional — without a photo, we show the ChefCompass logo.": "Opcional — sin foto, mostramos el logo de ChefCompass.",
+  "Or paste a photo link instead": "O pega un enlace de foto",
+  "Use this link": "Usar este enlace",
+  "Your recipe photo": "La foto de tu receta",
+  "Recipe Image": "Imagen de la receta",
+  "One ingredient per line. Example: Corn flour — 2 cups.": "Un ingrediente por línea. Ejemplo: Harina de maíz — 2 tazas.",
+  "Ingredient, e.g. Corn flour": "Ingrediente, ej. Harina de maíz",
+  "Quantity, e.g. 2 cups": "Cantidad, ej. 2 tazas",
+  "＋ Add an ingredient": "＋ Añadir un ingrediente",
+  "Remove ingredient": "Quitar el ingrediente",
+  "Please add at least one ingredient.": "Añade al menos un ingrediente.",
+  "One step at a time, in order. Example: Mix the flour with warm water.": "Un paso a la vez, en orden. Ejemplo: Mezcla la harina con agua tibia.",
+  "What do you do in this step?": "¿Qué haces en este paso?",
+  "＋ Add a step": "＋ Añadir un paso",
+  "Remove step": "Quitar el paso",
+  "Please write at least one step.": "Escribe al menos un paso.",
+  "Allergens (optional)": "Alérgenos (opcional)",
+  "Add an allergen…": "Añadir un alérgeno…",
+  "Diets (optional)": "Dietas (opcional)",
+  "Add a diet…": "Añadir una dieta…",
+  "Cancel": "Cancelar",
+  "✓ Add my recipe": "✓ Añadir mi receta",
+  "Recipe actions": "Acciones de la receta",
+  "Demo — your recipe is saved in this browser. You will find it with the search bar and on the Community page.": "Demo — tu receta se guarda en este navegador. La encontrarás con el buscador y en la página Comunidad.",
+  "That file is not a photo. Please choose an image (JPG or PNG).": "Ese archivo no es una foto. Elige una imagen (JPG o PNG).",
+  "Sorry, this photo could not be read. Try another one.": "Lo sentimos, no se pudo leer esta foto. Prueba con otra.",
+  "This link does not look like a web address. Check it and try again.": "Este enlace no parece una dirección web. Revísalo e inténtalo de nuevo.",
+  "Photo from link": "Foto desde el enlace",
+  "Appetizers": "Entrantes",
+  "appetizers": "entrantes",
+  "Breakfasts": "Desayunos",
+  "breakfasts": "desayunos",
+  "Desserts": "Postres",
+  "desserts": "postres",
+  "MainDishes": "Platos principales",
+  "mainDishes": "platos principales",
+  "MainDish": "Plato principal",
+  "Main Dish": "Plato principal",
+  "SideDishes": "Acompañamientos",
+  "Side dishes": "Acompañamientos",
+  "side dishes": "acompañamientos",
+  "SideDish": "Acompañamiento",
+  "Side-Dish": "Acompañamiento",
+  "Breakfast": "Desayuno",
+  "Dessert": "Postre",
+  "Appetizer": "Entrante",
+  "Dairy": "Lácteos",
+  "Egg": "Huevo",
+  "Gluten": "Gluten",
+  "pescatarian": "pescetariano",
+  "vegan": "vegano",
+  "vegetarian": "vegetariano",
+  "Italian kitchen": "Cocina italiana",
+  "French & Belgian classics": "Clásicos franceses y belgas",
+  "Desserts & baking": "Postres y repostería",
+  "Fresh sides & salads": "Acompañamientos frescos y ensaladas",
+  "World flavours": "Sabores del mundo",
+  "Appetizers & sharing": "Entrantes para compartir",
+  "Various": "Varios",
+  "Unknown": "Desconocido",
+  "You": "Tú",
+  "Your recipes from this browser": "Tus recetas de este navegador",
+  "Recipe creator": "Creador de la receta",
+  "Recipe": "Receta",
+  "Recipes": "Recetas",
+  "High": "Alto",
+  "Medium": "Medio",
+  "Low": "Bajo",
+  "Undefined": "Sin definir",
+  "Meet the people behind the recipes, connect with them, and discover what the community is cooking.": "Conoce a las personas detrás de las recetas, conéctate con ellas y descubre qué cocina la comunidad.",
+  "Demo mode — there is no back-end yet: the recipe authors below are example « Demo profiles » so you can see how profiles and connection requests will work. The green/grey presence dot (Online/Offline) is also a demo example — no real member is connected yet. They are not real members yet; connection requests are simulated in this browser, and real accounts, approval and private conversation will come with the back-end.": "Modo demo — aún no hay back-end: los autores de abajo son «perfiles demo» de ejemplo para mostrar cómo funcionarán los perfiles y las solicitudes de conexión. El punto verde/gris de presencia (en línea/desconectado) también es un ejemplo de la demo — ningún miembro real está conectado todavía. Las solicitudes de conexión se simulan en este navegador; las cuentas reales, la aprobación y la conversación privada llegarán con el back-end.",
+  "Conversation": "Conversación",
+  "People & recipes": "Personas y recetas",
+  "Community sections": "Secciones de la comunidad",
+  "A conversation is addressed to a person from the community. Here are all the profiles — the dot shows presence:": "Una conversación se dirige a una persona de la comunidad. Aquí están todos los perfiles — el punto muestra la presencia:",
+  "Online": "En línea",
+  "Offline": "Desconectado",
+  "· demo presence": "· presencia demo",
+  "Offline (demo example, no real member is connected yet). Open a profile, send a connection request, and once they approve, you can talk and send recipes.": "Desconectado (ejemplo de la demo, ningún miembro real está conectado todavía). Abre un perfil, envía una solicitud de conexión y, cuando la apruebe, podrán hablar y enviarse recetas.",
+  "— demo presence example, no real member is connected yet; real status will come with accounts and the back-end.": "— ejemplo de presencia de la demo, ningún miembro real está conectado todavía; el estado real llegará con las cuentas y el back-end.",
+  "People in the community": "Las personas de la comunidad",
+  "shared recipes": "recetas compartidas",
+  "Filter community recipes": "Filtrar las recetas de la comunidad",
+  "Filter community recipes, countries...": "Filtrar las recetas, los países…",
+  "No community recipe matches your filter yet.": "Ninguna receta de la comunidad coincide aún con tu filtro.",
+  "Cooked something worth sharing?": "¿Cocinaste algo que vale la pena compartir?",
+  "Add your recipe and it will appear here, in this browser, right away.": "Añade tu receta y aparecerá aquí, en este navegador, enseguida.",
+  "Be the first to share one": "Sé el primero en compartir una",
+  "See their recipes": "Ver sus recetas",
+  "Cancel request": "Cancelar la solicitud",
+  "Cancel this request": "Cancelar esta solicitud",
+  "This is you — recipes shared from this browser": "Eres tú — recetas compartidas desde este navegador",
+  "This is your own profile. Conversations here are with other community members, from their profile.": "Este es tu propio perfil. Las conversaciones son con otros miembros de la comunidad, desde su perfil.",
+  "★ Add any of these recipes to your list freely — no connection needed.": "★ Añade libremente estas recetas a tu lista — no necesitas conexión.",
+  "Available after connection approval": "Disponible tras la aprobación de la conexión",
+  "Message (available after connection approval)": "Mensaje (disponible tras la aprobación de la conexión)",
+  "Send a recipe (available after approval)": "Enviar una receta (disponible tras la aprobación)",
+  "Send": "Enviar",
+  "Open the conversation preview (demo)": "Abrir la vista previa de la conversación (demo)",
+  "Demo: this request is simulated and saved only in this browser. Real approval and private conversation will come with the back-end and user accounts.": "Demo: esta solicitud se simula y se guarda solo en este navegador. La aprobación real y la conversación privada llegarán con el back-end y las cuentas de usuario.",
+  "Demo: saved only in this browser, you can cancel it below. Real sending will come with accounts and the back-end.": "Demo: guardado solo en este navegador, puedes cancelarlo abajo. El envío real llegará con las cuentas y el back-end.",
+  "Demo: these are example profiles and sending is simulated in this browser. Real sending will come with accounts and the back-end.": "Demo: son perfiles de ejemplo y el envío se simula en este navegador. El envío real llegará con las cuentas y el back-end.",
+  "Recipe attached:": "Receta adjunta:",
+  "Send this recipe — to who?": "Enviar esta receta — ¿a quién?",
+  "The recipe": "La receta",
+  "View the recipe": "Ver la receta",
+  "View the author's profile": "Ver el perfil del autor",
+  "Step 1 — Choose the person": "Paso 1 — Elige a la persona",
+  "who will receive this recipe. Nothing is sent until you choose someone and confirm.": "que recibirá esta receta. No se envía nada hasta que elijas a alguien y confirmes.",
+  "← Choose someone else": "← Elegir a otra persona",
+  "Send to someone else": "Enviar a otra persona",
+  "Email": "Correo",
+  "Password": "Contraseña",
+  "Confirm": "Confirmar",
+  "Close": "Cerrar",
+  "Close login": "Cerrar el inicio de sesión",
+  "Continuer sans se connecter": "Continuar sin iniciar sesión",
+  "Continue without logging in": "Continuar sin iniciar sesión",
+  "Demo — login requires the back-end.": "Demo — iniciar sesión necesita el back-end.",
+  "Demo — deleting a recipe requires the back-end, nothing was deleted.": "Demo — eliminar una receta necesita el back-end, no se eliminó nada.",
+  "Demo — deleting a recipe requires the back-end.": "Demo — eliminar una receta necesita el back-end.",
+  "Démo — nécessite le back-end": "Demo — necesita el back-end",
+  "Error": "Error",
+  "Warning": "Atención",
+  "Operation successful": "Operación exitosa",
+  "Your form has been submitted successfully!": "¡Tu formulario se envió correctamente!",
+  "Comments (": "Comentarios (",
+  "In my list": "En mi lista",
+  "Add to my list": "Añadir a mi lista",
+  "Demo — login requires the back-end. Favourites and comments work locally in your browser.": "Demo — iniciar sesión necesita el back-end. Los favoritos y comentarios funcionan localmente en tu navegador.",
+  "Your browser storage is full. Remove the photo or choose a smaller one, then try again.": "El almacenamiento de tu navegador está lleno. Quita la foto o elige una más pequeña e inténtalo de nuevo.",
+  "Connect with": "Conectarse con",
+  "Message": "Mensaje a",
+  "Step 2 — Send to": "Paso 2 — Enviar a",
+  "Request sent — waiting for": "Solicitud enviada — esperando a",
+  "to approve.": "para que apruebe.",
+  "Connection request sent — waiting for": "Solicitud de conexión enviada — esperando a",
+  "✓ Request sent to": "✓ Solicitud enviada a",
+  "— waiting for approval.": "— esperando aprobación.",
+  "No recipe from": "Aún no hay recetas de",
+  "in this browser yet.": "en este navegador.",
+  "Hello, Chef!": "¡Hola, Chef!",
+  "Welcome to Chef's Compass. Explore flavors and inspiration at your fingertips": "Bienvenido a Chef’s Compass. Explora sabores e inspiración al alcance de tu mano",
+  "🔒 To talk with": "🔒 Para hablar con",
+  "and send them recipes, first send a connection request from their profile. They approve it, then the conversation opens.": "y enviarle recetas, primero envía una solicitud de conexión desde su perfil. La aprueba y luego se abre la conversación.",
+  "Go to": "Ir al perfil de",
+  "Demo preview: this request is simulated in this browser. The real approval and private conversation will come with the back-end and user accounts. Nothing has been sent to": "Vista previa demo: esta solicitud se simula en este navegador. La aprobación real y la conversación privada llegarán con el back-end y las cuentas de usuario. Aún no se ha enviado nada a",
+  "yet.": "todavía.",
+  "Demo: simulated in this browser only — nothing has really been sent to": "Demo: simulado solo en este navegador — en realidad no se ha enviado nada a",
+  "yet. Real approval and conversation will come with accounts and the back-end.": "todavía. La aprobación real y la conversación llegarán con las cuentas y el back-end.",
+  "If": "Si",
+  "approves, your conversation opens and the recipe is sent in the thread.": "aprueba, se abre su conversación y la receta se envía en el hilo.",
+  "refuses, nothing is sent.": "rechaza, no se envía nada.",
+  "approves, this recipe will be sent in your conversation. If": "aprueba, esta receta se enviará en su conversación. Si",
+  "You already sent": "Ya enviaste a",
+  "a connection request. This will attach the recipe to that request.": "una solicitud de conexión. La receta se adjuntará a esa solicitud.",
+  "Recipe attached to your request to": "Receta adjunta a tu solicitud a",
+  "receives your connection request, with this recipe attached.": "recibe tu solicitud de conexión, con esta receta adjunta.",
+  "is attached. If": "está adjunta. Si",
+  "approves, the conversation opens and the recipe goes into the thread. If they refuse, nothing is sent.": "aprueba, se abre la conversación y la receta va al hilo. Si rechaza, no se envía nada.",
+  "— it will be sent in your conversation if": "— se enviará en su conversación si",
+  "approves; if they refuse, nothing is sent.": "aprueba; si rechaza, no se envía nada.",
+  "🔒 Private conversation and sending recipes unlock only after": "🔒 La conversación privada y el envío de recetas se desbloquean solo después de que",
+  "approves your connection request.": "apruebe tu solicitud de conexión.",
+  "Online,": "En línea,",
+  "recipe": "receta",
+  "· saved in this browser": "· guardado en este navegador",
+  "— example author of the demo, not a real member yet. Real accounts will come with the back-end.": "— autor de ejemplo de la demo, aún no es un miembro real. Las cuentas reales llegarán con el back-end.",
+  "Your rating and comment will be signed by your local profile.": "Tu valoración y tu comentario irán firmados por tu perfil local.",
+  "Demo profile — example comment, not a real member yet": "Perfil demo — comentario de ejemplo, aún no es un miembro real",
+  "Your local profile · saved in this browser": "Tu perfil local · guardado en este navegador",
+  "Rating": "Valoración",
+  "Example comment: I tried this recipe and loved the flavours!": "Comentario de ejemplo: probé esta receta y me encantaron los sabores.",
+  "Example comment: clear steps, I will make it again this weekend.": "Comentario de ejemplo: pasos claros, la haré de nuevo este fin de semana.",
+};
+
+const DESCRIPTIONS_ES: Record<string, string> = {
+  "Indulgent and moist chocolate cake, perfect for chocoholics and special occasions.": "Pastel de chocolate jugoso y húmedo, perfecto para los amantes del chocolate y las ocasiones especiales.",
+  "Luscious Italian dessert with layers of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa.": "Delicioso postre italiano con capas de bizcochos empapados en café y mascarpone cremoso, espolvoreado con cacao.",
+  "Hearty Italian pasta dish with rich tomato sauce, ground beef, and aromatic herbs.": "Plato italiano contundente de pasta con rica salsa de tomate, carne molida y hierbas aromáticas.",
+  "Creamy avocado dip with fresh lime juice, red onion, tomato, cilantro, and jalapeño pepper.": "Dip cremoso de aguacate con jugo de lima, cebolla morada, tomate, cilantro y jalapeño.",
+  "Quick and healthy dish with tender chicken, crisp vegetables, and a savory stir-fry sauce.": "Plato rápido y saludable con pollo tierno, verduras crujientes y una sabrosa salsa salteada.",
+  "Light and fluffy scrambled eggs, perfect for a quick and satisfying breakfast.": "Huevos revueltos ligeros y esponjosos, perfectos para un desayuno rápido y satisfactorio.",
+  "Classic dessert with a buttery crust and sweet and tangy apple filling, perfect for special occasions.": "Postre clásico con masa mantecosa y relleno de manzana dulce y ácido, perfecto para ocasiones especiales.",
+  "Fiery stir-fry dish with chicken, Thai basil leaves, chili peppers, and a blend of savory sauces.": "Salteado picante con pollo, albahaca tailandesa, chiles y una mezcla de salsas sabrosas.",
+  "Creamy mashed potatoes infused with aromatic garlic, creating a flavorful side dish.": "Puré de papas cremoso con ajo aromático, un acompañamiento lleno de sabor.",
+  "Soft and moist vanilla-flavored cupcakes crowned with creamy frosting, perfect for special occasions.": "Cupcakes suaves y húmedos de vainilla con glaseado cremoso, perfectos para ocasiones especiales.",
+  "Comforting dish of tender beef strips, mushrooms, and onions cooked in a creamy sauce, ideal for special occasions.": "Plato reconfortante de tiras de res tiernas, champiñones y cebolla en salsa cremosa, ideal para ocasiones especiales.",
+  "Refreshing skewers featuring fresh mozzarella, cherry tomatoes, and basil leaves, drizzled with balsamic glaze.": "Brochetas frescas de mozzarella, tomates cherry y albahaca, con un toque de glaseado balsámico.",
+  "Fluffy and golden breakfast staples, perfect for a leisurely morning meal.": "Clásicos esponjosos y dorados del desayuno, perfectos para una mañana tranquila.",
+  "Breaded chicken cutlets topped with marinara sauce, melted cheese, and served with spaghetti.": "Milanesas de pollo con salsa marinara y queso derretido, servidas con espaguetis.",
+  "Irresistible homemade cookies loaded with chunks of rich chocolate for chocoholics and special occasions.": "Galletas caseras irresistibles llenas de trozos de chocolate, para los amantes del chocolate y las ocasiones especiales.",
+  "Crispy and flavorful roasted Brussels sprouts seasoned with olive oil, garlic, and a touch of salt.": "Coles de Bruselas asadas, crujientes y sabrosas, con aceite de oliva, ajo y un toque de sal.",
+  "Traditional Japanese rolls made with vinegared rice, fresh seafood or vegetables, and wrapped in seaweed.": "Rollos japoneses tradicionales con arroz avinagrado, mariscos frescos o verduras, envueltos en alga.",
+  "Classic Belgian dish of steamed mussels served with crispy golden fries.": "Plato belga clásico de mejillones al vapor servidos con papas fritas doradas y crujientes.",
+  "Tender veal stew cooked in a creamy white sauce with vegetables, herbs, and aromatic spices.": "Guiso tierno de ternera en salsa blanca cremosa con verduras, hierbas y especias aromáticas.",
+  "Delightful dessert with layers of sponge cake and fresh strawberries, topped with a creamy filling.": "Delicioso postre con capas de bizcocho y fresas frescas, con relleno cremoso.",
+  "Delicious button mushrooms stuffed with a flavorful mixture of spinach, feta cheese, and bread crumbs.": "Deliciosos champiñones rellenos con una sabrosa mezcla de espinacas, queso feta y pan rallado.",
+  "Delicious toasted baguette slices topped with fresh tomatoes, basil, and a drizzle of olive oil.": "Deliciosas rebanadas de baguette tostada con tomates frescos, albahaca y un chorrito de aceite de oliva.",
+  "Individual-sized quiches filled with a medley of vegetables and savory custard, baked to perfection.": "Quiches individuales rellenas de verduras variadas y crema salada, horneadas a la perfección.",
+  "Delicate canapés with creamy herbed cheese and smoked salmon, perfect for elegant occasions.": "Canapés delicados con queso cremoso a las hierbas y salmón ahumado, perfectos para ocasiones elegantes.",
+  "Juicy and flavorful grilled shrimp skewers marinated in a zesty lemon garlic sauce.": "Brochetas de camarones a la parrilla, jugosas y sabrosas, marinadas en salsa de limón y ajo.",
+  "Silky smooth vanilla custard with a caramelized sugar crust, a classic French dessert.": "Crema de vainilla sedosa con costra de azúcar caramelizado, un clásico francés.",
+  "Decadent individual chocolate cakes with a warm and gooey chocolate center, a true chocolate lover's delight.": "Pastelitos individuales de chocolate con centro caliente y fundente, una delicia para los amantes del chocolate.",
+  "Layered dessert of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa powder.": "Postre en capas de bizcochos empapados en café y mascarpone cremoso, espolvoreado con cacao.",
+  "Airy and smooth chocolate mousse with a velvety texture, a delightful treat for chocolate enthusiasts.": "Mousse de chocolate aireada y suave, de textura aterciopelada, una delicia para los amantes del chocolate.",
+  "Fresh mussels cooked in a delicious garlic and white wine sauce, a classic dish from French cuisine.": "Mejillones frescos en una deliciosa salsa de ajo y vino blanco, un clásico de la cocina francesa.",
+  "Layers of lasagna sheets filled with a savory mixture of spinach, ricotta cheese, and tomato sauce, topped with melted mozzarella cheese.": "Capas de lasaña rellenas de espinacas, ricotta y salsa de tomate, gratinadas con mozzarella.",
+  "Tender chicken pieces marinated in aromatic spices, cooked in a creamy tomato-based sauce, and served with soft and fluffy naan bread.": "Trozos tiernos de pollo marinados en especias aromáticas, en salsa cremosa de tomate, servidos con pan naan suave y esponjoso.",
+  "Creamy and rich risotto cooked with a variety of fresh seafood, resulting in a luxurious and satisfying dish.": "Risotto cremoso y rico con mariscos frescos variados, un plato lujoso y satisfactorio.",
+  "Bell peppers filled with a savory mixture of rice, ground meat, and tomato sauce, topped with melted cheese and baked to perfection.": "Pimientos rellenos con una sabrosa mezcla de arroz, carne molida y salsa de tomate, gratinados con queso.",
+  "A thick and creamy smoothie made with mixed berries, banana, spinach, and Greek yogurt, topped with delicious and wholesome toppings.": "Batido espeso y cremoso de frutos rojos, cambur, espinacas y yogur griego, con coberturas deliciosas y saludables.",
+  "A delicious and nutritious breakfast bowl consisting of creamy Greek yogurt, a variety of fresh fruits, crunchy granola, and optional sweet drizzle.": "Bol de desayuno delicioso y nutritivo: yogur griego cremoso, frutas frescas variadas, granola crujiente y un toque dulce opcional.",
+  "Thin and delicate crepes filled with a selection of fresh fruits, topped with whipped cream and a dusting of powdered sugar, creating a delightful breakfast delicacy.": "Crepes finas y delicadas rellenas de frutas frescas, con crema batida y azúcar glas, una delicia para el desayuno.",
+  "Light and fluffy scrambled eggs cooked to perfection, offering a simple yet delicious breakfast option that can be customized with various toppings.": "Huevos revueltos ligeros y esponjosos cocinados a la perfección, un desayuno sencillo y delicioso que puedes personalizar.",
+  "A vibrant and healthy smoothie packed with spinach, fruits, and hydrating coconut water or almond milk, offering a refreshing way to start your day.": "Batido vibrante y saludable con espinacas, frutas y agua de coco o leche de almendras, una forma refrescante de empezar el día.",
+  "A classic breakfast combination of a toasted bagel spread with cream cheese, topped with smoked salmon, red onion, capers, and fresh dill, creating a flavorful and filling meal.": "Clásico del desayuno: bagel tostado con queso crema, salmón ahumado, cebolla morada, alcaparras y eneldo fresco.",
+  "A protein-packed breakfast bowl of cooked quinoa mixed with a variety of dried fruits and nuts, offering a delightful combination of flavors, textures, and nutrients.": "Bol de desayuno rico en proteínas: quinoa cocida con frutas secas y nueces variadas, lleno de sabores y texturas.",
+  "A colorful medley of assorted vegetables sautéed with garlic, olive oil, and seasonings, creating a quick and tasty side dish that complements any main course.": "Mezcla colorida de verduras variadas salteadas con ajo, aceite de oliva y condimentos, un acompañamiento rápido y sabroso.",
+  "A creamy and cheesy corn dish made with fresh corn kernels, melted cheddar cheese, and a touch of herbs, delivering a delightful side to complement any meal.": "Maíz cremoso con queso, granos frescos, cheddar derretido y un toque de hierbas, un acompañamiento delicioso.",
+  "A vibrant salad featuring fresh baby spinach leaves, cherry tomatoes, red onion, feta cheese, and toasted almonds, dressed with a tangy balsamic vinaigrette for a burst of flavors and textures.": "Ensalada vibrante de espinacas tiernas, tomates cherry, cebolla morada, queso feta y almendras tostadas, con vinagreta balsámica.",
+  "Crispy and golden potato pancakes made from grated potatoes, onion, and seasonings, creating a delicious and satisfying side dish that pairs well with various main courses.": "Tortitas de papa crujientes y doradas, con papa rallada, cebolla y condimentos.",
+  "Fresh green beans tossed with olive oil and seasonings, then roasted to perfection in the oven, resulting in tender yet slightly crisp green beans with a delightful savory flavor.": "Vainitas frescas con aceite de oliva y condimentos, asadas al horno, tiernas y ligeramente crujientes.",
+  "A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals.": "Pan de maíz clásico con harina de maíz amarilla, harina de trigo, leche y mantequilla, húmedo y sabroso.",
+  "Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes.": "Tiras finas de tocineta horneadas hasta quedar crujientes, un acompañamiento sabroso o ingrediente versátil.",
+  "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.": "Sopa fría y refrescante de tomates maduros, pepino, pimiento rojo y un toque de ajo, sabores de verano.",
+};
+
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   lang$ = new BehaviorSubject<Lang>(this.initial());
@@ -242,9 +559,12 @@ export class LanguageService {
   private initial(): Lang {
     try {
       const saved = localStorage.getItem(KEY);
-      if (saved === 'fr' || saved === 'en') return saved;
+      if (saved === 'fr' || saved === 'en' || saved === 'es') return saved;
     } catch {}
-    return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    const nav = (navigator.language || '').toLowerCase();
+    if (nav.startsWith('fr')) return 'fr';
+    if (nav.startsWith('es')) return 'es';
+    return 'en';
   }
 
   set(lang: Lang): void {
@@ -253,25 +573,27 @@ export class LanguageService {
     this.lang$.next(lang);
   }
 
-  /** Traduit un libellé anglais vers le français si la langue active est FR. */
+  /** Traduit un libellé anglais vers la langue active (FR/ES) ; EN = tel quel. */
   t(text: string | null | undefined): string {
     if (text == null) return '';
     const s = String(text);
-    if (this.lang !== 'fr') return s;
+    if (this.lang === 'en') return s;
+    const dict = this.lang === 'es' ? ES : FR;
+    const descriptions = this.lang === 'es' ? DESCRIPTIONS_ES : DESCRIPTIONS_FR;
     const trimmed = s.trim().replace(/\s+/g, ' ');
-    if (FR[trimmed]) return FR[trimmed];
-    if (DESCRIPTIONS_FR[trimmed]) return DESCRIPTIONS_FR[trimmed];
-    const country = this.countryFr(trimmed);
+    if (dict[trimmed]) return dict[trimmed];
+    if (descriptions[trimmed]) return descriptions[trimmed];
+    const country = this.countryName(trimmed);
     if (country) return country;
-    return this.patterns(s);
+    return this.lang === 'es' ? this.patternsEs(s) : this.patterns(s);
   }
 
-  private countryFr(name: string): string | null {
+  private countryName(name: string): string | null {
     const entry = Object.entries((countriesList as any).countries || {})
       .find(([, c]: any) => c.name === name);
     if (!entry) return null;
     try {
-      return new Intl.DisplayNames(['fr'], { type: 'region' }).of(entry[0]) || null;
+      return new Intl.DisplayNames([this.lang], { type: 'region' }).of(entry[0]) || null;
     } catch { return null; }
   }
 
@@ -320,6 +642,53 @@ export class LanguageService {
       .replace(/^✓ "(.+)" is saved in this browser\. Opening your recipe…$/, '✓ « $1 » est enregistrée dans ce navigateur. Ouverture de ta recette…')
       .replace(/ · with (.+)$/, ' · avec $1')
       .replace(/ · you$/, ' · toi');
+    return out;
+  }
+
+  private patternsEs(s: string): string {
+    let out = s
+      .replace(/(\d+)\s*minutes?\b/gi, '$1 min')
+      .replace(/(\d+)\s*hours?\b/gi, '$1 h')
+      .replace(/\(no cooking required\)/gi, '(sin cocción)')
+      .replace(/\bOnline\b/g, 'En línea')
+      .replace(/\bOffline\b/g, 'Desconectado')
+      .replace(/Demo profile/g, 'Perfil demo')
+      .replace(/shared recipes/g, 'recetas compartidas')
+      .replace(/shared recipe\b/g, 'receta compartida')
+      .replace(/(\d+) recipes?\b/g, '$1 recetas')
+      .replace(/Request sent/g, 'Solicitud enviada')
+      .replace(/waiting for approval/g, 'esperando aprobación')
+      .replace(/Recipe attached/g, 'Receta adjunta')
+      .replace(/with ([A-ZÀ-Ÿ][\wÀ-ÿ' -]*)$/, 'con $1');
+    out = out
+      .replace(/^Connect with (.+)$/, 'Conectarse con $1')
+      .replace(/^Message (.+)$/, 'Mensaje a $1')
+      .replace(/^Go to (.+)'s profile to connect$/, 'Ir al perfil de $1 para conectarse')
+      .replace(/^Connection request sent — waiting for (.+) to approve\.$/, 'Solicitud de conexión enviada — esperando que $1 apruebe.')
+      .replace(/^Request sent — waiting for (.+) to approve\.$/, 'Solicitud enviada — esperando que $1 apruebe.')
+      .replace(/^✓ Request sent to (.+) — waiting for approval\.$/, '✓ Solicitud enviada a $1 — esperando aprobación.')
+      .replace(/^Step 2 — Send to (.+)\.$/, 'Paso 2 — Enviar a $1.')
+      .replace(/^Send connection request to (.+) with this recipe$/, 'Enviar la solicitud de conexión a $1 con esta receta')
+      .replace(/^(.+) receives your connection request, with this recipe attached\.$/, '$1 recibe tu solicitud de conexión, con esta receta adjunta.')
+      .replace(/^If (.+) approves, your conversation opens and the recipe is sent in the thread\.$/, 'Si $1 aprueba, se abre su conversación y la receta se envía en el hilo.')
+      .replace(/^If (.+) refuses, nothing is sent\.$/, 'Si $1 rechaza, no se envía nada.')
+      .replace(/^If (.+) approves, this recipe will be sent in your conversation\. If (.+) refuses, nothing is sent\.$/, 'Si $1 aprueba, esta receta se enviará en su conversación. Si $2 rechaza, no se envía nada.')
+      .replace(/^You already sent (.+) a connection request\. This will attach the recipe to that request\.$/, 'Ya enviaste una solicitud de conexión a $1. La receta se adjuntará a esa solicitud.')
+      .replace(/^Recipe attached to your request to (.+):$/, 'Receta adjunta a tu solicitud a $1:')
+      .replace(/^🔒 Private conversation and sending recipes unlock only after (.+) approves your connection request\.$/, '🔒 La conversación privada y el envío de recetas se desbloquean solo después de que $1 apruebe tu solicitud de conexión.')
+      .replace(/^🔒 To talk with (.+)$/, '🔒 Para hablar con $1')
+      .replace(/^Demo preview: this request is simulated in this browser\. The real approval and private conversation will come with the back-end and user accounts\. Nothing has been sent to (.+) yet\.$/, 'Vista previa demo: esta solicitud se simula en este navegador. La aprobación real y la conversación privada llegarán con el back-end y las cuentas de usuario. Aún no se ha enviado nada a $1.')
+      .replace(/^Demo: simulated in this browser only — nothing has really been sent to (.+) yet\. Real approval and conversation will come with accounts and the back-end\.$/, 'Demo: simulado solo en este navegador — en realidad no se ha enviado nada a $1 todavía. La aprobación real y la conversación llegarán con las cuentas y el back-end.')
+      .replace(/^No recipe from (.+) in this browser yet\.$/, 'Aún no hay recetas de $1 en este navegador.')
+      .replace(/^(.+) — example author of the demo, not a real member yet\. Real accounts will come with the back-end\.$/, '$1 — autor de ejemplo de la demo, aún no es un miembro real. Las cuentas reales llegarán con el back-end.')
+      .replace(/^Hello, Chef! (.+) Welcome to Chef's Compass\. Explore flavors and inspiration at your fingertips$/, '¡Hola, Chef! $1 Bienvenido a Chef’s Compass. Explora sabores e inspiración al alcance de tu mano')
+      .replace(/^Comments \((\d+)\)$/, 'Comentarios ($1)')
+      .replace(/^Country: (.+)$/, (_m, c) => 'País: ' + this.t(c))
+      .replace(/^by (.+)$/, 'por $1')
+      .replace(/^Attach this recipe to my request to (.+)$/, 'Adjuntar esta receta a mi solicitud a $1')
+      .replace(/^✓ "(.+)" is saved in this browser\. Opening your recipe…$/, '✓ «$1» se guardó en este navegador. Abriendo tu receta…')
+      .replace(/ · with (.+)$/, ' · con $1')
+      .replace(/ · you$/, ' · tú');
     return out;
   }
 }
