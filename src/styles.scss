@@ -78,3 +78,8 @@ input, select, textarea, button { max-width: 100%; }
 .home-brand img { width: 72px; height: 72px; }
 .home-brand strong { font-size: 1.9rem; font-weight: 800; color: #3a2a20; }
 @media (max-width: 768px) { .home-brand img { width: 56px; height: 56px; } .home-brand strong { font-size: 1.5rem; } }
+
+/* Logo + nom à 360px : jamais coupés, jamais de débordement. */
+.home-brand { min-width: 0; }
+.home-brand img { flex: 0 0 auto; }
+.home-brand strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

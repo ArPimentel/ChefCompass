@@ -594,3 +594,16 @@ header { gap: 24px; }
 .brand-text .slogan { font-size: .8rem; }
 
 @media (max-width: 768px) { .nav-myprofile { display: none; } }
+
+/* Audit en-tête 360px (retour Arturo 2026-12-21) : logo, nom,
+   langues et connexion, rien coupé, rien qui pousse la page.
+   Mobile : logo + nom dans le bandeau d'accueil (home-brand),
+   langues pleine largeur en haut, connexion dans la barre du bas
+   avec les onglets, chaque entrée flexible à parts égales. */
+@media (max-width: 768px) {
+  header { left: 0; right: 0; width: auto; max-width: 100vw; overflow-x: clip; }
+  .links_menu ul { box-sizing: border-box; max-width: 100%; }
+  .links_menu li, .links_menu ul > button, .links_menu ul > div { min-width: 0; overflow: hidden; }
+  .links_menu a, .links_menu button { min-width: 0; max-width: 100%; }
+  .links_menu div { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+}

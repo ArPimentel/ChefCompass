@@ -24,7 +24,25 @@ html, body {
 /* RESPONSIVE AUDIT 2026-12-21 : la navbar fixe ne doit masquer ni le
    haut (desktop/tablette paysage) ni le bas (mobile, barre du bas
    recherche + menu) du contenu. */
-.demo-banner { box-sizing: border-box; overflow-wrap: break-word; }
+.demo-banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; flex-wrap: wrap; margin: 0; padding: 6px 10px;
+  background: #fff3e0; color: #7a3b00;
+  box-sizing: border-box; max-width: 100%;
+}
+.demo-banner-text {
+  /* Sans ceci, le style global span (1.2rem gras) écrase le
+     sélecteur de langues sur mobile et ES finit coupé. */
+  font-size: 13px; font-weight: 400; line-height: 1.35;
+  min-width: 0; overflow-wrap: break-word; text-align: center;
+}
+/* Mobile : langues sur leur propre ligne pleine largeur en haut de
+   chaque page, texte démo en dessous, rien ne déborde à 360px. */
+@media (max-width: 768px) {
+  .demo-banner { flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+  .demo-banner app-language-switcher { order: -1; width: 100%; }
+  .demo-banner-text { width: 100%; }
+}
 main { min-width: 0; }
 @media (min-width: 769px) {
   main { padding-top: 75px; }
