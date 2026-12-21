@@ -4,6 +4,9 @@
       <fa-icon [icon]="faTrash"></fa-icon>
     </button>
     <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
+    <p class="recipe_share-community">
+      <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">Share in Community chat</a>
+    </p>
     <section class="recipe_origin">
       <h4 class="recipe_origin--back">{{ recipe.category.categoryName }}</h4>
       <h4 class="recipe_origin--back">Country: {{ recipe.country.countryName }}</h4>

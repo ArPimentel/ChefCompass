@@ -49,3 +49,7 @@
     }
   }
   
+/* RESPONSIVE AUDIT 2026-12-21 */
+.modal { box-sizing: border-box; padding: 16px; }
+.modal .modal-content { width: min(400px, 92vw); box-sizing: border-box; max-height: 90dvh; overflow-y: auto; }
+.modal .modal-content form .form-group input { font-size: 16px; min-height: 44px; box-sizing: border-box; width: 100%; }

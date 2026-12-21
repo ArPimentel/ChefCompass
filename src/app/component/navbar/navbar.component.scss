@@ -247,3 +247,218 @@ header {
   }
 }
 
+/* RESPONSIVE AUDIT 2026-12-21 */
+header { box-sizing: border-box; max-width: 100vw; }
+.search { min-width: 0; }
+.search_module { min-width: 0; }
+.search_module--input { width: 100%; min-width: 0; box-sizing: border-box; }
+.links_menu { min-width: 0; }
+
+/* Tablette paysage / petit desktop : tout doit tenir sans déborder */
+@media (min-width: 769px) and (max-width: 1180px) {
+  .slogan { display: none; }
+  .search_module--input { max-width: 180px; }
+  .links_menu ul { gap: 16px; padding: 16px 8px; }
+  .links_menu div { font-size: 0.95rem; }
+}
+@media (min-width: 769px) and (max-width: 920px) {
+  .search_module--input { max-width: 130px; padding: 10px; }
+  .links_menu ul { gap: 10px; }
+  .links_menu div { font-size: 0.85rem; }
+}
+
+/* Mobile : barre du bas en deux rangées, recherche + filtres accessibles
+   (avant : recherche cachée), menu 5 entrées qui tient à 360px. */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    height: auto;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  header .chefs-compass { display: none; }
+  header .search {
+    display: flex;
+    width: 100%;
+    order: -1;
+    gap: 6px;
+  }
+  .search_module { flex: 1 1 auto; }
+  .search_module--input {
+    max-width: none;
+    padding: 10px 40px 10px 14px;
+    font-size: 16px; /* évite le zoom auto iOS */
+  }
+  .search_module-button-icon { right: 0; margin-left: -34px; flex: 0 0 auto; }
+  .search_burger { right: 0; height: auto; flex: 0 0 auto; align-items: center; }
+  .search_burger--size { max-width: none; }
+  .search_burger--button { min-width: 44px; min-height: 44px; }
+  /* Panneau filtres : pleine largeur, au-dessus de la barre, jamais coupé */
+  .search_burger--nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 140px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: rgba(0,0,0,.24) 0 3px 12px;
+    padding: 12px;
+    max-height: 55vh;
+    overflow-y: auto;
+    z-index: 2;
+  }
+  .search_burger--selected { flex-wrap: wrap; gap: 8px; }
+  .search_burger--selected select {
+    flex: 1 1 30%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .links_menu { width: 100%; }
+  .links_menu ul {
+    padding: 0;
+    gap: 2px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .links_menu li, .links_menu ul > button, .links_menu ul > div {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+  }
+  .links_menu a, .links_menu button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .links_menu div { display: block; font-size: 11px; line-height: 1.15; white-space: normal; }
+  .links_menu-icon, .login-icon { font-size: 22px; }
+}
+
+/* BARRE DE RECHERCHE MODERNE (demande d'Arturo) : centrée, large,
+   adaptative jusqu'au panoramique, filtres en panneau propre. */
+header { gap: 24px; }
+.chefs-compass, .links_menu { flex: 0 0 auto; }
+.search {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 10px;
+}
+.search_module {
+  flex: 0 1 760px;
+  width: min(760px, 100%);
+}
+.search_module--input {
+  height: 52px;
+  max-width: none;
+  padding: 0 54px 0 22px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #fff7f0;
+  box-shadow: 0 4px 18px rgba(249, 107, 17, .18), inset 0 0 0 1px rgba(249, 107, 17, .15);
+  font-size: 17px;
+  transition: box-shadow .25s ease, background .25s ease, border-color .25s ease;
+  &::placeholder { color: #9a7b68; }
+  &:focus {
+    background: #fff;
+    border-color: $primaryColor;
+    box-shadow: 0 8px 26px rgba(249, 107, 17, .28);
+  }
+}
+.search_module-button-icon {
+  right: 0;
+  margin-left: -42px;
+  flex: 0 0 auto;
+  color: $primaryColor;
+  font-size: 18px;
+  pointer-events: none;
+}
+.search_burger { right: 0; height: auto; align-items: center; }
+.search_burger--size {
+  max-width: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+.search_burger--button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff7f0;
+  box-shadow: 0 4px 18px rgba(249, 107, 17, .18), inset 0 0 0 1px rgba(249, 107, 17, .15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  &:hover { background: #fff; }
+}
+/* Filtres : panneau flottant aligné sous le bouton, jamais dans le flux */
+.search_burger--nav {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: min(440px, 92vw);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: rgba(0,0,0,.22) 0 12px 36px;
+  padding: 16px;
+  z-index: 3;
+}
+.search_burger--selected { flex-wrap: wrap; gap: 8px; }
+.search_burger--selected select {
+  flex: 1 1 30%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid #f0d9c8;
+  border-radius: 12px;
+  background: #fff7f0;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.search_burger--unselected { gap: 8px; margin-top: 10px; }
+
+/* Grand écran / panoramique : la barre grandit avec l'écran */
+@media (min-width: 1600px) {
+  .search_module { flex-basis: 920px; width: min(920px, 100%); }
+  .search_module--input { height: 58px; font-size: 18px; }
+  .search_burger--button { width: 58px; height: 58px; }
+  header { height: 88px; }
+}
+@media (min-width: 2200px) {
+  .search_module { flex-basis: 1100px; width: min(1100px, 100%); }
+}
+
+/* Tablette paysage : barre toujours large, menu resserré */
+@media (min-width: 769px) and (max-width: 1180px) {
+  header { gap: 12px; }
+  .search_module { flex-basis: 520px; }
+  .search_module--input { max-width: none; height: 48px; }
+  .search_burger--button { width: 48px; height: 48px; }
+}
+@media (min-width: 769px) and (max-width: 920px) {
+  .search_module { flex-basis: 340px; }
+  .search_module--input { max-width: none; padding: 0 46px 0 16px; }
+}
+
+/* Mobile : pleine largeur utile, hauteur confortable, panneau au-dessus */
+@media (max-width: 768px) {
+  .search_module { flex: 1 1 auto; width: auto; }
+  .search_module--input { height: 50px; padding: 0 50px 0 18px; }
+  .search_burger--button { width: 50px; height: 50px; min-width: 50px; min-height: 50px; }
+  .search_burger--nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 148px;
+    width: auto;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+}

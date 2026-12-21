@@ -54,3 +54,8 @@
 
 }
 
+/* RESPONSIVE AUDIT 2026-12-21 */
+.allrecipes { box-sizing: border-box; max-width: 100%; }
+@media (max-width: 768px) {
+  .allrecipes { margin-top: 0; }
+}

@@ -20,3 +20,16 @@ html, body {
   .app-footer {
     margin-top: auto;
   }
+
+/* RESPONSIVE AUDIT 2026-12-21 : la navbar fixe ne doit masquer ni le
+   haut (desktop/tablette paysage) ni le bas (mobile, barre du bas
+   recherche + menu) du contenu. */
+.demo-banner { box-sizing: border-box; overflow-wrap: break-word; }
+main { min-width: 0; }
+@media (min-width: 769px) {
+  main { padding-top: 75px; }
+}
+@media (max-width: 768px) {
+  main { padding-bottom: 148px; }
+}
+@media (min-width: 1600px) { main { padding-top: 88px; } }

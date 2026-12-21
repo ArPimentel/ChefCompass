@@ -46,3 +46,9 @@ span{
     font-weight: bold;
 }
 }
+
+/* RESPONSIVE AUDIT 2026-12-21 : base anti-débordement, toutes tailles */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, svg { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }

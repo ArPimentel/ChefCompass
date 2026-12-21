@@ -98,3 +98,31 @@
         }
     }
 }
+
+/* RESPONSIVE AUDIT 2026-12-21 : le carrousel ne doit plus élargir la page.
+   Desktop : défilement par flèches dans un conteneur masqué.
+   Mobile/tablette : défilement tactile natif avec snap, flèches masquées. */
+.allrecipes { box-sizing: border-box; max-width: 100%; }
+.allrecipes_container { overflow: hidden; max-width: 100%; }
+.allrecipes_container--card { flex-wrap: nowrap; }
+.allrecipes_container--card app-card-recipes { flex: 0 0 auto; scroll-snap-align: start; }
+.allrecipes_container--buttons--left,
+.allrecipes_container--buttons--right { z-index: 2; }
+.button_selection { min-width: 44px; min-height: 44px; }
+.button_selection img { max-width: 100%; height: auto; display: block; }
+
+@media (max-width: 768px) {
+  .allrecipes { padding: 16px 12px; margin-right: 0; }
+  .allrecipes_container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+  .allrecipes_container::-webkit-scrollbar { display: none; }
+  .infinite-scroll, .allrecipes_container--card { transform: none !important; }
+  .allrecipes_container--buttons--left,
+  .allrecipes_container--buttons--right { display: none; }
+}
