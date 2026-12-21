@@ -28,4 +28,10 @@ export interface Recipe {
   dishKey?: string;
   /** Variante créée pour la démo, étiquetée comme exemple dans l'interface. */
   demoVersion?: boolean;
+  /**
+   * Copie migrée d'une recette du seed démo (recipes.json) retrouvée dans
+   * localStorage : elle est rafraîchie depuis le seed à chaque chargement
+   * et ne compte jamais comme recette créée par l'utilisateur.
+   */
+  demoSeed?: boolean;
 }

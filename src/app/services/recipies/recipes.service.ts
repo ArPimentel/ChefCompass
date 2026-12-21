@@ -138,6 +138,36 @@ export function normalizeCategory(raw: string): string {
   return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
 }
 
+/**
+ * Migration du seed démo (21/12/2026) : d'anciennes versions de la démo
+ * ont pu laisser des copies de recettes démo dans
+ * `chefcompass-local-recipes` (ex. l'arepa sans photo, repli logo
+ * orange). Au chargement, ces copies sont reconnues — même id que le
+ * seed, même slug/nom, auteur démo ou absent — et remplacées par la
+ * version fraîche de recipes.json, marquée `demoSeed`. Les recettes
+ * vraiment créées par l'utilisateur (id Date.now(), auteur personnel)
+ * ne sont jamais touchées, pas plus que favoris, commentaires et
+ * profil, stockés sous d'autres clés et rattachés par id : ils
+ * pointent simplement sur la recette démo rafraîchie.
+ */
+export function isStaleDemoCopy(local: Recipe, seed: Recipe): boolean {
+  if (local.demoSeed) return true;
+  const sameDish = dishKeyForName(local.recipeSlug || local.recipeName) === dishKeyForName(seed.recipeSlug || seed.recipeName)
+    || dishKeyForName(local.recipeName) === dishKeyForName(seed.recipeName);
+  if (!sameDish) return false;
+  const author = (local.author || '').trim();
+  return !author || author === DEMO_AUTHOR || author === seed.author || isDemoProfileName(author);
+}
+
+/** Remplace les copies démo périmées par le seed frais ; renvoie la liste migrée. */
+export function migrateSeedCopies(local: Recipe[], seed: Recipe[]): Recipe[] {
+  const seedById = new Map(seed.map((r) => [r.id, r]));
+  return local.map((entry) => {
+    const fresh = seedById.get(entry.id);
+    return fresh && isStaleDemoCopy(entry, fresh) ? { ...fresh, demoSeed: true } : entry;
+  });
+}
+
 function parseMinutes(value: unknown): number {
   if (typeof value === 'number') return value;
   const text = String(value || '').toLowerCase();
@@ -152,7 +182,9 @@ function parseMinutes(value: unknown): number {
 
 @Injectable({ providedIn: 'root' })
 export class RecipesService {
-  private recipesUrl = 'assets/data/recipes.json';
+  // Version du seed dans l'URL : force les navigateurs qui ont une
+  // ancienne copie en cache HTTP à recharger recipes.json (photo arepa).
+  private recipesUrl = 'assets/data/recipes.json?v=2026-12-21-arepa-photo';
 
   public recipes: Recipes = {
     desserts: [],
@@ -173,13 +205,24 @@ export class RecipesService {
   private allRecipes$: Observable<Recipe[]>;
 
   constructor(private http: HttpClient) {
-    this.allRecipes$ = this.http
-      .get<any[]>(this.recipesUrl)
-      .pipe(
-        map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])),
-        shareReplay(1)
-      );
+    this.allRecipes$ = this.fetchAllRecipes();
     this.loadRecipes();
+  }
+
+  /**
+   * Seed frais + recettes locales de l'utilisateur. La migration des
+   * copies démo périmées (localStorage) a lieu ici, à chaque
+   * chargement, avant toute émission : l'arepa affiche sa photo même
+   * dans un navigateur qui avait l'ancienne version sans photo.
+   */
+  private fetchAllRecipes(): Observable<Recipe[]> {
+    return this.http.get<any[]>(this.recipesUrl).pipe(
+      map((raw) => {
+        const seed = this.withDemoVersions(raw.map((r) => this.toRecipe(r)));
+        return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
+      }),
+      shareReplay(1)
+    );
   }
 
   private toRecipe(raw: any): Recipe {
@@ -276,28 +319,54 @@ export class RecipesService {
     return this.getAllRecipes().pipe(map((recipes) => recipes.filter((r) => r.category.categoryName === wanted)));
   }
 
-  private localRecipes(): Recipe[] {
+  /** Contenu brut de chefcompass-local-recipes, copies démo migrées comprises. */
+  private rawLocalRecipes(): Recipe[] {
     try {
       const list: Recipe[] = JSON.parse(localStorage.getItem('chefcompass-local-recipes') || '[]');
-      const name = storedAuthorName();
-      return list.map((r) => (r.author ? r : { ...r, author: name || 'You' }));
+      return Array.isArray(list) ? list : [];
     } catch { return []; }
+  }
+  /** Tes recettes créées dans ce navigateur, jamais les copies du seed démo. */
+  private localRecipes(): Recipe[] {
+    const name = storedAuthorName();
+    return this.rawLocalRecipes()
+      .filter((r) => !r.demoSeed)
+      .map((r) => (r.author ? r : { ...r, author: name || 'You' }));
+  }
+  /**
+   * Migration au chargement : les copies démo périmées du localStorage
+   * sont remplacées par le seed frais (photo arepa comprise) et
+   * réécrites marquées demoSeed ; tes recettes, favoris, commentaires
+   * et profil ne sont pas touchés. Renvoie tes seules recettes, à
+   * ajouter au seed sans doublon.
+   */
+  private migratedUserRecipes(seed: Recipe[]): Recipe[] {
+    const raw = this.rawLocalRecipes();
+    const migrated = migrateSeedCopies(raw, seed);
+    if (JSON.stringify(migrated) !== JSON.stringify(raw)) {
+      try { localStorage.setItem('chefcompass-local-recipes', JSON.stringify(migrated)); } catch { /* mémoire seulement */ }
+    }
+    const name = storedAuthorName();
+    return migrated
+      .filter((r) => !r.demoSeed)
+      .map((r) => (r.author ? r : { ...r, author: name || 'You' }));
+  }
+  /** Écrit tes recettes en préservant les copies démo migrées déjà stockées. */
+  private writeUserRecipes(userRecipes: Recipe[]): void {
+    const demoCopies = this.rawLocalRecipes().filter((r) => r.demoSeed);
+    localStorage.setItem('chefcompass-local-recipes', JSON.stringify([...demoCopies, ...userRecipes]));
   }
   addLocalRecipe(recipe: Recipe): void {
     const all = this.localRecipes(); all.push(recipe);
-    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
-    this.allRecipes$ = this.http.get<any[]>(this.recipesUrl).pipe(
-      map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])), shareReplay(1));
-    this.loadRecipes();
+    this.writeUserRecipes(all);
+    this.refreshAll();
   }
   /** Recette locale de ce navigateur ? Seules celles-ci sont modifiables/supprimables. */
   isLocalRecipe(id: number): boolean {
     return this.localRecipes().some((r) => r.id === id);
   }
   private refreshAll(): void {
-    this.allRecipes$ = this.http.get<any[]>(this.recipesUrl).pipe(
-      map((raw) => uniqueSlugs([...this.withDemoVersions(raw.map((r) => this.toRecipe(r))), ...this.localRecipes()])),
-      shareReplay(1));
+    this.allRecipes$ = this.fetchAllRecipes();
     this.loadRecipes();
   }
   /** Modifie une de tes recettes locales, enregistrée dans ce navigateur. */
@@ -306,7 +375,7 @@ export class RecipesService {
     const i = all.findIndex((r) => r.id === recipe.id);
     if (i < 0) return false;
     all[i] = { ...recipe, dishKey: dishKeyForName(recipe.recipeName) };
-    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
+    this.writeUserRecipes(all);
     this.refreshAll();
     return true;
   }
@@ -314,14 +383,14 @@ export class RecipesService {
   deleteLocalRecipe(id: number): boolean {
     const all = this.localRecipes();
     if (!all.some((r) => r.id === id)) return false;
-    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all.filter((r) => r.id !== id)));
+    this.writeUserRecipes(all.filter((r) => r.id !== id));
     this.refreshAll();
     return true;
   }
   /** Met à jour auteur/photo sur toutes tes recettes locales (profil modifié). */
   updateLocalAuthor(name: string, photo: string): void {
     const all = this.localRecipes().map((r) => ({ ...r, author: name, authorPhoto: photo || undefined }));
-    if (all.length) localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
+    if (all.length) this.writeUserRecipes(all);
     this.refreshAll();
   }
   saveRecipe(_recipe: any): Observable<any> { throw new Error('Démo — nécessite le back-end'); }
