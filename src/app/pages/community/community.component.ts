@@ -173,7 +173,7 @@ export class CommunityComponent implements OnInit {
   }
 
   get commentCount(): number {
-    return this.recipes.reduce((sum, r) => sum + this.userService.getCommentsByRecipeId(r.id).length, 0);
+    return this.userService.localCommentCount();
   }
 
   commentsOf(recipe: Recipe): DemoComment[] {

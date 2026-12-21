@@ -5,32 +5,32 @@
     </button>
     <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
     <p class="recipe_share-community">
-      <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">Send this recipe to someone →</a>
+      <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">{{ 'Send this recipe to someone →' | tr }}</a>
     </p>
     <section class="recipe_origin">
-      <h4 class="recipe_origin--back">{{ recipe.category.categoryName }}</h4>
-      <h4 class="recipe_origin--back">Country: {{ recipe.country.countryName }}</h4>
+      <h4 class="recipe_origin--back">{{ recipe.category.categoryName | tr }}</h4>
+      <h4 class="recipe_origin--back">{{ 'Country:' | tr }} {{ recipe.country.countryName | tr }}</h4>
     </section>
-    <section class="recipe_author" aria-label="Recipe author">
+    <section class="recipe_author" [attr.aria-label]="'Recipe author' | tr">
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
-        <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">Demo profile — example author, not a real member yet</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
+        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Demo profile — example author, not a real member yet' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared from this browser' | tr }}</p>
       </div>
-      <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">See their recipes</a>
+      <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">{{ 'See their recipes' | tr }}</a>
     </section>
     <article class="recipe_information">
       <section class="recipe_information--card">
         <section class="recipe_information--card--time-price">
           <p>
-            <span>Cook Time:</span>
-            {{ converter.timeString(recipe.cookTime) }}
+            <span>{{ 'Cook Time:' | tr }}</span>
+            {{ converter.timeString(recipe.cookTime) | tr }}
           </p>
           <p>
-            <span>Total Time:</span>
-            {{ converter.calculateTotalTime(recipe) }}
+            <span>{{ 'Total Time:' | tr }}</span>
+            {{ converter.calculateTotalTime(recipe) | tr }}
           </p>
           <p>
             <fa-icon [icon]="faPlusMinus" size="sm"></fa-icon>
@@ -38,7 +38,7 @@
           </p>
         </section>
         <section class="recipe_information--card--description">
-          <p>{{ recipe.description }}</p>
+          <p>{{ recipe.description | tr }}</p>
         </section>
       </section>
       <img [src]="recipe.imageUrl || 'assets/LOGO1.png'" alt="Recipe Image" class="recipe_information--img" />
@@ -46,7 +46,7 @@
 
     <article class="recipe_details">
       <section class="recipe_details--ingredients">
-        <h2>Ingredients</h2>
+        <h2>{{ 'Ingredients' | tr }}</h2>
         <ul>
           <li *ngFor="let ingredient of recipe.ingredientRecipes">
             {{ ingredient.ingredient.ingredientName }} : {{ ingredient.quantity }}
@@ -54,7 +54,7 @@
         </ul>
       </section>
       <section class="recipe_details--steps">
-        <h2>Steps</h2>
+        <h2>{{ 'Steps' | tr }}</h2>
         <ol>
           <li *ngFor="let step of recipe.steps">{{ step.stepDescription }}</li>
         </ol>
@@ -62,6 +62,10 @@
     </article>
     <article class="recipe_comments">
       <section class="recipe_comments--send">
+        <div class="comment_identity">
+          <span class="comment_avatar" [style.background]="userService.localProfileColor" aria-hidden="true">{{ userService.localProfileInitials }}</span>
+          <span><strong>{{ userService.localProfileName | tr }}</strong><br /><small>{{ 'Your rating and comment will be signed by your local profile.' | tr }}</small></span>
+        </div>
         <div class="recipe_comments--ratings">
           <fa-icon
             *ngFor="let star of [1, 2, 3, 4, 5]; let i = index"
@@ -83,26 +87,35 @@
             (input)="isCommentTooShort = false"
           ></textarea>
           <br />
-          <button (click)="addComment(recipe.id, commentText)">Here We Go!</button>
-          <div *ngIf="isCommentTooShort" class="error-message">Your comment must be at least 5 characters long.</div>
+          <button (click)="addComment(recipe.id, commentText)">{{ 'Here We Go!' | tr }}</button>
+          <div *ngIf="isCommentTooShort" class="error-message">{{ 'Your comment must be at least 5 characters long.' | tr }}</div>
         </div>
       </section>
       <section class="recipe_comments--msg" *ngIf="userService.getCommentsByRecipeId(recipe.id).length > 0">
-        <div *ngFor="let comment of userService.getCommentsByRecipeId(recipe.id)">
-          <div class="recipe_comments--ratings">
-            <fa-icon
-              *ngFor="let star of [1, 2, 3, 4, 5]; let i = index"
-              [icon]="getStarTypeForComment(i + 1, comment.score)"
-              class="recipe_comments--score"
-            ></fa-icon>
+        <div class="comment_card" *ngFor="let comment of userService.getCommentsByRecipeId(recipe.id)">
+          <div class="comment_head">
+            <a class="comment_person" [routerLink]="['/profile', userService.commentAuthor(comment)]">
+              <span class="comment_avatar" [style.background]="userService.commentColor(comment)" aria-hidden="true">{{ userService.commentInitials(comment) }}</span>
+              <span class="comment_name">{{ userService.commentAuthor(comment) | tr }}</span>
+            </a>
+            <span class="recipe_comments--ratings" [attr.aria-label]="'Rating' | tr">
+              <fa-icon
+                *ngFor="let star of [1, 2, 3, 4, 5]; let i = index"
+                [icon]="getStarTypeForComment(i + 1, comment.score)"
+                class="recipe_comments--score"
+              ></fa-icon>
+            </span>
           </div>
-          <p>
-            {{ comment.content }}
-          </p>
+          <p>{{ comment.content | tr }}</p>
+          <small class="comment_meta">
+            <span *ngIf="userService.commentIsDemo(comment)">{{ 'Demo profile — example comment, not a real member yet' | tr }}</span>
+            <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your local profile · saved in this browser' | tr }}</span>
+            <span *ngIf="comment.date"> · {{ comment.date | date: 'mediumDate' }}</span>
+          </small>
         </div>
       </section>
 
-      <span *ngIf="userService.getCommentsByRecipeId(recipe.id).length === 0">No comments yet — demo comments stay in your browser.</span>
+      <span *ngIf="userService.getCommentsByRecipeId(recipe.id).length === 0">{{ 'No comments yet — demo comments stay in your browser.' | tr }}</span>
     </article>
 
     <button
@@ -113,15 +126,15 @@
       <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
       <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
     </button>
-    <a class="recipe_author" aria-label="Recipe author profile" [routerLink]="['/profile', authorName]">
+    <a class="recipe_author" [attr.aria-label]="'Recipe author profile' | tr" [routerLink]="['/profile', authorName]">
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
-        <p class="recipe_author--name">Recipe by <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">Demo profile — example author, not a real member yet</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">Shared from this browser</p>
+        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Demo profile — example author, not a real member yet' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared from this browser' | tr }}</p>
       </div>
-      <span class="recipe_author--link">See profile &amp; recipes →</span>
+      <span class="recipe_author--link">{{ 'See profile & recipes →' | tr }}</span>
     </a>
   </div>
 </div>

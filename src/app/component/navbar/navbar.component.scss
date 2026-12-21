@@ -555,3 +555,12 @@ header { gap: 24px; }
     border-radius: 14px;
   }
 }
+
+/* Communauté : trois petits chapeaux côte à côte (login = un seul chapeau) */
+.community-hats { display: inline-flex; align-items: flex-end; justify-content: center; gap: 1px; line-height: 0; }
+.community-hats lucide-icon { display: inline-flex; }
+.community-hats ::ng-deep svg { width: 17px; height: 17px; stroke-width: 2.4; }
+.links_menu .nav-tab--active .community-hats { color: $primaryColor; }
+@media (max-width: 768px) {
+  .community-hats ::ng-deep svg { width: 15px; height: 15px; }
+}

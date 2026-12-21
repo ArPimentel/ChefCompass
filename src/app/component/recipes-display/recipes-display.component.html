@@ -1,11 +1,11 @@
 <div *ngIf="recipes">
   <ng-container *ngIf="!haveFavorites && currentRoute === 'favourites'">
-    <h2>You haven't added any recipes to your favorites.</h2>
+    <h2>{{ 'You haven\'t added any recipes to your favorites.' | tr }}</h2>
   </ng-container>
 
   <div class="allrecipes" *ngIf="recipes">
     <section *ngIf="recipes.appetizers.length > 0">
-      <h2 class="allrecipes--title">appetizers</h2>
+      <h2 class="allrecipes--title">{{ 'appetizers' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueAppetizers + 'px)'">
           <div
@@ -39,7 +39,7 @@
     </section>
 
     <section *ngIf="recipes.breakfasts.length > 0">
-      <h2 class="allrecipes--title">breakfasts</h2>
+      <h2 class="allrecipes--title">{{ 'breakfasts' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueBreakfasts + 'px)'">
           <div
@@ -73,7 +73,7 @@
     </section>
 
     <section *ngIf="recipes.mainDishes.length > 0">
-      <h2 class="allrecipes--title">mainDishes</h2>
+      <h2 class="allrecipes--title">{{ 'mainDishes' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueMainDishes + 'px)'">
           <div
@@ -107,7 +107,7 @@
     </section>
 
     <section *ngIf="recipes.sideDishes.length > 0">
-      <h2 class="allrecipes--title">side dishes</h2>
+      <h2 class="allrecipes--title">{{ 'side dishes' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueSideDishes + 'px)'">
           <div
@@ -141,7 +141,7 @@
     </section>
 
     <section *ngIf="recipes.desserts.length > 0">
-      <h2 class="allrecipes--title">desserts</h2>
+      <h2 class="allrecipes--title">{{ 'desserts' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueDesserts + 'px)'">
           <div
@@ -176,6 +176,6 @@
   </div>
 
   <ng-container *ngIf="!haveFavorites && currentRoute === 'favourites'">
-    <h2>You haven't added any recipes to your favorites.</h2>
+    <h2>{{ 'You haven\'t added any recipes to your favorites.' | tr }}</h2>
   </ng-container>
 </div>

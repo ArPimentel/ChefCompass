@@ -2,7 +2,7 @@
   <div class="chefs-compass">
     <a routerLink="/recipes" class="compass-link">
       <img class="nav-logo" src="assets/main-logo.svg" alt="home-link-picture" />
-      <p class="slogan">Global flavours from your kitchen</p>
+      <p class="slogan">{{ 'Global flavours from your kitchen' | tr }}</p>
     </a>
   </div>
 
@@ -10,7 +10,7 @@
 
   <div style="display: none">
     <div class="search-module">
-      <input type="text" placeholder="Dishes..." />
+      <input type="text" [attr.placeholder]="'Dishes...' | tr" />
       <button type="submit"><img src="assets/mag-glass.png" /></button>
       <div class="mini-burger">
         <div class="line"></div>
@@ -25,25 +25,25 @@
       <li>
         <a routerLink="/community">
           <img src="assets/community-button.png" alt="nav-logo" />
-          <p>Community</p>
+          <p>{{ 'Community' | tr }}</p>
         </a>
       </li>
       <li>
         <a routerLink="favourites">
           <img src="assets/favorite-button.png" alt="nav-logo" />
-          <p>Favourites</p>
+          <p>{{ 'Favourites' | tr }}</p>
         </a>
       </li>
       <li>
-        <a [routerLink]="['/add-recipe']" rel="noopener" title="About" class="about-link" class="logo">
+        <a [routerLink]="['/add-recipe']" rel="noopener" [attr.title]="'About' | tr" class="about-link" class="logo">
           <img src="assets/add-button.png" alt="nav-logo" />
-          <p>Add Recipes</p>
+          <p>{{ 'Add Recipes' | tr }}</p>
         </a>
       </li>
       <li>
         <a routerLink="/recipes">
           <img src="assets/recipes-button.png" alt="nav-logo" />
-          <p>All Recipes</p>
+          <p>{{ 'All Recipes' | tr }}</p>
         </a>
       </li>
     </ul>

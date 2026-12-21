@@ -2,13 +2,15 @@ import { Injectable } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
-import { RecipesService } from '../recipies/recipes.service';
+import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, authorColor, isDemoProfileName } from '../recipies/recipes.service';
 
 export interface DemoComment {
   recipeId: number;
   content: string;
   score: number;
   date: string;
+  author?: string;
+  demo?: boolean;
 }
 
 /**
@@ -74,13 +76,46 @@ export class UsersService {
     };
   }
 
+  /** Ton profil local, pour signer commentaires et notes. */
+  get localProfileName(): string { return storedAuthorName() || 'You'; }
+  get localProfileInitials(): string { return authorInitials(this.localProfileName); }
+  get localProfileColor(): string { return authorColor(this.localProfileName); }
+
   addComment(recipeId: number, content: string, score = 0): void {
-    this.comments = [...this.comments, { recipeId, content, score, date: new Date().toISOString() }];
+    this.comments = [...this.comments, {
+      recipeId, content, score, date: new Date().toISOString(), author: this.localProfileName,
+    }];
     this.write('chefcompass-comments', this.comments);
   }
 
+  /** Commentaires d'exemple signés par les profils démo, étiquetés démo. */
+  private exampleComments(recipeId: number): DemoComment[] {
+    const a = DEMO_PROFILES[Math.abs(recipeId) % DEMO_PROFILES.length];
+    const b = DEMO_PROFILES[(Math.abs(recipeId) + 3) % DEMO_PROFILES.length];
+    return [
+      { recipeId, author: a.name, demo: true, score: 5, date: '',
+        content: 'Example comment: I tried this recipe and loved the flavours!' },
+      { recipeId, author: b.name, demo: true, score: 4.5, date: '',
+        content: 'Example comment: clear steps, I will make it again this weekend.' },
+    ];
+  }
+
   getCommentsByRecipeId(recipeId: number): DemoComment[] {
-    return this.comments.filter((c) => c.recipeId === recipeId);
+    const local = this.comments.filter((c) => c.recipeId === recipeId)
+      .map((c) => ({ ...c, author: c.author || this.localProfileName }));
+    return [...this.exampleComments(recipeId), ...local];
+  }
+
+  localCommentCount(recipeId?: number): number {
+    return recipeId == null ? this.comments.length
+      : this.comments.filter((c) => c.recipeId === recipeId).length;
+  }
+
+  commentAuthor(comment: DemoComment): string { return comment.author || this.localProfileName; }
+  commentInitials(comment: DemoComment): string { return authorInitials(this.commentAuthor(comment)); }
+  commentColor(comment: DemoComment): string { return authorColor(this.commentAuthor(comment)); }
+  commentIsDemo(comment: DemoComment): boolean {
+    return !!comment.demo || isDemoProfileName(this.commentAuthor(comment));
   }
 
   getLatestCommentsByRecipeId(recipeId: number, count: number): DemoComment[] {

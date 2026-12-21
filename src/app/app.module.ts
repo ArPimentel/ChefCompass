@@ -32,6 +32,8 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
+import { TranslatePipe } from './pipes/translate.pipe';
+import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
@@ -55,6 +57,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     CommunityComponent,
     ProfileComponent,
     LogoAndGreetingComponent,
+    TranslatePipe,
+    LanguageSwitcherComponent,
   ],
   imports: [
     BrowserModule,

@@ -2,6 +2,6 @@
   <div class="contents">
     <!--  <img class="contents_img" src="assets/logo/main-logo.png" alt="" />-->
     <app-logo-and-greeting (animationComplete)="onAnimationComplete()"></app-logo-and-greeting>
-    <a class="button" routerLink="recipes">Welcome to Chef's Compass</a>
+    <a class="button" routerLink="recipes">{{ 'Welcome to Chef\'s Compass' | tr }}</a>
   </div>
 </div>

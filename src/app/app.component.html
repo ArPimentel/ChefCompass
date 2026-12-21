@@ -1,5 +1,5 @@
 <div class="wrapper">
-  <p class="demo-banner" style="text-align:center;margin:0;padding:6px;font-size:13px;background:#fff3e0;color:#7a3b00;">Public demo — recipes are local demo data; favourites, comments &amp; added recipes stay in your browser. Login / delete need the back-end.</p>
+  <div class="demo-banner" style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0;padding:6px 10px;font-size:13px;background:#fff3e0;color:#7a3b00;"><span>{{ 'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.' | tr }}</span><app-language-switcher></app-language-switcher></div>
   <section class="pages">
     <ng-container *ngIf="isNavbarAbove">
       <app-navbar></app-navbar>
