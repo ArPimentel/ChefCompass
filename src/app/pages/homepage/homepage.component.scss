@@ -48,7 +48,12 @@
   left: 0;
   width: 100%;
   height: 125%;
-  background-image: url("^assets/backgroundPage/background.png");
+  /* Arturo 2026-12-22 : léger voile blanc uniforme sur toute l'image,
+     pour le contraste des lettres orange sur le plat orange.
+     Aucun cadre ni carte sous l'animation. */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)),
+    url("^assets/backgroundPage/background.png");
   background-repeat: no-repeat;
   background-size: cover;
   z-index: -1;

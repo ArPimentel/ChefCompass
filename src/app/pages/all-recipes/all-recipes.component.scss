@@ -19,13 +19,13 @@
         position: absolute;
         top:0%;
         right: 0%;
-        height: 98%;
+        height: 48px; width: 48px;
 
     }
     &--left{
         position: absolute;
         top:0%;
-        height: 98%;
+        height: 48px; width: 48px;
 
     }
 }
@@ -37,12 +37,10 @@
     @include button;
     border: none;
     opacity: 0.9;
-    &:hover{
-        @include buttonHover;
-        opacity: 0.5;
-        img{
-
-        }
+    &:hover, &:focus, &:active {
+        background: #fff; opacity: 1; border: none; outline: none;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+        img { filter: none; }
     }
 }
 
@@ -63,5 +61,5 @@
 /* Correctifs esthétiques Arturo 2026-12-21 : hover discret. */
 .button_selection {
   background: rgba(255,255,255,.92); opacity: 1;
-  &:hover { background: #fff7f0; opacity: 1; }
+  &:hover, &:focus, &:active { background: #fff; opacity: 1; border: none; outline: none; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
 }

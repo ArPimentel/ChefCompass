@@ -14,7 +14,7 @@
   box-shadow: rgba(0, 0, 0, .20) 0 10px 28px;
   transition: transform .35s ease, box-shadow .35s ease;
   /* Hover discret : ombre + légère élévation, aucun cadre/fond orange. */
-  &:hover { transform: translateY(-4px); box-shadow: rgba(0, 0, 0, .26) 0 16px 36px; border: none; outline: none; background: #fff; }
+  &:hover, &:focus-within, &:active { transform: translateY(-4px); box-shadow: rgba(0, 0, 0, .26) 0 16px 36px; border: none; outline: none; background: #fff; }
 }
 @media (hover: none) { .card:hover { transform: none; } }
 .card_link { display: block; color: inherit; text-decoration: none; }
@@ -80,3 +80,7 @@
   border: 2px solid #fff; margin-left: -7px;
   &:first-child { margin-left: 0; }
 }
+
+.card_link:hover, .card_link:focus, .card_link:active, .card_img:hover, .card_img--img:hover { background: transparent; border: none; outline: none; box-shadow: none; filter: none; }
+.card_link:focus-visible { outline: 2px solid #3a2a20; outline-offset: 3px; border-radius: 22px; }
+.card_fav:hover, .card_fav:focus, .card_fav:active { background: #fff; border: none; outline: none; box-shadow: rgba(0,0,0,.24) 0 6px 18px; }

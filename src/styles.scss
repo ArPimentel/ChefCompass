@@ -86,3 +86,23 @@ input, select, textarea, button { max-width: 100%; }
 a:visited { color: inherit; }
 /* Dialogues Material sans thème violet : blanc, neutre. */
 .mat-mdc-dialog-container .mdc-dialog__surface { background: #fff; border-radius: 16px; }
+
+/* Arturo 2026-12-22 : aucun cadre/fond orange au survol des recettes,
+   catégories, images, carrousel ou chips. Hover neutre seulement. */
+app-card-recipes .card:hover, app-card-recipes .card:focus-within, app-card-recipes .card:active,
+.button_selection:hover, .button_selection:focus, .button_selection:active,
+.allrecipes_container--buttons--left:hover, .allrecipes_container--buttons--left:focus, .allrecipes_container--buttons--left:active,
+.allrecipes_container--buttons--right:hover, .allrecipes_container--buttons--right:focus, .allrecipes_container--buttons--right:active,
+.chip:hover, .chip:focus, .chip:active {
+  background-color: #fff !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22) !important;
+  filter: none !important;
+}
+app-card-recipes .card_link:hover, app-card-recipes .card_link:focus, app-card-recipes .card_link:active,
+app-card-recipes .card_img:hover, app-card-recipes .card_img--img:hover,
+.button_selection:hover img, .button_selection:focus img, .button_selection:active img {
+  background: transparent !important; border: none !important;
+  outline: none !important; box-shadow: none !important; filter: none !important;
+}
