@@ -66,7 +66,7 @@ export class RecipesService {
     this.allRecipes$ = this.http
       .get<any[]>(this.recipesUrl)
       .pipe(
-        map((raw) => raw.map((r) => this.toRecipe(r))),
+        map((raw) => [...raw.map((r) => this.toRecipe(r)), ...this.localRecipes()]),
         shareReplay(1)
       );
     this.loadRecipes();
@@ -125,9 +125,17 @@ export class RecipesService {
     return this.getAllRecipes().pipe(map((recipes) => recipes.filter((r) => r.category.categoryName === wanted)));
   }
 
-  saveRecipe(_recipe: any): Observable<any> {
-    throw new Error('Démo — nécessite le back-end');
+  private localRecipes(): Recipe[] {
+    try { return JSON.parse(localStorage.getItem('chefcompass-local-recipes') || '[]'); } catch { return []; }
   }
+  addLocalRecipe(recipe: Recipe): void {
+    const all = this.localRecipes(); all.push(recipe);
+    localStorage.setItem('chefcompass-local-recipes', JSON.stringify(all));
+    this.allRecipes$ = this.http.get<any[]>(this.recipesUrl).pipe(
+      map((raw) => [...raw.map((r) => this.toRecipe(r)), ...this.localRecipes()]), shareReplay(1));
+    this.loadRecipes();
+  }
+  saveRecipe(_recipe: any): Observable<any> { throw new Error('Démo — nécessite le back-end'); }
 
   openModal(): void {
     this.modalOpenSubject.next(true);

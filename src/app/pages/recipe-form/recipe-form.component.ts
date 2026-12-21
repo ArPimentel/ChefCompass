@@ -61,9 +61,22 @@ export class RecipeFormComponent implements OnInit, OnDestroy {
   async onSubmit(): Promise<void> {
     this.isFormSubmitted = true;
     if (this.recipeForm.invalid) { this.markFormGroupTouched(this.recipeForm); return; }
+    const v = this.recipeForm.value;
+    const name = String(v.names || 'Recette').trim();
+    this.recipeService.addLocalRecipe({
+      id: Date.now(), recipeName: name, recipeSlug: name,
+      category: { id: 0, categoryName: v.categories || 'MainDishes' },
+      country: { id: 0, countryName: v.country || '' },
+      prepTime: Number(v.prepTime) || 0, cookTime: Number(v.cookTime) || 0,
+      price: v.budget || '', imageUrl: v.picture || '', description: v.description || '',
+      allergens: [], diets: [],
+      steps: (v.steps || []).map((x: string, i: number) => ({ id: i, stepDescription: x })),
+      ingredientRecipes: (v.ingredients || []).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient }, quantity: x.quantity })),
+    } as any);
     const dialogRef = this.dialog.open(ErrorModalComponent);
-    dialogRef.componentInstance.setMessage('Demo — adding a recipe requires the back-end, nothing was saved.');
+    dialogRef.componentInstance.setMessage('Demo — recipe saved in this browser. You can find it with the search bar.');
     this.isFormSubmitted = false;
+    this.router.navigate(['/recipes']);
   }
   onCancel(): void { this.recipeForm.reset(); }
   onFileChange(_event: any): void {}

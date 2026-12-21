@@ -29,7 +29,7 @@
         <label class="form_label" for="categories">Category</label>
         <select class="form_select" id="categories" formControlName="categories" required>
           <option class="form_select--placeholder" value="" disabled>Select a type</option>
-          <option class="form_select--option" *ngFor="let category of categories" [value]="category.id">
+          <option class="form_select--option" *ngFor="let category of categories" [value]="category.categoryName">
             {{ category.categoryName }}
           </option>
         </select>
@@ -44,7 +44,7 @@
         <label class="form_label" for="country">Country</label>
         <select class="form_select" id="country" formControlName="country" required>
           <option class="form_select--placeholder" value="" disabled>Select a country</option>
-          <option class="form_select--option" *ngFor="let country of countries" [value]="country.id">
+          <option class="form_select--option" *ngFor="let country of countries" [value]="country.countryName">
             {{ country.countryName }}
           </option>
         </select>
@@ -201,7 +201,7 @@
           Invalid picture URL.
         </div>
       </div>
-      <p class="form_error">Demo — adding a recipe requires the back-end, nothing will be saved.</p>
+      <p class="form_error">Demo — your recipe is saved in this browser and can be found with the search bar.</p>
       <button class="form-button" type="submit">Add Recipe (demo)</button>
       <button class="form-button" type="button" (click)="onCancel()">Cancel</button>
     </form>

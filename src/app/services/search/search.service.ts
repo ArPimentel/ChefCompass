@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { allCountries } from '../countries';
 /** Démo publique : listes locales dérivées de recipes.json, sans back-end. */
 @Injectable({ providedIn: 'root' })
 export class SearchService {
   getMultipleSearch(): Observable<any[]> {
-    const countries = ['Belgium','China','France','Greece','India','Italy','Japan','Mexico','Russia','Thailand','United States','Various'].map((countryName, id) => ({ id, countryName }));
-    const allergens = ['Dairy','Egg','Gluten'].map((allergenName, id) => ({ id, allergenName }));
-    const diets = ['pescatarian','vegan','vegetarian'].map((dietName, id) => ({ id, dietName }));
+    const countries = allCountries();
+    const allergens = ['Dairy','Egg','Gluten'].map((allergenName, i) => ({ id: i + 1, allergenName }));
+    const diets = ['pescatarian','vegan','vegetarian'].map((dietName, i) => ({ id: i + 1, dietName }));
     return of([countries, allergens, diets]);
   }
 }
