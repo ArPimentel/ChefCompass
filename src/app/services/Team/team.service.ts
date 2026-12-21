@@ -10,10 +10,10 @@ export class TeamService {
   constructor() {
     this.Teams = [
       new Teams(
-        '/assets/arturo.jpg',
+        'assets/arturo.jpg',
         'Arturo',
         'https://github.com/ArPimentel',
-        'https://www.linkedin.com/in/arturo-pimentel-developpeur-web/'
+        'https://www.linkedin.com/in/arturo-pimentel/'
       ),
       new Teams(
         'https://avatars.githubusercontent.com/u/107479269?v=4',
@@ -29,7 +29,7 @@ export class TeamService {
       ),
 
       new Teams(
-        '/assets/stock-photo.jpeg',
+        'assets/stock-photo.jpeg',
         'Daniel',
         'Undefined',
         'https://www.linkedin.com/in/daniel-ndoumbe-235aa5154'

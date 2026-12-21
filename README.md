@@ -4,6 +4,17 @@ Application web de découverte de recettes : parcourir les recettes, ouvrir le
 détail d'une recette, gérer ses favoris et proposer une nouvelle recette via
 un formulaire. Projet d'apprentissage réalisé en équipe.
 
+## Démo en ligne
+
+**https://arpimentel.github.io/ChefCompass/**
+
+Démo publique hébergée sur GitHub Pages : les 49 recettes de démonstration
+sont servies localement (`src/assets/data/recipes.json`), la recherche et les
+filtres (pays, allergènes, régimes) fonctionnent côté client, et les favoris
+et commentaires sont stockés dans le navigateur du visiteur. La connexion,
+l'ajout et la suppression de recettes nécessitent le back-end et sont
+désactivés dans la démo.
+
 ## Stack
 
 - Angular 15.2 (TypeScript 4.9, RxJS 7.8)
@@ -50,9 +61,8 @@ src/app/
 
 Prototype d'apprentissage, pas une application de production :
 
-- Le front attend une API locale, mais les services ne pointent pas tous sur
-  la même adresse (`http://localhost:8080` pour certains,
-  `http://localhost:3000` pour d'autres) : à harmoniser avant tout usage réel.
+- Version démo sans back-end : aucun appel `localhost`, données locales.
+  Pour un usage réel, rebrancher les services sur l'API du back-end.
 - Il subsiste des doublons d'anciens composants à la racine de `src/app/`
   (en plus de `component/` et `pages/`) ; ils n'ont pas été déplacés pour ne
   pas casser les imports.

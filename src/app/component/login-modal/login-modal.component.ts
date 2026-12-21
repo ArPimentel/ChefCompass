@@ -31,7 +31,7 @@ export class LoginModalComponent implements OnInit {
       },
       (error) => {
         console.error('Login failed:', error);
-        this.errorMessage = 'An error occurred during login. Please try again.';
+        this.errorMessage = 'Demo — login requires the back-end. Favourites and comments work locally in your browser.';
       }
     );
   }

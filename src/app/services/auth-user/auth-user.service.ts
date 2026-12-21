@@ -1,6 +1,6 @@
 import { EventEmitter, Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { Users } from 'src/app/models/modelRecipe/Users.model';
 import { HttpClient } from '@angular/common/http';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -10,7 +10,6 @@ import { TokenService } from '../token/token.service';
   providedIn: 'root',
 })
 export class AuthUserService {
-  private baseUrl = 'http://localhost:3000';
   private userFirstName = '';
 
   constructor(
@@ -29,7 +28,7 @@ export class AuthUserService {
   }
 
   login(email: string, password: string): Observable<Users> {
-    return this.http.post<Users>(`${this.baseUrl}/auth/login`, { email, password });
+    return throwError(() => new Error('Demo — login requires the back-end.'));
   }
 
   loginSuccessEvent: EventEmitter<string> = new EventEmitter<string>();
@@ -57,7 +56,7 @@ export class AuthUserService {
 
   saveUserCredentials(email: string, password: string, userFirstName: string): void {
     localStorage.setItem('userEmail', email);
-    localStorage.setItem('userPassword', password);
+    /* mot de passe jamais stocké */
     localStorage.setItem('userFirstName', userFirstName);
   }
 

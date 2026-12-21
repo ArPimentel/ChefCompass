@@ -1,0 +1,21 @@
+@use './variables' as *;
+@mixin button {
+  background-color: $primaryColor;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+@mixin buttonHover {
+  background-color: darken($primaryColor, 10%);
+}
+@mixin buttonUnselected {
+  background-color: transparent;
+  color: $primaryColor;
+  border: 1px solid $primaryColor;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+}

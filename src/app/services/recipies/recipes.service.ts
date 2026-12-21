@@ -1,26 +1,48 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, forkJoin, tap, Subject } from 'rxjs';
-import { map, filter } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, map, shareReplay } from 'rxjs';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 
-const DESSERT_CATEGORY = 'Desserts';
-const MAIN_DISH_CATEGORY = 'MainDishes';
-const APPETIZER_CATEGORY = 'Appetizers';
-const BREAKFAST_CATEGORY = 'Breakfasts';
-const SIDE_DISH_CATEGORY = 'SideDishes';
+/**
+ * Démo publique (GitHub Pages) : les recettes viennent du fichier local
+ * assets/data/recipes.json, sans back-end. Recherche et filtres sont
+ * appliqués côté client.
+ */
+const CATEGORY_ALIASES: Record<string, string> = {
+  dessert: 'Desserts',
+  desserts: 'Desserts',
+  maindish: 'MainDishes',
+  maindishes: 'MainDishes',
+  'main dish': 'MainDishes',
+  appetizer: 'Appetizers',
+  appetizers: 'Appetizers',
+  breakfast: 'Breakfasts',
+  breakfasts: 'Breakfasts',
+  sidedish: 'SideDishes',
+  sidedishes: 'SideDishes',
+  'side-dish': 'SideDishes',
+};
 
+export function normalizeCategory(raw: string): string {
+  return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
+}
 
-@Injectable({
-  providedIn: 'root',
-})
+function parseMinutes(value: unknown): number {
+  if (typeof value === 'number') return value;
+  const text = String(value || '').toLowerCase();
+  const hours = text.match(/(\d+)\s*(h|hour)/);
+  const minutes = text.match(/(\d+)\s*(min|minute)/);
+  if (hours || minutes) {
+    return (hours ? parseInt(hours[1], 10) * 60 : 0) + (minutes ? parseInt(minutes[1], 10) : 0);
+  }
+  const first = text.match(/\d+/);
+  return first ? parseInt(first[0], 10) : 0;
+}
+
+@Injectable({ providedIn: 'root' })
 export class RecipesService {
-
-
-  private recipesUrl = '../../assets/data/recipes.json';
+  private recipesUrl = 'assets/data/recipes.json';
 
   public recipes: Recipes = {
     desserts: [],
@@ -30,22 +52,54 @@ export class RecipesService {
     sideDishes: [],
   };
 
-  constructor(private http: HttpClient) {
-    this.loadRecipes();
-  }
   recipesSubject: BehaviorSubject<Recipes> = new BehaviorSubject<Recipes>(this.recipes);
 
-  private modalOpenSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private modalOpenSubject = new BehaviorSubject<boolean>(false);
   modalOpen$ = this.modalOpenSubject.asObservable();
 
-  private searchQuerySubject: Subject<string> = new Subject<string>();
+  private searchQuerySubject = new Subject<string>();
   searchQuery$ = this.searchQuerySubject.asObservable();
 
-  getRecipes(): Observable<Recipe[]> {
-    return this.http.get<Recipe[]>(this.recipesUrl).pipe(catchError(this.handleError));
+  private allRecipes$: Observable<Recipe[]>;
 
-    getRecipes(): Observable<Recipe[]> {
-    return this.http.get<Recipe[]>(this.recipesUrl);
+  constructor(private http: HttpClient) {
+    this.allRecipes$ = this.http
+      .get<any[]>(this.recipesUrl)
+      .pipe(
+        map((raw) => raw.map((r) => this.toRecipe(r))),
+        shareReplay(1)
+      );
+    this.loadRecipes();
+  }
+
+  private toRecipe(raw: any): Recipe {
+    const categoryName = normalizeCategory(raw.recipe_type);
+    return {
+      id: raw.recipe_id,
+      recipeName: raw.recipe_name,
+      recipeSlug: raw.recipe_name,
+      category: { id: 0, categoryName },
+      country: { id: 0, countryName: raw.country_of_origin },
+      prepTime: parseMinutes(raw.prep_time),
+      cookTime: parseMinutes(raw.cook_time),
+      price: raw.price,
+      imageUrl: raw.imgUrl,
+      description: raw.description,
+      allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),
+      diets: (raw.diet || []).map((d: string, i: number) => ({ id: i, dietName: d })),
+      steps: (raw.steps || []).map((s: string, i: number) => ({ id: i, stepDescription: s })),
+      ingredientRecipes: (raw.ingredients || []).map((ing: string, i: number) => {
+        const sep = ing.indexOf(':');
+        return {
+          ingredient: { id: i, ingredientName: sep > 0 ? ing.slice(0, sep).trim() : ing },
+          quantity: sep > 0 ? ing.slice(sep + 1).trim() : '',
+        };
+      }),
+    } as Recipe;
+  }
+
+  getRecipes(): Observable<Recipe[]> {
+    return this.allRecipes$;
   }
 
   getAllRecipes(): Observable<Recipe[]> {
@@ -53,96 +107,88 @@ export class RecipesService {
   }
 
   getRecipeBySlug(slug: string): Observable<Recipe> {
-    return this.http.get<Recipe>(`${this.recipesUrl}/${slug}`).pipe(catchError(this.handleError));
-  }
-
-  getRecipeById(id: number): Observable<any> {
-    return this.getAllRecipes().pipe(map((recipes) => recipes.find((recipe) => recipe.id === id)));
+    return this.getRecipeByName(slug);
   }
 
   getRecipeByName(nameId: string): Observable<any> {
     return this.getAllRecipes().pipe(
-      map((recipes) => recipes.find((recipe) => recipe.recipe_name.toLowerCase() === nameId.toLowerCase()))
+      map((recipes) => recipes.find((r) => r.recipeSlug.toLowerCase() === (nameId || '').toLowerCase()))
     );
   }
 
   getRecipeById(id: number): Observable<any> {
-    return this.getAllRecipes().pipe(map((recipes) => recipes.find((recipe) => recipe.recipe_id === id)));
+    return this.getAllRecipes().pipe(map((recipes) => recipes.find((r) => r.id === id)));
   }
 
   getRecipeByCategory(category: string): Observable<Recipe[]> {
-    return this.getAllRecipes().pipe(
-      map((recipes) => recipes.filter((recipe) => recipe.recipe_type.toLowerCase() === category.toLowerCase()))
-    );
+    const wanted = normalizeCategory(category);
+    return this.getAllRecipes().pipe(map((recipes) => recipes.filter((r) => r.category.categoryName === wanted)));
   }
 
-  saveRecipe(recipe: any): Observable<any> {
-    // TODO: Implement actual recipe saving logic here
-    // For now, let's return a dummy response
-    return this.http.post<any>('url-to-save-recipe', recipe).pipe(catchError(this.handleError));
+  saveRecipe(_recipe: any): Observable<any> {
+    throw new Error('Démo — nécessite le back-end');
   }
 
-  private handleError(error: any): Observable<never> {
-    console.error('Erreur de requête POST:', error);
-    return throwError('Une erreur est survenue. Veuillez réessayer ultérieurement.');
-  }
-  openModal() {
+  openModal(): void {
     this.modalOpenSubject.next(true);
   }
 
-  closeModal() {
+  closeModal(): void {
     this.modalOpenSubject.next(false);
-  }
-  loadRecipes(query = '', param = ''): void {
-    const dessertRecipes$ = this.http.get<Recipe[]>(
-      `${this.recipesUrl}/search?categoryNames=${DESSERT_CATEGORY}&query=${query}&${param}`
-    );
-    const mainDishRecipes$ = this.http.get<Recipe[]>(
-      `${this.recipesUrl}/search?categoryNames=${MAIN_DISH_CATEGORY}&query=${query}&${param}`
-    );
-    const appetizerRecipes$ = this.http.get<Recipe[]>(
-      `${this.recipesUrl}/search?categoryNames=${APPETIZER_CATEGORY}&query=${query}&${param}`
-    );
-    const breakfastRecipes$ = this.http.get<Recipe[]>(
-      `${this.recipesUrl}/search?categoryNames=${BREAKFAST_CATEGORY}&query=${query}&${param}`
-    );
-    const sideDishRecipes$ = this.http.get<Recipe[]>(
-      `${this.recipesUrl}/search?categoryNames=${SIDE_DISH_CATEGORY}&query=${query}&${param}`
-    );
-
-    forkJoin([dessertRecipes$, mainDishRecipes$, appetizerRecipes$, breakfastRecipes$, sideDishRecipes$])
-      .pipe(
-        tap(([desserts, mainDishes, appetizers, breakfasts, sideDishes]) => {
-          this.recipes.desserts = desserts;
-          this.recipes.mainDishes = mainDishes;
-          this.recipes.appetizers = appetizers;
-          this.recipes.breakfasts = breakfasts;
-          this.recipes.sideDishes = sideDishes;
-        })
-      )
-      .subscribe();
-    console.log(param);
   }
 
   setSearchQuery(query: string): void {
     this.searchQuerySubject.next(query);
-  loadRecipes(): void {
-    const dessertRecipes$ = this.getRecipeByCategory(DESSERT_CATEGORY);
-    const mainDishRecipes$ = this.getRecipeByCategory(MAIN_DISH_CATEGORY);
-    const appetizerRecipes$ = this.getRecipeByCategory(APPETIZER_CATEGORY);
-    const breakfastRecipes$ = this.getRecipeByCategory(BREAKFAST_CATEGORY);
-    const sideDishRecipes$ = this.getRecipeByCategory(SIDE_DISH_CATEGORY);
-
-    forkJoin([dessertRecipes$, mainDishRecipes$, appetizerRecipes$, breakfastRecipes$, sideDishRecipes$]).subscribe(
-      ([desserts, mainDishes, appetizers, breakfasts, sideDishes]) => {
-        this.recipes.desserts = desserts;
-        this.recipes.mainDishes = mainDishes;
-        this.recipes.appetizers = appetizers;
-        this.recipes.breakfasts = breakfasts;
-        this.recipes.sideDishes = sideDishes;
-      }
-    );
   }
+
+  loadRecipes(query = '', param = ''): void {
+    const params = new URLSearchParams(param);
+    const split = (key: string) =>
+      (params.get(key) || '')
+        .split(',')
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean);
+    const countries = split('countryNames');
+    const allergens = split('allergenNames');
+    const diets = split('dietNames');
+    const q = query.trim().toLowerCase();
+
+    this.getAllRecipes().subscribe((all) => {
+      const filtered = all.filter((r) => {
+        if (q) {
+          const haystack = [
+            r.recipeName.replace(/-/g, ' '),
+            r.description,
+            r.country.countryName || '',
+            ...r.ingredientRecipes.map((i) => i.ingredient.ingredientName),
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        if (countries.length && !countries.includes((r.country.countryName || '').toLowerCase())) return false;
+        if (diets.length && !r.diets.some((d) => diets.includes(d.dietName.toLowerCase()))) return false;
+        // Allergènes sélectionnés = à exclure.
+        if (
+          allergens.length &&
+          r.allergens.some((a) => allergens.some((sel) => a.allergenName.toLowerCase().includes(sel)))
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      this.recipes = {
+        desserts: filtered.filter((r) => r.category.categoryName === 'Desserts'),
+        mainDishes: filtered.filter((r) => r.category.categoryName === 'MainDishes'),
+        appetizers: filtered.filter((r) => r.category.categoryName === 'Appetizers'),
+        breakfasts: filtered.filter((r) => r.category.categoryName === 'Breakfasts'),
+        sideDishes: filtered.filter((r) => r.category.categoryName === 'SideDishes'),
+      };
+      this.recipesSubject.next(this.recipes);
+    });
+  }
+
   updateRecipes(updatedRecipes: Recipes): void {
     this.recipes = updatedRecipes;
     this.recipesSubject.next(this.recipes);
