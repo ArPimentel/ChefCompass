@@ -30,6 +30,9 @@ export class CommunityComponent implements OnInit {
   openComments: Record<number, boolean> = {};
   tab: 'chat' | 'recipes' = 'recipes';
   pendingRecipe: Recipe | null = null;
+  /** Destinataire choisi explicitement pour la recette à partager. */
+  recipientName = '';
+  shareSent = false;
   withName = '';
   private pendingShareSlug = '';
 
@@ -52,7 +55,7 @@ export class CommunityComponent implements OnInit {
       this.isLoading = false;
       if (this.pendingShareSlug) {
         this.pendingRecipe = this.recipes.find((r) => r.recipeSlug === this.pendingShareSlug) || null;
-        if (this.pendingRecipe && !this.withName) this.withName = this.authorOf(this.pendingRecipe);
+        // Aucun destinataire deviné : Arturo doit choisir à qui envoyer.
       }
     });
   }
@@ -63,7 +66,7 @@ export class CommunityComponent implements OnInit {
    * Présence online/offline d'exemple, stable par profil, étiquetée démo :
    * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
    */
-  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean; color: string; isDemo: boolean; specialty: string; online: boolean }[] {
+  get profiles(): { name: string; initials: string; count: number; isOwn: boolean; requested: boolean; attachedRecipe: string; color: string; isDemo: boolean; specialty: string; online: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
@@ -79,7 +82,7 @@ export class CommunityComponent implements OnInit {
         specialty: demo?.specialty || (isOwn ? 'Your recipes from this browser' : 'Recipe creator'),
         // Profil local : présent dans ce navigateur. Exemples : état stable.
         online: isOwn ? true : !!demo?.online,
-        requested: this.hasConnectRequest(name),
+        requested: this.hasConnectRequest(name), attachedRecipe: this.attachedRecipeName(name),
       };
     }).sort((a, b) => Number(b.online) - Number(a.online) || Number(a.isOwn) - Number(b.isOwn) || a.name.localeCompare(b.name));
   }
@@ -91,11 +94,42 @@ export class CommunityComponent implements OnInit {
   }
   get withRequested(): boolean { return this.hasConnectRequest(this.withName); }
 
-  hasConnectRequest(name: string): boolean {
-    try {
-      const all = JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}');
-      return !!all[name];
-    } catch { return false; }
+  private readRequests(): Record<string, { status: string; date: string; recipeSlug?: string; recipeName?: string }> {
+    try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
+  }
+  private writeRequests(all: Record<string, unknown>): void {
+    try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }
+  }
+  hasConnectRequest(name: string): boolean { return !!this.readRequests()[name]; }
+  attachedRecipeName(name: string): string {
+    const slug = this.readRequests()[name]?.recipeSlug;
+    if (!slug) return '';
+    const r = this.recipes.find((x) => x.recipeSlug === slug);
+    return r ? this.converter.getFormattedRecipeName(r.recipeName) : (this.readRequests()[name]?.recipeName || '');
+  }
+  get recipientRequested(): boolean { return !!this.recipientName && this.hasConnectRequest(this.recipientName); }
+  get recipientProfile() { return this.profiles.find((p) => p.name === this.recipientName) || null; }
+  /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
+  get recipientChoices() { return this.profiles.filter((p) => !p.isOwn); }
+
+  chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false; }
+  backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false; }
+
+  /** Envoie (démo locale) la demande de connexion AVEC la recette jointe. */
+  sendRequestWithRecipe(): void {
+    if (!this.recipientName || !this.pendingRecipe) return;
+    const all = this.readRequests();
+    all[this.recipientName] = {
+      status: 'pending', date: new Date().toISOString(),
+      recipeSlug: this.pendingRecipe.recipeSlug,
+      recipeName: this.converter.getFormattedRecipeName(this.pendingRecipe.recipeName),
+    };
+    this.writeRequests(all);
+    this.shareSent = true;
+  }
+  cancelRequest(name: string): void {
+    const all = this.readRequests(); delete all[name]; this.writeRequests(all);
+    if (name === this.recipientName) this.shareSent = false;
   }
 
   openConversation(name: string): void { this.withName = name; this.tab = 'chat'; }

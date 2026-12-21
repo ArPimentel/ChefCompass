@@ -7,7 +7,7 @@ import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
 
-interface ConnectRequest { status: 'pending'; date: string; }
+interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
 /**
  * Page profil d'un créateur (démo honnête, sans back-end) :

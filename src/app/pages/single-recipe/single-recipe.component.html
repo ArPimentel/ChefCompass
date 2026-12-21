@@ -5,7 +5,7 @@
     </button>
     <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
     <p class="recipe_share-community">
-      <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">Share in Community chat</a>
+      <a [routerLink]="['/community']" [queryParams]="{ share: recipe.recipeSlug }">Send this recipe to someone →</a>
     </p>
     <section class="recipe_origin">
       <h4 class="recipe_origin--back">{{ recipe.category.categoryName }}</h4>

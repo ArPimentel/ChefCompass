@@ -225,3 +225,17 @@
 }
 .people_avatar-wrap .presence_dot { position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; }
 .chat_choose .presence_dot { margin: 0 2px; }
+
+/* Parcours envoi recette : destinataire explicite (retour Arturo 22h02) */
+.share_flow { margin: 8px 4px 20px; h2 { margin: 0 0 12px; } }
+.share_recipe { border: 2px solid #ffd9bd; small { display: block; font-weight: normal; opacity: .7; } }
+.share_actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;
+  a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px;
+      border: 2px solid $primaryColor; color: $primaryColor; font-weight: bold; text-decoration: none; background: #fff; } }
+.share_steps { line-height: 1.6; margin: 8px 0 16px; padding-left: 22px; }
+.share_send-btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 999px;
+  background: $primaryColor; color: #fff; font-weight: bold; font-size: 1rem; cursor: pointer; padding: 12px 20px; }
+.share_back-btn { display: inline-flex; align-items: center; min-height: 48px; margin: 10px 8px 0 0;
+  background: none; border: 0; color: $primaryColor; font-weight: bold; cursor: pointer; font-size: 1rem; padding: 0 6px; }
+.share_demo { color: #7a3b00; background: #fff3e0; border-radius: 10px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; }
+.share_done { background: #eef7ee; border-radius: 16px; padding: 14px 16px; line-height: 1.5; }

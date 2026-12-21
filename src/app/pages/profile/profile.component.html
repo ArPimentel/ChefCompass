@@ -18,6 +18,7 @@
     </button>
     <div class="profile_request" *ngIf="request">
       <p><strong>Request sent — waiting for {{ name }} to approve.</strong></p>
+      <p *ngIf="request.recipeName">Recipe attached: <strong>{{ request.recipeName }}</strong> — it will be sent in your conversation if {{ name }} approves; if they refuse, nothing is sent.</p>
       <p>Demo: this request is simulated and saved only in this browser. Real approval and private conversation will come with the back-end and user accounts.</p>
       <button type="button" class="profile_cancel-btn" (click)="cancelConnectRequest()">Cancel request</button>
     </div>
