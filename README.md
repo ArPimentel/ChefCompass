@@ -1,34 +1,60 @@
+# ChefCompass — front-end
 
-# ChefCompass
-Chef's Compass - Frontend Edition is the frontend component of the Chef's Compass recipe finding app. Developed using Angular framework, it offers a user-friendly interface that allows users to discover a wide range of recipes based on their hunger-tackling desires and the ingredients they have stocked in their kitchen. With an intuitive design and seamless navigation, Chef's Compass makes it easy for users to search, save, and explore recipes that match their preferences.
+Application web de découverte de recettes : parcourir les recettes, ouvrir le
+détail d'une recette, gérer ses favoris et proposer une nouvelle recette via
+un formulaire. Projet d'apprentissage réalisé en équipe.
 
-The frontend utilizes the power of Angular to provide a responsive and interactive experience. It integrates with the backend API to retrieve recipe data, display recipe details, and enable users to save their favorite recipes. Chef's Compass - Frontend Edition also offers advanced features such as personalized recommendations, dietary filters, and cooking instructions to assist users in their culinary journey. Join us in developing this dynamic frontend to create an exceptional recipe finding app that simplifies the cooking process and brings joy to users' kitchens.
+## Stack
 
->>>>>>> 44f97779cfb0a207679c567d053dcb4d9d3c0df4
-# AngularTemplate
+- Angular 15.2 (TypeScript 4.9, RxJS 7.8)
+- Angular Material 15.2, ngx-bootstrap, FontAwesome, Lucide
+- SCSS, ESLint + Prettier
+- Tests unitaires : Jasmine / Karma
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.0.1.
+## Lancer le projet
 
-## Development server
+Prérequis : Node.js et npm.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```bash
+npm install
+npm start        # ng serve → http://localhost:4200/
+npm run build    # build de production dans dist/
+npm test         # tests unitaires (Karma)
+npm run lint     # ESLint
+```
 
-## Code scaffolding
+## Pages (routes)
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+| Route             | Page                              |
+| ----------------- | --------------------------------- |
+| `/`               | Accueil                           |
+| `/recipes`        | Liste des recettes                |
+| `/recipes/:name`  | Détail d'une recette              |
+| `/favourites`     | Recettes favorites                |
+| `/add-recipe`     | Formulaire d'ajout de recette     |
+| `/about`          | À propos / équipe                 |
+| `**`              | Page introuvable                  |
 
-## Build
+## Structure
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```text
+src/app/
+  pages/       pages routées (accueil, recettes, favoris, formulaire…)
+  component/   composants réutilisables (navbar, cartes recettes, modales…)
+  services/    appels HTTP (recettes, recherche, utilisateurs, auth, token…)
+  models/      modèles TypeScript (recette, ingrédients, catégories…)
+  style/       variables et mixins SCSS partagés
+```
 
-## Running unit tests
+## État du projet
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Prototype d'apprentissage, pas une application de production :
 
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- Le front attend une API locale, mais les services ne pointent pas tous sur
+  la même adresse (`http://localhost:8080` pour certains,
+  `http://localhost:3000` pour d'autres) : à harmoniser avant tout usage réel.
+- Il subsiste des doublons d'anciens composants à la racine de `src/app/`
+  (en plus de `component/` et `pages/`) ; ils n'ont pas été déplacés pour ne
+  pas casser les imports.
+- Le back-end compagnon est le dépôt
+  [ChefCompassBack](https://github.com/ArPimentel/ChefCompassBack).

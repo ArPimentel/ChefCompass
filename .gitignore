@@ -40,3 +40,9 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Environnement local — ne jamais committer d'identifiants
+.env
+.env.*
+!.env.example
+*.log
