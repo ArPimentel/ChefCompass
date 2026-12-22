@@ -69,9 +69,15 @@ Voir le résumé simplifié : [docs/animation-introduction.md](docs/animation-in
 Prototype d'apprentissage, pas une application de production :
 
 - Version démo sans back-end : aucun appel `localhost`, données locales.
-  Pour un usage réel, rebrancher les services sur l'API du back-end.
+  Ce dépôt public est la démo front-end ; il n'est pas branché sur une API.
+- Le vrai couple full-stack du projet (front Angular + back-end Spring Boot)
+  se trouve dans les dépôts privés `FrontDeVopsSpring` et
+  `BackDeVopsSpring`. Ils ne sont pas encore publics : un portage local est
+  préparé, et leur nettoyage puis leur publication propre sont en cours.
+  Tant que ce travail n'est pas terminé, aucun lien public vers le back-end
+  n'est fourni ici.
+- `ChefCompassBack` est un ancien squelette incomplet : ce n'est pas le
+  back-end actuel du projet et il ne doit pas servir de référence.
 - Il subsiste des doublons d'anciens composants à la racine de `src/app/`
   (en plus de `component/` et `pages/`) ; ils n'ont pas été déplacés pour ne
-  pas casser les imports.
-- Le back-end compagnon est le dépôt
-  [ChefCompassBack](https://github.com/ArPimentel/ChefCompassBack).
+  pas casser les imports. Leur suppression fait partie du nettoyage à venir.
