@@ -789,3 +789,6 @@ app-navbar header .links_menu a.active::after{bottom:0!important;z-index:2}
 
 app-recipe-form .form-header img{display:none!important}app-recipe-form .form-header h1,app-recipe-form .form-header h2{margin-top:14px!important}
 app-navbar header .lang-btn:not(.active){visibility:hidden}app-navbar header .nav-lang:hover .lang-btn,app-navbar header .nav-lang:focus-within .lang-btn{visibility:visible}
+
+app-recipe-form .form-container,app-recipe-form .recipe-form,app-recipe-form .form-header{margin-top:0!important}
+app-navbar header .nav-lang{background:transparent!important;border:none!important;box-shadow:none!important}
