@@ -532,3 +532,11 @@ body.dark-mode app-single-recipe .error-message { color: #ff9d8a !important; }
 @media (prefers-reduced-motion: reduce) {
   body.immersive .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Communauté desktop : hero et onglets sans chevauchement, libellés stats lisibles. */
+@media (min-width: 1024px) {
+  .community_hero { min-height: 0 !important; overflow: visible !important; padding: 56px 24px 40px !important; margin-bottom: 28px !important; }
+  .community_stats { position: relative; z-index: 1; flex-wrap: wrap; }
+  .community_stats li, .community_stats li span { color: #4a382a !important; }
+  .community_tabs { position: relative !important; z-index: 3 !important; width: min(560px, 100%) !important; margin: 28px auto 24px !important; clear: both !important; }
+}
