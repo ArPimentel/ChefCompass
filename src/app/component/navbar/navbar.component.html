@@ -51,6 +51,29 @@
               <option value="" disabled selected hidden>{{ 'diets' | tr }}</option>
               <option *ngFor="let diet of diets" [ngValue]="diet.dietName">{{ diet.dietName | tr }}</option>
             </select>
+            <select [(ngModel)]="selectedMaxTime" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Maximum time' | tr">
+              <option value="">{{ 'Maximum time' | tr }}</option>
+              <option value="15">{{ 'Up to 15 min' | tr }}</option>
+              <option value="30">{{ 'Up to 30 min' | tr }}</option>
+              <option value="60">{{ 'Up to 1 hour' | tr }}</option>
+              <option value="120">{{ 'Up to 2 hours' | tr }}</option>
+            </select>
+            <select [(ngModel)]="selectedDifficulty" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Difficulty (estimated)' | tr">
+              <option value="">{{ 'Difficulty (estimated)' | tr }}</option>
+              <option value="easy">{{ 'Easy' | tr }}</option>
+              <option value="medium">{{ 'Medium' | tr }}</option>
+              <option value="hard">{{ 'Hard' | tr }}</option>
+            </select>
+            <select [(ngModel)]="selectedMaxPrice" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Maximum budget' | tr">
+              <option value="">{{ 'Maximum budget' | tr }}</option>
+              <option value="10">{{ 'Up to €10' | tr }}</option>
+              <option value="20">{{ 'Up to €20' | tr }}</option>
+              <option value="30">{{ 'Up to €30' | tr }}</option>
+            </select>
+            <select [(ngModel)]="selectedMainIngredient" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Main ingredient' | tr">
+              <option value="">{{ 'Main ingredient' | tr }}</option>
+              <option *ngFor="let ingredient of mainIngredients" [value]="ingredient">{{ ingredient | tr }}</option>
+            </select>
           </div>
           <div class="search_burger--unselected">
             <button (click)="countriesSelected(countries)" *ngFor="let countries of countriesList">
@@ -65,6 +88,10 @@
               {{ diets | tr }}
               <b>x</b>
             </button>
+            <button *ngIf="selectedMaxTime" (click)="selectedMaxTime=''; searchRecipes()">{{ 'Up to' | tr }} {{ selectedMaxTime }} min <b>x</b></button>
+            <button *ngIf="selectedDifficulty" (click)="selectedDifficulty=''; searchRecipes()">{{ selectedDifficulty | tr }} <b>x</b></button>
+            <button *ngIf="selectedMaxPrice" (click)="selectedMaxPrice=''; searchRecipes()">{{ 'Up to' | tr }} €{{ selectedMaxPrice }} <b>x</b></button>
+            <button *ngIf="selectedMainIngredient" (click)="selectedMainIngredient=''; searchRecipes()">{{ selectedMainIngredient | tr }} <b>x</b></button>
           </div>
           <div class="filters_actions">
             <button type="button" class="filters_clear" (click)="clearFilters()">{{ 'Clear all' | tr }}</button>

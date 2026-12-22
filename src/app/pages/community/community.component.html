@@ -33,7 +33,7 @@
       <div class="share_flow">
         <h2>{{ 'Send this recipe — to who?' | tr }}</h2>
         <div class="chat_recipe-card share_recipe">
-          <img [src]="pendingRecipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
+          <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
           <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
         </div>
         <p class="share_actions">
@@ -124,7 +124,7 @@
           <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
             <div class="chat_recipe-card">
-              <img [src]="pendingRecipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
+              <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
               <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
             </div>
             <p class="share_actions">
@@ -174,7 +174,7 @@
   <div class="community_grid">
     <article class="community_card" *ngFor="let recipe of visibleRecipes">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="recipe.imageUrl || 'assets/chefcompass-logo.svg'" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
           <p class="community_card-meta">

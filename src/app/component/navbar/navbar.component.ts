@@ -41,6 +41,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   diets!: Diet[];
   dietsList: string[] = [];
   selectedDiets = '';
+  selectedMaxTime = '';
+  selectedDifficulty = '';
+  selectedMaxPrice = '';
+  selectedMainIngredient = '';
+  readonly mainIngredients = ['Chicken', 'Beef', 'Eggs', 'Chocolate', 'Potatoes', 'Spinach', 'Salmon', 'Shrimp', 'Cheese', 'Tomatoes', 'Mussels', 'Corn'];
   showNav = false;
   currentPath = '/';
 
@@ -133,17 +138,28 @@ export class NavbarComponent implements OnInit, OnDestroy {
   clearFilters(): void {
     this.countriesList = []; this.allergensList = []; this.dietsList = [];
     this.selectedCountries = ''; this.selectedAllergens = ''; this.selectedDiets = '';
+    this.selectedMaxTime = ''; this.selectedDifficulty = '';
+    this.selectedMaxPrice = ''; this.selectedMainIngredient = '';
     this.searchRecipes();
   }
 
   get activeFilterCount(): number {
-    return this.countriesList.length + this.allergensList.length + this.dietsList.length;
+    return this.countriesList.length + this.allergensList.length + this.dietsList.length
+      + [this.selectedMaxTime, this.selectedDifficulty, this.selectedMaxPrice, this.selectedMainIngredient]
+        .filter(Boolean).length;
   }
 
   searchRecipes(): void {
-    const url = `countryNames=${this.countriesList.join(',')}&allergenNames=${this.allergensList.join(
-      ','
-    )}&dietNames=${this.dietsList.join(',')}`;
+    const params = new URLSearchParams({
+      countryNames: this.countriesList.join(','),
+      allergenNames: this.allergensList.join(','),
+      dietNames: this.dietsList.join(','),
+      maxTime: this.selectedMaxTime,
+      difficulty: this.selectedDifficulty,
+      maxPrice: this.selectedMaxPrice,
+      mainIngredient: this.selectedMainIngredient,
+    });
+    const url = params.toString();
     this.recipesService.setSearchQuery(this.searchQuery);
     this.recipesService.loadRecipes(this.searchQuery, url);
     this.router.navigate(['/recipes']);

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, demoProfile, authorColor } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, demoProfile, authorColor, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipies/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
@@ -46,6 +46,8 @@ export class ProfileComponent implements OnInit {
     public converter: ConverterRecipesService
   ) {}
 
+  imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
+  onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
     this.name = decodeURIComponent(this.route.snapshot.paramMap.get('name') || '');
     this.request = this.readRequests()[this.name] || null;

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipies/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
@@ -45,6 +45,8 @@ export class CommunityComponent implements OnInit {
     public language: LanguageService
   ) {}
 
+  imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
+  onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
     this.withName = this.route.snapshot.queryParamMap.get('with') || '';

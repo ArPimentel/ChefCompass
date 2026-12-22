@@ -403,7 +403,7 @@ header { gap: 24px; }
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
-  width: min(440px, 92vw);
+  width: min(520px, 92vw); max-height: min(72vh, 640px); overflow-y: auto;
   background: #fff;
   border-radius: 18px;
   box-shadow: rgba(0,0,0,.22) 0 12px 36px;

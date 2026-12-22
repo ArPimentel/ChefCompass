@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipies/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { faStar, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/free-solid-svg-icons';
@@ -36,6 +36,8 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); }
+  imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
+  onImageError(event: Event): void { recipeImageFallback(event); }
   get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
   get authorInitials(): string { return authorInitials(this.authorName); }
   get isDemoAuthor(): boolean { return isDemoProfileName(this.authorName); }

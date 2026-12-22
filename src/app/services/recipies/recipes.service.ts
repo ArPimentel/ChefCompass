@@ -134,6 +134,40 @@ function uniqueSlugs(recipes: Recipe[]): Recipe[] {
   });
 }
 
+export type RecipeDifficulty = 'easy' | 'medium' | 'hard';
+/** Difficulté estimée honnêtement depuis les données réelles : nombre
+ *  d'étapes, d'ingrédients et temps total. Aucun champ inventé. */
+export function recipeDifficulty(recipe: Recipe): RecipeDifficulty {
+  const total = (recipe.prepTime || 0) + (recipe.cookTime || 0);
+  const score = (recipe.steps?.length || 0) + (recipe.ingredientRecipes?.length || 0) / 2 + total / 45;
+  return score <= 11 ? 'easy' : score <= 17 ? 'medium' : 'hard';
+}
+/** Image allégée quand le CDN le permet (Pexels : 0,4 à 2,8 Mo en
+ *  pleine taille -> ~800 px compressé pour une carte). Les autres
+ *  URLs restent intactes ; le fallback logo couvre les liens cassés. */
+export function optimizedRecipeImage(url: string | undefined, width = 800): string {
+  const value = (url || '').trim();
+  if (!value) return 'assets/chefcompass-logo.svg';
+  try {
+    const parsed = new URL(value);
+    if (parsed.hostname === 'images.pexels.com') {
+      parsed.searchParams.set('auto', 'compress');
+      parsed.searchParams.set('cs', 'tinysrgb');
+      parsed.searchParams.set('w', String(width));
+      return parsed.toString();
+    }
+  } catch { /* URL locale/data : inchangée */ }
+  return value;
+}
+export const RECIPE_IMAGE_FALLBACK = 'assets/chefcompass-logo.svg';
+export function recipeImageFallback(event: Event): void {
+  const img = event.target as HTMLImageElement;
+  if (img && !img.src.endsWith(RECIPE_IMAGE_FALLBACK)) {
+    img.src = RECIPE_IMAGE_FALLBACK;
+    img.classList.add('recipe-img--fallback');
+  }
+}
+
 export function normalizeCategory(raw: string): string {
   return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
 }
@@ -417,6 +451,10 @@ export class RecipesService {
     const countries = split('countryNames');
     const allergens = split('allergenNames');
     const diets = split('dietNames');
+    const maxTime = Number(params.get('maxTime') || 0);
+    const difficulty = (params.get('difficulty') || '').toLowerCase();
+    const maxPrice = Number(params.get('maxPrice') || 0);
+    const mainIngredient = (params.get('mainIngredient') || '').trim().toLowerCase();
     const q = query.trim().toLowerCase();
 
     this.getAllRecipes().subscribe((all) => {
@@ -432,6 +470,11 @@ export class RecipesService {
             .toLowerCase();
           if (!haystack.includes(q)) return false;
         }
+        if (maxTime && (r.prepTime || 0) + (r.cookTime || 0) > maxTime) return false;
+        if (difficulty && recipeDifficulty(r) !== difficulty) return false;
+        if (maxPrice && Number(r.price || 0) > maxPrice) return false;
+        if (mainIngredient && !r.ingredientRecipes.some((i) =>
+          i.ingredient.ingredientName.toLowerCase().includes(mainIngredient))) return false;
         if (countries.length && !countries.includes((r.country.countryName || '').toLowerCase())) return false;
         if (diets.length && !r.diets.some((d) => diets.includes(d.dietName.toLowerCase()))) return false;
         // Allergènes sélectionnés = à exclure.

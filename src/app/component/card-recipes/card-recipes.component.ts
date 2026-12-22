@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Input } from '@angular/core';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipies/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
@@ -35,6 +35,8 @@ export class CardRecipesComponent implements OnInit {
   get authorInitials(): string { return authorInitials(this.authorName); }
   get authorColor(): string { return authorColor(this.authorName); }
   get isDemoAuthor(): boolean { return isDemoProfileName(this.authorName); }
+  get imageSrc(): string { return optimizedRecipeImage(this.recipe.imageUrl, 800); }
+  onImageError(event: Event): void { recipeImageFallback(event); }
   faStar = faStar;
   faStarSolid = faStarSolid;
 }
