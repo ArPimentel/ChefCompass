@@ -21,7 +21,7 @@
     </button>
     <div class="profile_request" *ngIf="request">
       <p><strong>{{ 'Request sent — waiting for' | tr }} {{ name }} {{ 'to approve.' | tr }}</strong></p>
-      <p *ngIf="request?.recipeName">{{ 'Recipe attached:' | tr }} <strong>{{ request?.recipeName }}</strong> {{ '— it will be sent in your conversation if' | tr }} {{ name }} {{ 'approves; if they refuse, nothing is sent.' | tr }}</p>
+      <p *ngIf="name">{{ 'Recipe attached:' | tr }} <strong>{{ name }}</strong> {{ '— it will be sent in your conversation if' | tr }} {{ name }} {{ 'approves; if they refuse, nothing is sent.' | tr }}</p>
       <p>{{ 'Demo: this request is simulated and saved only in this browser. Real approval and private conversation will come with the back-end and user accounts.' | tr }}</p>
       <button type="button" class="profile_cancel-btn" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
     </div>
