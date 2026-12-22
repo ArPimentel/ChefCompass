@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
 import { RecipesService, storedAuthorName } from '../../services/recipies/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
@@ -213,5 +213,16 @@ toggleNav() {
     }
     console.log(this.dietsList);
     this.searchRecipes();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeFilters(): void { this.showNav = false; }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (this.showNav && !target.closest('.search_burger--nav') && !target.closest('.search')) {
+      this.showNav = false;
+    }
   }
 }
