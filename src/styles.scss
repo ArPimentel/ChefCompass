@@ -688,3 +688,5 @@ app-recipe-form .container,app-recipe-form form{height:auto!important;max-height
 html,body{overflow-x:clip!important;}
 body header{position:sticky!important;top:0!important;z-index:1000!important;}
 app-navbar{display:block;position:sticky!important;top:0!important;z-index:1000!important;}
+app-root{display:block!important;height:auto!important;overflow:visible!important;}
+.contents,.page-container{overflow:visible!important;height:auto!important;max-height:none!important;}
