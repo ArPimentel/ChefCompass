@@ -694,3 +694,59 @@ app-navbar{position:fixed!important;top:0!important;left:0!important;right:0!imp
 body{padding-top:112px!important;}
 @media (max-width:1199px){body{padding-top:190px!important;}}
 @media (max-width:600px){body{padding-top:214px!important;}}
+
+/* Correction Arturo 2026-12-22 */
+@media(min-width:1200px) and (max-width:1439px){app-navbar header{grid-template-columns:170px minmax(130px,200px) minmax(0,1fr) auto!important;column-gap:10px!important}app-navbar header .links_menu{gap:2px!important;min-width:0!important}app-navbar header .links_menu a{padding:8px 7px!important;font-size:.92rem!important;white-space:nowrap}app-navbar header .nav-lang{margin-left:6px!important}}
+app-recipe-form .form-container{background:linear-gradient(180deg,#fff1dd,#ffe7cd)!important;padding:0 0 30px!important;min-height:0!important}
+body.dark-mode app-recipe-form .form-container{background:linear-gradient(180deg,#241a12,#1c130d)!important}
+app-recipe-form .form-header{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden;border-radius:0 0 26px 26px;position:relative}
+app-recipe-form .form-header img{width:100%!important;height:auto!important;aspect-ratio:21/8;object-fit:cover;display:block;margin:0!important;border-radius:0!important}
+app-recipe-form .form-header h1{margin:16px auto 4px!important;text-align:center;border:none!important;text-decoration:none!important}
+app-recipe-form .recipe-form{max-width:880px!important;margin:0 auto!important;padding:10px 22px 0!important;background:transparent!important;box-shadow:none!important;border:none!important;counter-reset:ccsec}
+app-recipe-form .form-section{background:rgba(255,250,241,.78)!important;border:1px solid #f0d7b8!important;border-radius:20px!important;box-shadow:0 10px 28px rgba(122,72,20,.08)!important;padding:20px 22px!important;margin:0 0 18px!important;counter-increment:ccsec}
+body.dark-mode app-recipe-form .form-section{background:rgba(43,30,20,.92)!important;border-color:#4a3524!important}
+app-recipe-form .form-section h2,app-recipe-form .form-section h3{border:none!important;text-decoration:none!important;color:#6b3d17!important;display:flex!important;align-items:center;gap:10px;font-size:1.18rem!important;margin:0 0 14px!important;padding:0!important}
+body.dark-mode app-recipe-form .form-section h2,body.dark-mode app-recipe-form .form-section h3{color:#f3c98f!important}
+app-recipe-form .form-section h2::before{content:counter(ccsec);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:linear-gradient(135deg,#f59e4c,#e46f1e);color:#fff;font-size:.9rem;font-weight:700}
+app-recipe-form .form-section h2::after,app-recipe-form .form-section h3::after{display:none!important}
+app-recipe-form input,app-recipe-form select,app-recipe-form textarea{border-radius:14px!important;border:1.5px solid #e7c9a4!important;background:#fffaf2!important;padding:11px 14px!important;box-shadow:none!important;max-width:640px}
+body.dark-mode app-recipe-form input,body.dark-mode app-recipe-form select,body.dark-mode app-recipe-form textarea{background:#241910!important;border-color:#543d28!important;color:#f7ead8!important}
+app-recipe-form input[type=number]{max-width:190px!important}app-recipe-form select{max-width:340px!important}app-recipe-form textarea{max-width:760px!important}
+app-recipe-form .form-actions{display:flex!important;gap:14px;justify-content:center;flex-wrap:wrap;background:transparent!important;padding:6px 0 0!important}
+app-recipe-form .form-actions button{border-radius:14px!important;padding:12px 30px!important;font-weight:700;min-width:150px}
+app-recipe-form .btn-cancel{background:transparent!important;border:1.5px solid #d9a86f!important;color:#7a4a1d!important}
+body.dark-mode app-recipe-form .btn-cancel{color:#f3c98f!important}
+app-recipe-form .btn-submit{background:linear-gradient(135deg,#f59e4c,#e46f1e)!important;border:none!important;color:#fff!important}
+@media(max-width:760px){app-recipe-form .recipe-form{padding:8px 14px 0!important}app-recipe-form .form-section{padding:16px 14px!important}app-recipe-form .form-header img{aspect-ratio:16/9}app-recipe-form input,app-recipe-form select,app-recipe-form textarea{max-width:100%!important}app-recipe-form input[type=number]{max-width:170px!important}app-recipe-form .form-actions button{flex:1 1 140px}}
+dialog::backdrop{background:rgba(24,14,8,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body:has(dialog[open]) main>*:not(dialog){filter:blur(4px) brightness(.78);transition:filter .25s ease}
+@media(prefers-reduced-motion:reduce){dialog,[role=dialog],body:has(dialog[open]) main>*{transition:none!important}}
+.password-rules{list-style:none;margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(245,158,76,.12);font-size:.85rem;text-align:left}
+.password-rules li{margin:3px 0;color:#8a6a4d}.password-rules li::before{content:'○ ';font-weight:700}
+.password-rules li.ok{color:#2e7d32}.password-rules li.ok::before{content:'✓ '}
+body.dark-mode .password-rules li{color:#c9a87f}body.dark-mode .password-rules li.ok{color:#8fd694}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#9a7a5c;font-size:.85rem}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#e7c9a4}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;border-radius:14px;border:1.5px solid #e0c39c;background:#fffaf2;color:#4a3220;font-weight:600;cursor:pointer}
+.google-btn .g-logo{font-weight:800;font-size:1.15rem;background:linear-gradient(90deg,#4285f4 25%,#ea4335 25% 50%,#fbbc05 50% 75%,#34a853 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.dark-mode .google-btn{background:#2b1f15;color:#f7ead8;border-color:#543d28}
+.demo-note{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(245,158,76,.15);font-size:.88rem;line-height:1.45;text-align:left}
+button:disabled{opacity:.45!important;cursor:not-allowed!important}
+@media(max-width:760px){
+ body{padding-top:98px!important;padding-bottom:0!important;min-height:0!important}
+ app-navbar header{height:98px!important;min-height:0!important;padding:6px 12px 8px!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:38px 40px!important;column-gap:8px!important;row-gap:4px!important;align-items:center!important}
+ app-navbar header .chefs-compass{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center;min-width:0!important}
+ app-navbar header .chefs-compass img{height:34px!important;width:auto!important}
+ app-navbar header .nav-lang{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+ app-navbar header .search{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important}
+ app-navbar header .search input{height:40px!important;border-radius:999px!important}
+ .demo-banner{margin:0!important;padding:7px 12px!important;min-height:0!important;font-size:.8rem!important;line-height:1.35!important;position:relative!important;z-index:1!important}
+ .wrapper,.pages{margin:0!important;padding:0!important;min-height:0!important}
+ main{padding-top:10px!important;padding-bottom:14px!important;min-height:0!important}
+ app-footer footer,footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;margin-bottom:0!important}
+ .favourites_container,.favorites_container,.page-banner--favoris{min-height:0!important;margin-bottom:0!important}
+ app-navbar header .links_menu{height:calc(62px + env(safe-area-inset-bottom))!important;padding-bottom:env(safe-area-inset-bottom)!important}
+}
+@media(min-width:761px) and (max-width:1199px){body{padding-bottom:0!important}app-footer footer,footer{padding-bottom:84px!important}}
+
+@media(max-width:760px){app-footer footer,footer{padding-bottom:84px!important}app-navbar header .links_menu{height:64px!important}}
