@@ -540,3 +540,16 @@ body.dark-mode app-single-recipe .error-message { color: #ff9d8a !important; }
   .community_stats li, .community_stats li span { color: #4a382a !important; }
   .community_tabs { position: relative !important; z-index: 3 !important; width: min(560px, 100%) !important; margin: 28px auto 24px !important; clear: both !important; }
 }
+
+@media (min-width: 1024px) {
+  .community_hero { margin-bottom: 64px !important; }
+  .community_demo { margin-bottom: 24px !important; }
+  .community_stats { margin-top: 24px !important; }
+  .community_tabs { margin-top: 88px !important; }
+}
+
+
+
+
+
+
