@@ -33,7 +33,7 @@ export class CommunityComponent implements OnInit {
   pendingRecipe: Recipe | null = null;
   /** Destinataire choisi explicitement pour la recette à partager. */
   recipientName = '';
-  shareSent = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }
+  shareSent = false;    
   withName = '';
   private pendingShareSlug = '';
 
@@ -116,8 +116,8 @@ export class CommunityComponent implements OnInit {
   /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
   get recipientChoices() { return this.profiles.filter((p) => !p.isOwn); }
 
-  chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); } }
-  backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); } }
+  chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;     }
+  backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;     }
 
   /** Envoie (démo locale) la demande de connexion AVEC la recette jointe. */
   sendRequestWithRecipe(): void {
@@ -133,7 +133,7 @@ export class CommunityComponent implements OnInit {
   }
   cancelRequest(name: string): void {
     const all = this.readRequests(); delete all[name]; this.writeRequests(all);
-    if (name === this.recipientName) this.shareSent = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }
+    if (name === this.recipientName) this.shareSent = false;    
   }
 
   openConversation(name: string): void { this.withName = name; this.tab = 'chat'; }
@@ -199,4 +199,4 @@ export class CommunityComponent implements OnInit {
     this.commentErrors[recipe.id] = '';
     this.openComments[recipe.id] = true;
   }
-  openLogin(): void { this.modalService.show(LoginModalComponent); }}
+  openLogin(): void { this.modalService.show(LoginModalComponent); }  get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }}
