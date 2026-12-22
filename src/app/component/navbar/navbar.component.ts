@@ -98,7 +98,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    this.authUserService.logout();
+    this.authUserService.logout(); localStorage.removeItem('chefcompass-account-email'); window.location.reload();
   }
 
   private pathOf(url: string): string {
