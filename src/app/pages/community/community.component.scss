@@ -267,3 +267,16 @@
 @media (max-width: 430px) {
   .community_tabs { gap: 8px; button { padding: 12px 10px; font-size: .98rem; } }
 }
+
+/* Hero Communauté : la règle globale desktop header height 75px (barre de navigation) écrasait ce hero et superposait CTA, note, stats et onglets. Hauteur automatique, flux normal. */
+.community_hero {
+  display: block;
+  height: auto;
+  min-height: 0;
+  align-items: initial;
+  position: static;
+  overflow: visible;
+  box-sizing: border-box;
+  margin: 0 auto 28px;
+  padding: 8px 16px 4px;
+}
