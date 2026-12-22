@@ -5,7 +5,7 @@ import * as countriesList from 'countries-list';
 export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
-const FR: Record<string, string> = { 'No favourites yet': 'Pas encore de favoris', 'No favorites yet': 'Pas encore de favoris', 'No recipe matches these filters': 'Aucune recette ne correspond à ces filtres', 'Try removing one filter or clearing them all to see more recipes.': 'Essaie de retirer un filtre ou de tout effacer pour voir plus de recettes.', 'Clear all filters': 'Tout effacer', 'See all recipes': 'Voir toutes les recettes',
+const FR: Record<string, string> = { 'Log in to unlock conversations': 'Connecte-toi pour débloquer les conversations', 'Explore profiles freely. To chat, sign in and wait for the person to approve your connection request.': 'Explore les profils librement. Pour discuter, connecte-toi et attends que la personne approuve ta demande de connexion.', 'Log in': 'Se connecter', 'No favourites yet': 'Pas encore de favoris', 'No favorites yet': 'Pas encore de favoris', 'No recipe matches these filters': 'Aucune recette ne correspond à ces filtres', 'Try removing one filter or clearing them all to see more recipes.': 'Essaie de retirer un filtre ou de tout effacer pour voir plus de recettes.', 'Clear all filters': 'Tout effacer', 'See all recipes': 'Voir toutes les recettes',
   'Please enter a real recipe title.': 'Veuillez saisir un vrai titre de recette.',
   'The craft of great cooking, shared': 'Le savoir-faire des grandes tables, en partage',
   'For passionate cooks who love technique, seasonality and generous plates.': 'Pour les passionnés qui aiment la technique, la saison et les assiettes généreuses.',
