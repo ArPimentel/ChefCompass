@@ -862,3 +862,6 @@ app-navbar header .lang-switch{position:relative!important;width:58px!important;
 
 app-navbar header{padding-right:22px!important;overflow:visible!important}app-navbar header .lang-switch{margin-right:10px!important;transform:none!important}
 
+
+/* URGENCE nav absente : links_menu devient barre basse mobile reelle */
+@media(max-width:760px){app-navbar header .links_menu{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2000!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;margin:0!important;gap:2px!important;justify-content:space-around!important;align-items:center!important;background:rgba(43,31,21,.96)!important;backdrop-filter:blur(12px)!important;border-top:1px solid rgba(249,107,17,.35)!important;box-sizing:border-box!important}app-navbar header .links_menu a{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;flex:1 1 0!important;padding:4px 2px!important;font-size:.68rem!important;color:#f7ead8!important}app-navbar header .links_menu a.active,app-navbar header .links_menu a.active *{color:#f96b11!important}}
