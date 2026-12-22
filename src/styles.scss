@@ -781,3 +781,8 @@ app-navbar header .nav-lang{height:36px!important;align-self:center}
 app-navbar header .lang-btn{width:54px!important;height:30px!important;min-height:30px!important;flex:0 0 54px!important}
 app-navbar header .lang-btn::before{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 @media(max-width:760px){app-navbar header .links_menu{display:flex!important;width:100%!important}app-navbar header .links_menu a{flex:1 1 0!important;min-width:0!important;padding:6px 1px!important;font-size:.68rem!important}app-navbar header .links_menu a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+
+app-recipe-form .form-header{min-height:0!important}app-recipe-form .form-header img{aspect-ratio:auto!important;max-height:230px!important}
+app-navbar header .nav-lang{width:60px!important;max-width:60px!important;gap:0!important;padding:2px!important}app-navbar header .nav-lang:hover,app-navbar header .nav-lang:focus-within{width:172px!important;max-width:172px!important}
+app-navbar header .links_menu a.active::after{bottom:0!important;z-index:2}
+@media(max-width:760px){app-navbar header .links_menu a{font-size:.62rem!important}}
