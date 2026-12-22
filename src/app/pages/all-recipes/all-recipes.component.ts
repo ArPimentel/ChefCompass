@@ -27,8 +27,8 @@ export class AllRecipesComponent implements OnInit {
   }
 
   /* Choix de goût participatif : filtre réel via la recherche existante. */
-  chooseTaste(key: string): void {
-    this.taste = key;
+  get activeFilters(): {key:string;value:string;label:string}[] { const p=new URLSearchParams(window.location.search); const out:{key:string;value:string;label:string}[]=[]; p.forEach((v,k)=>v.split(',').filter(Boolean).forEach(x=>out.push({key:k,value:x,label:(k==='allergenNames'?'Sans ':k==='maxTime'?'≤ ':k==='maxPrice'?'≤ ':'')+x+(k==='maxTime'?' min':k==='maxPrice'?' €':'')}))); return out; }   removeFilter(key:string,value:string):void{const p=new URLSearchParams(window.location.search);const vals=(p.get(key)||'').split(',').filter(x=>x&&x!==value);if(vals.length)p.set(key,vals.join(','));else p.delete(key);window.location.href=window.location.pathname+(p.toString()?'?'+p.toString():'');}   clearFilters():void{window.location.href=window.location.pathname;}   chooseTaste(key: string): void {
+    removeFilter(key:string,value:string):void{const p=new URLSearchParams(window.location.search);const vals=(p.get(key)||'').split(',').filter(x=>x&&x!==value);if(vals.length)p.set(key,vals.join(','));else p.delete(key);window.location.href=window.location.pathname+(p.toString()?'?'+p.toString():'');} clearFilters():void{window.location.href=window.location.pathname;} chooseTaste(key:string):void{ this.taste = key;
     this.recipesService.setSearchQuery(key);
     this.recipesService.loadRecipes(key);
   }
