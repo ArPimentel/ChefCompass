@@ -133,13 +133,13 @@
         </a>
       </li>
       <li>
-        <a routerLink="/community" class="nav-tab" [class.nav-tab--active]="isActiveTab('community')" [attr.aria-current]="isActiveTab('community') ? 'page' : null">
+        <a routerLink="/community" class="nav-tab" (click)="onNavClick($event, 'community')" [class.nav-tab--active]="isActiveTab('community')" [attr.aria-current]="isActiveTab('community') ? 'page' : null">
           <span class="community-hats" aria-hidden="true"><lucide-icon name="chef-hat"></lucide-icon><lucide-icon name="chef-hat"></lucide-icon><lucide-icon name="chef-hat"></lucide-icon></span>
           <div>{{ 'Community' | tr }}</div>
         </a>
       </li>
       <li>
-        <a routerLink="/favourites" class="nav-tab nav-tab--favourites" [class.nav-tab--active]="isActiveTab('favourites')" [attr.aria-current]="isActiveTab('favourites') ? 'page' : null">
+        <a routerLink="/favourites" (click)="onNavClick($event, 'favourites')" class="nav-tab nav-tab--favourites" [class.nav-tab--active]="isActiveTab('favourites')" [attr.aria-current]="isActiveTab('favourites') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="star"></lucide-icon>
           <div>{{ 'Favourites' | tr }}</div>
         </a>
@@ -151,7 +151,7 @@
         </a>
       </li>
       <li>
-        <a routerLink="/recipes" class="nav-tab" [class.nav-tab--active]="isActiveTab('recipes')" [attr.aria-current]="isActiveTab('recipes') ? 'page' : null">
+        <a routerLink="/recipes" class="nav-tab" (click)="onNavClick($event, 'recipes')" [class.nav-tab--active]="isActiveTab('recipes')" [attr.aria-current]="isActiveTab('recipes') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="utensils"></lucide-icon>
           <div>{{ 'All Recipes' | tr }}</div>
         </a>

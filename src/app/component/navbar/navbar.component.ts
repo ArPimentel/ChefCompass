@@ -132,7 +132,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.currentPath === '/recipes' || this.currentPath.startsWith('/recipes/');
   }
 
-  toggleNav() {
+    onNavClick(event: Event, tab: string): void {
+    const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/profile'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
+    const active = (paths[tab] || []).includes(this.currentPath) || (tab === 'profile' && this.currentPath.startsWith('/profile/'));
+    if (!active) return;
+    event.preventDefault();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+toggleNav() {
     this.showNav = !this.showNav;
   }
 
