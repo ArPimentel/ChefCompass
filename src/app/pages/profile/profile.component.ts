@@ -43,7 +43,7 @@ export class ProfileComponent implements OnInit {
     private router: Router,
     private recipesService: RecipesService,
     public userService: UsersService,
-    public converter: ConverterRecipesService
+    public converter: ConverterRecipesService, private modalService: BsModalService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
