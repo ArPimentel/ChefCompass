@@ -662,3 +662,16 @@ footer img,footer .about img{width:20px!important;height:20px!important;object-f
 @media(max-width:1439px){app-navbar header{grid-template-columns:190px minmax(150px,240px) 1fr auto!important}app-navbar header .slogan{display:none!important}}
 @media(max-width:1023px){app-navbar header{grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important}app-navbar header .chefs-compass{grid-column:1!important;grid-row:1!important}app-navbar header .nav-lang{grid-column:2!important;grid-row:1!important}app-navbar header .search{grid-column:1/-1!important;grid-row:2!important;width:100%!important}app-navbar header .links_menu{grid-column:auto!important}}
 @media(max-width:560px){app-navbar header{column-gap:8px!important;padding:8px 10px!important}app-navbar header .brand-name{font-size:1rem!important}app-navbar header .lang-btn{min-width:36px!important;padding:0 8px!important}}
+
+/* Anti-debordement + footer opaque + Favoris pleine largeur */
+html,body{overflow-x:hidden!important;max-width:100%!important}
+*,*::before,*::after{box-sizing:border-box}
+img,video{max-width:100%}
+h1,h2,h3{max-width:100%!important;overflow-wrap:break-word}
+.lang-switch span{display:none!important}
+footer,app-footer footer{position:relative!important;z-index:2!important;background:#fff8f1!important;color:#3b2a20!important;margin-top:0!important}
+footer .about a,footer .about button,footer a,footer button{color:#3b2a20!important}
+.page-banner{width:100%!important;max-width:100%!important}
+.page-banner--favoris{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.allrecipes_container,.recipes-container,.container,main,section{max-width:100%!important}
+@media(max-width:1023px){app-navbar header{min-height:0!important;height:auto!important;align-items:center!important}app-navbar header .links_menu{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:64px!important;max-height:64px!important;overflow:hidden!important}}
