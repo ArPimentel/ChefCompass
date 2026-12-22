@@ -679,3 +679,17 @@ header ::ng-deep svg { background: transparent; }
     filter: drop-shadow(rgba(58, 42, 32, .22) 0 6px 16px);
   }
 }
+
+
+/* Recherche recettes aux endroits logiques seulement (retour Arturo
+   2026-12-22) : visible sur Recettes (+ détail), masquée sur
+   Accueil animation/hero, Ajouter, Profil, À propos, Favoris et
+   Communauté (filtre propre dans la page). Cause d'origine : navbar
+   globale, rangée recherche forcée sur toutes les routes. */
+header.header--no-search .search { display: none !important; }
+@media (min-width: 769px) {
+  header.header--no-search .links_menu { margin-left: auto; }
+}
+@media (max-width: 768px) {
+  header.header--no-search { gap: 0; }
+}

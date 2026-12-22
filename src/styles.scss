@@ -311,3 +311,35 @@ body.dark-mode .photo-drop--over { background: #3a2a1e !important; }
     justify-content: stretch;
   }
 }
+
+/* Détail recette sombre complet (retour Arturo 2026-12-22, depuis
+   Favoris mobile : lettres blanches sur blanc). Cause : cartes
+   $colorGlass blanches translucides + conteneur blanc .56 + image de
+   fond claire, texte crème hérité du sombre, surfaces du détail
+   absentes de la liste sombre. Tout le détail passe en sombre. */
+body.dark-mode app-single-recipe::before { filter: brightness(.32) saturate(.85); }
+body.dark-mode app-single-recipe .container {
+  background: rgba(23,18,15,.88) !important; color: #f3e9df !important;
+}
+body.dark-mode app-single-recipe :where(.recipe,.title,.recipe_origin--back,.recipe_author,.recipe_versions,.recipe_version,.recipe_information--card,.recipe_details--ingredients,.recipe_details--steps,.recipe_comments,.comment_card,.recipe_confirm) {
+  color: #f3e9df !important;
+}
+body.dark-mode app-single-recipe :where(.recipe_origin--back,.recipe_author,.recipe_versions,.recipe_information--card,.recipe_details--ingredients,.recipe_details--steps,.comment_card) {
+  background: #241b15 !important; border-color: rgba(249,107,17,.35) !important;
+}
+body.dark-mode app-single-recipe .recipe_version { background: #2b2018 !important; }
+body.dark-mode app-single-recipe :where(p,li,span,small,strong,em,h1,h2,h4,label) { color: inherit; }
+body.dark-mode app-single-recipe .title, body.dark-mode app-single-recipe h2 { color: #f7ead9 !important; }
+body.dark-mode app-single-recipe :where(.recipe_author--sub,.recipe_versions--intro,.recipe_version--text small,.comment_meta,.comment_identity small) { color: #d8c3ae !important; opacity: 1 !important; }
+body.dark-mode app-single-recipe :where(.recipe_author--link,.recipe_version--link,.comment_name) { color: #ffab73 !important; }
+body.dark-mode app-single-recipe .recipe_version--badge {
+  background: #2b2018 !important; color: #ffab73 !important; border-color: rgba(249,107,17,.55) !important;
+}
+body.dark-mode app-single-recipe .recipe_comments--msg p { background: #2b2018 !important; color: #f3e9df !important; }
+body.dark-mode app-single-recipe textarea { background: #2b2018 !important; color: #fff7ec !important; }
+body.dark-mode app-single-recipe .recipe_confirm { background: #2b2018 !important; border-color: rgba(249,107,17,.55) !important; }
+body.dark-mode app-single-recipe .recipe_delete-btn { color: #ff9d8a !important; border-color: #ff9d8a !important; }
+body.dark-mode app-single-recipe .recipe_keep-btn { color: #ffab73 !important; border-color: #ffab73 !important; }
+body.dark-mode app-single-recipe .recipe_fav { color: #f7ead9 !important; }
+body.dark-mode app-single-recipe .recipe_fav--active { color: #F96B11 !important; }
+body.dark-mode app-single-recipe .error-message { color: #ff9d8a !important; }

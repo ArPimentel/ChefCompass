@@ -124,6 +124,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   get myProfileName(): string { return storedAuthorName(); }
 
+  /** Recherche recettes uniquement là où elle sert : page Recettes
+   *  (et détail recette). Pas sur Accueil animation/hero, Ajouter,
+   *  Profil, À propos, Favoris ni Communauté (qui a son propre
+   *  filtre profils/recettes dans la page). */
+  get showRecipeSearch(): boolean {
+    return this.currentPath === '/recipes' || this.currentPath.startsWith('/recipes/');
+  }
+
   toggleNav() {
     this.showNav = !this.showNav;
   }
