@@ -32,7 +32,7 @@ export class LoginModalComponent implements OnInit {
   onEscape(): void { this.bsModalRef.hide(); }
 
   t(key: string): string {
-    const lang = (this.language.currentLanguage || 'fr') as 'fr' | 'en' | 'es';
+    const lang = (this.language.lang || 'fr') as 'fr' | 'en' | 'es';
     const dict: Record<string, Record<string, string>> = {
       required: { fr: 'Ce champ est obligatoire.', en: 'This field is required.', es: 'Este campo es obligatorio.' },
       name: { fr: 'Entre un vrai nom, en lettres (2 à 40 caractères, sans chiffres ni charabia).', en: 'Enter a real name in letters (2–40 characters, no digits or gibberish).', es: 'Escribe un nombre real, con letras (2–40 caracteres, sin cifras ni galimatías).' },
