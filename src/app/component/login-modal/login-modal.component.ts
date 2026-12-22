@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LanguageService } from 'src/app/services/language/language.service';
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/environments/environment'; import { UsersService } from 'src/app/services/users/users.service';
 
 @Component({
   selector: 'app-login-modal',
@@ -24,7 +24,7 @@ export class LoginModalComponent implements OnInit {
   demoMessage = '';
   touched: Record<string, boolean> = {};
 
-  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService) {}
+  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService, private users: UsersService) {}
 
   ngOnInit(): void { this.isLoggedIn = this.authUserService.isLoggedIn(); }
 
@@ -102,13 +102,13 @@ export class LoginModalComponent implements OnInit {
     if (!this.formValid) return;
     this.errorMessage = ''; this.demoMessage = '';
     if (this.mode === 'signup') {
-      if (!environment.apiBaseUrl) { this.created = false; this.demoMessage = this.t('demoSignup'); return; }
+      if (!environment.apiBaseUrl) { this.created = false; const added = this.users.mergeGuestFavoritesIntoAccount(this.email); this.demoMessage = this.t('demoSignup') + ' ' + added + ' favori(s) invité fusionné(s) dans ton compte, sans doublons.'; return; }
       fetch(environment.apiBaseUrl + '/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: this.firstName.trim(), lastName: this.lastName.trim(), email: this.email.trim(), password: this.password }) })
         .then(r => { if (!r.ok) throw new Error('register'); this.created = true; this.demoMessage = this.t('checkEmail'); })
         .catch(() => { this.demoMessage = this.t('demoSignup'); });
       return;
     }
-    if (!environment.apiBaseUrl) { this.demoMessage = this.t('demoLogin'); return; }
+    if (!environment.apiBaseUrl) { const added = this.users.mergeGuestFavoritesIntoAccount(this.email); this.demoMessage = this.t('demoLogin') + ' ' + added + ' favori(s) invité fusionné(s) dans ton compte, sans doublons.'; return; }
     this.authUserService.login(this.email.trim(), this.password).subscribe(
       (response: any) => {
         const authToken = response?.authToken;
