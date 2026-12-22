@@ -53,9 +53,9 @@ export class AppComponent implements OnInit {
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     const scan = () => document
       .querySelectorAll("app-card-recipes, .community_card, .community_share, .taste-banner")
-      .forEach((el) => { el.classList.add("reveal"); if (!el.classList.contains("is-revealed")) io.observe(el); });
+      .forEach((el) => { if (!el.classList.contains("reveal")) el.classList.add("reveal"); if (!el.classList.contains("is-revealed")) io.observe(el); });
     scan();
-    new MutationObserver(() => scan()).observe(document.body, { childList: true, subtree: true });
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => setTimeout(scan, 300));
   }
 
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
