@@ -22,7 +22,7 @@
   </header>
 
 
-  <nav class="community_tabs" [attr.aria-label]="'Community sections' | tr">
+  <div class="guest-gate" *ngIf="isGuest"><strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong><p>{{ 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.' | tr }}</p><button type="button" class="guest-gate__btn" (click)="openLogin()">{{ 'Login' | tr }}</button></div>   <nav class="community_tabs" [attr.aria-label]="'Community sections' | tr">
     <button type="button" [class.active]="tab === 'recipes'" (click)="tab = 'recipes'">{{ 'People & recipes' | tr }}</button>
     <button type="button" [class.active]="tab === 'chat'" (click)="tab = 'chat'">{{ 'Conversation' | tr }}</button>
   </nav>
