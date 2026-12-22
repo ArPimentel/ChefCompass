@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 import anime from 'animejs/lib/anime.es.js';
 import { Router } from '@angular/router';
 
@@ -7,13 +7,26 @@ import { Router } from '@angular/router';
   templateUrl: './logo-and-greeting.component.html',
   styleUrls: ['./logo-and-greeting.component.scss'],
 })
-export class LogoAndGreetingComponent implements AfterViewInit {
+export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
+  private destroyed = false;
+  private redirectTimer: ReturnType<typeof setTimeout> | null = null;
+  private animations: any[] = [];
   @Output() animationComplete = new EventEmitter<void>();
 
   constructor(private router: Router) {}
 
   ngAfterViewInit() {
     this.create_animation();
+  }
+
+  ngOnDestroy(): void {
+    // Si l'utilisateur quitte l'accueil pendant l'intro (Favoris,
+    // Ajouter…), l'animation ne doit jamais le ramener de force
+    // sur Recettes quelques secondes plus tard.
+    this.destroyed = true;
+    if (this.redirectTimer) { clearTimeout(this.redirectTimer); this.redirectTimer = null; }
+    this.animations.forEach((a) => { try { a.pause(); } catch { /* déjà terminée */ } });
+    this.animations = [];
   }
 
   create_animation() {
@@ -141,9 +154,16 @@ export class LogoAndGreetingComponent implements AfterViewInit {
       },
     });
 
+    this.animations.push(timeline2, svgText, svgText_s, svgText2, svgText3);
     timeline2.finished.then(() => {
-      setTimeout(() => {
-        this.router.navigate(['/recipes']);
+      if (this.destroyed) { return; }
+      this.redirectTimer = setTimeout(() => {
+        // Redirection seulement si on est toujours sur l'accueil :
+        // un clic Favoris/Ajouter pendant l'intro gagne toujours.
+        const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
+        if (!this.destroyed && path === '/') {
+          this.router.navigate(['/recipes']);
+        }
       }, 500);
     });
   }

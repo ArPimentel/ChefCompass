@@ -657,3 +657,21 @@ header ::ng-deep svg { background: transparent; }
 @media (max-width: 768px) {
   header { top: auto; background: rgba(255,255,255,.96); }
 }
+
+/* Langues FR/EN/ES visibles en haut, toutes pages (retour Arturo
+   2026-12-22 : disparues). Cause : le sélecteur était dans le
+   bandeau démo en flux, recouvert par la barre fixe du haut.
+   Il vit maintenant dans la barre elle-même. */
+.nav-lang { flex: 0 0 auto; margin-left: 8px; }
+@media (min-width: 769px) and (max-width: 1180px) {
+  .nav-lang { order: 2; margin-left: 4px; }
+}
+@media (max-width: 768px) {
+  /* Barre du bas sur mobile : langues épinglées en haut, centrées,
+     toujours visibles pendant le scroll. */
+  .nav-lang {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 101; margin: 0; width: min(340px, 92vw);
+    filter: drop-shadow(rgba(58, 42, 32, .22) 0 6px 16px);
+  }
+}
