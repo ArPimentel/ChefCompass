@@ -42,7 +42,7 @@ export class CommunityComponent implements OnInit {
     public userService: UsersService,
     public converter: ConverterRecipesService,
     private route: ActivatedRoute,
-    public language: LanguageService
+    public language: LanguageService, private modalService: BsModalService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
