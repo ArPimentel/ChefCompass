@@ -13,7 +13,7 @@ import { minArrayLength } from './Validators/minArrayLength.validators';
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
 function realText(min:number){return(c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/\p{L}/gu)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits&&letters<digits*2)return{realText:true};const compact=v.toLowerCase().replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{realText:true};if(/(.)\1{3,}/u.test(compact))return{realText:true};const words=v.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);for(const w of words){const plain=w.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(plain.length>=7&&!/[aeiouy]/.test(plain))return{realText:true};if(plain.length>=8&&(plain.match(/[aeiouy]/g)||[]).length/plain.length<0.18)return{realText:true};}return null;};}
-function plausibleQuantity(c:any){const v=String(c.value||"").trim().toLowerCase();if(!v)return null;if(/[0-9]\p{L}[0-9]/u.test(v))return{quantity:true};const compact=v.replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{quantity:true};const nums=v.match(/[0-9]+(?:[.,][0-9]+)?(?:\s*\/\s*[0-9]+)?/g);if(nums){for(const n of nums){let x:number;if(n.includes("/")){const parts=n.split("/");x=Number(parts[0])/Number(parts[1]);}else{x=Number(n.replace(",","."));}if(!(x>0)||x>10000)return{quantity:true};}const rest=v.replace(/[0-9.,\/\s-]/g,"");if(rest&&plausibleQuantity({value:rest}))return{quantity:true};return null;}return realText(2)({value:v})?{quantity:true}:null;}
+function plausibleQuantity(c:any){const v=String(c.value||"").trim().toLowerCase();if(!v)return null;if(/[0-9]\p{L}[0-9]/u.test(v))return{quantity:true};const compact=v.replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{quantity:true};const nums=v.match(/[0-9]+(?:[.,][0-9]+)?(?:\s*\/\s*[0-9]+)?/g);if(nums){for(const n of nums){let x:number;if(n.includes("/")){const parts=n.split("/");x=Number(parts[0])/Number(parts[1]);}else{x=Number(n.replace(",","."));}if(!(x>0)||x>10000)return{quantity:true};}const rest=v.replace(/[0-9.,\/\s-]/g,"");if(rest&&realText(1)({value:rest}))return{quantity:true};return null;}return realText(2)({value:v})?{quantity:true}:null;}
 @Component({selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss']})
 export class RecipeFormComponent implements OnInit, AfterViewChecked {
   isFormSubmitted = false;
@@ -35,13 +35,13 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3), realText(3)]],
-      author: ['', [Validators.required, Validators.minLength(2)]],
+      author: ['', [Validators.required, Validators.minLength(2), realText(2)]],
       categories: ['', Validators.required], country: ['', Validators.required],
-      prepTime: [''], cookTime: [''], budget: [''],
+      prepTime: ['', [Validators.min(0), Validators.max(1440)]], cookTime: ['', [Validators.min(0), Validators.max(1440)]], budget: [''],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
       description: ['', [Validators.required, Validators.minLength(20), realText(15)]],
       ingredients: this.formBuilder.array([this.ingredientGroup()], minArrayLength(1)),
-      steps: this.formBuilder.array([this.formBuilder.control('', Validators.required)], minArrayLength(1)),
+      steps: this.formBuilder.array([this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)])], minArrayLength(1)),
       picture: [''],
       pictureUrl: [''],
     });
@@ -82,12 +82,12 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     if (r.imageUrl && !r.imageUrl.includes('chefcompass-logo')) this.photoPreview = r.imageUrl;
     while (this.ingredients.length) this.ingredients.removeAt(0);
     (r.ingredientRecipes || []).forEach((i) => this.ingredients.push(this.formBuilder.group({
-      ingredient: [i.ingredient.ingredientName, Validators.required], quantity: [i.quantity || ''],
+      ingredient: [i.ingredient.ingredientName, Validators.required], quantity: [i.quantity || '', [Validators.required, plausibleQuantity]],
     })));
     if (!this.ingredients.length) this.ingredients.push(this.ingredientGroup());
     while (this.steps.length) this.steps.removeAt(0);
-    (r.steps || []).forEach((st) => this.steps.push(this.formBuilder.control(st.stepDescription, Validators.required)));
-    if (!this.steps.length) this.steps.push(this.formBuilder.control('', Validators.required));
+    (r.steps || []).forEach((st) => this.steps.push(this.formBuilder.control(st.stepDescription, [Validators.required, Validators.minLength(10), realText(8)])));
+    if (!this.steps.length) this.steps.push(this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)]));
     this.prefillAllergensDiets(r);
   }
   private prefillAllergensDiets(r: Recipe): void {
@@ -107,7 +107,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   }
   addIngredient(): void { this.ingredients.push(this.ingredientGroup()); }
   removeIngredient(index: number): void { if (this.ingredients.length > 1) this.ingredients.removeAt(index); }
-  addStep(): void { this.steps.push(this.formBuilder.control('', Validators.required)); }
+  addStep(): void { this.steps.push(this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)])); }
   removeStep(index: number): void { if (this.steps.length > 1) this.steps.removeAt(index); }
   addAllergen(id: number): void { if (id && !this.allergens.value.includes(id)) this.allergens.push(this.formBuilder.control(id)); }
   removeAllergen(index: number): void { this.allergens.removeAt(index); }
