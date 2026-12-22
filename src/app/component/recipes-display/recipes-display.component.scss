@@ -62,7 +62,7 @@
     opacity: 0.8;
 
     &:hover, &:focus, &:active {
-        background: #fff; opacity: 1; border: none; outline: none;
+        opacity: 1; border: none; outline: none;
         box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
         img { filter: none; }
     }
@@ -87,7 +87,7 @@
 
     opacity: 1;
     &:hover, &:focus, &:active {
-        background: #fff; opacity: 1; border: none; outline: none;
+        opacity: 1; border: none; outline: none;
         box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
         img { filter: none; }
     }
@@ -144,7 +144,7 @@
   &:hover, &:focus, &:active {
     /* Arturo 2026-12-22 : aucun cadre/fond orange en superposition,
        hover discret seulement. */
-    background: #fff; opacity: 1; border: none; outline: none;
+    opacity: 1; border: none; outline: none;
     transform: translateY(-50%) scale(1.06);
     box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
     img { filter: none; }
@@ -172,7 +172,7 @@
   border: 2px solid $primaryColor; color: $primaryColor;
   font-weight: 800; text-decoration: none; background: #fff7f0;
   transition: background .2s ease, transform .2s ease;
-  &:hover { background: #fff; transform: translateY(-2px); }
+  &:hover { transform: translateY(-2px); }
 }
 
 /* Carrousel mobile Arturo 2026-12-22 : boutons collés aux cartes et
@@ -202,7 +202,7 @@
   box-shadow: 0 6px 20px rgba(58,42,32,.25);
   img { width: 24px; height: 24px; pointer-events: none; }
   &:hover, &:focus, &:active {
-    background: #fff; border: none; outline: none;
+    border: none; outline: none;
     transform: translateY(-50%) scale(1.06);
     box-shadow: 0 8px 24px rgba(0,0,0,.22);
   }

@@ -94,7 +94,7 @@ app-card-recipes .card:hover, app-card-recipes .card:focus-within, app-card-reci
 .allrecipes_container--buttons--left:hover, .allrecipes_container--buttons--left:focus, .allrecipes_container--buttons--left:active,
 .allrecipes_container--buttons--right:hover, .allrecipes_container--buttons--right:focus, .allrecipes_container--buttons--right:active,
 .chip:hover, .chip:focus, .chip:active {
-  background-color: #fff !important;
+  /* fond inchangé au survol : aucun cadre blanc */
   border: none !important;
   outline: none !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .22) !important;
@@ -198,3 +198,56 @@ body.dark-mode .team_member--info a {
 }
 body.dark-mode .team_member--info a p { color: #f3e9df !important; }
 body.dark-mode .about-text { color: #d8c3ae !important; }
+
+/* Arturo 2026-12-22 : audit contraste mode sombre complet.
+   Lettres noires sur fond noir + cartes blanches texte pâle : corrigés
+   à la racine, toutes pages. Hover recettes : fond inchangé (règles
+   blanches retirées des composants), aucun cadre blanc. */
+body.dark-mode { background:#17120f !important; color:#f3e9df !important; }
+body.dark-mode :where(p,li,span,small,strong,em,figcaption,td,th,dt,dd,summary) { color:inherit; }
+body.dark-mode :where(h1,h2,h3,h4,h5,h6,label,.page-title,.brand-name,.home-brand strong) { color:#f7ead9 !important; }
+body.dark-mode a, body.dark-mode a:visited { color:#f3e9df; }
+body.dark-mode .demo-banner { background:#2b2018 !important; color:#f3e9df !important; }
+/* Conteneurs blancs -> sombres, texte crème */
+body.dark-mode :where(.card,.community_card,.community_share,.community_stats li,.chat,.people_item,.chat_with,.profile_card,.profile_mine,.profile,.recipe_information--card,.recipe_version,.form-section,.form-container,.comment_card,.modal-content,.login-card,.team_member,.about-card,.cards>div,.container,.page-container,.favourites-layout,.search_burger--size,.search_burger--nav,.links_menu,.mat-mdc-dialog-container .mdc-dialog__surface,.error-modal,.warning-modal,.success-modal) {
+  background:#241b15 !important; color:#f3e9df !important; border-color:rgba(249,107,17,.35) !important;
+}
+body.dark-mode :where(.community_card-meta,.community_card-description,.community_comments-empty,.community_comments-list small,.chat_who,.chat_name small,.form-intro,.form-hint,.form-demo-note,.photo-drop-hint,.photo-name,.photo-url,.about-text,.profile_empty,.profile_fav-note,.comment_meta,.card_information--description) { color:#d8c3ae !important; }
+body.dark-mode :where(.community_demo,.share_demo,.chat_bubble,.chat_pending,.chat_picker,.demo-banner) { background:#2b2018 !important; color:#f3e9df !important; }
+body.dark-mode .chat_bubble--mine { background:#F96B11 !important; color:#fff !important; }
+body.dark-mode .chat_bubble--system { background:#2b2018 !important; color:#d8c3ae !important; }
+body.dark-mode :where(.chat_recipe-card,.chat_picker-item,.share_actions a,.community_tabs button,.chip,.photo-btn,.row-remove,.modal-tabs button,.modal-action--ghost,.modal-close,.password-eye) {
+  background:#2b2018 !important; color:#f3e9df !important; border-color:rgba(249,107,17,.55) !important;
+}
+body.dark-mode .community_tabs button.active { background:#F96B11 !important; color:#fff !important; }
+body.dark-mode :where(.community_comments-list li,.recipe_details p,.recipe_details--ingredients,.recipe_details--steps) { background:#2b2018 !important; color:#f3e9df !important; }
+body.dark-mode :where(input,textarea,select) { background:#2b2018 !important; color:#fff7ec !important; border-color:#6b4a33 !important; }
+body.dark-mode :where(input,textarea)::placeholder { color:#cbb59f !important; }
+body.dark-mode option { background:#2b2018; color:#fff7ec; }
+/* Photo Arturo : bouton Se connecter texte/icône noirs, cadre blanc */
+body.dark-mode .links_menu button, body.dark-mode .login-button button,
+body.dark-mode .links_menu li button {
+  background:transparent !important; color:#f7ead9 !important;
+  border:none !important; outline:none !important; box-shadow:none !important;
+}
+body.dark-mode .login-icon, body.dark-mode .links_menu-icon { color:#f7ead9 !important; }
+body.dark-mode .links_menu li { background:transparent !important; }
+body.dark-mode .nav-tab { color:#d8c3ae !important; }
+body.dark-mode .nav-tab--active { color:#F96B11 !important; background:rgba(249,107,17,.18) !important; }
+body.dark-mode header, body.dark-mode footer, body.dark-mode footer .content, body.dark-mode app-footer { background:#211914 !important; color:#f3e9df !important; }
+body.dark-mode footer :where(p,a,span,small) { color:#d8c3ae !important; }
+body.dark-mode .search_module--input, body.dark-mode .search_burger--button { background:#2b2018 !important; color:#fff7ec !important; }
+/* Hover/focus recettes et cartes : jamais de fond/cadre blanc, sombre inclus */
+body.dark-mode app-card-recipes .card:hover, body.dark-mode app-card-recipes .card:focus-within,
+body.dark-mode .community_card:hover, body.dark-mode .button_selection:hover,
+body.dark-mode .chip:hover, body.dark-mode .allrecipes_container--buttons--left:hover,
+body.dark-mode .allrecipes_container--buttons--right:hover {
+  background:#2b2018 !important; border:none !important; outline:none !important;
+}
+app-card-recipes .card:hover, .community_card:hover { border:none !important; outline:none !important; }
+body.dark-mode .card_fav { background:rgba(43,32,24,.92) !important; color:#f7ead9 !important; }
+body.dark-mode .card_fav--active { color:#F96B11 !important; }
+body.dark-mode :where(.card_demo-badge,.community_demo-badge,.profile_demo-badge,.card_versions) { background:#2b2018 !important; color:#ffab73 !important; border-color:rgba(249,107,17,.55) !important; }
+body.dark-mode :where(.success-message,.form-success,.share_done) { background:#1e2b1e !important; color:#b9e4c0 !important; }
+body.dark-mode :where(.error-message,.community_comments-error) { color:#ff9d8a !important; }
+body.dark-mode .modal .modal-content p, body.dark-mode .modal .modal-content label { color:#d8c3ae !important; }

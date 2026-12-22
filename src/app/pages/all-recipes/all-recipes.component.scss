@@ -38,7 +38,7 @@
     border: none;
     opacity: 0.9;
     &:hover, &:focus, &:active {
-        background: #fff; opacity: 1; border: none; outline: none;
+        opacity: 1; border: none; outline: none;
         box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
         img { filter: none; }
     }
@@ -61,5 +61,5 @@
 /* Correctifs esthétiques Arturo 2026-12-21 : hover discret. */
 .button_selection {
   background: rgba(255,255,255,.92); opacity: 1;
-  &:hover, &:focus, &:active { background: #fff; opacity: 1; border: none; outline: none; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+  &:hover, &:focus, &:active { opacity: 1; border: none; outline: none; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
 }
