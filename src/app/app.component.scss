@@ -79,3 +79,11 @@ main { min-width: 0; }
   .demo-banner { padding: calc(68px + env(safe-area-inset-top)) 20px 10px; }
   .demo-banner-text { max-width: 680px; }
 }
+
+/* Mobile léger (retour Arturo 2026-12-22) : pilule langues réduite,
+   espace réservé du bandeau démo réduit d'autant, texte jamais
+   recouvert, bandeau moins haut. */
+@media (max-width: 768px) {
+  .demo-banner { padding: calc(56px + env(safe-area-inset-top)) 16px 8px; }
+  main { padding-top: 56px; }
+}

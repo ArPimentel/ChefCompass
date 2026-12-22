@@ -35,9 +35,9 @@ import { Lang, LanguageService } from '../../services/language/language.service'
        À 360px : 340px utiles, environ 104px par bouton, zones
        tactiles largement au-dessus de 48px, aucun débordement. */
     @media (max-width: 768px) {
-      :host { display: flex; width: 150px; max-width: 150px; margin: 0 auto; } /* compact Arturo 2026-12-22 */
-      .lang-switch { display: flex; width: 100%; padding: 2px; }
-      .lang-switch button { min-width: 48px; min-height: 48px; padding: 0 2px; font-size: 14px; } .lang-switch span { display: none; }
+      :host { display: flex; width: 138px; max-width: 138px; margin: 0 auto; } /* compact léger Arturo 2026-12-22 */
+      .lang-switch { display: flex; width: 100%; padding: 2px; border-width: 1.5px; }
+      .lang-switch button { min-width: 42px; min-height: 40px; height: 40px; padding: 0 2px; font-size: 13px; } .lang-switch span { display: none; }
     }
   `],
 })

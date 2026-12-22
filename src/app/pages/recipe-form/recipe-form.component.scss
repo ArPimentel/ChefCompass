@@ -232,3 +232,28 @@
   line-height: 1.45; padding-top: 12px; padding-bottom: 12px;
 }
 .recipe-form .step-input, .recipe-form .ingredient-name { min-height: 48px; }
+
+/* Mobile léger (retour Arturo 2026-12-22, capture Ajouter ES) :
+   la barre d'actions pleine largeur recouvrait l'upload photo.
+   Barre compacte centrée, boutons hauteur normale, posée juste
+   au-dessus de la nav basse sans recherche (~76px), ombre douce. */
+@media (max-width: 768px) {
+  .form-actions {
+    width: min(420px, calc(100vw - 32px));
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    padding: 5px; gap: 6px;
+    background: rgba(255,255,255,.96);
+    border-color: rgba(249,107,17,.14);
+    box-shadow: rgba(60,30,5,.14) 0 6px 18px;
+    .form-button {
+      min-height: 44px; height: 44px; padding: 0 10px;
+      font-size: 14px; font-weight: 600;
+    }
+    .form-button:not(.form-button--primary) { flex: .8 1 0; }
+    .form-button--primary {
+      flex: 1.4 1 0; font-size: 14.5px; font-weight: 700;
+      box-shadow: 0 4px 12px rgba(249,107,17,.30);
+    }
+  }
+  .form-container { padding-bottom: 84px; }
+}

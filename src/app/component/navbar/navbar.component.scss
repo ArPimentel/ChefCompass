@@ -693,3 +693,26 @@ header.header--no-search .search { display: none !important; }
 @media (max-width: 768px) {
   header.header--no-search { gap: 0; }
 }
+
+/* Mobile léger (retour Arturo 2026-12-22) : pilule langues plus
+   petite en haut à droite, nav basse homogène, actif orange sans
+   gros cadre (bord + ombre interne retirés sur mobile). */
+@media (max-width: 768px) {
+  .nav-lang {
+    top: calc(6px + env(safe-area-inset-top)); right: 8px;
+    width: 138px;
+    filter: drop-shadow(rgba(58, 42, 32, .16) 0 4px 10px);
+  }
+  .links_menu .nav-tab {
+    min-height: 52px; padding: 3px 1px; gap: 1px;
+    border: none; border-radius: 12px; box-shadow: none;
+  }
+  .links_menu .nav-tab--active {
+    background: rgba(249, 107, 17, .10);
+    border: none; box-shadow: none;
+    color: $primaryColor; font-weight: 800;
+  }
+  .links_menu-icon, .login-icon { font-size: 20px; line-height: 1; }
+  .links_menu div { font-size: 10.5px; line-height: 1.1; }
+  .community-hats ::ng-deep svg { width: 12px; height: 12px; }
+}
