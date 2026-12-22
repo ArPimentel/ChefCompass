@@ -690,3 +690,7 @@ body header{position:sticky!important;top:0!important;z-index:1000!important;}
 app-navbar{display:block;position:sticky!important;top:0!important;z-index:1000!important;}
 app-root{display:block!important;height:auto!important;overflow:visible!important;}
 .contents,.page-container{overflow:visible!important;height:auto!important;max-height:none!important;}
+app-navbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:1000!important;}
+body{padding-top:112px!important;}
+@media (max-width:1199px){body{padding-top:190px!important;}}
+@media (max-width:600px){body{padding-top:214px!important;}}
