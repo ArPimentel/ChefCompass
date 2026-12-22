@@ -43,10 +43,24 @@
     flex-direction: column;
   }
   ////////////// Responive design
+  .about-link, .settings-toggle {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
+    padding: 6px 10px; border-radius: 999px; font: inherit; font-weight: 700;
+    background: transparent; border: none; text-decoration: none;
+    span { font-size: 1rem; }
+  }
+  /* Mobile : footer compact visible (À propos/équipe + paramètres),
+     jamais display:none, pas de gros bloc. */
   @media (max-width: 768px) {
-    footer {
-      display: none;
+    footer { display: block; }
+    .content {
+      display: flex; flex-direction: column; height: auto; gap: 4px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     }
+    .footer h3 { display: none; }
+    .footer p { font-size: .9rem; text-align: center; }
+    .about { padding-left: 0; justify-content: center; flex-wrap: wrap; }
+    .footer-social { display: none; }
   }
 
 

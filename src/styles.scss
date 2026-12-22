@@ -110,3 +110,25 @@ app-card-recipes .card_img:hover, app-card-recipes .card_img--img:hover,
 
 /* Images recettes : espace réservé + fallback logo propre, jamais cassé. */
 img.recipe-img--fallback { object-fit: contain !important; padding: 10%; box-sizing: border-box; background: #fff3e0; }
+
+/* Mode sombre (paramètres, choix mémorisé local) : lisible partout,
+   orange actif conservé. */
+body.dark-mode { background: #17120f; color: #f3e9df; }
+body.dark-mode a { color: inherit; }
+body.dark-mode header, body.dark-mode footer .content,
+body.dark-mode .links_menu, body.dark-mode .search_burger--nav {
+  background: #211914 !important; color: #f3e9df !important;
+}
+body.dark-mode .page-title, body.dark-mode h1, body.dark-mode h2,
+body.dark-mode h3, body.dark-mode label { color: #f7ead9; }
+body.dark-mode .comment_card, body.dark-mode .form-section,
+body.dark-mode .recipe-card, body.dark-mode .card, body.dark-mode .profile-card,
+body.dark-mode .modal-content, body.dark-mode .login-card {
+  background: #241b15 !important; color: #f3e9df !important; border-color: rgba(249,107,17,.35) !important;
+}
+body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
+  background: #2b2018 !important; color: #fff7ec !important; border-color: #6b4a33 !important;
+}
+body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #cbb59f; }
+body.dark-mode .about_logo { color: #f3e9df; }
+body.dark-mode .about_logo:visited { color: #f3e9df; }

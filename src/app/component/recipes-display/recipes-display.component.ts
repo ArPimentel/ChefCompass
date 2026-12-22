@@ -27,8 +27,13 @@ export class RecipesdisplayComponent implements OnInit {
   constructor(private route: ActivatedRoute) {}
   ngOnInit(): void { setTimeout(() => (this.isPageLoaded = true), 1500); }
   @HostListener('window:resize') onResize(): void { this.screenWidth = window.innerWidth; }
-  move(category: CategoryKey, direction: number): void {
-    const step = 300 * direction;
+  move(category: CategoryKey, direction: number, event?: Event): void {
+    // Défilement réel du conteneur (mobile + desktop) : le bouton
+    // « suivant » avance, « précédent » recule, d'environ une carte.
+    const btn = event?.currentTarget as HTMLElement | undefined;
+    const scroller = btn?.closest('.allrecipes_container')?.querySelector('.infinite-scroll') as HTMLElement | null;
+    if (scroller) { scroller.scrollBy({ left: 300 * direction, behavior: 'smooth' }); return; }
+    const step = -300 * direction;
     if (category === 'desserts') this.translateValueDesserts = Math.min(0, this.translateValueDesserts + step);
     else if (category === 'mainDishes') this.translateValueMainDishes = Math.min(0, this.translateValueMainDishes + step);
     else if (category === 'appetizers') this.translateValueAppetizers = Math.min(0, this.translateValueAppetizers + step);

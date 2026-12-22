@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RecipesService } from 'src/app/services/recipies/recipes.service';
@@ -13,7 +13,7 @@ import { minArrayLength } from './Validators/minArrayLength.validators';
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
 @Component({ selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss'] })
-export class RecipeFormComponent implements OnInit {
+export class RecipeFormComponent implements OnInit, AfterViewChecked {
   isFormSubmitted = false;
   recipeForm!: FormGroup;
   countries: Country[] = []; allergensData: Allergen[] = []; dietsData: Diet[] = []; categories: Category[] = [];
@@ -30,7 +30,7 @@ export class RecipeFormComponent implements OnInit {
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
 
-  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService) {
+  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3)]],
       author: ['', [Validators.required, Validators.minLength(2)]],
@@ -60,6 +60,15 @@ export class RecipeFormComponent implements OnInit {
         if (found && !this.editing) { this.editing = found; this.prefill(found); }
       });
     }
+  }
+  ngAfterViewChecked(): void {
+    // Hauteur ajustée au texte déjà présent (mode Modifier, lignes ajoutées).
+    this.host.nativeElement.querySelectorAll<HTMLTextAreaElement>('textarea.auto-grow').forEach((el) => this.resize(el));
+  }
+  autoGrow(event: Event): void { this.resize(event.target as HTMLTextAreaElement); }
+  private resize(el: HTMLTextAreaElement): void {
+    el.style.height = 'auto';
+    el.style.height = Math.max(48, el.scrollHeight) + 'px';
   }
   private prefill(r: Recipe): void {
     this.recipeForm.patchValue({

@@ -223,3 +223,12 @@
   }
   .form-container { padding-bottom: 96px; }
 }
+
+/* Cases étapes/ingrédients compactes auto-grow (retour Arturo 22/12) :
+   une ligne au départ, hauteur selon la longueur de la phrase, fini le
+   gros bloc de 90px minimum hérité de .form_textarea. */
+.recipe-form textarea.auto-grow {
+  min-height: 48px; height: auto; resize: none; overflow: hidden;
+  line-height: 1.45; padding-top: 12px; padding-bottom: 12px;
+}
+.recipe-form .step-input, .recipe-form .ingredient-name { min-height: 48px; }

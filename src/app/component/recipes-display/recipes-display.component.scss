@@ -174,3 +174,40 @@
   transition: background .2s ease, transform .2s ease;
   &:hover { background: #fff; transform: translateY(-2px); }
 }
+
+/* Carrousel mobile Arturo 2026-12-22 : boutons collés aux cartes et
+   inopérants. Cause : boutons absolus DANS le conteneur scrollable
+   (ils défilaient avec les cartes) + transform annulé en mobile.
+   Correctif : seul le rail .infinite-scroll défile, boutons fixes
+   par rapport au conteneur, 48px tactiles, au-dessus des cartes. */
+.allrecipes_container { position: relative; overflow: hidden; }
+.allrecipes_container > .infinite-scroll {
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.allrecipes_container > .infinite-scroll::-webkit-scrollbar { display: none; }
+.allrecipes_container--card--buttons { position: static; }
+.allrecipes_container--buttons--left,
+.allrecipes_container--buttons--right {
+  position: absolute !important; top: 50% !important;
+  width: 48px !important; height: 48px !important;
+  min-width: 48px; min-height: 48px;
+  transform: translateY(-50%);
+  display: inline-flex !important; align-items: center; justify-content: center;
+  z-index: 10; pointer-events: auto; touch-action: manipulation;
+  cursor: pointer; border-radius: 50%; padding: 0;
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 6px 20px rgba(58,42,32,.25);
+  img { width: 24px; height: 24px; pointer-events: none; }
+  &:hover, &:focus, &:active {
+    background: #fff; border: none; outline: none;
+    transform: translateY(-50%) scale(1.06);
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+}
+.allrecipes_container--buttons--left { left: 8px !important; right: auto !important; }
+.allrecipes_container--buttons--right { right: 8px !important; left: auto !important; }
+.favourites-layout .allrecipes_container--buttons--left,
+.favourites-layout .allrecipes_container--buttons--right { display: none !important; }

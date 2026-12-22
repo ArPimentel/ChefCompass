@@ -224,7 +224,7 @@ const FR: Record<string, string> = {
   'Connect first, then write here…': 'Connecte-toi d’abord, puis écris ici…',
   'Search recipes': 'Rechercher des recettes',
   'Previous recipes': 'Recettes précédentes', 'Next recipes': 'Recettes suivantes',
-  'Settings': 'Réglages', 'Share recipe': 'Partager la recette', 'Country': 'Pays',
+  'Settings': 'Réglages', 'Dark mode': 'Mode sombre', 'Light mode': 'Mode clair', 'Share recipe': 'Partager la recette', 'Country': 'Pays',
   'Remove from my list': 'Retirer de ma liste',
 };
 
@@ -589,7 +589,7 @@ const ES: Record<string, string> = {
   "Connect first, then write here…": "Conéctate primero y luego escribe aquí…",
   "Search recipes": "Buscar recetas",
   "Previous recipes": "Recetas anteriores", "Next recipes": "Recetas siguientes",
-  "Settings": "Ajustes", "Share recipe": "Compartir la receta", "Country": "País",
+  "Settings": "Ajustes", "Dark mode": "Modo oscuro", "Light mode": "Modo claro", "Share recipe": "Compartir la receta", "Country": "País",
   "Remove from my list": "Quitar de mi lista",
   "'s profile to connect": "para conectarse",
 };

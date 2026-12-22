@@ -23,14 +23,14 @@
           <button
             *ngIf="recipes.appetizers.length * 275 > screenWidth"
             class="allrecipes_container--buttons--left button_selection"
-            (click)="move('appetizers', -1)" [attr.aria-label]="'Previous recipes' | tr"
+            (click)="move('appetizers', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/right.png" width="50px" alt="" />
           </button>
           <button
             *ngIf="recipes.appetizers.length * 275 > screenWidth"
             class="allrecipes_container--buttons--right button_selection"
-            (click)="move('appetizers', 1)" [attr.aria-label]="'Next recipes' | tr"
+            (click)="move('appetizers', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/left.png" width="50px" alt="" />
           </button>
@@ -57,14 +57,14 @@
           <button
             *ngIf="recipes.breakfasts.length * 275 > screenWidth"
             class="allrecipes_container--buttons--left button_selection"
-            (click)="move('breakfasts', -1)" [attr.aria-label]="'Previous recipes' | tr"
+            (click)="move('breakfasts', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/right.png" width="50px" alt="" />
           </button>
           <button
             *ngIf="recipes.breakfasts.length * 275 > screenWidth"
             class="allrecipes_container--buttons--right button_selection"
-            (click)="move('breakfasts', 1)" [attr.aria-label]="'Next recipes' | tr"
+            (click)="move('breakfasts', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/left.png" width="50px" alt="" />
           </button>
@@ -91,14 +91,14 @@
           <button
             *ngIf="recipes.mainDishes.length * 275 > screenWidth"
             class="allrecipes_container--buttons--left button_selection"
-            (click)="move('mainDishes', -1)" [attr.aria-label]="'Previous recipes' | tr"
+            (click)="move('mainDishes', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/right.png" width="50px" alt="" />
           </button>
           <button
             *ngIf="recipes.mainDishes.length * 275 > screenWidth"
             class="allrecipes_container--buttons--right button_selection"
-            (click)="move('mainDishes', 1)" [attr.aria-label]="'Next recipes' | tr"
+            (click)="move('mainDishes', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/left.png" width="50px" alt="" />
           </button>
@@ -125,14 +125,14 @@
           <button
             *ngIf="recipes.sideDishes.length * 275 > screenWidth"
             class="allrecipes_container--buttons--left button_selection"
-            (click)="move('sideDishes', -1)" [attr.aria-label]="'Previous recipes' | tr"
+            (click)="move('sideDishes', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/right.png" width="50px" alt="" />
           </button>
           <button
             *ngIf="recipes.sideDishes.length * 275 > screenWidth"
             class="allrecipes_container--buttons--right button_selection"
-            (click)="move('sideDishes', 1)" [attr.aria-label]="'Next recipes' | tr"
+            (click)="move('sideDishes', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/left.png" width="50px" alt="" />
           </button>
@@ -159,14 +159,14 @@
           <button
             *ngIf="recipes.desserts.length * 275 > screenWidth"
             class="allrecipes_container--buttons--left button_selection"
-            (click)="move('desserts', -1)" [attr.aria-label]="'Previous recipes' | tr"
+            (click)="move('desserts', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/right.png" width="50px" alt="" />
           </button>
           <button
             *ngIf="recipes.desserts.length * 275 > screenWidth"
             class="allrecipes_container--buttons--right button_selection"
-            (click)="move('desserts', 1)" [attr.aria-label]="'Next recipes' | tr"
+            (click)="move('desserts', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
           >
             <img src="assets/icon/recipeDisplay/left.png" width="50px" alt="" />
           </button>

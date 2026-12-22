@@ -70,7 +70,7 @@
         </div>
         <div class="form">
           <label class="form_label" for="description">{{ 'Tell us about it *' | tr }}</label>
-          <textarea class="form_textarea" id="description" formControlName="description"
+          <textarea class="form_textarea auto-grow" id="description" formControlName="description" rows="2" (input)="autoGrow($event)"
             [attr.placeholder]="'Example: A family recipe from Venezuela, crispy outside and soft inside. Perfect for breakfast.' | tr"></textarea>
           <p class="form_error" *ngIf="isFieldInvalid('description')">{{ 'Please write a short description (at least 20 characters).' | tr }}</p>
         </div>
@@ -124,7 +124,7 @@
         <p class="form-hint">{{ 'One ingredient per line. Example: Corn flour — 2 cups.' | tr }}</p>
         <div formArrayName="ingredients">
           <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i">
-            <input class="form_input ingredient-name" type="text" formControlName="ingredient" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr" />
+            <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
             <input class="form_input ingredient-qty" type="text" formControlName="quantity" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
             <button type="button" class="row-remove" *ngIf="ingredients.length > 1" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>
@@ -139,7 +139,7 @@
         <div formArrayName="steps">
           <div class="step-row" *ngFor="let step of steps.controls; let i = index">
             <span class="step-number">{{ i + 1 }}</span>
-            <textarea class="form_textarea step-input" [formControlName]="i" rows="2"
+            <textarea class="form_textarea auto-grow step-input" [formControlName]="i" rows="1" (input)="autoGrow($event)"
               [attr.placeholder]="'What do you do in this step?' | tr"></textarea>
             <button type="button" class="row-remove" *ngIf="steps.length > 1" (click)="removeStep(i)" [attr.aria-label]="'Remove step' | tr">✕</button>
           </div>

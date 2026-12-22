@@ -68,3 +68,6 @@ main { min-width: 0; }
   main { padding-top: 128px; }
 }
 .demo-banner { position: relative; z-index: 1; }
+
+/* Langues compactes mobile : espace réservé en haut, recherche/filtres jamais recouverts. */
+@media (max-width: 768px) { main { padding-top: 68px; } }

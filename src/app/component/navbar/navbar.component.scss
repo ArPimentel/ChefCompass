@@ -671,7 +671,7 @@ header ::ng-deep svg { background: transparent; }
      toujours visibles pendant le scroll. */
   .nav-lang {
     position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 101; margin: 0; width: min(340px, 92vw);
+    z-index: 101; margin: 0; width: 168px; /* compact, ne recouvre plus recherche/filtres */
     filter: drop-shadow(rgba(58, 42, 32, .22) 0 6px 16px);
   }
 }
