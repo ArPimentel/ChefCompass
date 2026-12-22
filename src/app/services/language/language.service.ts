@@ -6,6 +6,18 @@ export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
 const FR: Record<string, string> = {
+  'The craft of great cooking, shared': 'Le savoir-faire des grandes tables, en partage',
+  'For passionate cooks who love technique, seasonality and generous plates.': 'Pour les passionnés qui aiment la technique, la saison et les assiettes généreuses.',
+  'Your favourite plates, kept with care': 'Vos plats préférés, conservés avec soin',
+  'A personal collection shaped by taste, memory and craft.': 'Une collection personnelle, entre goût, mémoire et savoir-faire.',
+  'Plate it like a chef': 'Dressez comme un chef',
+  'Share a recipe with precision, pride and a love of detail.': 'Partagez une recette avec précision, fierté et amour du détail.',
+  'Your kitchen, your signature': 'Votre cuisine, votre signature',
+  'A profile for cooks who keep learning, tasting and refining.': 'Un profil pour les cuisiniers qui apprennent, goûtent et affinent.',
+  'Cooking with intention': 'Cuisiner avec intention',
+  'ChefCompass celebrates craft, curiosity and the joy of the table.': 'ChefCompass célèbre le savoir-faire, la curiosité et la joie de la table.',
+  'A plate worth remembering': 'Une assiette qui reste en mémoire',
+  'Technique, balance and flavour in every detail.': 'Technique, équilibre et saveur dans chaque détail.',
   'Create account': 'Créer un compte', 'Create my account': 'Créer mon compte',
   'First name': 'Prénom', 'New here? Create account': 'Nouveau ici ? Créer un compte',
   'Already have an account? Login': 'Déjà un compte ? Se connecter',
@@ -284,6 +296,18 @@ const DESCRIPTIONS_FR: Record<string, string> = {
 };
 
 const ES: Record<string, string> = {
+  'The craft of great cooking, shared': 'El saber hacer de la gran cocina, compartido',
+  'For passionate cooks who love technique, seasonality and generous plates.': 'Para apasionados de la técnica, la temporada y los platos generosos.',
+  'Your favourite plates, kept with care': 'Tus platos favoritos, guardados con esmero',
+  'A personal collection shaped by taste, memory and craft.': 'Una colección personal de gusto, memoria y oficio.',
+  'Plate it like a chef': 'Emplata como un chef',
+  'Share a recipe with precision, pride and a love of detail.': 'Comparte una receta con precisión, orgullo y amor al detalle.',
+  'Your kitchen, your signature': 'Tu cocina, tu firma',
+  'A profile for cooks who keep learning, tasting and refining.': 'Un perfil para cocineros que aprenden, prueban y perfeccionan.',
+  'Cooking with intention': 'Cocinar con intención',
+  'ChefCompass celebrates craft, curiosity and the joy of the table.': 'ChefCompass celebra el oficio, la curiosidad y la alegría de la mesa.',
+  'A plate worth remembering': 'Un plato para recordar',
+  'Technique, balance and flavour in every detail.': 'Técnica, equilibrio y sabor en cada detalle.',
   "Create account": "Crear una cuenta", "Create my account": "Crear mi cuenta",
   "First name": "Nombre", "New here? Create account": "¿Nuevo aquí? Crear una cuenta",
   "Already have an account? Login": "¿Ya tienes una cuenta? Iniciar sesión",

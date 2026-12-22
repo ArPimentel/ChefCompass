@@ -210,4 +210,6 @@
 .allrecipes_container--buttons--left { left: 8px !important; right: auto !important; }
 .allrecipes_container--buttons--right { right: 8px !important; left: auto !important; }
 .favourites-layout .allrecipes_container--buttons--left,
-.favourites-layout .allrecipes_container--buttons--right { display: none !important; }
+.favourites-layout .allrecipes_container--buttons--right { display: inline-flex !important; }
+
+.allrecipes_container{padding-inline:56px;box-sizing:border-box}.allrecipes_container--buttons-left{left:10px!important}.allrecipes_container--buttons-right{right:10px!important}.button_selection{width:42px;height:42px;border-radius:50%!important}.button_selection img{width:22px!important;height:22px!important}
