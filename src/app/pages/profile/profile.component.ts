@@ -33,7 +33,7 @@ export class ProfileComponent implements OnInit {
   faStar = faStar;
   faStarSolid = faStarSolid;
   allRecipes: Recipe[] = [];
-  confirmDeleteId: number | null = null;   showGuestGate = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }
+  confirmDeleteId: number | null = null;   showGuestGate = false;    
   editingProfile = false;
   editName = ''; editSpecialty = ''; editPhoto = '';
   profileSaved = false;
@@ -148,4 +148,4 @@ export class ProfileComponent implements OnInit {
     this.showGuestGate = false;
     this.modalService.show(LoginModalComponent, { initialState: { mode } });
   }
-}
+  get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }}
