@@ -54,7 +54,7 @@ export class LoginModalComponent implements OnInit {
       ruleDigit: { fr: 'Un chiffre', en: 'One digit', es: 'Un dígito' },
       ruleSpecial: { fr: 'Un caractère spécial (!@#$…)', en: 'One special character (!@#$…)', es: 'Un carácter especial (!@#$…)' }
     };
-    return dict[key]?.[lang] || dict[key]?.fr || key;
+    return dict[key]?.[lang] || dict[key]?.['fr'] || key;
   }
 
   private validName(v: string): boolean {
