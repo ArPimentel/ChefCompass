@@ -776,3 +776,8 @@ app-navbar header .links_menu a.active::after{content:'';position:absolute;left:
 .carousel-btn svg,.scroll-btn svg,.arrow-btn svg,button[class*=carousel] svg{width:18px;height:18px}
 body.dark-mode .carousel-btn,body.dark-mode .scroll-btn,body.dark-mode .arrow-btn,body.dark-mode button[class*=carousel]{background:rgba(43,30,20,.72)!important;border-color:rgba(245,158,76,.35)!important;color:#f59e4c!important}
 @media(max-width:760px){app-footer{padding-bottom:84px!important}}
+
+app-navbar header .nav-lang{height:36px!important;align-self:center}
+app-navbar header .lang-btn{width:54px!important;height:30px!important;min-height:30px!important;flex:0 0 54px!important}
+app-navbar header .lang-btn::before{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+@media(max-width:760px){app-navbar header .links_menu{display:flex!important;width:100%!important}app-navbar header .links_menu a{flex:1 1 0!important;min-width:0!important;padding:6px 1px!important;font-size:.68rem!important}app-navbar header .links_menu a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
