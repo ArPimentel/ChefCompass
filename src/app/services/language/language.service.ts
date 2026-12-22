@@ -5,7 +5,7 @@ import * as countriesList from 'countries-list';
 export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
-const FR: Record<string, string> = {
+const FR: Record<string, string> = { 'No favourites yet': 'Pas encore de favoris', 'No favorites yet': 'Pas encore de favoris', 'No recipe matches these filters': 'Aucune recette ne correspond à ces filtres', 'Try removing one filter or clearing them all to see more recipes.': 'Essaie de retirer un filtre ou de tout effacer pour voir plus de recettes.', 'Clear all filters': 'Tout effacer', 'See all recipes': 'Voir toutes les recettes',
   'Please enter a real recipe title.': 'Veuillez saisir un vrai titre de recette.',
   'The craft of great cooking, shared': 'Le savoir-faire des grandes tables, en partage',
   'For passionate cooks who love technique, seasonality and generous plates.': 'Pour les passionnés qui aiment la technique, la saison et les assiettes généreuses.',
@@ -296,7 +296,7 @@ const DESCRIPTIONS_FR: Record<string, string> = {
   'A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.': 'Soupe froide et fraîche de tomates mûres, concombre, poivron rouge et pointe d’ail, saveurs d’été.',
 };
 
-const ES: Record<string, string> = {
+const ES: Record<string, string> = { 'No recipe matches these filters': 'Ninguna receta coincide con estos filtros', 'Try removing one filter or clearing them all to see more recipes.': 'Prueba a quitar un filtro o borrarlos todos para ver más recetas.', 'Clear all filters': 'Borrar todo', 'See all recipes': 'Ver todas las recetas',
   'Please enter a real recipe title.': 'Introduce un título de receta real.',
   'No favourites yet': 'Aún no tienes favoritos',
   'Discover recipes and keep the plates you love here.': 'Descubre recetas y guarda aquí los platos que te gustan.',
