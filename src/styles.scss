@@ -794,3 +794,19 @@ app-recipe-form .form-container,app-recipe-form .recipe-form,app-recipe-form .fo
 app-navbar header .nav-lang{background:transparent!important;border:none!important;box-shadow:none!important}
 
 app-recipe-form h2,app-recipe-form h1{margin-top:14px!important}@media(max-width:760px){main{padding-top:0!important}}
+
+app-navbar{position:relative;z-index:2000!important}app-navbar header{z-index:2000!important}app-navbar header .links_menu{z-index:2001!important}.page-banner,.community_hero{position:relative;z-index:0!important}
+.guest-gate{margin:14px auto;max-width:760px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#fff3e2,#ffe3c4);border:1.5px solid #f0c48d;color:#5b3416;text-align:left;box-shadow:0 10px 26px rgba(122,72,20,.12)}
+.guest-gate strong{display:block;font-size:1.15rem;margin-bottom:6px}.guest-gate p{margin:0 0 12px;line-height:1.45}
+.guest-gate__btn{display:inline-flex;margin:4px 8px 4px 0;padding:11px 22px;border-radius:14px;border:none;background:linear-gradient(135deg,#f59e4c,#e46f1e);color:#fff;font-weight:700;cursor:pointer}
+.guest-gate__btn--ghost{background:transparent!important;border:1.5px solid #d9a86f!important;color:#7a4a1d!important}
+body.dark-mode .guest-gate{background:linear-gradient(135deg,#2b1f15,#241910);color:#f7ead8;border-color:#543d28}
+.guest-gate-overlay{position:fixed;inset:0;z-index:3000;background:rgba(24,14,8,.5);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
+.guest-gate-card{max-width:440px;width:100%;background:#fff8ee;color:#5b3416;border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+body.dark-mode .guest-gate-card{background:#2b1f15;color:#f7ead8}
+.guest-gate-card strong{display:block;font-size:1.3rem;margin-bottom:8px}.guest-gate-card p{line-height:1.5;margin-bottom:14px}
+.account-dashboard{display:flex;gap:8px;overflow-x:auto;padding:12px 4px;margin:10px auto;max-width:980px;scrollbar-width:none}
+.account-dashboard a{flex:0 0 auto;padding:10px 16px;border-radius:999px;background:rgba(245,158,76,.16);color:#7a4a1d;text-decoration:none;font-weight:700;border:1px solid #f0c48d}
+body.dark-mode .account-dashboard a{color:#f3c98f}
+@media(min-width:1024px){.account-dashboard{flex-wrap:wrap;justify-content:center}}
+.demo-social{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.demo-social a{padding:9px 16px;border-radius:999px;background:#1877f2;color:#fff;text-decoration:none;font-weight:700}.demo-social a:last-child{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
