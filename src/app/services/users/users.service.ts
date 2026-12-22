@@ -172,12 +172,12 @@ export class UsersService {
     localStorage.removeItem('chefcompass-favorites-guest');
     localStorage.removeItem('chefcompass-favorites');
     this.favoriteIds = merged;
-    this.favoritesSubject.next(this.favoriteIds);
+    this.favoriteUpdate$.next();
     return added;
   }
   setGuestMode(): void {
     localStorage.removeItem('chefcompass-account-email');
     this.favoriteIds = this.read<number[]>('chefcompass-favorites-guest', []);
-    this.favoritesSubject.next(this.favoriteIds);
+    this.favoriteUpdate$.next();
   }
 }
