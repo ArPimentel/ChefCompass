@@ -296,6 +296,9 @@ const DESCRIPTIONS_FR: Record<string, string> = {
 };
 
 const ES: Record<string, string> = {
+  'No favourites yet': 'Aún no tienes favoritos',
+  'Discover recipes and keep the plates you love here.': 'Descubre recetas y guarda aquí los platos que te gustan.',
+  'Discover recipes': 'Descubrir recetas',
   'The craft of great cooking, shared': 'El saber hacer de la gran cocina, compartido',
   'For passionate cooks who love technique, seasonality and generous plates.': 'Para apasionados de la técnica, la temporada y los platos generosos.',
   'Your favourite plates, kept with care': 'Tus platos favoritos, guardados con esmero',

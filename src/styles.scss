@@ -637,3 +637,8 @@ body{background:#fff8f1}
 .favorites-empty{max-width:720px;margin:28px auto;padding:34px 26px;text-align:center;background:#fff3e4;border:1px solid #f0c9a8;border-radius:24px;color:#3b2a20;box-shadow:0 12px 32px rgba(120,70,30,.12)}
 .favorites-empty__cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;background:#e86a2c;color:#fff!important;font-weight:700;text-decoration:none}
 @media(max-width:1023px){.community_hero.page-banner{margin:12px!important;width:calc(100% - 24px)!important;min-height:240px!important;padding:28px 18px!important}.page-banner--favoris{min-height:160px!important}}
+.allrecipes_container{position:relative!important;max-width:1220px!important;margin-inline:auto!important}
+.allrecipes_container--buttons-left{left:6px!important}.allrecipes_container--buttons-right{right:6px!important}
+.allrecipes_container--buttons-left .carousel-btn::after{content:"\\2039"!important;color:#fff!important;font-size:34px!important;line-height:.8!important;font-weight:700!important;display:block!important}
+.allrecipes_container--buttons-right .carousel-btn::after{content:"\\203A"!important;color:#fff!important;font-size:34px!important;line-height:.8!important;font-weight:700!important;display:block!important}
+.community_hero p.community_demo,.community_hero .community_demo p{color:#3b2a20!important;text-shadow:none!important}
