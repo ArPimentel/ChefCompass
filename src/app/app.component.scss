@@ -87,3 +87,13 @@ main { min-width: 0; }
   .demo-banner { padding: calc(56px + env(safe-area-inset-top)) 16px 8px; }
   main { padding-top: 56px; }
 }
+
+/* Mobile stable au scroll (retour Arturo 2026-12-22) : l'espace
+   réservé pour la pilule langues fixe était compté deux fois
+   (padding-top du bandeau démo + padding-top de main), ce qui
+   repoussait le hero et faisait réapparaître bandeau/langues au
+   scroll. Une seule réserve, dans le bandeau. */
+@media (max-width: 768px) {
+  main { padding-top: 0; }
+  html { scroll-behavior: auto; }
+}

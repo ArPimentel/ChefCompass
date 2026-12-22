@@ -102,3 +102,26 @@
 @media (max-width: 768px) {
   .page-container { min-height: calc(100dvh - 260px); }
 }
+
+/* Mobile stable au scroll (retour Arturo 2026-12-22, vidéo accueil) :
+   le fond hero était en position:fixed height:125% : il restait collé
+   à l'écran pendant que le contenu défilait dessus (effet parallaxe
+   saccadé, repaint à chaque changement de barre d'adresse, logo en
+   double image). Sur mobile, le fond appartient au hero et défile
+   avec lui, une seule fois. Desktop inchangé. */
+@media (max-width: 768px) {
+  :host { overflow: clip; }
+  :host::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center center;
+    background-attachment: scroll;
+  }
+  /* svh stable : dvh change quand la barre d'adresse se replie au
+     scroll et faisait sauter la hauteur du hero. */
+  .page-container { min-height: calc(100svh - 260px); }
+  .contents { transform: none; }
+}
