@@ -56,7 +56,7 @@ export class UsersService {
     } else {
       this.favoriteIds = [...this.favoriteIds, recipeId];
     }
-    this.write('chefcompass-favorites', this.favoriteIds);
+    this.write(this.favoritesKey(), this.favoriteIds);
     this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
   }
 
@@ -79,7 +79,7 @@ export class UsersService {
   /** Après suppression de ta recette : favori et commentaires locaux retirés aussi. */
   forgetRecipe(recipeId: number): void {
     this.favoriteIds = this.favoriteIds.filter((id) => id !== recipeId);
-    this.write('chefcompass-favorites', this.favoriteIds);
+    this.write(this.favoritesKey(), this.favoriteIds);
     this.comments = this.comments.filter((c) => c.recipeId !== recipeId);
     this.write('chefcompass-comments', this.comments);
     this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
