@@ -77,7 +77,7 @@
     {{ 'No recipe from' | tr }} {{ name }} {{ 'in this browser yet.' | tr }}
   </p>
 
-  <div class="profile_grid">
+  </section><div class="profile_grid">
     <article class="profile_card" *ngFor="let recipe of recipes">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
@@ -124,3 +124,4 @@
     <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="showGuestGate = false">{{ 'Continue without account' | tr }}</button>
   </div>
 </div>
+  
