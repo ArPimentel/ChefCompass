@@ -12,7 +12,7 @@ import { minArrayLength } from './Validators/minArrayLength.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
-@Component({ selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss'] })
+function realText(min:number){return (c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/[A-Za-zÀ-ÿ]/g)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits>0&&letters<digits*2)return{realText:true};if(/([a-z]{2})\1{2,}/i.test(v.replace(/\s/g,"")))return{realText:true};if(/(.)\1{3,}/.test(v))return{realText:true};for(const w of v.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean)){if(w.length>=7&&!/[aeiouyàâéèêëîïôöùûü]/.test(w))return{realText:true};if(w.length>=8&&(w.match(/[aeiouyàâéèêëîïôöùûü]/g)||[]).length/w.length<0.18)return{realText:true}}return null}}@Component({ selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss'] })
 export class RecipeFormComponent implements OnInit, AfterViewChecked {
   isFormSubmitted = false;
   recipeForm!: FormGroup;
@@ -32,12 +32,12 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
 
   constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>) {
     this.recipeForm = this.formBuilder.group({
-      names: ['', [Validators.required, Validators.minLength(3)]],
+      names: ['', [Validators.required, Validators.minLength(3), realText(3)]],
       author: ['', [Validators.required, Validators.minLength(2)]],
       categories: ['', Validators.required], country: ['', Validators.required],
       prepTime: [''], cookTime: [''], budget: [''],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
-      description: ['', [Validators.required, Validators.minLength(20)]],
+      description: ['', [Validators.required, Validators.minLength(20), realText(15)]],
       ingredients: this.formBuilder.array([this.ingredientGroup()], minArrayLength(1)),
       steps: this.formBuilder.array([this.formBuilder.control('', Validators.required)], minArrayLength(1)),
       picture: [''],
@@ -101,7 +101,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     });
   }
   private ingredientGroup(): FormGroup {
-    return this.formBuilder.group({ ingredient: ['', Validators.required], quantity: [''] });
+    return this.formBuilder.group({ ingredient: ['', [Validators.required, realText(2)]], quantity: ['', [Validators.required, realText(1)]] });
   }
   addIngredient(): void { this.ingredients.push(this.ingredientGroup()); }
   removeIngredient(index: number): void { if (this.ingredients.length > 1) this.ingredients.removeAt(index); }

@@ -152,7 +152,7 @@
       <p class="form-demo-note">{{ 'Demo — your recipe is saved in this browser. You will find it with the search bar and on the Community page.' | tr }}</p>
       <div class="form-actions" [attr.aria-label]="'Recipe actions' | tr">
         <button class="form-button" type="button" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
-        <button class="form-button form-button--primary" type="submit">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
+        <button class="form-button form-button--primary" type="submit" [disabled]="recipeForm.invalid">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
       </div>
     </form>
   </div>

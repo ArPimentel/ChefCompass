@@ -6,6 +6,7 @@ export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
 const FR: Record<string, string> = {
+  'Please enter a real recipe title.': 'Veuillez saisir un vrai titre de recette.',
   'The craft of great cooking, shared': 'Le savoir-faire des grandes tables, en partage',
   'For passionate cooks who love technique, seasonality and generous plates.': 'Pour les passionnés qui aiment la technique, la saison et les assiettes généreuses.',
   'Your favourite plates, kept with care': 'Vos plats préférés, conservés avec soin',
@@ -296,6 +297,7 @@ const DESCRIPTIONS_FR: Record<string, string> = {
 };
 
 const ES: Record<string, string> = {
+  'Please enter a real recipe title.': 'Introduce un título de receta real.',
   'No favourites yet': 'Aún no tienes favoritos',
   'Discover recipes and keep the plates you love here.': 'Descubre recetas y guarda aquí los platos que te gustan.',
   'Discover recipes': 'Descubrir recetas',
