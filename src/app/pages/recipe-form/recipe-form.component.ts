@@ -8,7 +8,7 @@ import { Diet } from '../../models/modelRecipe/Diet.model';
 import { Country } from '../../models/modelRecipe/Country.model';
 import { Category } from '../../models/modelRecipe/Category.model';
 import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
-import { minArrayLength } from './Validators/minArrayLength.validators';
+import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryQuantityValidator, culinaryStepValidator } from './Validators/culinary.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
@@ -34,7 +34,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
 
   constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>) {
     this.recipeForm = this.formBuilder.group({
-      names: ['', [Validators.required, Validators.minLength(3), realText(3)]],
+      names: ['', [Validators.required, Validators.minLength(3), realText(3), culinaryTitleValidator]],
       author: ['', [Validators.required, Validators.minLength(2), realText(2)]],
       categories: ['', Validators.required], country: ['', Validators.required],
       prepTime: ['', [Validators.min(0), Validators.max(1440)]], cookTime: ['', [Validators.min(0), Validators.max(1440)]], budget: [''],
