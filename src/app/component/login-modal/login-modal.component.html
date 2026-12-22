@@ -1,50 +1,68 @@
-<div class="modal" (click)="onBackdropClick($event)">
-  <div class="modal-content" role="dialog" aria-modal="true" [attr.aria-label]="'Login' | tr">
-    <button type="button" class="modal-close" (click)="onClose()" [attr.aria-label]="'Close login' | tr">✕</button>
+<div class="modal" (click)="bsModalRef.hide()">
+  <div class="modal-content" role="dialog" aria-modal="true" [attr.aria-label]="'Login' | tr" (click)="$event.stopPropagation()">
+    <button type="button" class="modal-close" (click)="bsModalRef.hide()" [attr.aria-label]="'Close login' | tr">✕</button>
     <div class="modal-tabs" role="tablist">
-      <button type="button" role="tab" [class.active]="mode === 'login'" (click)="mode = 'login'">{{ 'Login' | tr }}</button>
-      <button type="button" role="tab" [class.active]="mode === 'signup'" (click)="mode = 'signup'">{{ 'Create account' | tr }}</button>
+      <button type="button" role="tab" [class.active]="mode === 'login'" (click)="switchMode('login')">{{ 'Login' | tr }}</button>
+      <button type="button" role="tab" [class.active]="mode === 'signup'" (click)="switchMode('signup')">{{ 'Create account' | tr }}</button>
     </div>
+
+    <button type="button" class="google-btn" (click)="onGoogle()"><span class="g-logo" aria-hidden="true">G</span>{{ t('google') }}</button>
+    <div class="auth-divider"><span>{{ t('or') }}</span></div>
+
     <ng-container *ngIf="mode === 'login'">
-    <h2>{{ 'Login' | tr }}</h2>
-      <p>{{ 'Demo — login requires the back-end.' | tr }}</p>
-    <form (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="email">{{ 'Email' | tr }}</label>
-        <input type="email" id="email" name="email" [(ngModel)]="email" required />
-      </div>
-      <div class="form-group">
-        <label for="password">{{ 'Password' | tr }}</label>
-        <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" required autocomplete="current-password" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" [attr.aria-label]="(showPassword ? 'Hide password' : 'Show password') | tr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line *ngIf="showPassword" x1="4" y1="20" x2="20" y2="4"/></svg></button></span>
-      </div>
-      <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
-      <button type="submit" class="modal-action">{{ 'Login' | tr }}</button>
-      <button type="button" class="modal-action modal-action--ghost" (click)="mode = 'signup'">{{ 'New here? Create account' | tr }}</button>
-      <a href="#" class="modal-continue" (click)="onClose(); $event.preventDefault()">{{ 'Continuer sans se connecter' | tr }}</a>
-    </form>
+      <h2>{{ 'Login' | tr }}</h2>
+      <form (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-group">
+          <label for="email">{{ 'Email' | tr }}</label>
+          <input type="email" id="email" name="email" [(ngModel)]="email" (blur)="mark('email')" required autocomplete="email" [attr.aria-invalid]="!!emailError" />
+          <div *ngIf="emailError" class="field-error">{{ emailError }}</div>
+        </div>
+        <div class="form-group">
+          <label for="password">{{ 'Password' | tr }}</label>
+          <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" (blur)="mark('password')" required autocomplete="current-password" [attr.aria-invalid]="!!loginPasswordError" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-label]="'Show or hide password' | tr">{{ showPassword ? '🙈' : '👁' }}</button></span>
+          <div *ngIf="loginPasswordError" class="field-error">{{ loginPasswordError }}</div>
+        </div>
+        <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
+        <button type="submit" class="modal-action" [disabled]="!formValid">{{ 'Login' | tr }}</button>
+        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create an account' | tr }}</button>
+        <a href="#" class="modal-continue" (click)="bsModalRef.hide(); $event.preventDefault()">{{ 'Continuer sans se connecter' | tr }}</a>
+      </form>
     </ng-container>
+
     <ng-container *ngIf="mode === 'signup'">
-    <h2>{{ 'Create account' | tr }}</h2>
-    <p>{{ 'Demo account: your profile stays in this browser only, no real account yet. Your password is not stored.' | tr }}</p>
-    <div *ngIf="created" class="success-message">{{ '✓ Account created — your local demo profile is ready.' | tr }}</div>
-    <form *ngIf="!created" (ngSubmit)="onSignup()">
-      <div class="form-group">
-        <label for="firstName">{{ 'First name' | tr }}</label>
-        <input type="text" id="firstName" name="firstName" [(ngModel)]="firstName" required autocomplete="given-name" />
-      </div>
-      <div class="form-group">
-        <label for="signupEmail">{{ 'Email' | tr }}</label>
-        <input type="email" id="signupEmail" name="signupEmail" [(ngModel)]="email" required autocomplete="email" />
-      </div>
-      <div class="form-group">
-        <label for="signupPassword">{{ 'Password' | tr }}</label>
-        <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="signupPassword" name="signupPassword" [(ngModel)]="password" required autocomplete="new-password" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" [attr.aria-label]="(showPassword ? 'Hide password' : 'Show password') | tr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line *ngIf="showPassword" x1="4" y1="20" x2="20" y2="4"/></svg></button></span>
-      </div>
-      <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
-      <button type="submit" class="modal-action">{{ 'Create my account' | tr }}</button>
-      <button type="button" class="modal-action modal-action--ghost" (click)="mode = 'login'">{{ 'Already have an account? Login' | tr }}</button>
-    </form>
-    <button *ngIf="created" type="button" class="modal-action" (click)="onClose()">{{ 'Close' | tr }}</button>
+      <h2>{{ 'Create account' | tr }}</h2>
+      <form (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-group">
+          <label for="firstName">{{ 'First name' | tr }}</label>
+          <input type="text" id="firstName" name="firstName" [(ngModel)]="firstName" (blur)="mark('firstName')" required autocomplete="given-name" maxlength="40" [attr.aria-invalid]="!!firstNameError" />
+          <div *ngIf="firstNameError" class="field-error">{{ firstNameError }}</div>
+        </div>
+        <div class="form-group">
+          <label for="lastName">{{ t('lastName') }}</label>
+          <input type="text" id="lastName" name="lastName" [(ngModel)]="lastName" (blur)="mark('lastName')" required autocomplete="family-name" maxlength="40" [attr.aria-invalid]="!!lastNameError" />
+          <div *ngIf="lastNameError" class="field-error">{{ lastNameError }}</div>
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">{{ 'Email' | tr }}</label>
+          <input type="email" id="signupEmail" name="email" [(ngModel)]="email" (blur)="mark('email')" required autocomplete="email" [attr.aria-invalid]="!!emailError" />
+          <div *ngIf="emailError" class="field-error">{{ emailError }}</div>
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">{{ 'Password' | tr }}</label>
+          <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="signupPassword" name="password" [(ngModel)]="password" (blur)="mark('password')" required autocomplete="new-password" maxlength="72" [attr.aria-invalid]="!!passwordError" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-label]="'Show or hide password' | tr">{{ showPassword ? '🙈' : '👁' }}</button></span>
+          <ul class="password-rules" aria-live="polite"><li *ngFor="let r of rules" [class.ok]="r.ok">{{ r.label }}</li></ul>
+          <div *ngIf="passwordError" class="field-error">{{ passwordError }}</div>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">{{ t('confirmLabel') }}</label>
+          <span class="password-field"><input [type]="showConfirm ? 'text' : 'password'" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" (blur)="mark('confirm')" required autocomplete="new-password" maxlength="72" [attr.aria-invalid]="!!confirmError" /><button type="button" class="password-eye" (click)="showConfirm = !showConfirm" [attr.aria-label]="'Show or hide password' | tr">{{ showConfirm ? '🙈' : '👁' }}</button></span>
+          <div *ngIf="confirmError" class="field-error">{{ confirmError }}</div>
+        </div>
+        <button type="submit" class="modal-action" [disabled]="!formValid">{{ 'Create my account' | tr }}</button>
+        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('login')">{{ 'Already have an account? Login' | tr }}</button>
+      </form>
     </ng-container>
+
+    <div *ngIf="demoMessage" class="demo-note" role="status">{{ demoMessage }}</div>
   </div>
 </div>
