@@ -180,3 +180,21 @@ main > *:not(app-navbar) { }
 @media (min-width: 769px) {
   app-favorites, app-community { display: block; max-width: 1180px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 }
+
+/* Arturo 2026-12-22 : vraies cartes équipe = .team_member (pages/about),
+   pas .arturo-card/.cards. Sans ceci, fond blanc du composant + noms
+   crème du mode sombre = invisibles. */
+body.dark-mode .team_member {
+  background: #241b15 !important; color: #f3e9df !important;
+  border-color: rgba(249,107,17,.35) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45) !important;
+}
+body.dark-mode .team_member:hover { background: #2b2018 !important; color: #f3e9df !important; }
+body.dark-mode .team_member--info h2 { color: #f7ead9 !important; }
+body.dark-mode .team_member--info h3 { color: #ffab73 !important; }
+body.dark-mode .team_member--info a {
+  background: #2b2018 !important; color: #f3e9df !important;
+  border-color: rgba(249,107,17,.55) !important;
+}
+body.dark-mode .team_member--info a p { color: #f3e9df !important; }
+body.dark-mode .about-text { color: #d8c3ae !important; }
