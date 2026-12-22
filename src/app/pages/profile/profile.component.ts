@@ -148,4 +148,4 @@ export class ProfileComponent implements OnInit {
     this.showGuestGate = false;
     this.modalService.show(LoginModalComponent, { initialState: { mode } });
   }
-  get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }}
+  get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }}
