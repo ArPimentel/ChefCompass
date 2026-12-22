@@ -130,7 +130,7 @@
             <button type="button" class="row-remove" *ngIf="ingredients.length > 1" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>
         </div>
-        <p class="form_error" *ngIf="isFormSubmitted && ingredients.invalid">{{ 'Please add at least one ingredient.' | tr }}</p>
+        <p class="form_error" *ngIf="(isFormSubmitted || ingredients.touched) && ingredients.invalid">{{ 'Please add at least one ingredient with a real name and a plausible quantity (for example 200 g or a pinch).' | tr }}</p>
         <button class="form_button--add" type="button" (click)="addIngredient()">{{ '＋ Add an ingredient' | tr }}</button>
       </section>
 
@@ -145,7 +145,7 @@
             <button type="button" class="row-remove" *ngIf="steps.length > 1" (click)="removeStep(i)" [attr.aria-label]="'Remove step' | tr">✕</button>
           </div>
         </div>
-        <p class="form_error" *ngIf="isFormSubmitted && steps.invalid">{{ 'Please write at least one step.' | tr }}</p>
+        <p class="form_error" *ngIf="(isFormSubmitted || steps.touched) && steps.invalid">{{ 'Please write at least one real step, in full words (at least 10 characters).' | tr }}</p>
         <button class="form_button--add" type="button" (click)="addStep()">{{ '＋ Add a step' | tr }}</button>
       </section>
 

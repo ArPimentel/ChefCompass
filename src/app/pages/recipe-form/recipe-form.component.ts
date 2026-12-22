@@ -12,7 +12,9 @@ import { minArrayLength } from './Validators/minArrayLength.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
-function realText(min:number){return (c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/[A-Za-zÀ-ÿ]/g)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits>0&&letters<digits*2)return{realText:true};if(/([a-z]{2})\1{2,}/i.test(v.replace(/\s/g,"")))return{realText:true};if(/(.)\1{3,}/.test(v))return{realText:true};for(const w of v.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean)){if(w.length>=7&&!/[aeiouyàâéèêëîïôöùûü]/.test(w))return{realText:true};if(w.length>=8&&(w.match(/[aeiouyàâéèêëîïôöùûü]/g)||[]).length/w.length<0.18)return{realText:true}}return null}}@Component({ selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss'] })
+function realText(min:number){return(c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/\p{L}/gu)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits&&letters<digits*2)return{realText:true};const compact=v.toLowerCase().replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{realText:true};if(/(.)\1{3,}/u.test(compact))return{realText:true};const words=v.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);for(const w of words){const plain=w.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(plain.length>=7&&!/[aeiouy]/.test(plain))return{realText:true};if(plain.length>=8&&(plain.match(/[aeiouy]/g)||[]).length/plain.length<0.18)return{realText:true};}return null;};}
+function plausibleQuantity(c:any){const v=String(c.value||"").trim().toLowerCase();if(!v)return null;if(/[0-9]\p{L}[0-9]/u.test(v))return{quantity:true};const compact=v.replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{quantity:true};const nums=v.match(/[0-9]+(?:[.,][0-9]+)?(?:\s*\/\s*[0-9]+)?/g);if(nums){for(const n of nums){let x:number;if(n.includes("/")){const parts=n.split("/");x=Number(parts[0])/Number(parts[1]);}else{x=Number(n.replace(",","."));}if(!(x>0)||x>10000)return{quantity:true};}const rest=v.replace(/[0-9.,\/\s-]/g,"");if(rest&&plausibleQuantity({value:rest}))return{quantity:true};return null;}return realText(2)({value:v})?{quantity:true}:null;}
+@Component({selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss']})
 export class RecipeFormComponent implements OnInit, AfterViewChecked {
   isFormSubmitted = false;
   recipeForm!: FormGroup;
@@ -101,7 +103,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     });
   }
   private ingredientGroup(): FormGroup {
-    return this.formBuilder.group({ ingredient: ['', [Validators.required, realText(2)]], quantity: ['', [Validators.required, realText(1)]] });
+    return this.formBuilder.group({ ingredient: ['', [Validators.required, realText(2)]], quantity: ['', [Validators.required, plausibleQuantity]] });
   }
   addIngredient(): void { this.ingredients.push(this.ingredientGroup()); }
   removeIngredient(index: number): void { if (this.ingredients.length > 1) this.ingredients.removeAt(index); }
