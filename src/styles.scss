@@ -209,7 +209,7 @@ body.dark-mode :where(h1,h2,h3,h4,h5,h6,label,.page-title,.brand-name,.home-bran
 body.dark-mode a, body.dark-mode a:visited { color:#f3e9df; }
 body.dark-mode .demo-banner { background:#2b2018 !important; color:#f3e9df !important; }
 /* Conteneurs blancs -> sombres, texte crème */
-body.dark-mode :where(.card,.community_card,.community_share,.community_stats li,.chat,.people_item,.chat_with,.profile_card,.profile_mine,.profile,.recipe_information--card,.recipe_version,.form-section,.form-container,.comment_card,.modal-content,.login-card,.team_member,.about-card,.cards>div,.container,.page-container,.favourites-layout,.search_burger--size,.search_burger--nav,.links_menu,.mat-mdc-dialog-container .mdc-dialog__surface,.error-modal,.warning-modal,.success-modal) {
+body.dark-mode :where(.card,.community_card,.community_share,.community_stats li,.chat,.people_item,.chat_with,.profile_card,.profile_mine,.profile,.recipe_information--card,.recipe_version,.form-section,.comment_card,.modal-content,.login-card,.team_member,.about-card,.cards>div,.search_burger--nav,.mat-mdc-dialog-container .mdc-dialog__surface,.error-modal,.warning-modal,.success-modal) {
   background:#241b15 !important; color:#f3e9df !important; border-color:rgba(249,107,17,.35) !important;
 }
 body.dark-mode :where(.community_card-meta,.community_card-description,.community_comments-empty,.community_comments-list small,.chat_who,.chat_name small,.form-intro,.form-hint,.form-demo-note,.photo-drop-hint,.photo-name,.photo-url,.about-text,.profile_empty,.profile_fav-note,.comment_meta,.card_information--description) { color:#d8c3ae !important; }
@@ -251,3 +251,63 @@ body.dark-mode :where(.card_demo-badge,.community_demo-badge,.profile_demo-badge
 body.dark-mode :where(.success-message,.form-success,.share_done) { background:#1e2b1e !important; color:#b9e4c0 !important; }
 body.dark-mode :where(.error-message,.community_comments-error) { color:#ff9d8a !important; }
 body.dark-mode .modal .modal-content p, body.dark-mode .modal .modal-content label { color:#d8c3ae !important; }
+
+
+/* Arturo 2026-12-22 captures : blocs foncés parasites.
+   Cause racine : le mode sombre peignait les conteneurs de mise en
+   page entiers (.page-container, .favourites-layout, .links_menu…)
+   en brun #241b15, différent du fond body -> grands rectangles.
+   Les conteneurs de layout restent transparents, seules les vraies
+   cartes sont peintes. */
+body.dark-mode :where(.page-container,.container,.favourites-layout,.form-container,.links_menu,.allrecipes,.allrecipes_container,.contents,app-favorites,app-homepage,app-community,app-all-recipes,app-profile,app-about,main,.pages,.wrapper) {
+  background: transparent !important;
+}
+.page-container,.favourites-layout,.links_menu { background: transparent; }
+
+/* Header desktop : ul padding 40px dépassait la hauteur 75px du
+   header et son fond sombre formait un rectangle sous la barre. */
+@media (min-width: 769px) {
+  header { height: 75px; align-items: center; }
+  .links_menu { align-self: center; }
+  .links_menu ul { padding: 0 4px !important; gap: clamp(12px, 1.6vw, 28px); align-items: center; }
+  .links_menu li { background: transparent !important; }
+  .links_menu .nav-tab, .links_menu ul > button {
+    display: inline-flex; flex-direction: column; align-items: center;
+    gap: 2px; padding: 6px 8px; border-radius: 12px; background: transparent;
+  }
+  .search_burger--size { background: transparent !important; box-shadow: none !important; }
+}
+
+/* Upload photo : texte explicite dans les deux modes, jamais blanc
+   sur fond clair (héritage crème du sombre sur fond crème). */
+.photo-drop { color: #33261d; }
+.photo-drop-text { color: inherit; font-weight: 600; }
+.photo-drop-hint { color: #6b5a4e; }
+body.dark-mode .photo-drop {
+  background: #2b2018 !important; color: #f7ead9 !important;
+  border-color: rgba(249,107,17,.65) !important;
+}
+body.dark-mode .photo-drop-text { color: #f7ead9 !important; }
+body.dark-mode .photo-drop-hint { color: #d8c3ae !important; }
+body.dark-mode .photo-drop--over { background: #3a2a1e !important; }
+
+/* Favoris : grille alignée à gauche, pleine largeur, aucun grand
+   vide foncé ni cartes décalées à droite (transforms carrousel
+   neutralisés, débordement visible). */
+.favourites-layout { width: 100%; }
+.favourites-layout .allrecipes { width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 0 24px; }
+.favourites-layout section { width: 100%; }
+.favourites-layout .allrecipes--title { text-align: left; margin: 22px 0 12px; }
+.favourites-layout .allrecipes_container { overflow: visible !important; }
+.favourites-layout .infinite-scroll { overflow: visible !important; transform: none !important; }
+.favourites-layout .allrecipes_container--card {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+  justify-content: start; gap: 22px; transform: none !important; width: 100%;
+}
+@media (max-width: 768px) {
+  .favourites-layout .allrecipes_container--card {
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    justify-content: stretch;
+  }
+}
