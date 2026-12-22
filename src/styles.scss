@@ -597,3 +597,11 @@ body header .brand-text,body header .logo,body header .search-module{min-width:0
 @media(max-width:1023px){body header{height:auto!important;min-height:60px;flex-wrap:wrap!important;padding:8px 12px!important;row-gap:8px}body header .links_menu{display:none!important}body header .search-burger,body header .burger-menu,body header .burger{display:inline-flex!important}body header .search-module{flex:1 1 180px!important;max-width:100%!important}}
 @media(min-width:1024px){body header .search-burger,body header .burger-menu,body header .burger{display:none!important}body header .links_menu{display:flex!important;flex-wrap:nowrap!important}}
 @media(max-width:560px){body header{gap:8px!important}body header .brand-name{font-size:1.05rem!important}body header .search-module{order:3;flex-basis:100%!important}body header button{min-height:40px}}
+.page-container{background-image:linear-gradient(rgba(20,16,13,.34),rgba(20,16,13,.34)),url("assets/banners/hero-accueil.webp")!important;background-size:cover!important;background-position:center!important}
+.contents{background:transparent!important}
+.logo-and-greeting,.greeting{color:#fff!important;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.community_hero.page-banner{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.community_hero .community-premium{margin-inline:auto;text-align:center}
+.community_hero .community_demo{background:rgba(255,250,243,.94)!important;color:#3b2a20!important;text-shadow:none!important;border-radius:16px;padding:14px 18px;max-width:900px}
+.community_hero .community_demo *{color:#3b2a20!important}
+.allrecipes_container .carousel-btn{display:inline-flex!important;visibility:visible!important;opacity:1;z-index:6}
