@@ -79,3 +79,9 @@
 .modal-tabs button { flex:1; min-height:48px; border:1.5px solid #ead9c8; border-radius:999px; background:#fff; color:#4a3a2c; font-weight:700; cursor:pointer; }
 .modal-tabs button.active { background:#F96B11; border-color:#F96B11; color:#fff; }
 .success-message { background:#e8f7ee; color:#1c6b3a; border-radius:14px; padding:14px 16px; text-align:center; font-weight:600; margin:12px 0; }
+
+/* Œil afficher/masquer mot de passe (Arturo 2026-12-22) : tactile 48px. */
+.password-field { position:relative; display:block; }
+.modal .modal-content form .form-group .password-field input { padding-right:56px; }
+.password-eye { position:absolute; top:50%; right:4px; transform:translateY(-50%); width:48px; height:48px; min-width:48px; min-height:48px; border:none; border-radius:50%; background:transparent; color:#8a6a52; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+.password-eye:hover, .password-eye:focus-visible { color:#F96B11; background:#fff4e8; outline:none; }

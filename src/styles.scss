@@ -132,3 +132,51 @@ body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
 body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #cbb59f; }
 body.dark-mode .about_logo { color: #f3e9df; }
 body.dark-mode .about_logo:visited { color: #f3e9df; }
+
+/* Arturo 2026-12-22 (capture mobile) : texte en cascade trop chargé,
+   lecture fatigante. Typographie aérée, hiérarchie claire. */
+body { font-size: 16px; line-height: 1.55; color: #33261d; }
+p, li { font-size: 1rem; line-height: 1.6; }
+span { font-size: inherit; font-weight: inherit; }
+h1 { font-size: 1.8rem; line-height: 1.15; margin: 0 0 12px; }
+h2 { font-size: 1.35rem; line-height: 1.2; margin: 26px 0 10px; }
+h3 { font-size: 1.15rem; line-height: 1.25; margin: 20px 0 8px; }
+.profile_mine h2 { margin: 30px 0 10px; }
+.profile_mine h2:first-of-type { margin-top: 22px; }
+.profile_mine p, .profile_fav-note, .profile_empty { line-height: 1.65; margin-bottom: 14px; }
+@media (max-width: 768px) {
+  p, li { font-size: .98rem; line-height: 1.65; }
+  h1 { font-size: 1.55rem; }
+  h2 { font-size: 1.25rem; margin: 24px 0 10px; }
+  /* Footer jamais recouvert par la barre fixe du bas (recherche+menu) :
+     espace réservé sous le footer, liens paramètres/équipe cliquables. */
+  app-footer { display: block; padding-bottom: calc(192px + env(safe-area-inset-bottom)); background: #fff7f0; }
+  body.dark-mode app-footer { background: #211914; }
+}
+/* Cartes équipe lisibles en mode sombre (noms en faible contraste). */
+body.dark-mode .arturo-card, body.dark-mode .tyler-card,
+body.dark-mode .remy-card, body.dark-mode .about-card,
+body.dark-mode .cards > div {
+  background: #241b15 !important; color: #f3e9df !important;
+  border-color: rgba(249,107,17,.35) !important;
+}
+body.dark-mode .cards h2, body.dark-mode .about-card h1 { color: #f7ead9 !important; }
+body.dark-mode .cards h4, body.dark-mode .about-content p { color: #d8c3ae !important; }
+body.dark-mode .cards a { color: #f3e9df !important; }
+
+/* Arturo 2026-12-22 (capture Favoris) : texte collé aux bords, titres
+   trop lourds. Marges latérales mobile, lecture confortable partout. */
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: .1px; }
+.page-title { font-weight: 600; }
+main > *:not(app-navbar) { }
+@media (max-width: 768px) {
+  .page-title { padding: 0 20px; }
+  app-favorites, app-community, app-profile, app-all-recipes, app-about {
+    display: block; max-width: 680px; margin: 0 auto; padding: 0 20px; box-sizing: border-box;
+  }
+  app-favorites .page-title, app-community .page-title,
+  app-all-recipes .page-title { padding-left: 0; padding-right: 0; }
+}
+@media (min-width: 769px) {
+  app-favorites, app-community { display: block; max-width: 1180px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+}

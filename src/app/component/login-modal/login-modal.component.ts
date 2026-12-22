@@ -12,6 +12,7 @@ export class LoginModalComponent implements OnInit {
   mode: 'login' | 'signup' = 'login';
   firstName = '';
   created = false;
+  showPassword = false;
   email = '';
   password = '';
   errorMessage = '';

@@ -669,9 +669,13 @@ header ::ng-deep svg { background: transparent; }
 @media (max-width: 768px) {
   /* Barre du bas sur mobile : langues épinglées en haut, centrées,
      toujours visibles pendant le scroll. */
+  /* Arturo 2026-12-22 : langues en haut à droite, compactes, hors
+     recherche. Sans backdrop-filter sur la barre du bas, sinon il
+     piège le position:fixed et la pilule retombe sur la recherche. */
+  header { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav-lang {
-    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 101; margin: 0; width: 168px; /* compact, ne recouvre plus recherche/filtres */
+    position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; left: auto; transform: none;
+    z-index: 101; margin: 0; width: 150px;
     filter: drop-shadow(rgba(58, 42, 32, .22) 0 6px 16px);
   }
 }

@@ -175,7 +175,7 @@ const FR: Record<string, string> = {
     'qui recevra cette recette. Rien n’est envoyé tant que tu n’as pas choisi quelqu’un et confirmé.',
   '← Choose someone else': '← Choisir quelqu’un d’autre', 'Send to someone else': 'Envoyer à quelqu’un d’autre',
   // Connexion / modales
-  'Email': 'E-mail', 'Password': 'Mot de passe', 'Confirm': 'Confirmer', 'Close': 'Fermer', 'Close login': 'Fermer la connexion',
+  'Email': 'E-mail', 'Password': 'Mot de passe', 'Show password': 'Afficher le mot de passe', 'Hide password': 'Masquer le mot de passe', 'Confirm': 'Confirmer', 'Close': 'Fermer', 'Close login': 'Fermer la connexion',
   'Continuer sans se connecter': 'Continuer sans se connecter', 'Continue without logging in': 'Continuer sans se connecter',
   'Demo — login requires the back-end.': 'Démo — la connexion demande le back-end.',
   'Demo — deleting a recipe requires the back-end, nothing was deleted.': 'Démo — supprimer une recette demande le back-end, rien n’a été supprimé.',
@@ -522,7 +522,7 @@ const ES: Record<string, string> = {
   "← Choose someone else": "← Elegir a otra persona",
   "Send to someone else": "Enviar a otra persona",
   "Email": "Correo",
-  "Password": "Contraseña",
+  "Password": "Contraseña", "Show password": "Mostrar la contraseña", "Hide password": "Ocultar la contraseña",
   "Confirm": "Confirmar",
   "Close": "Cerrar",
   "Close login": "Cerrar el inicio de sesión",

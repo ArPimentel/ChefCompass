@@ -15,7 +15,7 @@
       </div>
       <div class="form-group">
         <label for="password">{{ 'Password' | tr }}</label>
-        <input type="password" id="password" name="password" [(ngModel)]="password" required />
+        <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" required autocomplete="current-password" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" [attr.aria-label]="(showPassword ? 'Hide password' : 'Show password') | tr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line *ngIf="showPassword" x1="4" y1="20" x2="20" y2="4"/></svg></button></span>
       </div>
       <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
       <button type="submit" class="modal-action">{{ 'Login' | tr }}</button>
@@ -38,7 +38,7 @@
       </div>
       <div class="form-group">
         <label for="signupPassword">{{ 'Password' | tr }}</label>
-        <input type="password" id="signupPassword" name="signupPassword" [(ngModel)]="password" required autocomplete="new-password" />
+        <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="signupPassword" name="signupPassword" [(ngModel)]="password" required autocomplete="new-password" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" [attr.aria-label]="(showPassword ? 'Hide password' : 'Show password') | tr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line *ngIf="showPassword" x1="4" y1="20" x2="20" y2="4"/></svg></button></span>
       </div>
       <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
       <button type="submit" class="modal-action">{{ 'Create my account' | tr }}</button>
