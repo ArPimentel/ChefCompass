@@ -553,3 +553,8 @@ body.dark-mode app-single-recipe .error-message { color: #ff9d8a !important; }
 
 
 
+@media (min-width: 1024px) {
+  .community_hero { display: block !important; height: auto !important; max-height: none !important; }
+  .community_demo, .community_stats { position: static !important; transform: none !important; }
+  .community_tabs { margin-top: 40px !important; transform: none !important; }
+}
