@@ -6,6 +6,13 @@ export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
 
 const FR: Record<string, string> = {
+  'Create account': 'Créer un compte', 'Create my account': 'Créer mon compte',
+  'First name': 'Prénom', 'New here? Create account': 'Nouveau ici ? Créer un compte',
+  'Already have an account? Login': 'Déjà un compte ? Se connecter',
+  'Demo account: your profile stays in this browser only, no real account yet. Your password is not stored.':
+    'Compte démo : ton profil reste dans ce navigateur seulement, pas encore de vrai compte. Ton mot de passe n’est pas stocké.',
+  '✓ Account created — your local demo profile is ready.': '✓ Compte créé — ton profil local de démo est prêt.',
+  'Please fill in your first name, email and password.': 'Remplis ton prénom, ton e-mail et ton mot de passe.',
   'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.':
     'Démo publique — les recettes sont des données locales de démo ; favoris, commentaires et recettes ajoutées restent dans ton navigateur. La connexion et la suppression demandent le back-end.',
   'Global flavours from your kitchen': 'Les saveurs du monde depuis ta cuisine',
@@ -275,6 +282,13 @@ const DESCRIPTIONS_FR: Record<string, string> = {
 };
 
 const ES: Record<string, string> = {
+  "Create account": "Crear una cuenta", "Create my account": "Crear mi cuenta",
+  "First name": "Nombre", "New here? Create account": "¿Nuevo aquí? Crear una cuenta",
+  "Already have an account? Login": "¿Ya tienes una cuenta? Iniciar sesión",
+  "Demo account: your profile stays in this browser only, no real account yet. Your password is not stored.":
+    "Cuenta demo: tu perfil se queda solo en este navegador, aún no es una cuenta real. Tu contraseña no se guarda.",
+  "✓ Account created — your local demo profile is ready.": "✓ Cuenta creada — tu perfil local de demostración está listo.",
+  "Please fill in your first name, email and password.": "Completa tu nombre, tu correo y tu contraseña.",
   "Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.": "Demo pública — las recetas son datos locales de demostración; favoritos, comentarios y recetas añadidas se quedan en tu navegador. Iniciar sesión y eliminar necesitan el back-end.",
   "Global flavours from your kitchen": "Los sabores del mundo desde tu cocina",
   "Dishes,ingredients...": "Platos, ingredientes…",

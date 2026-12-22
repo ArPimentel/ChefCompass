@@ -73,3 +73,9 @@
 .modal-action:hover { transform:translateY(-1px); box-shadow:0 14px 28px rgba(249,107,17,.4); }
 .modal-action--ghost { background:#fff4e8; color:#c6530a; box-shadow:none; }
 .modal-close { background:#fff4e8; color:#c6530a; }
+
+/* Onglets connexion / création de compte (Arturo 2026-12-22) */
+.modal-tabs { display:flex; gap:8px; margin:0 40px 16px 0; }
+.modal-tabs button { flex:1; min-height:48px; border:1.5px solid #ead9c8; border-radius:999px; background:#fff; color:#4a3a2c; font-weight:700; cursor:pointer; }
+.modal-tabs button.active { background:#F96B11; border-color:#F96B11; color:#fff; }
+.success-message { background:#e8f7ee; color:#1c6b3a; border-radius:14px; padding:14px 16px; text-align:center; font-weight:600; margin:12px 0; }

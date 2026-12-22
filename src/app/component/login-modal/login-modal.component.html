@@ -1,6 +1,11 @@
 <div class="modal" (click)="onBackdropClick($event)">
   <div class="modal-content" role="dialog" aria-modal="true" [attr.aria-label]="'Login' | tr">
     <button type="button" class="modal-close" (click)="onClose()" [attr.aria-label]="'Close login' | tr">✕</button>
+    <div class="modal-tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="mode === 'login'" (click)="mode = 'login'">{{ 'Login' | tr }}</button>
+      <button type="button" role="tab" [class.active]="mode === 'signup'" (click)="mode = 'signup'">{{ 'Create account' | tr }}</button>
+    </div>
+    <ng-container *ngIf="mode === 'login'">
     <h2>{{ 'Login' | tr }}</h2>
       <p>{{ 'Demo — login requires the back-end.' | tr }}</p>
     <form (ngSubmit)="onSubmit()">
@@ -14,8 +19,32 @@
       </div>
       <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
       <button type="submit" class="modal-action">{{ 'Login' | tr }}</button>
-      <button type="button" class="modal-action modal-action--ghost" (click)="onClose()">{{ 'Close' | tr }}</button>
+      <button type="button" class="modal-action modal-action--ghost" (click)="mode = 'signup'">{{ 'New here? Create account' | tr }}</button>
       <a href="#" class="modal-continue" (click)="onClose(); $event.preventDefault()">{{ 'Continuer sans se connecter' | tr }}</a>
     </form>
+    </ng-container>
+    <ng-container *ngIf="mode === 'signup'">
+    <h2>{{ 'Create account' | tr }}</h2>
+    <p>{{ 'Demo account: your profile stays in this browser only, no real account yet. Your password is not stored.' | tr }}</p>
+    <div *ngIf="created" class="success-message">{{ '✓ Account created — your local demo profile is ready.' | tr }}</div>
+    <form *ngIf="!created" (ngSubmit)="onSignup()">
+      <div class="form-group">
+        <label for="firstName">{{ 'First name' | tr }}</label>
+        <input type="text" id="firstName" name="firstName" [(ngModel)]="firstName" required autocomplete="given-name" />
+      </div>
+      <div class="form-group">
+        <label for="signupEmail">{{ 'Email' | tr }}</label>
+        <input type="email" id="signupEmail" name="signupEmail" [(ngModel)]="email" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="signupPassword">{{ 'Password' | tr }}</label>
+        <input type="password" id="signupPassword" name="signupPassword" [(ngModel)]="password" required autocomplete="new-password" />
+      </div>
+      <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
+      <button type="submit" class="modal-action">{{ 'Create my account' | tr }}</button>
+      <button type="button" class="modal-action modal-action--ghost" (click)="mode = 'login'">{{ 'Already have an account? Login' | tr }}</button>
+    </form>
+    <button *ngIf="created" type="button" class="modal-action" (click)="onClose()">{{ 'Close' | tr }}</button>
+    </ng-container>
   </div>
 </div>
