@@ -15,7 +15,7 @@
     </div>
   </section>
 
-  <section class="profile_connect" *ngIf="!isOwnProfile">
+  <section class="profile_connect" *ngIf="!isOwnProfile">     <div class="guest-gate" *ngIf="isGuest">       <strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
     <button type="button" class="profile_connect-btn" *ngIf="!request" (click)="sendConnectRequest()">
       {{ 'Connect with' | tr }} {{ name }}
     </button>
@@ -112,5 +112,15 @@
         <button type="button" class="profile_cancel-btn" (click)="confirmDeleteId = null">{{ 'Keep my recipe' | tr }}</button>
       </div>
     </article>
+  </div>
+</div>
+
+<div class="guest-gate-overlay" *ngIf="showGuestGate" role="dialog" aria-modal="true">
+  <div class="guest-gate-card">
+    <strong>🔒 {{ 'Log in to chat with' | tr }} {{ name }}</strong>
+    <p>{{ 'Create an account or log in to send your connection request. Your request is saved and you will come back to this profile after logging in. Chat opens only after' | tr }} {{ name }} {{ 'approves.' | tr }}</p>
+    <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>
+    <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="openLogin('signup')">{{ 'Create my account' | tr }}</button>
+    <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="showGuestGate = false">{{ 'Continue without account' | tr }}</button>
   </div>
 </div>
