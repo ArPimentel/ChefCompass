@@ -792,3 +792,5 @@ app-navbar header .lang-btn:not(.active){visibility:hidden}app-navbar header .na
 
 app-recipe-form .form-container,app-recipe-form .recipe-form,app-recipe-form .form-header{margin-top:0!important}
 app-navbar header .nav-lang{background:transparent!important;border:none!important;box-shadow:none!important}
+
+app-recipe-form h2,app-recipe-form h1{margin-top:14px!important}@media(max-width:760px){main{padding-top:0!important}}
