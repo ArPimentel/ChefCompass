@@ -106,3 +106,4 @@ app-card-recipes .card_img:hover, app-card-recipes .card_img--img:hover,
   background: transparent !important; border: none !important;
   outline: none !important; box-shadow: none !important; filter: none !important;
 }
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}

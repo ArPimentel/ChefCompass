@@ -22,7 +22,7 @@ const FR: Record<string, string> = {
   'Chef’s Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chef’s Compass show you the way.':
     'Chef’s Compass t’aide à trouver une recette selon tes envies et les ingrédients que tu as dans ta cuisine. Tu ne sais pas comment les utiliser au mieux ? Laisse Chef’s Compass te montrer le chemin.',
   'Page not found': 'Page introuvable', 'Return Home': 'Retour à l’accueil',
-  '© 2023 Chef\'s Compass. All rights reserved': '© 2023 Chef’s Compass. Tous droits réservés',
+  '© 2023–2026 Chef\'s Compass. All rights reserved': '© 2023–2026 Chef’s Compass. Tous droits réservés',
   'Github': 'GitHub', 'Linkedin': 'LinkedIn',
   'Demo profile': 'Profil démo',
   'Demo profile — example author, not a real member yet': 'Profil démo — auteur d’exemple, pas encore un vrai membre',
@@ -299,7 +299,7 @@ const ES: Record<string, string> = {
   "Chef’s Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chef’s Compass show you the way.": "Chef’s Compass te ayuda a encontrar una receta según tus antojos y los ingredientes que tienes en tu cocina. ¿No sabes cómo usarlos bien? Deja que Chef’s Compass te muestre el camino.",
   "Page not found": "Página no encontrada",
   "Return Home": "Volver al inicio",
-  "© 2023 Chef's Compass. All rights reserved": "© 2023 Chef’s Compass. Todos los derechos reservados",
+  "© 2023–2026 Chef's Compass. All rights reserved": "© 2023–2026 Chef’s Compass. Todos los derechos reservados",
   "Github": "GitHub",
   "Linkedin": "LinkedIn",
   "Demo profile": "Perfil demo",
