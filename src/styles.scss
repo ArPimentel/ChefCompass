@@ -685,3 +685,5 @@ app-recipe-form .container,app-recipe-form form{height:auto!important;max-height
 .form-actions{background:transparent!important;box-shadow:none!important;border:none!important;border-radius:0!important;padding:0 16px!important}.form-actions button{box-shadow:0 4px 14px rgba(90,50,20,.18)!important;border-radius:999px!important;min-height:44px!important;padding:10px 22px!important}
 .field-error{color:#b3261e!important;font-size:.88rem!important;margin:6px 0 0!important;font-weight:600}
 .form-actions button:disabled{opacity:.45!important;filter:grayscale(.6);cursor:not-allowed!important;box-shadow:none!important;}
+html,body{overflow-x:clip!important;}
+body header{position:sticky!important;top:0!important;z-index:1000!important;}
