@@ -24,7 +24,7 @@
         </div>
         <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
         <button type="submit" class="modal-action" [disabled]="!formValid">{{ 'Login' | tr }}</button>
-        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create an account' | tr }}</button>
+        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
         <a href="#" class="modal-continue" (click)="bsModalRef.hide(); $event.preventDefault()">{{ 'Continuer sans se connecter' | tr }}</a>
       </form>
     </ng-container>
