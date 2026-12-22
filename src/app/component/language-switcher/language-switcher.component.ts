@@ -4,7 +4,7 @@ import { Lang, LanguageService } from '../../services/language/language.service'
 @Component({
   selector: 'app-language-switcher',
   template: `
-    <div class="lang-switch" role="group" [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
+    <div class="lang-switch notranslate" translate="no" role="group" [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
       <button type="button" [class.active]="language.lang === 'fr'" [attr.aria-pressed]="language.lang === 'fr'" (click)="set('fr')">FR</button>
       <span aria-hidden="true">|</span>
       <button type="button" [class.active]="language.lang === 'en'" [attr.aria-pressed]="language.lang === 'en'" (click)="set('en')">EN</button>
