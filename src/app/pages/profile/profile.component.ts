@@ -5,7 +5,7 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
-import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
+import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { BsModalService } from 'ngx-bootstrap/modal'; import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
 
 interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
@@ -33,7 +33,7 @@ export class ProfileComponent implements OnInit {
   faStar = faStar;
   faStarSolid = faStarSolid;
   allRecipes: Recipe[] = [];
-  confirmDeleteId: number | null = null;
+  confirmDeleteId: number | null = null;   showGuestGate = false;   get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }
   editingProfile = false;
   editName = ''; editSpecialty = ''; editPhoto = '';
   profileSaved = false;
@@ -129,7 +129,7 @@ export class ProfileComponent implements OnInit {
     try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
   }
 
-  sendConnectRequest(): void {
+  sendConnectRequest(): void { if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
     this.request = { status: 'pending', date: new Date().toISOString() };
     const all = this.readRequests();
     all[this.name] = this.request;
@@ -141,5 +141,11 @@ export class ProfileComponent implements OnInit {
     const all = this.readRequests();
     delete all[this.name];
     try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }
+  }
+
+  openLogin(mode: 'login' | 'signup'): void {
+    localStorage.setItem('chefcompass-pending-chat', this.name);
+    this.showGuestGate = false;
+    this.modalService.show(LoginModalComponent, { initialState: { mode } });
   }
 }
