@@ -23,7 +23,7 @@ export class UsersService {
   favoriteRecipes: Recipe[] = [];
   favoriteUpdate$ = new Subject<void>();
 
-  private favoriteIds: number[] = this.read<number[]>('chefcompass-favorites', []);
+  private favoriteIds: number[] = this.readFavorites();
   private comments: DemoComment[] = this.read<DemoComment[]>('chefcompass-comments', []);
   private createdRecipeIds: number[] = this.read<number[]>('chefcompass-created', []);
 
@@ -147,5 +147,37 @@ export class UsersService {
       this.createdRecipeIds = [...this.createdRecipeIds, recipeId];
       this.write('chefcompass-created', this.createdRecipeIds);
     }
+  }
+
+  private accountEmail(): string { return (localStorage.getItem('chefcompass-account-email') || '').trim().toLowerCase(); }
+  private favoritesKey(): string { const e = this.accountEmail(); return e ? 'chefcompass-favorites-account-' + e : 'chefcompass-favorites-guest'; }
+  private readFavorites(): number[] {
+    const legacy = this.read<number[]>('chefcompass-favorites', []);
+    if (legacy.length && !localStorage.getItem('chefcompass-favorites-guest') && !this.accountEmail()) {
+      localStorage.setItem('chefcompass-favorites-guest', JSON.stringify(legacy));
+    }
+    return this.read<number[]>(this.favoritesKey(), []);
+  }
+  mergeGuestFavoritesIntoAccount(email: string): number {
+    const e = (email || '').trim().toLowerCase();
+    if (!e) return 0;
+    const guest = this.read<number[]>('chefcompass-favorites-guest', []);
+    const legacy = this.read<number[]>('chefcompass-favorites', []);
+    const accountKey = 'chefcompass-favorites-account-' + e;
+    const account = this.read<number[]>(accountKey, []);
+    const merged = Array.from(new Set([...account, ...guest, ...legacy]));
+    const added = merged.length - account.length;
+    localStorage.setItem(accountKey, JSON.stringify(merged));
+    localStorage.setItem('chefcompass-account-email', e);
+    localStorage.removeItem('chefcompass-favorites-guest');
+    localStorage.removeItem('chefcompass-favorites');
+    this.favoriteIds = merged;
+    this.favoritesSubject.next(this.favoriteIds);
+    return added;
+  }
+  setGuestMode(): void {
+    localStorage.removeItem('chefcompass-account-email');
+    this.favoriteIds = this.read<number[]>('chefcompass-favorites-guest', []);
+    this.favoritesSubject.next(this.favoriteIds);
   }
 }
