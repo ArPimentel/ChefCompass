@@ -9,6 +9,14 @@ import { RecipesService } from 'src/app/services/recipies/recipes.service';
 })
 export class AllRecipesComponent implements OnInit {
   recipes!: Recipes;
+  taste = '';
+  readonly tastes = [
+    { key: '', label: 'Everything' },
+    { key: 'cheese', label: 'Savoury' },
+    { key: 'chocolate', label: 'Sweet' },
+    { key: 'spicy', label: 'Spicy' },
+    { key: 'lemon', label: 'Fresh' },
+  ];
 
   constructor(private recipesService: RecipesService) {}
 
@@ -16,5 +24,12 @@ export class AllRecipesComponent implements OnInit {
     this.recipesService.recipesSubject.subscribe((updatedRecipes: Recipes) => {
       this.recipes = updatedRecipes;
     });
+  }
+
+  /* Choix de goût participatif : filtre réel via la recherche existante. */
+  chooseTaste(key: string): void {
+    this.taste = key;
+    this.recipesService.setSearchQuery(key);
+    this.recipesService.loadRecipes(key);
   }
 }

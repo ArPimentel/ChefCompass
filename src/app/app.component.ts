@@ -11,6 +11,7 @@ export class AppComponent implements OnInit {
   constructor(private modalService: BsModalService, private router: Router) {}
   ngOnInit(): void {
     this.updateNavbarPosition();
+    this.initImmersive();
     // Mémorise d'où l'on vient avant Ajouter une recette, pour qu'Annuler
     // ramène à cette page (accueil, communauté, favoris, profil...).
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
@@ -30,6 +31,33 @@ export class AppComponent implements OnInit {
     });
   }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }
+  /* Desktop immersif simplifié : parallaxe douce des bannières, révélation au
+     scroll. Desktop uniquement, jamais si animations réduites. Aucun effet mobile. */
+  private initImmersive(): void {
+    const fine = window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced) return;
+    document.body.classList.add("immersive");
+    let raf = 0;
+    window.addEventListener("scroll", () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        document.body.style.setProperty("--parallax", String(Math.round(window.scrollY * 0.18)) + "px");
+        raf = 0;
+      });
+    }, { passive: true });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("is-revealed"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    const scan = () => document
+      .querySelectorAll("app-card-recipes, .community_card, .community_share, .taste-banner")
+      .forEach((el) => { el.classList.add("reveal"); if (!el.classList.contains("is-revealed")) io.observe(el); });
+    scan();
+    new MutationObserver(() => scan()).observe(document.body, { childList: true, subtree: true });
+  }
+
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false }); }
   updateNavbarPosition(): void { this.isNavbarAbove = window.innerWidth > 768; }

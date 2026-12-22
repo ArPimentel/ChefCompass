@@ -343,3 +343,192 @@ body.dark-mode app-single-recipe .recipe_keep-btn { color: #ffab73 !important; b
 body.dark-mode app-single-recipe .recipe_fav { color: #f7ead9 !important; }
 body.dark-mode app-single-recipe .recipe_fav--active { color: #F96B11 !important; }
 body.dark-mode app-single-recipe .error-message { color: #ff9d8a !important; }
+
+/* ============================================================
+   Arturo 2026-12-22 — refonte DESKTOP direction Figma
+   « Chef Community » : fond blanc aéré, header clair et fin,
+   grandes bannières hero/sections pleine largeur, colonnes
+   éditoriales, accents orange, beaucoup d'espace.
+   Desktop uniquement (>=1024px) : le mobile séparé est conservé
+   tel quel. Aucune fonction touchée, mise en page seulement.
+   ============================================================ */
+@media (min-width: 1024px) {
+  body:not(.dark-mode) { background: #fff; color: #2b211a; }
+  body { font-size: 17px; }
+
+  /* --- Header clair, fin, logo orange --- */
+  header {
+    height: 68px !important;
+    padding: 0 clamp(24px, 4vw, 64px) !important;
+    background: rgba(255,255,255,.96) !important;
+    border-bottom: 1px solid #f0e4d8;
+    box-shadow: 0 1px 0 rgba(58,42,32,.04) !important;
+    backdrop-filter: blur(10px);
+  }
+  body.dark-mode header { background: rgba(33,25,20,.96) !important; border-bottom-color: rgba(249,107,17,.25); }
+  .nav-logo { height: 42px; }
+  .brand-name { color: #F96B11; font-size: 1.45rem; letter-spacing: .2px; }
+  .brand-text .slogan { color: #8a7663; font-size: .82rem; }
+  body.dark-mode .brand-text .slogan { color: #d8c3ae; }
+  .links_menu ul { gap: clamp(6px, 1.2vw, 22px) !important; }
+  .links_menu .nav-tab, .links_menu ul > button {
+    flex-direction: row !important; gap: 7px !important;
+    padding: 9px 13px !important; border-radius: 999px;
+    font-size: .98rem; font-weight: 600; color: #4a382a;
+  }
+  .links_menu .links_menu-icon, .links_menu .login-icon { font-size: 19px; }
+  .links_menu .community-hats lucide-icon { width: 17px; height: 17px; }
+  .links_menu .nav-tab:hover { color: #F96B11; background: #fff3e8; }
+  .links_menu .nav-tab--active { color: #d94f00 !important; background: #ffe9d6 !important; box-shadow: inset 0 -3px 0 #F96B11; }
+  body.dark-mode .links_menu .nav-tab { color: #f3e9df; }
+  .search_module--input {
+    background: #faf5ef; border: 1px solid #ecdcc9 !important;
+    padding: 11px 42px 11px 18px !important; max-width: 300px;
+  }
+  .search_module--input:focus { background: #fff; border-color: #F96B11 !important; box-shadow: 0 0 0 4px rgba(249,107,17,.14); }
+
+  /* --- Colonne éditoriale large, respiration --- */
+  main { padding-top: 68px !important; }
+  app-all-recipes, app-favorites, app-community, app-profile, app-about {
+    display: block; max-width: 1320px; margin: 0 auto;
+    padding: 0 clamp(24px, 4vw, 56px) 72px; box-sizing: border-box;
+  }
+  .page-title {
+    max-width: none; margin: 54px 0 8px; padding: 0 0 18px;
+    font-size: 3rem; font-weight: 600; letter-spacing: -.5px; color: #2b211a;
+    border-bottom: 1px solid #f0e4d8; position: relative;
+  }
+  .page-title::after {
+    content: ""; position: absolute; left: 0; bottom: -1px;
+    width: 96px; height: 4px; border-radius: 4px; background: #F96B11;
+  }
+  body.dark-mode .page-title { color: #f7ead9; border-bottom-color: rgba(249,107,17,.25); }
+
+  /* --- Recettes : sections éditoriales, cartes plus grandes --- */
+  .allrecipes { padding: 10px 0 34px !important; margin-right: 0 !important; }
+  .allrecipes--title {
+    font-size: 1.9rem !important; font-weight: 600; color: #2b211a;
+    margin: 38px 0 20px !important; text-align: left !important;
+  }
+  body.dark-mode .allrecipes--title { color: #f7ead9; }
+  .allrecipes_container--card { gap: 28px !important; padding: 6px 2px 18px; }
+  app-card-recipes .card { width: 300px; border-radius: 18px; box-shadow: 0 10px 34px rgba(58,42,32,.13); }
+  app-card-recipes .card_information { padding: 16px 18px 20px; }
+  app-card-recipes .card_information--title { font-size: 1.25rem; }
+
+  /* --- Communauté : grande bannière hero pleine largeur --- */
+  app-community { max-width: none; padding-left: 0; padding-right: 0; }
+  .community { max-width: none !important; padding: 0 0 72px !important; }
+  .community_hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: 480px; margin: 0 0 48px !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 72px clamp(24px, 6vw, 96px) 56px;
+    background:
+      linear-gradient(rgba(24,14,8,.52), rgba(24,14,8,.38)),
+      url("./assets/backgroundPage/background.png") center 38% / cover no-repeat;
+  }
+  .community_hero h1 {
+    color: #fff !important; font-size: clamp(3.4rem, 6vw, 5.2rem) !important;
+    line-height: 1.02; margin: 0 0 18px !important; text-shadow: 0 4px 28px rgba(0,0,0,.45);
+  }
+  .community_hero h1 b { color: #ffb37a !important; }
+  .community_intro {
+    color: #fff !important; font-size: 1.3rem !important; line-height: 1.55;
+    max-width: 780px; text-shadow: 0 2px 16px rgba(0,0,0,.55);
+  }
+  .community_cta { margin-top: 8px; padding: 15px 36px !important; font-size: 1.08rem; }
+  .community_demo {
+    background: rgba(255,255,255,.94) !important; color: #6b3a12 !important;
+    border-radius: 14px; max-width: 860px;
+  }
+  .community_stats li { background: rgba(255,255,255,.94) !important; color: #4a382a; }
+  .community_tabs, .community_filter, .community_grid, .community_share, .chat {
+    width: min(1208px, calc(100% - 112px)); margin-left: auto; margin-right: auto;
+  }
+  .community_grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 32px !important; }
+  .community_card { border-radius: 18px !important; box-shadow: 0 12px 36px rgba(58,42,32,.13) !important; }
+  .community_card-body { text-align: left !important; padding: 18px 20px 8px !important; }
+  .community_share {
+    margin-top: 64px !important; padding: 52px 40px !important;
+    background: #fff3e8 !important; border-radius: 24px !important; box-shadow: none !important;
+  }
+  body.dark-mode .community_share { background: #241b15 !important; }
+  .people_list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+
+  /* --- Accueil : bannière hero pleine largeur, titre posé dessus --- */
+  app-homepage .page-container {
+    min-height: calc(100dvh - 68px) !important; align-items: center;
+  }
+  app-homepage .contents {
+    max-width: 760px; width: min(760px, 90vw);
+    margin: auto auto auto clamp(24px, 7vw, 120px);
+    padding: 0;
+  }
+  app-homepage .contents .button {
+    padding: 16px 38px; font-size: 1.12rem;
+    box-shadow: 0 14px 34px rgba(217,79,0,.35);
+  }
+
+  /* --- Formulaires / détail / profil : colonnes aérées --- */
+  app-recipe-form .container, app-single-recipe .container {
+    max-width: 1180px; margin: 0 auto; padding: 48px clamp(24px,4vw,56px) 72px;
+    box-sizing: border-box;
+  }
+  .form-section, .login-card, .profile_card, .profile_mine {
+    border-radius: 20px; box-shadow: 0 12px 38px rgba(58,42,32,.10);
+  }
+  footer .content { background: #fff8f1 !important; height: auto; padding: 26px clamp(24px,4vw,64px); }
+  body.dark-mode footer .content { background: #211914 !important; }
+}
+@media (min-width: 1600px) {
+  app-all-recipes, app-favorites, app-profile, app-about { max-width: 1440px; }
+  .community_tabs, .community_filter, .community_grid, .community_share, .chat { width: min(1328px, calc(100% - 112px)); }
+  .community_grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
+}
+
+/* ============================================================
+   Arturo 2026-12-22 — desktop IMMERSIF participatif, époque
+   actuelle : envelopper l'utilisateur sans gêner la lecture.
+/* Desktop immersif simplifié : bannières, parallaxe douce, révélation au scroll,
+   choix de goût interactif.
+   Desktop >=1024px + pointeur fin seulement (body.immersive
+   posé par AppComponent), mobile intact, reduced-motion off.
+   ============================================================ */
+.taste-banner { display: none; }
+@media (min-width: 1024px) {
+  /* Choix de goût : bannière participative sur Recettes */
+  .taste-banner {
+    position: relative; overflow: hidden; display: block;
+    margin: 22px auto 8px; padding: 30px clamp(28px, 4vw, 56px);
+    border-radius: 24px; color: #fff;
+    background: linear-gradient(115deg, #7a2d05, #d94f00 55%, #f96b11);
+    box-shadow: 0 18px 44px rgba(217,79,0,.28);
+  }
+  .taste-question {
+    position: relative; z-index: 1; margin: 0 0 16px !important;
+    font-family: 'Fredoka', sans-serif; font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+    font-weight: 600; color: #fff !important;
+  }
+  .taste-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; }
+  .taste-chip {
+    padding: 11px 26px; border-radius: 999px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.75); background: rgba(255,255,255,.12);
+    color: #fff; font-size: 1.05rem; font-weight: 700;
+    transition: transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .taste-chip:hover, .taste-chip:focus-visible { transform: translateY(-2px) scale(1.04); background: rgba(255,255,255,.28); }
+  .taste-chip--active { background: #fff; color: #c2410c; border-color: #fff; }
+  body.immersive {
+    /* Parallax douce des grandes bannières */
+    .community_hero { background-position: center calc(38% + var(--parallax, 0px)); }
+    .community_hero h1, .community_intro { transform: translateY(calc(var(--parallax, 0px) * -.35)); }
+    app-homepage .contents { transform: translateY(calc(var(--parallax, 0px) * -.25)); }
+    /* Révélation au scroll : seulement quand JS actif */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.is-revealed { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.immersive .reveal { opacity: 1; transform: none; transition: none; }
+}

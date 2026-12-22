@@ -1,2 +1,13 @@
 <h1 class="page-title">{{ 'All Recipes' | tr }}</h1>
+<!-- Arturo 2026-12-22 : l'utilisateur participe dès l'entrée —
+     « Aujourd'hui, tu as envie de quoi ? » filtre les recettes en vrai. -->
+<section class="taste-banner" aria-label="Taste choice">
+  <p class="taste-question">{{ 'What are you craving today?' | tr }}</p>
+  <div class="taste-chips" role="group">
+    <button type="button" class="taste-chip" *ngFor="let t of tastes"
+      [class.taste-chip--active]="taste === t.key"
+      [attr.aria-pressed]="taste === t.key"
+      (click)="chooseTaste(t.key)">{{ t.label | tr }}</button>
+  </div>
+</section>
 <app-recipesdisplay [recipes]="recipes"></app-recipesdisplay>

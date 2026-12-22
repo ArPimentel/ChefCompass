@@ -270,10 +270,12 @@
 
 /* Hero Communauté : la règle globale desktop header height 75px (barre de navigation) écrasait ce hero et superposait CTA, note, stats et onglets. Hauteur automatique, flux normal. */
 .community_hero {
-  display: block;
+  display: flex;
   height: auto;
   min-height: 0;
-  align-items: initial;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   position: static;
   overflow: visible;
   box-sizing: border-box;
