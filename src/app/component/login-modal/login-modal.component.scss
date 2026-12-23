@@ -95,3 +95,9 @@
 .password-rules { list-style:none; padding:0; margin:8px 0 0; font-size:.85rem; color:#8a6a52; }
 .password-rules li.ok { color:#1c6b3a; }
 .modal-action:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+
+/* Arturo 2026-12-23 15h23 : message confirmation en bas visible,
+   œil SVG fin (plus d'emoji singe). */
+.demo-note--bottom { position:sticky; bottom:0; margin:14px 0 0; box-shadow:0 -6px 18px rgba(60,30,5,.12); }
+.password-eye svg { display:block; }
+:host-context(body.dark-mode) .demo-note { background:#3a2c20; color:#f3d9b8; }

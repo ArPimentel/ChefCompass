@@ -531,3 +531,39 @@ img { animation: none !important; background-image: none !important; }
 .page-banner { min-height: 220px; background-size: cover; background-position: center; }
 @media (max-width: 760px) { .page-banner { min-height: 180px; } }
 main { min-height: 60vh; }
+
+/* Arturo 2026-12-23 15h18 : éléments décalés mobile sombre EN.
+   Conteneurs marges 16 uniques, header sticky sans recouvrir,
+   boutons entiers, wrap, disabled lisible, bandeau flux normal. */
+@media (max-width:1023px){
+  html{scroll-padding-top:124px!important}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;overflow-x:clip!important}
+  app-profile,app-community,app-single-recipe{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding-inline:16px!important;box-sizing:border-box!important;overflow-x:clip!important}
+  .demo-banner{position:static!important;transform:none!important;width:auto!important;max-width:none!important;margin:10px 16px 0!important;padding:8px 12px!important;box-sizing:border-box!important;border-radius:14px!important;z-index:auto!important}
+  .demo-banner-text{display:block!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+  app-profile .page-banner,app-single-recipe .page-banner{margin:12px 0 16px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  app-profile .profile{width:100%!important;max-width:100%!important;margin:0!important;padding:0 0 calc(96px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+  app-profile .profile_head,app-profile .profile_connect,app-profile .profile_mine,app-profile .profile_request{width:100%!important;max-width:100%!important;margin:0 0 14px!important;padding:16px!important;box-sizing:border-box!important;scroll-margin-top:124px!important}
+  app-profile .profile_identity{min-width:0!important;flex:1 1 0!important}
+  app-profile .profile_identity h1,app-profile .profile_identity p{overflow-wrap:break-word!important;white-space:normal!important}
+  .guest-gate{width:100%!important;max-width:100%!important;margin:0 0 14px!important;padding:16px!important;box-sizing:border-box!important;overflow:hidden!important}
+  app-profile .profile_connect .guest-gate{margin:0!important;padding:0!important}
+  .guest-gate strong,.guest-gate p{white-space:normal!important;overflow-wrap:break-word!important;max-width:100%!important}
+  .guest-gate__btn,.profile_connect-btn{display:flex!important;width:100%!important;max-width:100%!important;margin:10px 0 0!important;padding:12px 18px!important;box-sizing:border-box!important;white-space:normal!important;text-align:center!important}
+  .profile_message-btn,.chat input:disabled,.community_chat input:disabled{width:100%!important;max-width:100%!important;box-sizing:border-box!important;background:#e9ded2!important;color:#6b4a2f!important;opacity:1!important;-webkit-text-fill-color:#6b4a2f!important}
+  .profile_message-btn::placeholder,.chat input:disabled::placeholder{color:#6b4a2f!important;opacity:1!important}
+  body.dark-mode .profile_message-btn,body.dark-mode .chat input:disabled,body.dark-mode .community_chat input:disabled{background:#3a2c20!important;color:#f3d9b8!important;-webkit-text-fill-color:#f3d9b8!important}
+  body.dark-mode .profile_message-btn::placeholder,body.dark-mode .chat input:disabled::placeholder{color:#f3d9b8!important;opacity:1!important}
+  app-single-recipe .container{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow-x:clip!important}
+  app-single-recipe .recipe{width:100%!important;max-width:100%!important;margin:0!important;padding:18px 0 calc(96px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+  app-single-recipe .title{margin:0!important;padding:0 56px!important;box-sizing:border-box!important;overflow-wrap:break-word!important;scroll-margin-top:124px!important}
+  app-single-recipe .recipe_fav{top:10px!important;right:0!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important}
+  app-single-recipe .recipe_share-btn{width:auto!important;max-width:100%!important;white-space:normal!important;box-sizing:border-box!important}
+  app-single-recipe .recipe_author{width:100%!important;max-width:100%!important;margin:18px 0 0!important;padding:14px!important;box-sizing:border-box!important;scroll-margin-bottom:96px!important}
+  app-single-recipe .recipe_author--link{display:inline-flex!important;min-height:44px!important;align-items:center!important;white-space:normal!important}
+}
+@media (max-width:1023px){
+  body app-profile section.page-banner.page-banner--profil,body app-single-recipe section.page-banner.page-banner--detail{margin:12px 0 16px!important;width:100%!important;max-width:100%!important}
+  app-profile .profile_presence{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important}
+}
+@media (max-width:1023px){app-profile .profile_presence{display:block!important}app-profile .presence_dot{display:inline-block!important;margin-right:7px!important;vertical-align:middle!important}}
