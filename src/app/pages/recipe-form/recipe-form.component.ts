@@ -1,4 +1,5 @@
-import { AfterViewChecked, Component, ElementRef, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
@@ -17,7 +18,7 @@ export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
 function realText(min:number){return(c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/\p{L}/gu)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits&&letters<digits*2)return{realText:true};const compact=v.toLowerCase().replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{realText:true};if(/(.)\1{3,}/u.test(compact))return{realText:true};const words=v.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);for(const w of words){const plain=w.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(plain.length>=7&&!/[aeiouy]/.test(plain))return{realText:true};if(plain.length>=8&&(plain.match(/[aeiouy]/g)||[]).length/plain.length<0.18)return{realText:true};}return null;};}
 @Component({selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss']})
-export class RecipeFormComponent implements OnInit, AfterViewChecked {
+export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   isFormSubmitted = false;
   recipeForm!: FormGroup;
   countries: Country[] = []; allergensData: Allergen[] = []; dietsData: Diet[] = []; categories: Category[] = [];
@@ -36,6 +37,15 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   showCountrySuggestions = false;
   editing: Recipe | null = null;
   editingApiId: string | null = null; // recette serveur (Mes recettes), PUT /recipes/:id
+  // Brouillon local (nouvelle recette seulement) : auto-sauvegardé sur
+  // l'appareil, restauré au retour sur la page, effacé après publication.
+  draftRestored = false;
+  draftSaved = false;
+  draftPhotoDropped = false;
+  private static readonly DRAFT_KEY = 'chefcompass-add-recipe-draft-v1';
+  private draftTimer: any = null;
+  private draftSub: Subscription | null = null;
+  private draftEnabled = false;
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
   get ingredients(): FormArray { return this.recipeForm.get('ingredients') as FormArray; }
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
@@ -66,6 +76,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     // Mode Modifier : ta recette locale, ou ta recette serveur (Mes recettes).
     // Jamais celle de quelqu'un d'autre : /recipes/mine ne renvoie que les tiennes.
     const editParam = this.route.snapshot.queryParamMap.get('edit') || '';
+    if (!editParam) { this.draftEnabled = true; this.restoreDraft(); this.watchDraft(); }
     const editId = Number(editParam);
     if (editId && this.recipeService.isLocalRecipe(editId)) {
       this.recipeService.getAllRecipes().subscribe((all) => {
@@ -79,6 +90,103 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         else if (!found) this.photoError = 'This recipe is not yours, so it cannot be edited here.';
       }).catch(() => { this.photoError = 'Your recipe could not be loaded. Please try again.'; });
     }
+  }
+
+  // ---- Brouillon local ----
+  private draftHasContent(v: any): boolean {
+    const text = [v.names, v.categories, v.country, v.description, v.picture, v.pictureUrl, v.budget]
+      .some((x) => String(x || '').trim());
+    const rows = (v.ingredients || []).some((i: any) => String(i?.ingredient || '').trim() || String(i?.amount || '').trim())
+      || (v.steps || []).some((x: string) => String(x || '').trim());
+    const extra = (v.allergens || []).length || (v.diets || []).length
+      || Number(v.prepTime) || Number(v.cookTime) || (v.servings && Number(v.servings) !== 4);
+    return !!(text || rows || extra);
+  }
+  private watchDraft(): void {
+    this.draftSub = this.recipeForm.valueChanges.subscribe(() => {
+      clearTimeout(this.draftTimer);
+      this.draftTimer = setTimeout(() => this.saveDraft(), 600);
+    });
+  }
+  @HostListener('window:beforeunload')
+  flushDraft(): void { if (this.draftEnabled) this.saveDraft(); }
+  ngOnDestroy(): void {
+    // Quitter la page (autre onglet du site) ne perd rien : sauvegarde immédiate.
+    if (this.draftEnabled) this.saveDraft();
+    clearTimeout(this.draftTimer);
+    this.draftSub?.unsubscribe();
+  }
+  private saveDraft(): void {
+    if (!this.draftEnabled || this.successMessage) return;
+    const v = this.recipeForm.getRawValue();
+    try {
+      if (!this.draftHasContent(v)) { localStorage.removeItem(RecipeFormComponent.DRAFT_KEY); this.draftSaved = false; return; }
+      const draft = { savedAt: Date.now(), form: v, photoName: this.photoName, countryQuery: this.countryQuery };
+      try {
+        localStorage.setItem(RecipeFormComponent.DRAFT_KEY, JSON.stringify(draft));
+        this.draftPhotoDropped = false;
+      } catch {
+        // Photo trop lourde pour le stockage local : on garde tout le reste.
+        draft.form = { ...v, picture: String(v.picture || '').startsWith('data:') ? '' : v.picture };
+        localStorage.setItem(RecipeFormComponent.DRAFT_KEY, JSON.stringify(draft));
+        this.draftPhotoDropped = true;
+      }
+      this.draftSaved = true;
+    } catch { /* stockage indisponible : le formulaire reste utilisable */ }
+  }
+  private restoreDraft(): void {
+    let draft: any = null;
+    try { draft = JSON.parse(localStorage.getItem(RecipeFormComponent.DRAFT_KEY) || 'null'); } catch { draft = null; }
+    const v = draft?.form;
+    if (!v || !this.draftHasContent(v)) return;
+    this.recipeForm.patchValue({
+      names: v.names || '', author: v.author || this.recipeForm.get('author')?.value || '',
+      categories: v.categories || '', country: v.country || '',
+      prepTime: v.prepTime ?? '', cookTime: v.cookTime ?? '',
+      servings: v.servings || 4, budget: v.budget || '',
+      description: v.description || '', picture: v.picture || '', pictureUrl: v.pictureUrl || '',
+    }, { emitEvent: false });
+    while (this.ingredients.length) this.ingredients.removeAt(0, { emitEvent: false });
+    (Array.isArray(v.ingredients) && v.ingredients.length ? v.ingredients : [{}]).forEach((i: any) => {
+      const group = this.ingredientGroup();
+      group.patchValue({ ingredient: i?.ingredient || '', amount: i?.amount || '', unit: i?.unit || 'g' }, { emitEvent: false });
+      this.ingredients.push(group, { emitEvent: false });
+    });
+    while (this.steps.length) this.steps.removeAt(0, { emitEvent: false });
+    (Array.isArray(v.steps) && v.steps.length ? v.steps : ['']).forEach((x: string) =>
+      this.steps.push(this.stepControl(x || ''), { emitEvent: false }));
+    while (this.allergens.length) this.allergens.removeAt(0, { emitEvent: false });
+    (v.allergens || []).forEach((id: number) => this.allergens.push(this.formBuilder.control(id), { emitEvent: false }));
+    while (this.diets.length) this.diets.removeAt(0, { emitEvent: false });
+    (v.diets || []).forEach((id: number) => this.diets.push(this.formBuilder.control(id), { emitEvent: false }));
+    if (v.picture) { this.photoPreview = v.picture; this.photoName = draft.photoName || ''; }
+    this.countryQuery = draft.countryQuery || (v.country ? this.language.t(v.country) : '');
+    this.draftRestored = true;
+    this.draftSaved = true;
+  }
+  clearDraft(): void {
+    try { localStorage.removeItem(RecipeFormComponent.DRAFT_KEY); } catch {}
+    const author = this.recipeForm.get('author')?.value || '';
+    this.recipeForm.reset({
+      names: '', author, categories: '', country: '', prepTime: '', cookTime: '',
+      servings: 4, budget: '', description: '', picture: '', pictureUrl: '',
+    }, { emitEvent: false });
+    while (this.ingredients.length) this.ingredients.removeAt(0, { emitEvent: false });
+    this.ingredients.push(this.ingredientGroup(), { emitEvent: false });
+    while (this.steps.length) this.steps.removeAt(0, { emitEvent: false });
+    this.steps.push(this.stepControl(), { emitEvent: false });
+    while (this.allergens.length) this.allergens.removeAt(0, { emitEvent: false });
+    while (this.diets.length) this.diets.removeAt(0, { emitEvent: false });
+    this.photoPreview = ''; this.photoName = ''; this.photoError = '';
+    this.countryQuery = ''; this.countrySuggestions = []; this.showCountrySuggestions = false;
+    this.ingredientLineError = ''; this.stepLineError = ''; this.isFormSubmitted = false;
+    this.draftRestored = false; this.draftSaved = false; this.draftPhotoDropped = false;
+  }
+  private deleteDraftAfterPublish(): void {
+    this.draftEnabled = false;
+    clearTimeout(this.draftTimer);
+    try { localStorage.removeItem(RecipeFormComponent.DRAFT_KEY); } catch {}
+    this.draftRestored = false; this.draftSaved = false;
   }
   ngAfterViewChecked(): void {
     // Hauteur ajustée au texte déjà présent (mode Modifier, lignes ajoutées).
@@ -427,6 +535,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
           ingredients: recipeData.ingredientRecipes.map((i: any) => i.ingredient.ingredientName + ': ' + i.quantity),
           steps: recipeData.steps.map((step: any) => step.stepDescription),
         });
+        this.deleteDraftAfterPublish();
         this.recipeService.refreshAll();
         this.successMessage = created?.moderationStatus === 'approved'
           ? `✓ "${name}" is published. Opening the community…`
@@ -453,6 +562,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       this.photoError = 'There is not enough space on this device. Remove the photo or choose a smaller one.';
       return;
     }
+    if (!this.editing) this.deleteDraftAfterPublish();
     this.successMessage = this.editing
       ? `✓ "${name}" is updated on this device. Opening your recipe…`
       : this.api.hasToken

@@ -291,3 +291,9 @@
 .form-missing{margin:2px 0 0;max-width:100%;text-align:center;font-size:.9rem;line-height:1.4;color:#6b3410;overflow-wrap:break-word}
 .form-container{padding-bottom:150px}
 @media(max-width:768px){.form-container{padding-bottom:170px}.form-actions{width:calc(100vw - 32px)}}
+
+.draft-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;background:#fff3e2;border:1px solid #e8b07d;color:#5f3410;border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.draft-banner p{margin:0;flex:1 1 220px;line-height:1.45}
+.draft-clear{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #b85c14;background:#fffdf9;color:#8a3d08;font-weight:700;cursor:pointer}
+:host-context(body.dark-mode) .draft-banner{background:#33241a;border-color:#8a5a33;color:#ffe8d2}
+:host-context(body.dark-mode) .draft-clear{background:#241b15;color:#ffb37a;border-color:#c47a3d}

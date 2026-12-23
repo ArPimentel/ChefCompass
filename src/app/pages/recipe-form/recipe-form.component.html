@@ -9,6 +9,10 @@
   </div>
   <div class="form-container">
     <div class="form-success" *ngIf="successMessage">{{ successMessage | tr }}</div>
+    <div class="draft-banner" role="status" *ngIf="!editing && (draftRestored || draftSaved)">
+      <p>{{ (draftRestored ? 'Draft restored — we kept what you had already filled in.' : 'Draft saved automatically on this device.') | tr }}<ng-container *ngIf="draftPhotoDropped"> {{ 'The photo was too large to keep in the draft, please choose it again.' | tr }}</ng-container></p>
+      <button type="button" class="draft-clear" (click)="clearDraft()">{{ 'Clear draft' | tr }}</button>
+    </div>
     <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate>
 
       <section class="form-section">
