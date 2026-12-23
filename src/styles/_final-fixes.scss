@@ -1699,3 +1699,37 @@ app-profile .profile_card-link img { height: auto !important; max-height: none !
     touch-action: manipulation !important;
   }
 }
+
+/* Arturo 2026-12-23 21h51 : bannière Ajouter décalée droite,
+   coupée. Causes : .page-banner{width:100%} + margins16, et
+   padding-inline du host qui s'ajoutait. Host sans padding
+   horizontal, bannière calc(100%-32px) centrée = marges16
+   symétriques mobile, centrée max1068 desktop. Image entière :
+   ratio natif 2352/896, background contain centré sans recadrage,
+   fond brun sous le dégradé si le texte impose plus de hauteur. */
+app-recipe-form{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding-inline:0!important;box-sizing:border-box!important;overflow-x:clip!important}
+body app-recipe-form section.page-banner.page-banner--ajouter{
+  display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;
+  width:calc(100% - 32px)!important;max-width:1068px!important;
+  margin:12px auto 20px!important;padding:16px!important;
+  aspect-ratio:2352/896!important;min-height:190px!important;height:auto!important;max-height:none!important;
+  border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;
+  transform:none!important;left:auto!important;right:auto!important;
+  background-color:#241a14!important;
+  background-image:linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("../assets/banners/banner-dressage.webp")!important;
+  background-size:cover,contain!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important;
+}
+body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil{
+  width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important;
+}
+body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil :where(h2,p){
+  color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.65)!important;overflow-wrap:break-word!important;
+}
+@media(min-width:901px){
+  body app-recipe-form section.page-banner.page-banner--ajouter{
+    min-height:240px!important;padding:24px!important;
+    background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../assets/banners/banner-dressage.webp")!important;
+  }
+}
