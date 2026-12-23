@@ -106,7 +106,7 @@
 
     <button type="button" class="logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
 
-    <section class="danger-zone" aria-labelledby="danger-zone-title">
+    <section class="danger-zone" id="danger-zone" aria-labelledby="danger-zone-title">
       <h2 id="danger-zone-title">{{ 'Danger zone' | tr }}</h2>
       <button type="button" class="danger-open" *ngIf="!dangerOpen" (click)="dangerOpen = true">{{ 'Delete my account' | tr }}</button>
       <ng-container *ngIf="dangerOpen">

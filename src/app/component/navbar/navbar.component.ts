@@ -119,10 +119,25 @@ export class NavbarComponent implements OnInit, OnDestroy {
       case 'favourites':
         return path === '/favourites' || path.startsWith('/favourites/');
       case 'community':
-        return path === '/community';
+        // Profil d'une autre personne = Communauté, jamais « Mi perfil ».
+        return path === '/community' || (path.startsWith('/profile/') && !this.isOwnProfilePath);
       case 'recipes':
         return path === '/recipes' || path.startsWith('/recipes/');
     }
+  }
+
+  private normalizeName(value: string): string {
+    let decoded = value || '';
+    try { decoded = decodeURIComponent(decoded); } catch { /* nom déjà décodé */ }
+    return decoded.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  /** Vrai seulement sur /mon-profil ou /profile/<mon nom exact>. */
+  get isOwnProfilePath(): boolean {
+    if (this.currentPath === '/mon-profil') return true;
+    if (!this.currentPath.startsWith('/profile/')) return false;
+    const mine = this.normalizeName(this.myProfileName);
+    return !!mine && this.normalizeName(this.currentPath.slice('/profile/'.length)) === mine;
   }
 
   get myProfileName(): string {

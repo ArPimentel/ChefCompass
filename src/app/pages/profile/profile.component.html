@@ -45,10 +45,6 @@
   </section>
 
   <section class="profile_mine" *ngIf="isOwnProfile">
-    <div class="profile_own-actions-main">
-      <a class="profile_connect-btn profile_edit-main" routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a>
-      <button type="button" class="profile_logout-main" (click)="logout()">{{ 'Logout' | tr }}</button>
-    </div>
     <p class="profile_saved" *ngIf="profileSaved">{{ '✓ Profile saved.' | tr }}</p>
     <h2>{{ 'My favourite recipes' | tr }} ({{ myFavorites.length }})</h2>
     <p *ngIf="myFavorites.length === 0">{{ 'No favourites yet — tap the star on a recipe to add it here.' | tr }}</p>
@@ -81,6 +77,11 @@
     </ng-container>
 
     <h2>{{ 'My shared recipes' | tr }} ({{ recipes.length }})</h2>
+  </section>
+
+  <section class="profile_danger" *ngIf="isOwnProfile" aria-labelledby="profile-danger-title">
+    <h2 id="profile-danger-title">{{ 'Danger zone' | tr }}</h2>
+    <a class="profile_danger-btn" routerLink="/mon-profil" fragment="danger-zone">{{ 'Delete my account' | tr }}</a>
   </section>
 
   <p class="profile_fav-note">{{ '★ Add any of these recipes to your list freely — no connection needed.' | tr }}</p>

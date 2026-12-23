@@ -69,6 +69,11 @@ export class MyProfileComponent implements OnInit {
       return;
     }
     await this.load();
+    // Lien direct « Eliminar mi cuenta » depuis Mon profil : ouvrir et montrer la zone danger.
+    if (window.location.hash === '#danger-zone' && !this.needsLogin) {
+      this.dangerOpen = true;
+      setTimeout(() => document.getElementById('danger-zone')?.scrollIntoView({ block: 'start' }), 50);
+    }
   }
 
   async load(): Promise<void> {

@@ -115,7 +115,7 @@
       </button>
       <li *ngIf="authUserService.isCheckingSession" class="nav-myprofile" aria-busy="true"><span class="nav-tab"><lucide-icon class="links_menu-icon" name="user"></lucide-icon><div>{{ 'My profile' | tr }}</div></span></li>
       <li *ngIf="authUserService.isLoggedIn() && myProfileName" class="nav-myprofile">
-        <a [routerLink]="['/profile', myProfileName]" class="nav-tab" [class.nav-tab--active]="currentPath === '/mon-profil' || currentPath.startsWith('/profile/')" [attr.aria-current]="currentPath === '/mon-profil' || currentPath.startsWith('/profile/') ? 'page' : null">
+        <a [routerLink]="['/profile', myProfileName]" class="nav-tab" [class.nav-tab--active]="isOwnProfilePath" [attr.aria-current]="isOwnProfilePath ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="user"></lucide-icon>
           <div>{{ 'My profile' | tr }}</div>
         </a>
