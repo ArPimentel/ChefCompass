@@ -51,6 +51,14 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role });
   if (url.pathname === '/conversations' && req.method === 'GET') return send(res, 200, conversations.filter((c) => c.from === user.id || c.to === user.id));
   if (url.pathname === '/conversations/requests' && req.method === 'POST') { const c = { id: token().slice(0, 12), from: user.id, to: b.userId, status: 'pending' }; conversations.push(c); return send(res, 201, c); }
+  const recipeMatch = url.pathname.match(/^\/recipes\/([^/]+)$/);
+  if (recipeMatch && req.method === 'DELETE') { const i = recipes.findIndex((r) => String(r.id) === recipeMatch[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (recipes[i].ownerId !== user.id && user.role !== 'admin') return send(res, 403, { error: 'forbidden' }); recipes.splice(i, 1); return send(res, 200, { ok: true }); }
+  const reviewDel = url.pathname.match(/^\/reviews\/([^/]+)$/);
+  if (reviewDel && req.method === 'DELETE') { const i = reviews.findIndex((r) => r.id === reviewDel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (reviews[i].userId !== user.id && user.role !== 'admin') return send(res, 403, { error: 'forbidden' }); reviews.splice(i, 1); return send(res, 200, { ok: true }); }
+  if (url.pathname === '/profile' && req.method === 'PUT') { if (b.firstName) user.firstName = String(b.firstName).slice(0, 60); if (b.lastName) user.lastName = String(b.lastName).slice(0, 60); return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role }); }
+  if (url.pathname === '/friends' && req.method === 'GET') { const ids = conversations.filter((c) => c.status === 'approved' && (c.from === user.id || c.to === user.id)).map((c) => c.from === user.id ? c.to : c.from); return send(res, 200, [...new Set(ids)]); }
+  const convMatch = url.pathname.match(/^\/conversations\/([^/]+)\/(approve|reject)$/);
+  if (convMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.to !== user.id) return send(res, 403, { error: 'forbidden' }); c.status = convMatch[2] === 'approve' ? 'approved' : 'rejected'; return send(res, 200, c); }
   return send(res, 404, { error: 'not-found' });
 });
 if (require.main === module) server.listen(port, () => console.log('ChefCompass API', port));
