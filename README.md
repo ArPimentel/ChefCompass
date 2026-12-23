@@ -6,9 +6,9 @@ un formulaire. Projet d'apprentissage réalisé en équipe.
 
 ## Démo en ligne
 
-**https://arpimentel.github.io/ChefCompass/**
+**https://chef-compass-lille.web.app/**
 
-Démo publique hébergée sur GitHub Pages : les 49 recettes de démonstration
+Démo publique hébergée sur Firebase : les 49 recettes de démonstration
 sont servies localement (`src/assets/data/recipes.json`), la recherche et les
 filtres (pays, allergènes, régimes) fonctionnent côté client, et les favoris
 et commentaires sont stockés dans le navigateur du visiteur. La connexion,
