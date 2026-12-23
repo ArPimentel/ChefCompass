@@ -48,3 +48,10 @@ export const culinaryStepValidator: ValidatorFn = (c: AbstractControl): Validati
 };
 // Exemples : valide « Poulet citron », « 200 g », « Mélanger le poulet avec le citron puis cuire 20 minutes ».
 // Invalides : « Ndjd », « 5788 », « xxxxx », « 999999 kg », « abc def ghi ».
+
+// DE + structure autres langues : ajouter ici les mots, même format.
+CULINARY.ingredients.push('tomate','zwiebel','knoblauch','hahnchen','hähnchen','rind','fisch','reis','nudeln','mehl','zucker','salz','pfeffer','ol','öl','butter','milch','ei','kase','käse','zitrone','petersilie','basilikum','karotte','apfel','banane','schokolade','honig','avocado','thunfisch','lachs','garnele','linse','bohne','zucchini','aubergine','paprika','pilz');
+CULINARY.units.push('essloffel','esslöffel','teeloffel','teelöffel','tasse','prise','stuck','stück','scheibe','zehe','dose');
+CULINARY.verbs.push('mischen','hinzufugen','hinzufügen','kochen','giessen','gießen','schneiden','hacken','vorheizen','backen','lassen','ruhren','rühren','wurzen','würzen','servieren','mixen','schlagen','schalen','schälen','spulen','spülen','abtropfen','grillen','braten','kochen','simmern');
+CULINARY.utensils.push('ofen','pfanne','topf','schussel','schüssel','messer','brett','schneebesen','spatel','form','teller');
+CULINARY.techniques.push('goldbraun','karamellisieren','marinieren','rosten','rösten','dampf');
