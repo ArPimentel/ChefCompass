@@ -68,6 +68,17 @@
             <span>{{ 'by' | tr }} {{ recipe.author }}</span>
           </span>
         </a>
+        <button type="button" class="profile_favorite-remove" (click)="askRemoveFavorite(recipe, $event)"
+          [attr.aria-label]="(('Remove from favourites') | tr) + ' : ' + (converter.getFormattedRecipeName(recipe.recipeName) | tr)"
+          [attr.title]="'Remove from favourites' | tr">✕</button>
+        <div class="profile_favorite-confirm" *ngIf="confirmRemoveFavoriteId === recipe.id" role="alertdialog"
+          [attr.aria-label]="'Remove this recipe from your favourites?' | tr">
+          <p>{{ 'Remove this recipe from your favourites?' | tr }}</p>
+          <div class="profile_favorite-confirm-actions">
+            <button type="button" class="profile_favorite-confirm-yes" (click)="confirmRemoveFavorite(recipe)">{{ 'Yes, remove' | tr }}</button>
+            <button type="button" class="profile_favorite-confirm-keep" (click)="cancelRemoveFavorite()">{{ 'Keep it' | tr }}</button>
+          </div>
+        </div>
       </li>
     </ul>
     <div class="profile_list-more" *ngIf="filteredFavorites.length > 12">

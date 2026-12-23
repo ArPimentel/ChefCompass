@@ -196,6 +196,17 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get pagedFavorites(): Recipe[] { return this.filteredFavorites.slice(0, this.favShown); }
   get favRemaining(): number { return Math.max(0, this.filteredFavorites.length - this.favShown); }
   onFavQuery(value: string): void { this.favQuery = value; this.favShown = 12; }
+  /** X sur un favori : confirmation inline avant retrait réel. */
+  confirmRemoveFavoriteId: number | null = null;
+  askRemoveFavorite(recipe: Recipe, event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+    this.confirmRemoveFavoriteId = recipe.id;
+  }
+  cancelRemoveFavorite(): void { this.confirmRemoveFavoriteId = null; }
+  confirmRemoveFavorite(recipe: Recipe): void {
+    if (this.userService.isActive(recipe.id)) this.userService.addFavorite(recipe.id);
+    this.confirmRemoveFavoriteId = null;
+  }
   showMoreFavorites(): void { this.favShown += 24; }
   trackRecipe(_i: number, r: Recipe): string { return String(r.recipeSlug || r.id); }
   /** Mes recettes partagées : même principe, lots de 12. */

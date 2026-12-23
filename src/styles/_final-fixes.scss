@@ -1836,3 +1836,33 @@ body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actio
     touch-action:manipulation!important;
   }
 }
+
+/* Arturo 2026-12-23 21h59 : X supprimer favori, liste Mon
+   profil, avec confirmation. X petit 32px en haut à droite de
+   la carte, confirmation inline Oui/Garder, retrait seulement
+   après confirmation (service favoris local + API). */
+app-profile .profile_favorite-card{position:relative!important}
+app-profile .profile_favorite-body{padding-right:48px!important}
+app-profile button.profile_favorite-remove{
+  position:absolute!important;top:8px!important;right:8px!important;z-index:2!important;
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+  max-width:32px!important;max-height:32px!important;margin:0!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(214,138,69,.55)!important;border-radius:50%!important;
+  background:rgba(255,248,241,.92)!important;color:#9a3412!important;
+  font-size:13px!important;font-weight:800!important;line-height:1!important;
+  box-shadow:none!important;cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;box-sizing:border-box!important;
+}
+body.dark-mode app-profile button.profile_favorite-remove{background:rgba(43,32,24,.92)!important;color:#ffd9b3!important}
+app-profile .profile_favorite-confirm{padding:12px 14px 14px!important;box-sizing:border-box!important}
+app-profile .profile_favorite-confirm p{margin:0 0 10px!important;font-size:16px!important;line-height:1.4!important;overflow-wrap:break-word!important}
+app-profile .profile_favorite-confirm-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+app-profile .profile_favorite-confirm-actions button{
+  flex:1 1 140px!important;width:auto!important;max-width:320px!important;
+  min-height:48px!important;height:48px!important;max-height:48px!important;
+  padding:8px 16px!important;border-radius:999px!important;box-sizing:border-box!important;
+  font-size:16px!important;font-weight:800!important;cursor:pointer!important;touch-action:manipulation!important;
+}
+app-profile button.profile_favorite-confirm-yes{border:none!important;background:#c75008!important;color:#fff!important}
+app-profile button.profile_favorite-confirm-keep{border:2px solid #c75008!important;background:transparent!important;color:inherit!important}

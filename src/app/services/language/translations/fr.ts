@@ -640,4 +640,5 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "characters minimum": "caractères minimum",
   "Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.": "Ajoute une courte description (30 caractères minimum) pour que ton profil soit visible. Le nom et le prénom seuls ne suffisent pas. Rien n'a été enregistré.",
   "Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.": "Ton profil reste masqué tant que tu n'ajoutes pas une description de 30 caractères minimum. Le nom et le prénom seuls ne suffisent pas.",
+  'Remove this recipe from your favourites?': 'Retirer cette recette de tes favoris ?', 'Yes, remove': 'Oui, retirer', 'Keep it': 'Garder',
 };
