@@ -65,3 +65,15 @@
 
 
 
+
+/* REFONTE mobile Arturo 2026-12-23 : footer compact, hauteur naturelle. */
+@media (max-width: 900px) {
+  footer { padding: 14px 16px calc(84px + env(safe-area-inset-bottom)); margin: 0; }
+  .content {
+    display: flex; flex-direction: column; align-items: center; height: auto; min-height: 0;
+    gap: 6px; padding: 6px 0; background: transparent;
+  }
+  .footer h3 { display: none; }
+  .footer p { margin: 0; font-size: .88rem; text-align: center; }
+  .about { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; padding: 0; }
+}

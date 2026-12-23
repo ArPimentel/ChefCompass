@@ -14,6 +14,8 @@ export interface Recipe {
   prepTime: number;
   cookTime: number;
   price: number;
+  servings?: number;
+  pricePerServing?: number;
   imageUrl: string;
   description: string;
   allergens: Allergen[];

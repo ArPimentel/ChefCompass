@@ -124,7 +124,7 @@
         <h3 class="form-section-title"><span class="form-step">3</span> {{ 'Ingredients' | tr }}</h3>
         <p class="form-hint">{{ 'One ingredient per line. Example: Corn flour — 2 cups.' | tr }}</p>
         <div formArrayName="ingredients">
-          <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i">
+          <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i">
             <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
             <input class="form_input ingredient-qty" type="text" formControlName="quantity" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
             <button type="button" class="row-remove" *ngIf="ingredients.length > 1" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>

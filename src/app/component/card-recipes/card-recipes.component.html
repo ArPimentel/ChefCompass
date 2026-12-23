@@ -1,4 +1,4 @@
-<article class="card">
+<article class="card" [appCardBounce]="0">
   <a class="card_link" routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
       <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
@@ -16,7 +16,7 @@
         <img *ngIf="recipe.authorPhoto" class="card_author-photo" [src]="recipe.authorPhoto" [alt]="authorName" />
         <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
         <span>{{ 'by' | tr }} {{ authorName }}<span *ngIf="isDemoAuthor" class="card_demo-badge">{{ 'Demo profile' | tr }}</span></span>
-        <span class="card_price">{{ converter.getPriceSymbol(recipe.price) }}</span>
+        <span class="card_price" [attr.title]="'Approximate cost' | tr">≈ {{ recipe.price }} € · {{ recipe.pricePerServing }} €/{{ 'serving' | tr }}</span>
       </p>
       <p class="card_information--description">{{ recipe.description | tr }}</p>
     </section>
@@ -25,10 +25,12 @@
     type="button"
     [ngClass]="{ 'card_fav--active': userService.isActive(recipe.id) }"
     class="card_fav"
-    (click)="userService.addFavorite(recipe.id)"
+    (pointerdown)="$event.stopPropagation()"
+    (pointerup)="$event.stopPropagation(); $event.preventDefault(); userService.addFavorite(recipe.id)"
     [attr.aria-label]="((userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' favourites') | tr"
   >
     <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
     <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
   </button>
+<button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="'Send this recipe to someone' | tr">↗</button>
 </article>

@@ -1,3 +1,4 @@
+import { ShareService } from 'src/app/services/share/share.service';
 import { Component, OnInit } from '@angular/core';
 import { Input } from '@angular/core';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
@@ -18,7 +19,8 @@ export class CardRecipesComponent implements OnInit {
   constructor(
     public converter: ConverterRecipesService,
     public userService: UsersService,
-    public recipeService: RecipesService
+    public recipeService: RecipesService,
+    public share: ShareService
   ) {}
   ngOnInit(): void {
     this.recipeService.getAllRecipes().subscribe((all) => {

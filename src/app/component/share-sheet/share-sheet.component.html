@@ -1,0 +1,49 @@
+<div class="sheet-backdrop" *ngIf="recipe" (click)="close()">
+  <section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="'Send this recipe — to who?' | tr" (click)="$event.stopPropagation()">
+    <header class="sheet_head">
+      <button type="button" class="sheet_icon" *ngIf="chosen" (click)="back()" [attr.aria-label]="'Back' | tr">‹</button>
+      <h2>{{ 'Send this recipe — to who?' | tr }}</h2>
+      <button type="button" class="sheet_icon" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>
+    </header>
+
+    <div class="sheet_recipe">
+      <img [src]="imageSrc(recipe)" (error)="onImageError($event)" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+      <span><strong>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</strong><small>{{ 'by' | tr }} {{ author }}</small></span>
+    </div>
+
+    <ng-container *ngIf="!chosen">
+      <input class="sheet_search" type="search" [(ngModel)]="query" [placeholder]="'Search a person…' | tr" />
+      <h3 *ngIf="friends.length">{{ 'Your friends' | tr }}</h3>
+      <button type="button" class="sheet_person" *ngFor="let p of friends" (click)="choose(p)">
+        <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
+        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ 'Demo profile' | tr }}</small></span>
+        <span class="sheet_dot" [class.on]="p.online"></span>
+      </button>
+      <h3>{{ 'Community' | tr }}</h3>
+      <button type="button" class="sheet_person" *ngFor="let p of others" (click)="choose(p)">
+        <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
+        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ 'Demo profile' | tr }}</small></span>
+        <span class="sheet_dot" [class.on]="p.online"></span>
+      </button>
+      <p class="sheet_empty" *ngIf="!people.length">{{ 'No person found.' | tr }}</p>
+    </ng-container>
+
+    <ng-container *ngIf="chosen && !sent">
+      <div class="sheet_confirm">
+        <span class="sheet_avatar sheet_avatar--big" [style.background]="chosen.color">{{ chosen.initials }}</span>
+        <p><strong>{{ chosen.name }}</strong><br /><small>{{ chosen.specialty | tr }} · {{ 'Demo profile' | tr }}</small></p>
+        <p class="sheet_note">{{ 'Demo: the request is simulated in this browser. Nothing is really sent yet — real sending will come with accounts and the back-end.' | tr }}</p>
+        <button type="button" class="sheet_send" (click)="send()">{{ 'Send the request with this recipe' | tr }}</button>
+        <button type="button" class="sheet_ghost" (click)="back()">{{ 'Choose someone else' | tr }}</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="chosen && sent">
+      <div class="sheet_confirm" role="status">
+        <p class="sheet_done">✓ {{ 'Request saved in this browser for' | tr }} <strong>{{ chosen.name }}</strong>.</p>
+        <p class="sheet_note">{{ 'Demo: simulated here only — nothing has really been sent yet.' | tr }}</p>
+        <button type="button" class="sheet_send" (click)="close()">{{ 'Done' | tr }}</button>
+      </div>
+    </ng-container>
+  </section>
+</div>

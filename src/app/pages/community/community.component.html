@@ -1,18 +1,12 @@
 <section class="community">
   <header class="community_hero page-banner page-banner--communaute">
-    <h1>{{ 'Our' | tr }} <b>{{ 'Community' | tr }}</b></h1>
+    <h1>{{ 'Our Community' | tr }}</h1>
     <p class="community_intro">
       {{ 'Meet the people behind the recipes, connect with them, and discover what the
       community is cooking.' | tr }}
     </p><p class="community-premium">{{ 'The craft of great cooking, shared' | tr }} — {{ 'For passionate cooks who love technique, seasonality and generous plates.' | tr }}</p>
     <a class="community_cta" routerLink="/add-recipe">{{ 'Share your recipe' | tr }}</a>
-    <p class="community_demo">
-      {{ 'Demo mode — there is no back-end yet: the recipe authors below are example
-      « Demo profiles » so you can see how profiles and connection requests will work.
-      The green/grey presence dot (Online/Offline) is also a demo example — no real
-      member is connected yet. They are not real members yet; connection requests are simulated in this browser,
-      and real accounts, approval and private conversation will come with the back-end.' | tr }}
-    </p>
+    <p class="community_demo">{{ 'Demo profiles — connection requests are simulated in this browser.' | tr }}</p>
     <ul class="community_stats" *ngIf="!isLoading">
       <li><strong>{{ recipes.length }}</strong> {{ 'shared recipes' | tr }}</li>
       <li><strong>{{ countryCount }}</strong> {{ 'countries' | tr }}</li>
@@ -172,7 +166,7 @@
   </p>
 
   <div class="community_grid">
-    <article class="community_card" *ngFor="let recipe of visibleRecipes">
+    <article class="community_card" *ngFor="let recipe of visibleRecipes; let i = index" [appCardBounce]="i">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
         <div class="community_card-body">

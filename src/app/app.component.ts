@@ -3,13 +3,15 @@ import { LoginModalComponent } from './component/login-modal/login-modal.compone
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { ApiService } from './services/api/api.service';
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
   flashMessage = '';
   private lastPath = '/';
-  constructor(private modalService: BsModalService, private router: Router) {}
+  constructor(private modalService: BsModalService, private router: Router, private api: ApiService) {}
   ngOnInit(): void {
+    if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : démo locale continue */ });
     this.updateNavbarPosition();
     this.initImmersive();
     // Mémorise d'où l'on vient avant Ajouter une recette, pour qu'Annuler
@@ -60,5 +62,5 @@ export class AppComponent implements OnInit {
 
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false }); }
-  updateNavbarPosition(): void { this.isNavbarAbove = window.innerWidth > 768; }
+  updateNavbarPosition(): void { this.isNavbarAbove = true; } // Arturo 2026-12-23 : header haut toujours, nav basse fixe séparée
 }

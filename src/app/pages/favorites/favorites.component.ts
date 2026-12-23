@@ -11,6 +11,12 @@ import { Recipes } from 'src/app/models/modelRecipe/recipes.model';
 })
 export class FavoritesComponent implements OnInit, OnDestroy {
   favoriteRecipes!: Recipes;
+  get hasFavorites(): boolean {
+    const r: any = this.favoriteRecipes;
+    if (!r) return false;
+    return ['appetizers','breakfasts','mainDishes','sideDishes','desserts','drinks']
+      .some((k) => Array.isArray(r[k]) && r[k].length > 0);
+  }
   private favoriteUpdateSubscription!: Subscription;
 
   constructor(private recipesService: RecipesService, private userService: UsersService) {}

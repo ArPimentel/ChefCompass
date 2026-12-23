@@ -16,6 +16,7 @@ export class ApiService {
   login(body: any) { return this.request('/auth/login', { method: 'POST', body: JSON.stringify(body) }); }
   google(idToken: string) { return this.request('/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) }); }
   resendVerification(email: string) { return this.request('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) }); }
+  health() { return this.request('/health'); }
   recipes() { return this.request('/recipes'); }
   createRecipe(body: any) { return this.request('/recipes', { method: 'POST', body: JSON.stringify(body) }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + id, { method: 'PUT', body: JSON.stringify(body) }); }
@@ -29,4 +30,9 @@ export class ApiService {
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }
   conversations() { return this.request('/conversations'); }
   requestConversation(userId: string) { return this.request('/conversations/requests', { method: 'POST', body: JSON.stringify({ userId }) }); }
+  deleteReview(id: string) { return this.request('/reviews/' + id, { method: 'DELETE' }); }
+  friends() { return this.request('/friends'); }
+  deleteFriend(userId: string) { return this.request('/friends/' + userId, { method: 'DELETE' }); }
+  shareRecipe(userId: string, recipeId: string) { return this.request('/conversations/share-recipe', { method: 'POST', body: JSON.stringify({ userId, recipeId }) }); }
+  get hasToken(): boolean { try { return !!localStorage.getItem('chefcompass-token'); } catch { return false; } }
 }
