@@ -11,7 +11,7 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 /**
  * Page Community branchée API :
  * - profils approuvés réels (GET /community/profiles) affichés en premier ;
- * - profils d'exemple démo toujours étiquetés « Demo profile », et seuls
+ * - profils d'exemple démo toujours étiquetés « Example profile », et seuls
  *   affichés comme fallback si l'API est injoignable ;
  * - demande de conversation réelle (POST /conversations/requests ou
  *   /conversations/share-recipe) vers un profil approuvé, avec jeton ;
@@ -131,7 +131,7 @@ export class CommunityComponent implements OnInit {
       else await this.api.rejectConversation(id);
       await this.loadConversations();
     } catch {
-      this.contactError = 'The API did not answer: the request was not changed. Try again.';
+      this.contactError = 'Nothing was changed. Please try again.';
     } finally { this.contactBusy = false; }
   }
 
@@ -154,7 +154,7 @@ export class CommunityComponent implements OnInit {
         id, name, initials: authorInitials(name),
         count: this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0,
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
-        specialty: (profile.specialties || []).join(', ') || 'Approved profile',
+        specialty: (profile.specialties || []).join(', ') || 'Member profile',
         online: false, photo: profile.photo || '', bio: profile.bio || '',
         requested: !!conversation && conversation.status !== 'rejected',
         requestStatus: conversation?.status || '',
@@ -178,7 +178,7 @@ export class CommunityComponent implements OnInit {
         return {
           id: '', name, count: byName.get(name) || 0, initials: authorInitials(name),
           color: authorColor(name), isDemo: !!demoProfileEntry, isOwn,
-          specialty: demoProfileEntry?.specialty || (isOwn ? 'Your recipes from this browser' : 'Recipe creator'),
+          specialty: demoProfileEntry?.specialty || (isOwn ? 'Your recipes' : 'Recipe creator'),
           online: isOwn ? true : !!demoProfileEntry?.online, photo: '', bio: '',
           requested: this.hasConnectRequest(name), requestStatus: this.hasConnectRequest(name) ? 'pending' : '',
           attachedRecipe: this.attachedRecipeName(name),
@@ -258,7 +258,7 @@ export class CommunityComponent implements OnInit {
         const err = e as ApiError;
         this.contactError = err?.status === 403
           ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
-          : 'The API did not answer: nothing was sent. Try again.';
+          : 'Nothing has been sent. Please try again.';
       } finally { this.contactBusy = false; }
       return;
     }
@@ -282,7 +282,7 @@ export class CommunityComponent implements OnInit {
         await this.loadConversations();
         if (name === this.recipientName) this.shareSent = false;
       } catch {
-        this.contactError = 'The API did not answer: the request was not cancelled. Try again.';
+        this.contactError = 'The request was not cancelled. Please try again.';
       } finally { this.contactBusy = false; }
       return;
     }

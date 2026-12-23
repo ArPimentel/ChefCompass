@@ -10,7 +10,7 @@
             [style.transform]="'translateX(' + translateValueAppetizersReverse + 'px)'"
           >
             <app-card-recipes
-              *ngFor="let recipe of recipes.appetizers; let i = index"
+              *ngFor="let recipe of recipes.appetizers; let i = index; trackBy: trackRecipe"
               [recipe]="recipe"
             ></app-card-recipes>
           </div>
@@ -43,7 +43,7 @@
             [style.transform]="'translateX(' + translateValueBreakfastsReverse + 'px)'"
           >
             <app-card-recipes
-              *ngFor="let recipe of recipes.breakfasts; let i = index"
+              *ngFor="let recipe of recipes.breakfasts; let i = index; trackBy: trackRecipe"
               [recipe]="recipe"
             ></app-card-recipes>
           </div>
@@ -76,7 +76,7 @@
             [style.transform]="'translateX(' + translateValueMainDishesReverse + 'px)'"
           >
             <app-card-recipes
-              *ngFor="let recipe of recipes.mainDishes; let i = index"
+              *ngFor="let recipe of recipes.mainDishes; let i = index; trackBy: trackRecipe"
               [recipe]="recipe"
             ></app-card-recipes>
           </div>
@@ -109,7 +109,7 @@
             [style.transform]="'translateX(' + translateValueSideDishesReverse + 'px)'"
           >
             <app-card-recipes
-              *ngFor="let recipe of recipes.sideDishes; let i = index"
+              *ngFor="let recipe of recipes.sideDishes; let i = index; trackBy: trackRecipe"
               [recipe]="recipe"
             ></app-card-recipes>
           </div>
@@ -142,7 +142,7 @@
             [style.transform]="'translateX(' + translateValueDessertsReverse + 'px)'"
           >
             <app-card-recipes
-              *ngFor="let recipe of recipes.desserts; let i = index"
+              *ngFor="let recipe of recipes.desserts; let i = index; trackBy: trackRecipe"
               [recipe]="recipe"
             ></app-card-recipes>
           </div>

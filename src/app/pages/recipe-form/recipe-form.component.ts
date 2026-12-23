@@ -24,7 +24,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   budgetOptions: string[] = ['Low', 'Medium', 'High'];
   photoPreview = '';
   photoName = '';
-  photoError = '';
+  photoError = ''; submitting = false; private photoRequestId = 0;
   dragOver = false;
   successMessage = '';
   ingredientLineError = '';
@@ -177,35 +177,35 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   }
   onDragOver(event: DragEvent): void { event.preventDefault(); this.dragOver = true; }
   onDragLeave(): void { this.dragOver = false; }
-  removePhoto(): void {
+  removePhoto(): void { this.photoRequestId++;
     this.photoPreview = ''; this.photoName = ''; this.photoError = '';
     this.recipeForm.patchValue({ picture: '' });
   }
   usePhotoUrl(): void {
     const url = String(this.recipeForm.get('pictureUrl')?.value || '').trim();
     if (!url) return;
-    if (!/^https?:\/\/.+/i.test(url)) { this.photoError = 'This link does not look like a web address. Check it and try again.'; return; }
+    if (!/^https:\/\/.+/i.test(url)) { this.photoError = 'This link does not look like a web address. Check it and try again.'; return; }
     this.photoError = ''; this.photoName = 'Photo from link'; this.photoPreview = url;
     this.recipeForm.patchValue({ picture: url });
   }
   private photoMsg(key: string): string {
     const lang = (this.language.lang || 'fr') as 'fr' | 'en' | 'es';
     const dict: Record<string, Record<string, string>> = {
-      type: { fr: 'Photo refusée : seuls JPG, PNG ou WebP sont acceptés.', en: 'Photo refused: only JPG, PNG or WebP are accepted.', es: 'Foto rechazada: solo se aceptan JPG, PNG o WebP.' },
-      size: { fr: 'Photo refusée : 5 Mo maximum.', en: 'Photo refused: 5 MB maximum.', es: 'Foto rechazada: máximo 5 MB.' },
+      type: { fr: 'Photo refusée : JPG, PNG, WebP ou HEIC acceptés.', en: 'Photo refused: JPG, PNG, WebP or HEIC accepted.', es: 'Foto rechazada: se aceptan JPG, PNG, WebP o HEIC.' },
+      size: { fr: 'Photo refusée : 20 Mo maximum avant compression.', en: 'Photo refused: 20 MB maximum before compression.', es: 'Foto rechazada: máximo 20 MB antes de comprimir.' },
       small: { fr: 'Photo refusée : trop petite, 200×200 pixels minimum.', en: 'Photo refused: too small, 200×200 pixels minimum.', es: 'Foto rechazada: demasiado pequeña, mínimo 200×200 píxeles.' },
       unreadable: { fr: 'Photo illisible, essaie-en une autre.', en: 'Unreadable photo, try another one.', es: 'Foto ilegible, prueba otra.' },
       moderation: { fr: 'Photo de plat uniquement : elle sera contrôlée (IA si configurée, sinon validation manuelle) avant publication.', en: 'Dish photos only: it will be checked (AI if configured, otherwise manual approval) before publishing.', es: 'Solo fotos de platos: se controlará (IA si está configurada, si no validación manual) antes de publicar.' },
     };
     return dict[key]?.[lang] || dict[key]?.['fr'] || key;
   }
-  private readPhoto(file: File): void {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { this.photoError = this.photoMsg('type'); return; }
-    if (file.size > 5 * 1024 * 1024) { this.photoError = this.photoMsg('size'); return; }
+  private readPhoto(file: File): void { const requestId = ++this.photoRequestId;
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type)) { this.photoError = this.photoMsg('type'); return; }
+    if (file.size > 20 * 1024 * 1024) { this.photoError = this.photoMsg('size'); return; }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = () => { if (requestId !== this.photoRequestId) return;
       const img = new Image();
-      img.onload = () => {
+      img.onload = () => { if (requestId !== this.photoRequestId) return;
         if (img.width < 200 || img.height < 200) { this.photoError = this.photoMsg('small'); return; }
         // Redimensionne/compresse avant localStorage pour ne pas le saturer.
         const max = 900;
@@ -214,7 +214,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
         if (!ctx) { this.photoError = 'Sorry, this photo could not be read. Try another one.'; return; }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff8ee'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
         this.photoError = this.photoMsg('moderation'); this.photoName = file.name; this.photoPreview = dataUrl;
         this.recipeForm.patchValue({ picture: dataUrl });
@@ -227,6 +227,10 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.submitting) return; this.submitting = true;
+    try { await this.submitOnce(); } finally { /* navigation différée : garder verrouillé jusqu'au départ, sauf erreur */ if (!this.successMessage) this.submitting = false; }
+  }
+  private async submitOnce(): Promise<void> {
     this.isFormSubmitted = true;
     // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
     if (this.recipeForm.invalid) {
@@ -259,7 +263,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
           recipe_type: v.categories || 'MainDishes',
           country_of_origin: v.country || '',
           prep_time: Number(v.prepTime) || 0, cook_time: Number(v.cookTime) || 0,
-          price: Number(v.budget) || 0, servings: Number(v.servings) || 4,
+          price: v.budget || '', budget: v.budget || '', servings: Number(v.servings) || 4,
           description: v.description || '', author,
           imgUrl: v.picture || '', picture: v.picture || '',
           allergens: recipeData.allergens.map((a: any) => a.allergenName),
@@ -269,8 +273,8 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         });
         this.recipeService.refreshAll();
         this.successMessage = created?.moderationStatus === 'approved'
-          ? `✓ "${name}" is published through the API. Opening the community…`
-          : `✓ "${name}" was sent to the API and is awaiting photo moderation before publishing.`;
+          ? `✓ "${name}" is published. Opening the community…`
+          : `✓ "${name}" was received and is waiting for photo approval before publishing.`;
         setTimeout(() => this.router.navigate(['/community']), 1800);
         return;
       } catch (e) {
@@ -280,7 +284,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
           return;
         }
         if (!err?.unreachable) {
-          this.photoError = 'The API refused this recipe. Nothing was published; check the photo and try again.';
+          this.photoError = 'Your recipe was not published. Check the photo and try again.';
           return;
         }
         // API injoignable : fallback local étiqueté démo ci-dessous.
@@ -290,14 +294,14 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       if (this.editing) this.recipeService.updateLocalRecipe(recipeData);
       else this.recipeService.addLocalRecipe(recipeData);
     } catch {
-      this.photoError = 'Your browser storage is full. Remove the photo or choose a smaller one, then try again.';
+      this.photoError = 'There is not enough space on this device. Remove the photo or choose a smaller one.';
       return;
     }
     this.successMessage = this.editing
-      ? `✓ "${name}" is updated in this browser. Opening your recipe…`
+      ? `✓ "${name}" is updated on this device. Opening your recipe…`
       : this.api.hasToken
-        ? `✓ "${name}" is saved in this browser only (demo fallback, API unreachable). Opening your recipe…`
-        : `✓ "${name}" is saved in this browser. Opening your recipe…`;
+        ? `✓ "${name}" is saved on this device only because the connection failed. Opening your recipe…`
+        : `✓ "${name}" is saved on this device. Opening your recipe…`;
     const slug = this.editing ? this.editing.recipeSlug : name;
     setTimeout(() => this.router.navigate(['/recipes', slug]), 1400);
   }

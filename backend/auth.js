@@ -1,7 +1,7 @@
 // Auth externe ChefCompass — tout est configurable par variables
 // d'environnement, rien n'est simulé :
 // - E-mail de confirmation : Resend (RESEND_API_KEY, expéditeur MAIL_FROM).
-//   Sans clé : aucun envoi, emailVerificationRequired=false dans les réponses.
+//   Sans clé : inscription bloquée honnêtement (sauf ADMIN_EMAIL), aucun compte non vérifié utilisable.
 // - Google : vérification du ID token via l'endpoint tokeninfo de Google,
 //   audience = GOOGLE_CLIENT_ID. Sans client id : googleConfigured=false.
 // - reCAPTCHA (création de compte) : siteverify si RECAPTCHA_SECRET présent,
@@ -13,7 +13,7 @@ function getAuthConfig(env = process.env) {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
   return {
     emailConfigured,
-    emailVerificationRequired: emailConfigured,
+    emailVerificationRequired: true, // toujours bloquant ; sans Resend, inscription refusée (sauf ADMIN_EMAIL)
     googleConfigured: Boolean(env.GOOGLE_CLIENT_ID),
     // Identifiants publics destinés au front, pas des secrets :
     googleClientId: env.GOOGLE_CLIENT_ID || null,

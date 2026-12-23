@@ -41,7 +41,7 @@ export class MyProfileComponent implements OnInit {
     if (!this.api.hasToken) {
       this.needsLogin = true;
       this.loading = false;
-      this.error = 'Sign in to complete your profile. Nothing is simulated here.';
+      this.error = 'Sign in to complete your profile.';
       return;
     }
     await this.load();
@@ -66,10 +66,10 @@ export class MyProfileComponent implements OnInit {
       const err = e as ApiError;
       if (err?.status === 401) {
         this.needsLogin = true;
-        this.error = err.code === 'session-expired' ? 'Your session has expired: sign in again.' : 'Sign in to complete your profile. Nothing is simulated here.';
+        this.error = err.code === 'session-expired' ? 'Please sign in again.' : 'Sign in to complete your profile.';
         this.api.clearSession();
       } else {
-        this.error = 'API unreachable: your profile could not be loaded. Try again.';
+        this.error = 'Connection problem: your profile could not be loaded. Please try again.';
       }
     } finally {
       this.loading = false;
@@ -154,10 +154,10 @@ export class MyProfileComponent implements OnInit {
         this.error = 'Photo refused by the server: JPG, PNG or WebP, 200×200 minimum, 5 MB maximum. Nothing was saved.';
       } else if (err?.status === 401) {
         this.needsLogin = true;
-        this.error = err.code === 'session-expired' ? 'Your session has expired: sign in again.' : 'Sign in to complete your profile. Nothing is simulated here.';
+        this.error = err.code === 'session-expired' ? 'Please sign in again.' : 'Sign in to complete your profile.';
         this.api.clearSession();
       } else {
-        this.error = 'API unreachable: your profile was not saved. Try again.';
+        this.error = 'Connection problem: your profile was not saved. Please try again.';
       }
     } finally {
       this.saving = false;

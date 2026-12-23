@@ -1,7 +1,8 @@
 <div class="wrapper">
+  <div class="maintenance-banner" *ngIf="maintenanceVisible" role="status"><span>{{ 'We are improving ChefCompass. If something does not work, please reload in a few minutes.' | tr }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
   <div class="demo-banner">
-    <span class="demo-banner-text" *ngIf="recipesSource === 'api'">{{ 'Recipes loaded from the ChefCompass API (approved only). Demo profiles stay labelled; comments stay in your browser.' | tr }}</span>
-    <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'API unreachable — demo fallback: recipes are local demo data; favourites, comments & added recipes stay in your browser.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'api'">{{ 'Recipes from ChefCompass members. Example profiles are clearly marked.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'Connection problem: you are seeing example recipes. Your favourites and comments stay on this device.' | tr }}</span>
     <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
   </div>
   <section class="pages">

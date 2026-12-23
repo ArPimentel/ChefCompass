@@ -239,7 +239,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         const err = e as ApiError;
         this.contactError = err?.status === 403
           ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
-          : 'The API did not answer: nothing was sent. Try again.';
+          : 'Nothing has been sent. Please try again.';
       } finally { this.contactBusy = false; }
       return;
     }
@@ -259,7 +259,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         await this.api.deleteFriend(String(this.apiProfile.id));
         this.conversation = null;
       } catch {
-        this.contactError = 'The API did not answer: the request was not cancelled. Try again.';
+        this.contactError = 'The request was not cancelled. Please try again.';
       } finally { this.contactBusy = false; }
       return;
     }

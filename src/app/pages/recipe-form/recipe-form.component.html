@@ -1,7 +1,7 @@
 <section class="page-banner page-banner--ajouter"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'Plate it like a chef' | tr }}</h2><p>{{ 'Share a recipe with precision, pride and a love of detail.' | tr }}</p></div></section>
 <div class="container">
   <div class="video-container">
-    <video src="assets/video/video-add-recipe.mp4" autoplay loop muted playsinline></video>
+    <!-- Vidéo retirée du DOM : 6,2 Mo téléchargés pour un élément masqué. Bannière image seule. -->
   </div>
   <div class="video-overlay">
     <h2 class="video-title">{{ (editing ? 'Edit my recipe' : 'Add your recipe') | tr }}</h2>
@@ -31,7 +31,7 @@
         <details appOverlayRestore class="photo-url">
           <summary>{{ 'Or paste a photo link instead' | tr }}</summary>
           <div class="photo-url-row">
-            <input class="form_input" type="url" formControlName="pictureUrl" [attr.placeholder]="'https://example.com/my-dish.jpg' | tr" />
+            <input class="form_input" type="url" id="pictureUrl" formControlName="pictureUrl" [attr.aria-label]="'Photo link' | tr" [attr.placeholder]="'https://example.com/my-dish.jpg' | tr" />
             <button type="button" class="photo-btn" (click)="usePhotoUrl()">{{ 'Use this link' | tr }}</button>
           </div>
         </details>
@@ -100,8 +100,8 @@
         </div>
         <div class="form-row">
           <div class="form">
-            <label class="form_label">{{ 'Allergens (optional)' | tr }}</label>
-            <select appOverlayRestore class="form_select" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
+            <label class="form_label" for="newAllergen">{{ 'Allergens (optional)' | tr }}</label>
+            <select appOverlayRestore class="form_select" id="newAllergen" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
               <option value="" disabled>{{ 'Add an allergen…' | tr }}</option>
               <option *ngFor="let allergen of allergensData" [value]="allergen.id">{{ allergen.allergenName | tr }}</option>
             </select>
@@ -112,8 +112,8 @@
             </div>
           </div>
           <div class="form">
-            <label class="form_label">{{ 'Diets (optional)' | tr }}</label>
-            <select appOverlayRestore class="form_select" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
+            <label class="form_label" for="newDiet">{{ 'Diets (optional)' | tr }}</label>
+            <select appOverlayRestore class="form_select" id="newDiet" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
               <option value="" disabled>{{ 'Add a diet…' | tr }}</option>
               <option *ngFor="let diet of dietsData" [value]="diet.id">{{ diet.dietName | tr }}</option>
             </select>
@@ -132,11 +132,11 @@
         <div formArrayName="ingredients">
           <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i" [attr.data-ingredient-index]="i">
             <div class="ingredient-field">
-              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" maxlength="60" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
+              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" [attr.aria-label]="'Ingredient' | tr" maxlength="60" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
               <p class="form_error" *ngIf="group.get('ingredient')?.invalid && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write a real ingredient (60 characters maximum).' | tr }}</p>
             </div>
             <div class="ingredient-field ingredient-field--qty">
-              <input class="form_input ingredient-qty" type="text" formControlName="quantity" data-field="quantity" maxlength="40" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
+              <input class="form_input ingredient-qty" type="text" formControlName="quantity" data-field="quantity" [attr.aria-label]="'Quantity' | tr" maxlength="40" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
               <p class="form_error" *ngIf="group.get('quantity')?.invalid && (group.get('quantity')?.touched || isFormSubmitted)">{{ 'Plausible quantity, e.g. 200 g, 1/2 cup or a pinch.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
@@ -153,7 +153,7 @@
           <div class="step-row" *ngFor="let step of steps.controls; let i = index" [attr.data-step-index]="i">
             <span class="step-number">{{ i + 1 }}</span>
             <div class="step-field">
-              <textarea class="form_textarea auto-grow step-input" [formControlName]="i" rows="1" maxlength="500" (input)="autoGrow($event)"
+              <textarea class="form_textarea auto-grow step-input" [formControlName]="i" [attr.aria-label]="'Step' | tr" rows="1" maxlength="500" (input)="autoGrow($event)"
                 [attr.placeholder]="'What do you do in this step?' | tr"></textarea>
               <p class="form_error" *ngIf="step.invalid && (step.touched || isFormSubmitted)">{{ 'Write a real cooking step (10 to 500 characters).' | tr }}</p>
             </div>
@@ -164,10 +164,10 @@
         <button class="form_button--add" type="button" (click)="addStep()">{{ '＋ Add a step' | tr }}</button>
       </section>
 
-      <p class="form-demo-note">{{ 'Demo — your recipe is saved in this browser. You will find it with the search bar and on the Community page.' | tr }}</p>
+      <p class="form-demo-note">{{ 'Your recipe is saved on this device. You will find it in search and in the Community.' | tr }}</p>
       <div class="form-actions" [attr.aria-label]="'Recipe actions' | tr">
-        <button class="form-button" type="button" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
-        <button class="form-button form-button--primary" type="submit" [disabled]="recipeForm.invalid">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
+        <button class="form-button" type="button" [disabled]="submitting" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
+        <button class="form-button form-button--primary" type="submit" [disabled]="recipeForm.invalid || submitting" [attr.aria-busy]="submitting">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
       </div>
     </form>
   </div>

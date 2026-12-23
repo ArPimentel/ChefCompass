@@ -13,6 +13,7 @@ import { TokenService } from '../token/token.service';
 @Injectable({ providedIn: 'root' })
 export class AuthUserService {
   loginSuccessEvent: EventEmitter<string> = new EventEmitter<string>();
+  sessionEndedEvent: EventEmitter<void> = new EventEmitter<void>();
   private userFirstName = '';
 
   constructor(private api: ApiService, private tokenService: TokenService) {
@@ -73,6 +74,18 @@ export class AuthUserService {
     }
   }
 
+  /** Au chargement : le serveur tranche. 401 = compte fantôme local nettoyé. */
+  async validateSessionOnLoad(): Promise<'guest'|'valid'|'ended'> {
+    if (!this.api.hasToken) return 'guest';
+    try { const r = await this.api.session(); if (r?.user) this.api.updateSessionUser(r.user); return 'valid'; }
+    catch (e:any) {
+      if (e?.status !== 401) return 'valid'; // réseau/veille : ne pas détruire une vraie session
+      this.tokenService.clearToken(); this.api.clearSession(); this.userFirstName = '';
+      try { ['chefcompass-local-profile','chefcompass-connect-requests','chefcompass-chat-name','userEmail','userFirstName','userPassword'].forEach(k=>localStorage.removeItem(k)); } catch {}
+      this.loginSuccessEvent.emit(''); this.sessionEndedEvent.emit();
+      return 'ended';
+    }
+  }
   logout(): void {
     // Révocation serveur best-effort, nettoyage local immédiat.
     this.api.logout().catch(() => undefined);

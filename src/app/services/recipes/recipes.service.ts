@@ -33,7 +33,7 @@ const CATEGORY_ALIASES: Record<string, string> = {
  * Profils d'exemple de la démo (demande d'Arturo, 21/12/2026) : pour que
  * le principe auteur -> profil -> connexion avant chat soit compréhensible,
  * les 49 recettes sont réparties entre 8 profils d'exemple, étiquetés
- * « Demo profile » partout dans l'interface. Ce ne sont pas de vrais
+ * « Example profile » partout dans l'interface. Ce ne sont pas de vrais
  * membres ; les vrais comptes viendront avec le back-end.
  * Répartition stable et logique (pays / catégorie), jamais aléatoire :
  * même recette = même auteur à chaque visite.
@@ -398,7 +398,7 @@ export class RecipesService {
         demoVersion: true,
         prepTime: spec.prep ?? src.prepTime,
         cookTime: spec.cook ?? src.cookTime,
-        description: `Demo version example — same dish, ${spec.author}'s version. ${src.description}`,
+        description: `Example version example — same dish, ${spec.author}'s version. ${src.description}`,
       } as Recipe];
     });
     return [...base, ...variants];

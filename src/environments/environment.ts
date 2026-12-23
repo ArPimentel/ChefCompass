@@ -6,7 +6,8 @@
 export const environment = {
   production: true,
   googleClientId: '',
-  recaptchaSiteKey: '6LcxSU8uAAAAAH0biF-Au5MWA--Dg1LFFppbGqDa',
+  recaptchaSiteKey: '',
   apiBaseUrl: 'https://chefcompass-api-upc4.onrender.com',
-  useBackend: true
+  useBackend: true,
+  maintenanceBanner: true
 };

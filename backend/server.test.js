@@ -9,7 +9,7 @@ const { createStore, SCHEMA_SQL, sanitizeError } = require('./db');
 assert.deepStrictEqual(
   (({ emailConfigured, emailVerificationRequired, googleConfigured, recaptchaConfigured, databaseConfigured }) =>
     ({ emailConfigured, emailVerificationRequired, googleConfigured, recaptchaConfigured, databaseConfigured }))(getAuthConfig({})),
-  { emailConfigured: false, emailVerificationRequired: false, googleConfigured: false, recaptchaConfigured: false, databaseConfigured: false });
+  { emailConfigured: false, emailVerificationRequired: true, googleConfigured: false, recaptchaConfigured: false, databaseConfigured: false });
 const configured = getAuthConfig({ RESEND_API_KEY: 'fake-resend-secret', GOOGLE_CLIENT_ID: 'public-client-id', RECAPTCHA_SECRET: 'fake-recaptcha-secret', RECAPTCHA_SITE_KEY: 'public-site-key', DATABASE_URL: 'postgres://fake' });
 assert.strictEqual(configured.emailVerificationRequired, true);
 assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
@@ -31,20 +31,32 @@ const server = require('./server');
     let r = await call('/health'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.recipes, 50);
     assert.strictEqual(r.data.persistence, 'memory'); assert.strictEqual(r.data.databaseConfigured, false);
     r = await call('/auth/config'); assert.strictEqual(r.status, 200);
-    assert.strictEqual(r.data.emailConfigured, false); assert.strictEqual(r.data.emailVerificationRequired, false);
+    assert.strictEqual(r.data.emailConfigured, false); assert.strictEqual(r.data.emailVerificationRequired, true);
     assert.strictEqual(r.data.googleConfigured, false); assert.strictEqual(r.data.googleClientId, null);
     assert.strictEqual(r.data.recaptchaConfigured, false); assert.strictEqual(r.data.persistence, 'memory');
     r = await call('/auth/google', 'POST', { idToken: 'whatever' }); assert.strictEqual(r.status, 501); assert.strictEqual(r.data.googleConfigured, false);
     // DATABASE_URL injoignable : fallback mémoire, pas de crash, pas de fuite d'URL
     const deadStore = createStore({ users: new Map(), recipes: [], favorites: new Map(), reviews: [], conversations: [], moderationQueue: [], deletedSeedIds: new Set() }, { DATABASE_URL: 'postgres://test:test@127.0.0.1:1/test' });
     await deadStore.init(); assert.strictEqual(deadStore.mode, 'memory'); assert.ok(deadStore.lastError); assert.ok(!deadStore.lastError.includes('test:test'));
+    r = await call('/auth/register', 'POST', { email: 'blocked@example.com', password: 'motdepasse1' });
+    assert.strictEqual(r.status, 503); assert.strictEqual(r.data.error, 'email-verification-unavailable'); assert.strictEqual(r.data.accountStatus, 'pending_email_verification');
+    r = await call('/auth/login', 'POST', { email: 'blocked@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 401); // aucun compte créé
+    // Stub Resend dès le début pour le flux vérification bloquant
+    const http0 = require('http'); const earlyEmails = [];
+    const earlyStub = http0.createServer((req,res)=>{let d='';req.on('data',c=>d+=c);req.on('end',()=>{res.setHeader('Content-Type','application/json');earlyEmails.push(JSON.parse(d||'{}'));res.end(JSON.stringify({id:'early'}));});});
+    await new Promise((resolve)=>earlyStub.listen(0,resolve));
+    Object.assign(process.env,{RESEND_API_KEY:'early-key',RESEND_API_URL:'http://127.0.0.1:'+earlyStub.address().port+'/resend',MAIL_FROM:'ChefCompass <test@example.com>'});
     r = await call('/auth/register', 'POST', { email: 'bad', password: 'short' }); assert.strictEqual(r.status, 400);
-    r = await call('/auth/register', 'POST', { email: 'test@example.com', password: 'motdepasse1', firstName: 'Test' }); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); assert.strictEqual(r.data.adminNotified, false); // aucun canal configuré : pas de faux envoi
-    assert.strictEqual(r.data.emailVerificationRequired, false); assert.strictEqual(r.data.verificationEmailSent, false); assert.strictEqual(r.data.recaptchaConfigured, false);
+    r = await call('/auth/register', 'POST', { email: 'test@example.com', password: 'motdepasse1', firstName: 'Test' }); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); assert.strictEqual(r.data.adminNotified, false); // modération seulement après vérification
+    assert.strictEqual(r.data.accountStatus, 'pending_email_verification'); assert.strictEqual(r.data.emailVerificationRequired, true); assert.strictEqual(r.data.verificationEmailSent, true); assert.strictEqual(r.data.token, undefined); assert.strictEqual(r.data.recaptchaConfigured, false);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pending invisible communauté
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'wrong-password' }); assert.strictEqual(r.status, 401);
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified'); assert.strictEqual(r.data.token, undefined);
+    r = await call('/auth/resend-verification', 'POST', { email: 'test@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, false); assert.ok(r.data.cooldownSeconds > 0); // cooldown 60s
+    const earlyToken = earlyEmails.at(-1).text.match(/verify-email-token=([a-f0-9]+)/)[1];
+    r = await call('/auth/verify-email?token=' + earlyToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
-    assert.strictEqual(r.data.user.moderationStatus, 'pending');
+    assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.accountStatus, 'pending_admin_moderation');
     const token = r.data.token;
     assert.strictEqual(r.data.sessionTtlDays, 7); assert.ok(Date.parse(r.data.expiresAt) > Date.now() + 6.9 * 86400000);
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sessionTtlDays, 7);
@@ -141,15 +153,12 @@ const server = require('./server');
       // Connexion bloquée tant que l'e-mail n'est pas confirmé
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified');
-      // Renvoi : nouveau token, l'ancien est invalidé
+      // Renvoi immédiat : cooldown, aucun nouvel e-mail, token initial toujours valable
       r = await call('/auth/resend-verification', 'POST', { email: 'newuser@example.com' });
-      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, true);
-      assert.strictEqual(verificationEmails().length, 2);
-      const secondToken = tokenFrom(verificationEmails()[1]);
-      assert.notStrictEqual(firstToken, secondToken);
-      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 400);
-      r = await call('/auth/verify-email?token=' + secondToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
-      r = await call('/auth/verify-email?token=' + secondToken); assert.strictEqual(r.status, 400); // usage unique
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, false); assert.ok(r.data.cooldownSeconds > 0);
+      assert.strictEqual(verificationEmails().length, 1);
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true); assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 400); // usage unique
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
       // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées
@@ -178,6 +187,6 @@ const server = require('./server');
       for (const key of ['RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL']) delete process.env[key];
       stub.close();
     }
-    console.log('backend tests OK');
+    earlyStub.close(); console.log('backend tests OK');
   } finally { server.close(); }
 })().catch((e) => { console.error(e); server.close(); process.exit(1); });

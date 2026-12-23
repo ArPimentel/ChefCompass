@@ -23,8 +23,8 @@
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Demo profile — example author, not a real member yet' | tr }}</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared from this browser' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
       </div>
       <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">{{ 'See their recipes' | tr }}</a>
     </section>
@@ -37,8 +37,8 @@
           <span *ngIf="!v.authorPhoto" class="recipe_version--avatar" [style.background]="versionColor(v)" aria-hidden="true">{{ versionInitials(v) }}</span>
           <span class="recipe_version--text">
             <strong>{{ versionAuthor(v) }}</strong>
-            <span *ngIf="versionIsDemo(v)" class="recipe_version--badge">{{ 'Demo profile' | tr }}</span>
-            <span *ngIf="v.demoVersion" class="recipe_version--badge">{{ 'Demo version' | tr }}</span>
+            <span *ngIf="versionIsDemo(v)" class="recipe_version--badge">{{ 'Example profile' | tr }}</span>
+            <span *ngIf="v.demoVersion" class="recipe_version--badge">{{ 'Example version' | tr }}</span>
             <small>★ {{ versionRating(v) }} · ⏱ {{ converter.calculateTotalTime(v) | tr }}</small>
           </span>
           <span class="recipe_version--link">{{ 'See this version →' | tr }}</span>
@@ -132,14 +132,14 @@
           </div>
           <p>{{ comment.content | tr }}</p>
           <small class="comment_meta">
-            <span *ngIf="userService.commentIsDemo(comment)">{{ 'Demo profile — example comment, not a real member yet' | tr }}</span>
-            <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your local profile · saved in this browser' | tr }}</span>
+            <span *ngIf="userService.commentIsDemo(comment)">{{ 'Example profile' | tr }}</span>
+            <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your profile' | tr }}</span>
             <span *ngIf="comment.date"> · {{ language.formatDate(comment.date) }}</span>
           </small>
         </div>
       </section>
 
-      <span *ngIf="userService.getCommentsByRecipeId(recipe.id).length === 0">{{ 'No comments yet — demo comments stay in your browser.' | tr }}</span>
+      <span *ngIf="userService.getCommentsByRecipeId(recipe.id).length === 0">{{ 'No comments yet.' | tr }}</span>
     </article>
 
     <button
@@ -156,8 +156,8 @@
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Demo profile — example author, not a real member yet' | tr }}</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared from this browser' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
+        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
       </div>
       <span class="recipe_author--link">{{ 'See profile & recipes →' | tr }}</span>
     </a>

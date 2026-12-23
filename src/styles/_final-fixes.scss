@@ -468,10 +468,10 @@ app-navbar header .links_menu a.nav-tab--favourites.nav-tab--active lucide-icon 
   app-recipesdisplay section{display:block!important;width:100%!important;max-width:100%!important;margin:0 0 8px!important;box-sizing:border-box!important}
   app-recipesdisplay .allrecipes--title{width:auto!important;max-width:calc(100vw - 32px)!important;margin:22px 16px 10px!important;padding:0!important;box-sizing:border-box!important}
   app-recipesdisplay .allrecipes_container{position:relative!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
-  app-recipesdisplay .allrecipes_container>.infinite-scroll{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px 16px 14px!important;box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:16px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;transform:none!important}
+  app-recipesdisplay .allrecipes_container>.infinite-scroll{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px 16px 14px!important;box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;scroll-padding-inline:16px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;transform:none!important}
   app-recipesdisplay .allrecipes_container>.infinite-scroll::-webkit-scrollbar{display:none!important}
   app-recipesdisplay .allrecipes_container--card{display:flex!important;flex-wrap:nowrap!important;gap:16px!important;width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;align-items:flex-start!important}
-  app-recipesdisplay .allrecipes_container--card>app-card-recipes{flex:0 0 calc(100vw - 32px)!important;width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
+  app-recipesdisplay .allrecipes_container--card>app-card-recipes{flex:0 0 calc(100vw - 32px)!important;width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;scroll-snap-align:start!important;scroll-snap-stop:normal!important}
   app-recipesdisplay app-card-recipes .card{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important}
   app-recipesdisplay app-card-recipes .card_information{padding:12px 14px!important;box-sizing:border-box!important;max-width:100%!important}
   app-recipesdisplay app-card-recipes .card_information--title,
@@ -631,10 +631,10 @@ app-card-recipes .card_information--description{min-height:2.8em!important}
 
 /* Arturo vidéo carrousel ES : réponse immédiate, snap une carte,
    aucune superposition texte, titre dégagé du header/recherche. */
-app-recipesdisplay .infinite-scroll{scroll-behavior:auto!important;scroll-snap-type:x mandatory!important}
+app-recipesdisplay .infinite-scroll{scroll-behavior:auto!important;scroll-snap-type:x proximity!important}
 app-recipesdisplay .allrecipes--title{scroll-margin-top:140px!important}
 @media(max-width:1023px){app-recipesdisplay section{scroll-margin-top:140px!important}app-recipesdisplay .allrecipes--title{margin-top:28px!important}}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){app-card-recipes .card:hover{transform:translateY(-2px) scale(1.015)!important;transition:transform 260ms ease-out,box-shadow 260ms ease-out!important}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){app-card-recipes .card:hover{transform:none!important;transition:transform 260ms ease-out,box-shadow 260ms ease-out!important}}
 @media(prefers-reduced-motion:reduce){app-card-recipes .card{transition:none!important;transform:none!important}}
 
 /* Standard boutons mobile (retour Arturo : Annuler/Ajouter énormes,
@@ -698,3 +698,74 @@ body.dark-mode .filters_action:disabled,body.dark-mode app-admin button:disabled
   border-color:#6b4a2f!important;-webkit-text-fill-color:#f3d9b8!important;
 }
 .carousel-btn:disabled,.scroll-btn:disabled,.arrow-btn:disabled{opacity:.45!important}
+
+/* URGENT vidéo desktop Communauté : la règle historique
+   `body header{position:sticky}` collait aussi le hero
+   <header class="community_hero">. Seule la barre de navigation
+   reste fixe/sticky ; tous les héros/bannières de page défilent
+   en flux normal, sans recouvrir profils ni recettes. */
+body header.community_hero,
+body .page-banner,
+body header.sheet_head,
+body header.chat_with{
+  position:static!important;top:auto!important;bottom:auto!important;
+  z-index:auto!important;transform:none!important;
+}
+body app-community .community_hero{background-attachment:scroll!important}
+body app-navbar{position:relative;z-index:2000}
+
+/* Audit UX 100% lot 1 : focus visible global, contraste boutons
+   principaux (blanc sur orange vif = 2,9:1, insuffisant AA),
+   cibles tactiles et labels nav lisibles. */
+:focus-visible{outline:3px solid #8a3d08!important;outline-offset:2px!important}
+body.dark-mode :focus-visible{outline-color:#ffb37a!important}
+.form-button--primary,.modal-action,.guest-gate__btn,.profile_connect-btn,
+.sheet_send,.share_send-btn,.chat_send,.photo-btn--camera,
+app-navbar header .links_menu a.active,app-navbar header .nav-tab.active{
+  background:linear-gradient(135deg,#c2410c,#9a3412)!important;color:#fff!important;
+}
+@media(max-width:760px){
+  app-navbar header .links_menu a div,app-navbar header .links_menu ul>button div{
+    font-size:11px!important;letter-spacing:0!important;white-space:normal!important;
+    overflow-wrap:break-word!important;line-height:1.1!important;text-align:center!important;
+  }
+  app-navbar header .lang-trigger{min-height:44px!important;height:44px!important}
+  .carousel-btn,.scroll-btn,.arrow-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+}
+
+/* Desktop Recettes : carte/titre/image toujours cliquables.
+   Aucun overlay carrousel/bannière ne capte le clic ; seuls
+   favori/partage/flèches gardent leurs zones 44px. */
+app-card-recipes .card{cursor:pointer}
+app-card-recipes .card_link{position:relative;z-index:1;cursor:pointer;pointer-events:auto!important}
+app-card-recipes .card_link *{pointer-events:none}
+app-card-recipes .card_fav,app-card-recipes .card_share{z-index:40!important;pointer-events:auto!important;cursor:pointer}
+app-recipesdisplay .allrecipes_container--card--buttons{pointer-events:none!important}
+app-recipesdisplay .allrecipes_container--card--buttons button{pointer-events:auto!important}
+/* Cibles tactiles WCAG : aucun contrôle principal sous 44px. */
+button,a,input,select,textarea,summary{min-height:44px}
+input[type=checkbox],input[type=radio]{min-width:44px;min-height:44px}
+app-navbar header .lang-trigger,app-navbar header .search_module--input,
+.community_more,.community_top,app-footer button,app-footer a{min-height:44px!important}
+app-recipe-form .form_input,app-recipe-form .form_select,app-recipe-form .form_textarea{min-height:48px!important}
+
+/* Scrollbar fine élégante partout (page, modales, panneaux) */
+* { scrollbar-width: thin; scrollbar-color: rgba(154,52,18,.55) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(154,52,18,.55); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(154,52,18,.8); }
+body.dark-mode *, .dark-mode * { scrollbar-color: rgba(255,179,122,.55) transparent; }
+body.dark-mode *::-webkit-scrollbar-thumb, .dark-mode *::-webkit-scrollbar-thumb { background: rgba(255,179,122,.55); }
+body.dark-mode *::-webkit-scrollbar-thumb:hover, .dark-mode *::-webkit-scrollbar-thumb:hover { background: rgba(255,179,122,.85); }
+/* Cibles tactiles 44px footer/langues/texte */
+app-footer .about a, app-footer .about button { min-height:44px !important; display:inline-flex !important; align-items:center !important; }
+app-navbar header .lang-switch .lang-menu button { flex-basis:44px !important; height:44px !important; min-height:44px !important; }
+app-navbar header .lang-trigger { height:44px !important; min-height:44px !important; }
+.text-size-btn, .font-size-btn, [class*="text-size"] button { min-width:44px !important; min-height:44px !important; }
+
+.maintenance-banner{display:flex;align-items:center;justify-content:center;gap:10px;max-width:760px;margin:8px auto 0;padding:6px 12px;border-radius:999px;background:#fff3e0;color:#5b3416;border:1px solid rgba(214,138,69,.35);font-size:13px;line-height:1.35;text-align:center}
+.maintenance-banner button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;border-radius:999px}
+body.dark-mode .maintenance-banner{background:#2b2018;color:#f3d9b8}
+@media(max-width:760px){.maintenance-banner{margin-inline:16px;border-radius:16px}}
+app-card-recipes .card_link, app-card-recipes .card_link img { -webkit-user-drag:none; user-select:none; }

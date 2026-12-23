@@ -13,7 +13,7 @@
   <ul class="team">
     <li class="team_member" *ngFor="let team of teams">
       <div class="team_member--image">
-        <img [src]="team.getImage()" [alt]="team.getName" />
+        <img [src]="team.getImage()" [alt]="team.getName()" loading="lazy" (error)="$any($event.target).src='assets/recipe-fallback.svg'" />
       </div>
       <div class="team_member--info">
         <h2>{{ team.getName() }}</h2>

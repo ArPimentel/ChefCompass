@@ -464,7 +464,7 @@ body.dark-mode .guest-gate{background:linear-gradient(135deg,#2b1f15,#241910);co
 .guest-gate-card{max-width:440px;width:100%;background:#fff8ee;color:#5b3416;border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 body.dark-mode .guest-gate-card{background:#2b1f15;color:#f7ead8}
 .guest-gate-card strong{display:block;font-size:1.3rem;margin-bottom:8px}.guest-gate-card p{line-height:1.5;margin-bottom:14px}
-.account-dashboard{display:flex;gap:8px;overflow-x:auto;padding:12px 4px;margin:10px auto;max-width:980px;scrollbar-width:none}
+.account-dashboard{display:flex;gap:8px;overflow-x:auto;padding:12px 4px;margin:10px auto;max-width:980px;scrollbar-width:thin}
 .account-dashboard a{flex:0 0 auto;padding:10px 16px;border-radius:999px;background:rgba(245,158,76,.16);color:#7a4a1d;text-decoration:none;font-weight:700;border:1px solid #f0c48d}
 body.dark-mode .account-dashboard a{color:#f3c98f}
 @media(min-width:1024px){.account-dashboard{flex-wrap:wrap;justify-content:center}}

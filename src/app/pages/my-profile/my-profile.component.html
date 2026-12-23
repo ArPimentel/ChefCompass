@@ -11,7 +11,7 @@
       {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
     </p>
     <p class="status status--ok" *ngIf="status === 'approved'">
-      {{ 'Approved profile — visible in the community.' | tr }}
+      {{ 'Your profile is visible in the community.' | tr }}
     </p>
     <p class="status" *ngIf="status === 'rejected'">
       {{ 'Your profile was rejected by the administrator.' | tr }}

@@ -3,7 +3,7 @@
 <p class="favorites-sync" role="status">
   <span *ngIf="syncState === 'synced'">{{ 'Favourites synced with your account.' | tr }}</span>
   <span *ngIf="syncState === 'syncing'">{{ 'Syncing favourites…' | tr }}</span>
-  <span *ngIf="syncState === 'error'">{{ 'API unreachable: favourites are kept in this browser only for now.' | tr }}</span>
-  <span *ngIf="syncState === 'local'">{{ 'Favourites kept in this browser. Sign in to sync them with your account.' | tr }}</span>
+  <span *ngIf="syncState === 'error'">{{ 'Connection problem: your favourites stay on this device for now.' | tr }}</span>
+  <span *ngIf="syncState === 'local'">{{ 'Sign in to find your favourites on your account.' | tr }}</span>
 </p>
 <app-recipesdisplay [recipes]="favoriteRecipes"></app-recipesdisplay><section class="favorites-empty" *ngIf="!hasFavorites"><h2>{{ 'No favourites yet' | tr }}</h2><p>{{ 'Discover recipes and keep the plates you love here.' | tr }}</p><a class="favorites-empty__cta" routerLink="/recipes">{{ 'Discover recipes' | tr }}</a></section>

@@ -50,8 +50,8 @@ export class AdminComponent implements OnInit {
       this.queue = null;
       this.users = [];
       this.error = err?.unreachable
-        ? 'API unreachable: the moderation queue could not be loaded. Nothing was changed.'
-        : 'Access refused: sign in with an approved admin/moderator account, or enter the admin token.';
+        ? 'Connection problem: nothing was changed. Please try again.'
+        : 'Access refused: sign in as admin or moderator, or enter the admin access code.';
     } finally {
       this.loading = false;
     }
@@ -69,8 +69,8 @@ export class AdminComponent implements OnInit {
     } catch (e) {
       const err = e as ApiError;
       this.error = err?.unreachable
-        ? 'API unreachable: the action was not applied. Try again.'
-        : 'The API refused this action. Nothing was changed.';
+        ? 'Connection problem: nothing was changed. Please try again.'
+        : 'This action was refused. Nothing was changed.';
     } finally {
       this.busyId = '';
     }

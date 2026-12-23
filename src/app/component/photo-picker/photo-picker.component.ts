@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 /**
  * Choix de la source d'une photo, partagé par Ajouter une recette et
@@ -17,8 +17,20 @@ import { Component, EventEmitter, Output } from '@angular/core';
   templateUrl: './photo-picker.component.html',
   styleUrls: ['./photo-picker.component.scss'],
 })
-export class PhotoPickerComponent {
+export class PhotoPickerComponent implements OnInit {
   @Output() fileSelected = new EventEmitter<File>();
+  /** Caméra seulement téléphone/tablette : pointeur tactile grossier
+      + caméra détectée sans demander de permission. Desktop : galerie seule. */
+  showCamera = false;
+  async ngOnInit(): Promise<void> {
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const touch = navigator.maxTouchPoints > 0;
+    if (!coarse || !touch) { this.showCamera = false; return; }
+    try {
+      const devices = await navigator.mediaDevices?.enumerateDevices();
+      this.showCamera = !devices || devices.some((d) => d.kind === 'videoinput');
+    } catch { this.showCamera = true; }
+  }
 
   onChange(event: Event): void {
     const input = event.target as HTMLInputElement;

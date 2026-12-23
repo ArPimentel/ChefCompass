@@ -24,6 +24,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   confirmPassword = '';
   errorMessage = '';
   demoMessage = '';
+  pasteMessage = '';
+  serverFields: string[] = [];
   touched: Record<string, boolean> = {};
   busy = false;
   /** Config publique réelle : vide = bouton/widget non affichés. */
@@ -153,28 +155,31 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       confirmLabel: { fr: 'Confirmer le mot de passe', en: 'Confirm password', es: 'Confirmar la contraseña' },
       or: { fr: 'ou', en: 'or', es: 'o' },
       google: { fr: 'Continuer avec Google', en: 'Continue with Google', es: 'Continuar con Google' },
-      googleUnavailable: { fr: 'Connexion Google indisponible pour le moment : le script Google n’a pas pu se charger. Aucune connexion Google n’a été effectuée.', en: 'Google sign-in is unavailable right now: the Google script could not load. No Google sign-in was performed.', es: 'Acceso con Google no disponible por ahora: el script de Google no pudo cargarse. No se realizó ningún acceso con Google.' },
-      googleNotVerified: { fr: 'Google a répondu, mais la vérification du token côté serveur n’est pas encore activée : aucune session ChefCompass n’a été créée. Utilise l’e-mail et le mot de passe.', en: 'Google responded, but server-side token verification is not enabled yet: no ChefCompass session was created. Use email and password.', es: 'Google respondió, pero la verificación del token en el servidor aún no está activada: no se creó ninguna sesión ChefCompass. Usa el correo y la contraseña.' },
-      apiUnreachableSignup: { fr: 'API injoignable : aucun compte n’a été créé et aucun e-mail n’a été envoyé. Réessaie quand la connexion revient — rien n’est simulé.', en: 'API unreachable: no account was created and no email was sent. Try again when the connection is back — nothing is simulated.', es: 'API no disponible: no se creó ninguna cuenta ni se envió ningún correo. Inténtalo cuando vuelva la conexión; nada se simula.' },
-      signupExists: { fr: 'Inscription refusée par l’API : cet e-mail est peut-être déjà utilisé, ou les informations sont invalides. Aucun nouveau compte n’a été créé.', en: 'Sign-up refused by the API: this email may already be used, or the details are invalid. No new account was created.', es: 'Registro rechazado por la API: este correo ya puede estar usado o los datos no son válidos. No se creó ninguna cuenta nueva.' },
-      pendingNoEmail: { fr: 'Compte créé et en attente de validation par l’administrateur. Aucun e-mail de confirmation n’a été envoyé (envoi e-mail non configuré côté serveur). Ton profil ne sera visible dans la communauté qu’après validation.', en: 'Account created and awaiting administrator approval. No confirmation email was sent (email sending is not configured on the server). Your profile will only appear in the community after approval.', es: 'Cuenta creada y en espera de validación del administrador. No se envió ningún correo de confirmación (el envío de correo no está configurado en el servidor). Tu perfil solo será visible en la comunidad tras la validación.' },
+      googleUnavailable: { fr: 'La connexion Google n’est pas disponible pour le moment. Tu n’es pas connecté.', en: 'Google sign-in is not available right now. You are not signed in.', es: 'El acceso con Google no está disponible por ahora. No has iniciado sesión.' },
+      googleNotVerified: { fr: 'La connexion Google n’est pas encore disponible. Utilise ton e-mail et ton mot de passe. Tu n’es pas connecté.', en: 'Google sign-in is not available yet. Use your email and password. You are not signed in.', es: 'El acceso con Google aún no está disponible. Usa tu correo y tu contraseña. No has iniciado sesión.' },
+      apiUnreachableSignup: { fr: 'Problème de connexion : aucun compte n’a été créé et aucun e-mail n’a été envoyé. Réessaie dans un moment.', en: 'Connection problem: no account was created and no email was sent. Please try again in a moment.', es: 'Problema de conexión: no se creó ninguna cuenta ni se envió ningún correo. Inténtalo de nuevo en un momento.' },
+      signupExists: { fr: 'Cet e-mail a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ? ». Aucun nouveau compte n’a été créé.', en: 'This email already has an account. Sign in, or use “Forgot your password?”. No new account was created.', es: 'Este correo ya tiene una cuenta. Inicia sesión o usa «¿Olvidaste tu contraseña?». No se creó ninguna cuenta nueva.' },
+      signupInvalid: { fr: 'Corrige les champs surlignés, puis réessaie. Aucun compte n’a été créé.', en: 'Fix the highlighted fields, then try again. No account was created.', es: 'Corrige los campos marcados e inténtalo de nuevo. No se creó ninguna cuenta.' },
+      pasteBlocked: { fr: 'Pour ta sécurité, saisis ton mot de passe manuellement, sans copier-coller.', en: 'For your security, type your password manually, without copy-paste.', es: 'Por tu seguridad, escribe tu contraseña manualmente, sin copiar y pegar.' },
+      pendingNoEmail: { fr: 'L’inscription n’est pas encore disponible : l’e-mail de confirmation ne peut pas être envoyé. Aucun compte n’a été créé.', en: 'Sign-up is not available yet: the confirmation email cannot be sent. No account was created.', es: 'El registro aún no está disponible: no se puede enviar el correo de confirmación. No se creó ninguna cuenta.' },
       approvedSignup: { fr: 'Compte créé et profil déjà validé. Tu peux te connecter.', en: 'Account created and profile already approved. You can sign in.', es: 'Cuenta creada y perfil ya validado. Puedes iniciar sesión.' },
-      recaptchaMissing: { fr: 'reCAPTCHA n’est pas configuré pour ChefCompass (aucune clé publique) : aucun contrôle anti-robot n’est affiché ni effectué à l’inscription.', en: 'reCAPTCHA is not configured for ChefCompass (no public key): no anti-bot check is shown or performed at sign-up.', es: 'reCAPTCHA no está configurado para ChefCompass (sin clave pública): no se muestra ni se realiza ningún control anti-robot en el registro.' },
-      recaptchaRequired: { fr: 'Coche le contrôle reCAPTCHA pour créer ton compte.', en: 'Complete the reCAPTCHA check to create your account.', es: 'Completa el control reCAPTCHA para crear tu cuenta.' },
-      recaptchaUnavailable: { fr: 'Le widget reCAPTCHA n’a pas pu se charger : inscription bloquée tant qu’il ne répond pas, aucun compte créé.', en: 'The reCAPTCHA widget could not load: sign-up is blocked until it responds, no account created.', es: 'El widget reCAPTCHA no pudo cargarse: el registro queda bloqueado hasta que responda, sin crear ninguna cuenta.' },
-      checkEmail: { fr: 'Vérifie ton e-mail : nous venons d’envoyer un lien de confirmation.', en: 'Check your email: we just sent a confirmation link.', es: 'Revisa tu correo: acabamos de enviar un enlace de confirmación.' },
+      recaptchaMissing: { fr: 'Aucun contrôle anti-robot n’est affiché pour l’inscription.', en: 'No anti-robot check is shown for sign-up.', es: 'No se muestra ningún control anti-robot para el registro.' },
+      recaptchaRequired: { fr: 'Fais le contrôle anti-robot pour créer ton compte.', en: 'Complete the anti-robot check to create your account.', es: 'Completa el control anti-robot para crear tu cuenta.' },
+      recaptchaUnavailable: { fr: 'Le contrôle anti-robot n’a pas pu se charger. Aucun compte n’a été créé, réessaie dans un moment.', en: 'The anti-robot check could not load. No account was created, please try again in a moment.', es: 'El control anti-robot no pudo cargarse. No se creó ninguna cuenta, inténtalo de nuevo en un momento.' },
+      checkEmail: { fr: 'Vérifie ton e-mail : clique le lien de confirmation (valable 24 h). Ensuite, ton profil attendra une validation.', en: 'Check your email and click the confirmation link (valid for 24 hours). Your profile will then wait for approval.', es: 'Revisa tu correo y haz clic en el enlace de confirmación (válido 24 horas). Después, tu perfil esperará aprobación.' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
-      apiUnreachableLogin: { fr: 'API injoignable : tu n’es pas connecté. Tes favoris locaux restent dans ce navigateur, rien n’est simulé.', en: 'API unreachable: you are not signed in. Your local favourites stay in this browser, nothing is simulated.', es: 'API no disponible: no has iniciado sesión. Tus favoritos locales se quedan en este navegador, nada se simula.' },
-      invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Aucune session n’a été ouverte.', en: 'Incorrect email or password. No session was opened.', es: 'Correo o contraseña incorrectos. No se abrió ninguna sesión.' },
+      apiUnreachableLogin: { fr: 'Problème de connexion : tu n’es pas connecté. Tes favoris restent sur cet appareil.', en: 'Connection problem: you are not signed in. Your favourites stay on this device.', es: 'Problema de conexión: no has iniciado sesión. Tus favoritos quedan en este dispositivo.' },
+      invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Tu n’es pas connecté.', en: 'Incorrect email or password. You are not signed in.', es: 'Correo o contraseña incorrectos. No has iniciado sesión.' },
       rejectedLogin: { fr: 'Ton profil a été refusé par l’administrateur : connexion impossible.', en: 'Your profile was rejected by the administrator: sign-in is not possible.', es: 'Tu perfil fue rechazado por el administrador: no es posible iniciar sesión.' },
       pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de conversation sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and conversation requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de conversación están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
-      approvedLogin: { fr: 'Connecté avec un profil validé. Bienvenue !', en: 'Signed in with an approved profile. Welcome!', es: 'Sesión iniciada con un perfil validado. ¡Bienvenido!' },
-      working: { fr: 'Connexion à l’API…', en: 'Contacting the API…', es: 'Contactando la API…' },
-      emailNotVerified: { fr: 'Ton e-mail n’est pas encore vérifié : clique le lien reçu par e-mail, ou demande un nouvel envoi ci-dessous. Aucune session n’a été ouverte.', en: 'Your email is not verified yet: click the link received by email, or request a new one below. No session was opened.', es: 'Tu correo aún no está verificado: haz clic en el enlace recibido por correo o pide uno nuevo abajo. No se abrió ninguna sesión.' },
+      approvedLogin: { fr: 'Bienvenue ! Tu es connecté.', en: 'Welcome! You are signed in.', es: '¡Bienvenido! Has iniciado sesión.' },
+      working: { fr: 'Connexion…', en: 'Signing in…', es: 'Iniciando sesión…' },
+      emailNotVerified: { fr: 'Ton e-mail n’est pas encore confirmé : clique le lien reçu par e-mail, ou demande un nouvel envoi ci-dessous.', en: 'Your email is not confirmed yet: click the link in your email, or request a new one below.', es: 'Tu correo aún no está confirmado: haz clic en el enlace de tu correo o pide uno nuevo abajo.' },
       resendVerification: { fr: 'Renvoyer l’e-mail de vérification', en: 'Resend the verification email', es: 'Reenviar el correo de verificación' },
-      verificationResent: { fr: 'E-mail de vérification renvoyé : vérifie ta boîte mail.', en: 'Verification email resent: check your inbox.', es: 'Correo de verificación reenviado: revisa tu bandeja de entrada.' },
-      verificationNotSent: { fr: 'Aucun e-mail n’a été envoyé (envoi e-mail non configuré côté serveur, ou API injoignable).', en: 'No email was sent (email sending not configured on the server, or API unreachable).', es: 'No se envió ningún correo (envío de correo no configurado en el servidor o API no disponible).' },
-      recaptchaFailed: { fr: 'Contrôle reCAPTCHA refusé par le serveur : aucun compte n’a été créé. Réessaie le contrôle.', en: 'reCAPTCHA check refused by the server: no account was created. Try the check again.', es: 'Control reCAPTCHA rechazado por el servidor: no se creó ninguna cuenta. Repite el control.' },
+      verificationResent: { fr: 'Si un compte non vérifié existe, un nouvel e-mail vient d’être envoyé : vérifie ta boîte mail et tes spams.', en: 'If an unverified account exists, a new email has just been sent: check your inbox and spam.', es: 'Si existe una cuenta no verificada, se acaba de enviar un correo nuevo: revisa tu bandeja y el spam.' },
+      verificationCooldown: { fr: 'Attends 60 secondes avant de demander un nouvel e-mail de vérification.', en: 'Wait 60 seconds before requesting another verification email.', es: 'Espera 60 segundos antes de pedir otro correo de verificación.' },
+      verificationNotSent: { fr: 'Aucun e-mail n’a été envoyé. Réessaie dans un moment.', en: 'No email was sent. Please try again in a moment.', es: 'No se envió ningún correo. Inténtalo de nuevo en un momento.' },
+      recaptchaFailed: { fr: 'Le contrôle anti-robot a échoué. Aucun compte n’a été créé, réessaie.', en: 'The anti-robot check failed. No account was created, please try again.', es: 'El control anti-robot falló. No se creó ninguna cuenta, inténtalo de nuevo.' },
       forgot: { fr: 'Mot de passe oublié ?', en: 'Forgot your password?', es: '¿Olvidaste tu contraseña?' },
       forgotTitle: { fr: 'Mot de passe oublié', en: 'Forgot password', es: 'Contraseña olvidada' },
       sendReset: { fr: 'Envoyer le lien de réinitialisation', en: 'Send the reset link', es: 'Enviar el enlace de restablecimiento' },
@@ -182,12 +187,12 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       resetSent: { fr: 'Demande reçue. Si un compte existe avec cet e-mail, un lien de réinitialisation vient d’être envoyé (valable 1 h). Vérifie aussi tes spams / courriers indésirables.', en: 'Request received. If an account exists with this email, a reset link has just been sent (valid 1 hour). Also check your spam / junk folder.', es: 'Solicitud recibida. Si existe una cuenta con este correo, se acaba de enviar un enlace de restablecimiento (válido 1 h). Revisa también tu carpeta de spam / correo no deseado.' },
       resetResend: { fr: 'Renvoyer le lien', en: 'Resend the link', es: 'Reenviar el enlace' },
       resetResendIn: { fr: 'Renvoyer dans {seconds} s', en: 'Resend in {seconds}s', es: 'Reenviar en {seconds} s' },
-      resetNetworkError: { fr: 'Envoi impossible : le serveur ne répond pas. Vérifie ta connexion, puis réessaie. Aucun lien n’a été confirmé.', en: 'Could not send: the server is not responding. Check your connection, then try again. No link was confirmed.', es: 'No se pudo enviar: el servidor no responde. Revisa tu conexión e inténtalo de nuevo. No se confirmó ningún enlace.' },
+      resetNetworkError: { fr: 'Envoi impossible. Vérifie ta connexion, puis réessaie.', en: 'Could not send. Check your connection, then try again.', es: 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.' },
       resetRateLimited: { fr: 'Trop de demandes. Attends 60 secondes avant de renvoyer le lien.', en: 'Too many requests. Wait 60 seconds before resending the link.', es: 'Demasiadas solicitudes. Espera 60 segundos antes de reenviar el enlace.' },
       resetNoEmail: { fr: 'Si un compte existe, la demande est enregistrée, mais l’envoi e-mail n’est pas configuré : contacte l’administrateur pour réinitialiser ton mot de passe.', en: 'If an account exists, the request is recorded, but email sending is not configured: contact the administrator to reset your password.', es: 'Si existe una cuenta, la solicitud quedó registrada, pero el envío de correo no está configurado: contacta al administrador para restablecer tu contraseña.' },
       resetTitle: { fr: 'Nouveau mot de passe', en: 'New password', es: 'Nueva contraseña' },
       resetSave: { fr: 'Enregistrer le nouveau mot de passe', en: 'Save the new password', es: 'Guardar la nueva contraseña' },
-      resetDone: { fr: 'Mot de passe modifié. Toutes les anciennes sessions sont fermées : connecte-toi avec le nouveau.', en: 'Password changed. All old sessions are closed: sign in with the new one.', es: 'Contraseña cambiada. Todas las sesiones anteriores están cerradas: inicia sesión con la nueva.' },
+      resetDone: { fr: 'Mot de passe modifié. Connecte-toi avec le nouveau.', en: 'Password changed. Sign in with the new one.', es: 'Contraseña cambiada. Inicia sesión con la nueva.' },
       resetInvalid: { fr: 'Lien invalide ou expiré (1 h, usage unique). Demande un nouveau lien.', en: 'Invalid or expired link (1 hour, single use). Request a new link.', es: 'Enlace inválido o caducado (1 h, un solo uso). Pide un enlace nuevo.' },
       backLogin: { fr: 'Retour à la connexion', en: 'Back to sign in', es: 'Volver a iniciar sesión' },
       ruleLength: { fr: '8 caractères minimum', en: 'At least 8 characters', es: 'Mínimo 8 caracteres' },
@@ -209,10 +214,10 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (/qwerty|azerty|asdf|zxcv|test|xxx|lorem/i.test(s)) return false;
     return true;
   }
-  get firstNameError(): string { return !this.touched['firstName'] ? '' : (!this.firstName.trim() ? this.t('required') : (!this.validName(this.firstName) ? this.t('name') : '')); }
-  get lastNameError(): string { return !this.touched['lastName'] ? '' : (!this.lastName.trim() ? this.t('required') : (!this.validName(this.lastName) ? this.t('name') : '')); }
+  get firstNameError(): string { if (this.serverFields.includes('firstName')) return this.t('name'); return !this.touched['firstName'] ? '' : (!this.firstName.trim() ? this.t('required') : (!this.validName(this.firstName) ? this.t('name') : '')); }
+  get lastNameError(): string { if (this.serverFields.includes('lastName')) return this.t('name'); return !this.touched['lastName'] ? '' : (!this.lastName.trim() ? this.t('required') : (!this.validName(this.lastName) ? this.t('name') : '')); }
   get emailValid(): boolean { return /^[^\s@]{2,}@[^\s@.]{2,}\.[A-Za-z]{2,}$/.test(this.email.trim()) && !/\.\./.test(this.email) && !/^(test|demo|example)@/i.test(this.email.trim()); }
-  get emailError(): string { return !this.touched['email'] ? '' : (!this.email.trim() ? this.t('required') : (!this.emailValid ? this.t('email') : '')); }
+  get emailError(): string { if (this.serverFields.includes('email') && this.mode === 'signup') return this.t('signupExists'); return !this.touched['email'] ? '' : (!this.email.trim() ? this.t('required') : (!this.emailValid ? this.t('email') : '')); }
   get rules() { return [
     { label: this.t('ruleLength'), ok: this.password.length >= 8 },
     { label: this.t('ruleUpper'), ok: /[A-ZÀ-Þ]/.test(this.password) },
@@ -232,8 +237,10 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword && (!this.recaptchaConfigured || !!this.recaptchaToken);
   }
   mark(field: string): void { this.touched[field] = true; }
+  blockPaste(event: Event): void { event.preventDefault(); event.stopPropagation(); this.pasteMessage = this.t('pasteBlocked'); }
+  blockPasteInput(event: Event): void { const t = (event as InputEvent).inputType || ''; if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event); }
   switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
-    this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.touched = {};
+    this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {};
     if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
     if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
   }
@@ -260,7 +267,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     this.busy = true;
     try {
       const response = await this.api.resendVerification(this.email.trim());
-      this.demoMessage = response?.verificationEmailSent ? this.t('verificationResent') : this.t('verificationNotSent');
+      this.demoMessage = response?.cooldownSeconds ? this.t('verificationCooldown') : response?.verificationEmailSent ? this.t('verificationResent') : this.t('verificationNotSent');
     } catch {
       this.demoMessage = this.t('verificationNotSent');
     } finally { this.busy = false; }
@@ -323,9 +330,13 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       } else if (this.mode === 'reset') {
         this.errorMessage = this.t('resetInvalid');
       } else if (this.mode === 'signup') {
+        this.serverFields = Array.isArray(err?.body?.fields) ? err.body.fields : (err?.code === 'email-already-used' ? ['email'] : []);
+        this.serverFields.forEach(f => { this.touched[f] = true; });
         this.demoMessage = err?.unreachable ? this.t('apiUnreachableSignup')
+          : err?.code === 'email-verification-unavailable' ? this.t('pendingNoEmail')
           : (err?.code || '').startsWith('recaptcha') ? this.t('recaptchaFailed')
-          : this.t('signupExists');
+          : err?.code === 'email-already-used' ? this.t('signupExists')
+          : this.t('signupInvalid');
         if ((err?.code || '').startsWith('recaptcha')) this.recaptchaToken = '';
       } else if (err?.code === 'email-not-verified') {
         this.emailNotVerified = true;

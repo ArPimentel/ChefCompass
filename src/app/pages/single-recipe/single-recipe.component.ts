@@ -75,7 +75,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     if (!this.recipesService.isLocalRecipe(this.recipe.id)) return;
     const name = this.authorName;
     if (this.recipesService.deleteLocalRecipe(this.recipe.id)) this.userService.forgetRecipe(this.recipe.id);
-    try { sessionStorage.setItem('chefcompass-flash', 'Your recipe was deleted everywhere in this browser.'); } catch {}
+    try { sessionStorage.setItem('chefcompass-flash', 'Your recipe has been deleted.'); } catch {}
     this.router.navigate(['/profile', name]);
   }
 }

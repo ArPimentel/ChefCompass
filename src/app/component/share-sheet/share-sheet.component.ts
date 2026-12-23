@@ -69,7 +69,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
           (c.to === myId && String(c.from) === String(profile.id)));
         return {
           id: String(profile.id), name,
-          specialty: (profile.specialties || []).join(', ') || 'Approved profile',
+          specialty: (profile.specialties || []).join(', ') || 'Member profile',
           color: authorColor(name), online: false,
           isFriend: conversation?.status === 'approved',
           initials: authorInitials(name), isDemo: false, photo: profile.photo || '',
@@ -96,7 +96,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
     this.sendError = '';
     if (this.chosen.id && !this.chosen.isDemo) {
       if (!this.api.hasToken) {
-        this.sendError = 'Log in with an approved profile to send a real request. Nothing was sent.';
+        this.sendError = 'Sign in to send your request. Nothing has been sent.';
         return;
       }
       this.busy = true;
@@ -107,7 +107,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
         const err = e as ApiError;
         this.sendError = err?.status === 403
           ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
-          : 'The API did not answer: nothing was sent. Try again.';
+          : 'Nothing has been sent. Please try again.';
       } finally { this.busy = false; }
       return;
     }
