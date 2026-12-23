@@ -1315,3 +1315,20 @@ body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !im
 }
 .infinite-scroll { scroll-snap-type: x proximity; }
 .infinite-scroll > * { flex-shrink: 0 !important; scroll-snap-align: start; }
+
+/* Arturo 2026-12-23 : boutons carte partage + favori toujours visibles. */
+.card { position: relative !important; overflow: visible !important; }
+.card_fav, .card_share {
+  position: absolute !important; top: 10px !important; z-index: 40 !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important;
+  border-radius: 999px !important; border: 1px solid rgba(249,107,17,.4) !important;
+  background: rgba(255,248,238,.92) !important; color: #b3540a !important;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(60,30,5,.22) !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  font-size: 18px !important; cursor: pointer; touch-action: manipulation !important;
+}
+.card_fav { right: 10px !important; }
+.card_share { right: 62px !important; }
+.card_fav--active { background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important; }
+.card_price { font-weight: 800; color: #b3540a; white-space: nowrap; }
