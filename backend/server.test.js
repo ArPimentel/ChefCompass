@@ -208,7 +208,7 @@ const server = require('./server');
       r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
       assert.ok(verificationEmails().at(-1).subject.includes('tu correo está confirmado')); // bienvenue ES après clic
       assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
-      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 400); // usage unique
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.alreadyVerified, true); // re-clic idempotent, pas un faux échec
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
       // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées
@@ -243,6 +243,29 @@ const server = require('./server');
       assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.verified, true);
       r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 401); // compte Google sans mot de passe
+
+      // Renvoi : l'ancien lien reste valable, le clic écrit verified durablement
+      r = await call('/auth/register', 'POST', { email: 'oldlink@example.com', password: 'motdepasse1', firstName: 'Old', recaptchaToken: 'good-captcha' });
+      assert.strictEqual(r.status, 201);
+      const oldLinkToken = tokenFrom(capturedEmails.filter((e) => e.to && e.to.includes('oldlink@example.com')).at(-1));
+      server.users.get('oldlink@example.com').verifyLastSentAt = 0; // contourne le cooldown de test
+      r = await call('/auth/resend-verification', 'POST', { email: 'oldlink@example.com' });
+      assert.strictEqual(r.data.verificationEmailSent, true);
+      r = await call('/auth/verify-email?token=' + oldLinkToken); // clic sur le PREMIER e-mail
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
+      assert.strictEqual(server.users.get('oldlink@example.com').verified, true);
+      // Échec de persistance Neon : 503 honnête, état annulé, même lien réutilisable
+      r = await call('/auth/register', 'POST', { email: 'dbfail@example.com', password: 'motdepasse1', firstName: 'Db', recaptchaToken: 'good-captcha' });
+      assert.strictEqual(r.status, 201);
+      const dbFailToken = tokenFrom(capturedEmails.filter((e) => e.to && e.to.includes('dbfail@example.com')).at(-1));
+      const realSaveUser = server.store.saveUser; const realMode = server.store.mode;
+      server.store.mode = 'postgres'; server.store.saveUser = async () => false;
+      r = await call('/auth/verify-email?token=' + dbFailToken);
+      assert.strictEqual(r.status, 503); assert.strictEqual(r.data.error, 'persistence-failed');
+      assert.strictEqual(server.users.get('dbfail@example.com').verified, false);
+      server.store.mode = realMode; server.store.saveUser = realSaveUser;
+      r = await call('/auth/verify-email?token=' + dbFailToken);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
 
       // --- Mes recettes + suppression de compte complète ---
       const makeApprovedUser = async (email) => {
