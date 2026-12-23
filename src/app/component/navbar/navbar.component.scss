@@ -686,7 +686,11 @@ header ::ng-deep svg { background: transparent; }
    Accueil animation/hero, Ajouter, Profil, À propos, Favoris et
    Communauté (filtre propre dans la page). Cause d'origine : navbar
    globale, rangée recherche forcée sur toutes les routes. */
-header.header--no-search .search { display: none !important; }
+/* Sans !important : <=1450px, _final-fixes force la recherche
+   visible en 2e rangée partout (Arturo 20h11) ; l'encapsulation
+   Angular rendait ce sélecteur plus spécifique que le correctif
+   global, recherche+burger restaient masqués hors Recettes. */
+header.header--no-search .search { display: none; }
 @media (min-width: 769px) {
   header.header--no-search .links_menu { margin-left: auto; }
 }

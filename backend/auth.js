@@ -8,6 +8,7 @@
 //   sinon aucun contrôle et recaptchaConfigured=false (réponse honnête).
 // Les URLs *_URL ci-dessous ne servent qu'aux tests (stub local) ; en
 // production, laisser les valeurs par défaut Google/Resend.
+const { buildEmail, normalizeLang } = require('./emails');
 
 function getAuthConfig(env = process.env) {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
@@ -93,36 +94,38 @@ async function verifyGoogleIdToken(idToken, env = process.env, fetchImpl = fetch
 // sinon l'endpoint API via PUBLIC_API_URL, sinon le front avec ?verify-email-token=
 // (le front appelle alors POST /auth/verify-email). Le token brut ne transite
 // que dans cet e-mail ; seul son hash est stocké côté serveur.
-function verificationLink(rawToken, env = process.env) {
-  const encoded = encodeURIComponent(rawToken);
-  if (env.EMAIL_VERIFICATION_URL) {
-    return env.EMAIL_VERIFICATION_URL + (env.EMAIL_VERIFICATION_URL.includes('?') ? '&' : '?') + 'token=' + encoded;
-  }
-  if (env.PUBLIC_API_URL) return env.PUBLIC_API_URL.replace(/\/$/, '') + '/auth/verify-email?token=' + encoded;
-  const front = (env.FRONTEND_URL || 'https://chef-compass-lille.web.app').replace(/\/$/, '');
-  return front + '/?verify-email-token=' + encoded;
+function frontendUrl(env = process.env) {
+  const configured = String(env.FRONTEND_URL || '').replace(/\/$/, '');
+  // Le site public canonique est Firebase ; l'ancienne démo GitHub Pages ne
+  // doit plus recevoir les liens personnels des e-mails.
+  if (!configured || configured.includes('arpimentel.github.io')) return 'https://chef-compass-lille.web.app';
+  return configured;
 }
 
-// Envoi réel via Resend uniquement. Retourne true seulement si Resend accepte.
-// Sans RESEND_API_KEY : false, aucun faux envoi. Note 0 € : avec l'expéditeur
-// onboarding@resend.dev, Resend n'envoie qu'au propriétaire du compte ; pour
-// envoyer à tout le monde, vérifier un domaine (gratuit) et définir MAIL_FROM.
-async function sendVerificationEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
-  if (!env.RESEND_API_KEY) return false;
-  const link = verificationLink(rawToken, env);
+function verificationLink(rawToken, env = process.env, lang = 'fr') {
+  const encoded = encodeURIComponent(rawToken);
+  const language = normalizeLang(lang);
+  if (env.EMAIL_VERIFICATION_URL) {
+    return env.EMAIL_VERIFICATION_URL + (env.EMAIL_VERIFICATION_URL.includes('?') ? '&' : '?') + 'token=' + encoded + '&lang=' + language;
+  }
+  if (env.PUBLIC_API_URL) return env.PUBLIC_API_URL.replace(/\/$/, '') + '/auth/verify-email?token=' + encoded;
+  return frontendUrl(env) + '/?lang=' + language + '&verify-email-token=' + encoded;
+}
+
+async function sendEmail(to, kind, lang, options, env, fetchImpl) {
+  if (!env.RESEND_API_KEY || !to) return false;
+  const siteUrl = frontendUrl(env);
+  const message = buildEmail(kind, lang, { ...options, siteUrl });
   try {
     const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
       body: JSON.stringify({
         from: env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
-        to: [user.email],
-        subject: 'ChefCompass — confirme ton adresse e-mail',
-        text: 'Bienvenue sur ChefCompass !\n\nConfirme ton adresse e-mail en ouvrant ce lien (valable 24 h) :\n'
-          + link + '\n\nSi tu n\'as pas créé de compte, ignore ce message.',
-        html: '<p>Bienvenue sur ChefCompass !</p><p>Confirme ton adresse e-mail (lien valable 24 h) :</p>'
-          + '<p><a href="' + link + '">Confirmer mon adresse e-mail</a></p>'
-          + '<p>Si tu n\'as pas créé de compte, ignore ce message.</p>',
+        to: [to],
+        subject: message.subject,
+        text: message.text,
+        html: message.html,
       }),
     }, fetchImpl);
     return res.ok;
@@ -131,38 +134,39 @@ async function sendVerificationEmail(user, rawToken, env = process.env, fetchImp
   }
 }
 
+// Envoi réel via Resend uniquement. Retourne true seulement si Resend accepte.
+// Sans RESEND_API_KEY : false, aucun faux envoi. Note : avec l'expéditeur
+// onboarding@resend.dev, Resend n'envoie qu'au propriétaire du compte ; pour
+// envoyer à tout le monde, vérifier un domaine et définir MAIL_FROM.
+async function sendVerificationEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
+  const lang = normalizeLang(user && user.lang);
+  return sendEmail(user && user.email, 'verify', lang,
+    { name: user && user.firstName, link: verificationLink(rawToken, env, lang) }, env, fetchImpl);
+}
+
+async function sendWelcomeEmail(user, env = process.env, fetchImpl = fetch) {
+  const lang = normalizeLang(user && user.lang);
+  return sendEmail(user && user.email, 'welcome', lang,
+    { name: user && user.firstName, link: frontendUrl(env) + '/?lang=' + lang }, env, fetchImpl);
+}
+
 async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
-  if (!env.RESEND_API_KEY) return false;
-  const front = (env.FRONTEND_URL || 'https://chef-compass-lille.web.app').replace(/\/$/, '');
-  const link = front + '/?reset-password-token=' + encodeURIComponent(rawToken);
-  try {
-    const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'ChefCompass <onboarding@resend.dev>', to: [user.email],
-        subject: 'ChefCompass — réinitialise ton mot de passe',
-        text: 'Ouvre ce lien pour choisir un nouveau mot de passe (valable 1 h, usage unique) :\n' + link + '\n\nSi tu n\'as rien demandé, ignore ce message.',
-        html: '<p>Ouvre ce lien pour choisir un nouveau mot de passe (valable 1 h, usage unique) :</p><p><a href="' + link + '">Réinitialiser mon mot de passe</a></p><p>Si tu n\'as rien demandé, ignore ce message.</p>' }),
-    }, fetchImpl);
-    return res.ok;
-  } catch { return false; }
+  const lang = normalizeLang(user && user.lang);
+  const link = frontendUrl(env) + '/?lang=' + lang + '&reset-password-token=' + encodeURIComponent(rawToken);
+  return sendEmail(user && user.email, 'reset', lang, { name: user && user.firstName, link }, env, fetchImpl);
 }
+
+async function sendPasswordChangedEmail(user, env = process.env, fetchImpl = fetch) {
+  const lang = normalizeLang(user && user.lang);
+  return sendEmail(user && user.email, 'passwordChanged', lang,
+    { name: user && user.firstName, link: frontendUrl(env) + '/?lang=' + lang }, env, fetchImpl);
+}
+
 // Confirmation de suppression de compte, envoyée après effacement réel.
-// Langue choisie par l'utilisateur dans l'interface (fr par défaut).
 async function sendAccountDeletedEmail(email, lang = 'fr', env = process.env, fetchImpl = fetch) {
-  if (!env.RESEND_API_KEY || !email) return false;
-  const texts = {
-    fr: ['ChefCompass — ton compte a été supprimé', 'Ton compte ChefCompass et tes données personnelles ont été supprimés, comme tu l\'as demandé.\n\nSi tu n\'es pas à l\'origine de cette suppression, écris-nous vite. Tu peux recréer un compte quand tu veux.'],
-    en: ['ChefCompass — your account has been deleted', 'Your ChefCompass account and personal data have been deleted, as you requested.\n\nIf you did not ask for this deletion, contact us quickly. You can create a new account any time.'],
-    es: ['ChefCompass — tu cuenta ha sido eliminada', 'Tu cuenta de ChefCompass y tus datos personales han sido eliminados, como pediste.\n\nSi no pediste esta eliminación, escríbenos pronto. Puedes crear una cuenta nueva cuando quieras.'],
-  };
-  const [subject, text] = texts[lang] || texts.fr;
-  try {
-    const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'ChefCompass <onboarding@resend.dev>', to: [email], subject, text,
-        html: '<p>' + text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>' }),
-    }, fetchImpl);
-    return res.ok;
-  } catch { return false; }
+  const language = normalizeLang(lang);
+  return sendEmail(email, 'deleted', language,
+    { link: frontendUrl(env) + '/?lang=' + language }, env, fetchImpl);
 }
-module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, verificationLink, sendPasswordResetEmail, sendAccountDeletedEmail };
+
+module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };

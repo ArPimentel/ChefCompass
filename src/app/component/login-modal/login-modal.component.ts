@@ -136,7 +136,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (!idToken || this.busy) return;
     this.busy = true; this.errorMessage = ''; this.demoMessage = '';
     try {
-      const response = await this.api.google(idToken);
+      const response = await this.api.google(idToken, this.language.lang);
       await this.afterLogin(response);
     } catch (e) {
       const err = e as ApiError;
@@ -373,7 +373,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (!this.emailValid || this.busy) return;
     this.busy = true;
     try {
-      const response = await this.api.resendVerification(this.email.trim());
+      const response = await this.api.resendVerification(this.email.trim(), this.language.lang);
       this.demoMessage = response?.cooldownSeconds ? this.t('verificationCooldown') : response?.verificationEmailSent ? this.t('verificationResent') : this.t('verificationNotSent');
     } catch {
       this.demoMessage = this.t('verificationNotSent');
@@ -404,21 +404,21 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       if (this.mode === 'forgot') {
         this.forgotState = 'sending';
         this.forgotMessage = this.t('resetSending');
-        const response = await this.api.forgotPassword(this.email.trim());
+        const response = await this.api.forgotPassword(this.email.trim(), this.language.lang);
         this.forgotState = 'success';
         this.forgotMessage = response?.emailConfigured ? this.t('resetSent') : this.t('resetNoEmail');
         this.startForgotCooldown();
         return;
       }
       if (this.mode === 'reset') {
-        await this.api.resetPassword(this.resetToken, this.password);
+        await this.api.resetPassword(this.resetToken, this.password, this.language.lang);
         this.demoMessage = this.t('resetDone'); this.mode = 'login'; this.password = ''; this.confirmPassword = '';
         return;
       }
       if (this.mode === 'signup') {
         const response = await this.api.register({
           firstName: this.firstName.trim(), lastName: this.lastName.trim(),
-          email: this.email.trim(), password: this.password,
+          email: this.email.trim(), password: this.password, lang: this.language.lang,
           ...(this.recaptchaToken ? { recaptchaToken: this.recaptchaToken } : {}),
         });
         this.created = true;

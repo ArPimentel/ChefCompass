@@ -180,8 +180,11 @@ toggleNav() {
   }
 
   applyFilters(): void {
-    this.searchRecipes();
+    // Fermer d'abord : searchRecipes navigue vers /recipes seulement
+    // panneau fermé (voir ci-dessous), donc Appliquer = fermer + aller
+    // voir les recettes filtrées.
     this.closeFilters(false);
+    this.searchRecipes();
   }
 
   clearFilters(): void {
@@ -219,7 +222,10 @@ toggleNav() {
     const url = params.toString();
     this.recipesService.setSearchQuery(this.searchQuery);
     this.recipesService.loadRecipes(this.searchQuery, url);
-    this.router.navigate(['/recipes']);
+    // Panneau filtres ouvert : ne pas naviguer, sinon NavigationEnd
+    // referme le panneau dès le premier filtre choisi (impossible
+    // d'en cumuler). La navigation se fait à « Appliquer ».
+    if (!this.showNav) this.router.navigate(['/recipes']);
   }
 
   countriesSelected(countries: string) {

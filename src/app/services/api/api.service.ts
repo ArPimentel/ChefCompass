@@ -147,11 +147,11 @@ export class ApiService {
   // ---- Compte ---------------------------------------------------------
   register(body: any) { return this.post('/auth/register', body); }
   login(body: any) { return this.post('/auth/login', body); }
-  google(idToken: string) { return this.post('/auth/google', { idToken }); }
-  resendVerification(email: string) { return this.post('/auth/resend-verification', { email }); }
+  google(idToken: string, lang?: string) { return this.post('/auth/google', { idToken, lang }); }
+  resendVerification(email: string, lang?: string) { return this.post('/auth/resend-verification', { email, lang }); }
   verifyEmail(token: string) { return this.post('/auth/verify-email', { token }); }
-  forgotPassword(email: string) { return this.post('/auth/forgot-password', { email }); }
-  resetPassword(token: string, password: string) { return this.post('/auth/reset-password', { token, password }); }
+  forgotPassword(email: string, lang?: string) { return this.post('/auth/forgot-password', { email, lang }); }
+  resetPassword(token: string, password: string, lang?: string) { return this.post('/auth/reset-password', { token, password, lang }); }
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }

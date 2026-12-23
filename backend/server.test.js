@@ -14,6 +14,14 @@ const configured = getAuthConfig({ RESEND_API_KEY: 'fake-resend-secret', GOOGLE_
 assert.strictEqual(configured.emailVerificationRequired, true);
 assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
 assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
+const { buildEmail } = require('./emails');
+for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
+  for (const lang of ['fr','en','es']) {
+    const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass-lille.web.app/?lang=' + lang });
+    assert.ok(mail.subject.includes('ChefCompass')); assert.ok(mail.html.includes('Chef<span')); assert.ok(mail.html.includes('&lt;Arturo&gt;'));
+    assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('ChefCompass'));
+  }
+}
 assert.ok(!JSON.stringify(configured).includes('fake-recaptcha-secret'));
 for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_messages','cc_moderation_queue','cc_notifications','cc_recipe_translations']) {
   assert.ok(SCHEMA_SQL.includes('CREATE TABLE IF NOT EXISTS ' + table), table);
@@ -170,10 +178,13 @@ const server = require('./server');
       assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'recaptcha-required');
       r = await call('/auth/register', 'POST', { email: 'newuser@example.com', password: 'motdepasse1', recaptchaToken: 'bad-captcha' });
       assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'recaptcha-failed');
-      r = await call('/auth/register', 'POST', { email: 'NewUser@Example.com', password: 'motdepasse1', firstName: 'New', recaptchaToken: 'good-captcha' });
+      r = await call('/auth/register', 'POST', { email: 'NewUser@Example.com', password: 'motdepasse1', firstName: 'New', lang: 'es', recaptchaToken: 'good-captcha' });
       assert.strictEqual(r.status, 201); assert.strictEqual(r.data.emailVerificationRequired, true); assert.strictEqual(r.data.verificationEmailSent, true);
       const verificationEmails = () => capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com'));
       assert.strictEqual(verificationEmails().length, 1);
+      assert.ok(verificationEmails()[0].subject.includes('Bienvenido a ChefCompass'));
+      assert.ok(verificationEmails()[0].html.includes('Tu viaje culinario empieza aquí'));
+      assert.ok(verificationEmails()[0].html.includes('lang=es&amp;verify-email-token='));
       const tokenFrom = (email) => email.text.match(/verify-email-token=([a-f0-9]+)/)[1];
       const firstToken = tokenFrom(verificationEmails()[0]);
       // Connexion bloquée tant que l'e-mail n'est pas confirmé
@@ -183,17 +194,21 @@ const server = require('./server');
       r = await call('/auth/resend-verification', 'POST', { email: 'newuser@example.com' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, false); assert.ok(r.data.cooldownSeconds > 0);
       assert.strictEqual(verificationEmails().length, 1);
-      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true); assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
+      assert.ok(verificationEmails().at(-1).subject.includes('tu correo está confirmado')); // bienvenue ES après clic
+      assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
       r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 400); // usage unique
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
       // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées
       const sessionBeforeReset = r.data.token;
       const unknownReset = await call('/auth/forgot-password', 'POST', { email: 'inconnu@example.com' }); assert.strictEqual(unknownReset.status, 200);
-      r = await call('/auth/forgot-password', 'POST', { email: 'newuser@example.com' }); assert.strictEqual(r.status, 200); assert.deepStrictEqual(r.data, unknownReset.data); // anti-énumération : réponse identique
+      r = await call('/auth/forgot-password', 'POST', { email: 'newuser@example.com', lang: 'en' }); assert.strictEqual(r.status, 200); assert.deepStrictEqual(r.data, unknownReset.data); // anti-énumération : réponse identique
       const resetEmail = capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com')).at(-1);
+      assert.ok(resetEmail.subject.includes('reset your password')); assert.ok(resetEmail.html.includes('Need a new password?'));
       const resetToken = resetEmail.text.match(/reset-password-token=([a-f0-9]+)/)[1];
-      r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);
+      r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'nouveaumotdepasse2', lang: 'es' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.confirmationEmailSent, true);
+      assert.ok(capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com')).at(-1).subject.includes('tu contraseña ha sido modificada'));
       r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'autremotdepasse3' }); assert.strictEqual(r.status, 400); // usage unique
       r = await call('/auth/session', 'GET', null, sessionBeforeReset); assert.strictEqual(r.status, 401); // sessions révoquées
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 401);

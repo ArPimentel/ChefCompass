@@ -107,11 +107,23 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     return window.innerWidth > 900
       && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   }
+  /** Photo sous le point, par coordonnées : la cible réelle des
+   *  événements est a.card_link (.card_link *{pointer-events:none}
+   *  dans _final-fixes), jamais l'image — closest('.card_img')
+   *  ne trouvait donc rien, ni clic zones desktop ni swipe mobile. */
+  private photoAt(e: { target: EventTarget | null; clientX: number; clientY: number }): HTMLElement | null {
+    const target = e.target as HTMLElement;
+    if (!target?.closest || target.closest('button')) return null; // étoile, partage, flèches
+    const card = target.closest('.card--carousel-nav') as HTMLElement | null;
+    const img = card?.querySelector('.card_img') as HTMLElement | null;
+    if (!img) return null;
+    const r = img.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+    return img;
+  }
   /** Zone de l'image sous le curseur : -1 gauche, 1 droite, 0 centre/hors. */
   private imageZone(e: MouseEvent): { direction: number; container: HTMLElement; img: HTMLElement } | null {
-    const target = e.target as HTMLElement;
-    if (target.closest('button')) return null; // étoile, partage, flèches
-    const img = target.closest('.card--carousel-nav .card_img') as HTMLElement | null;
+    const img = this.photoAt(e);
     if (!img) return null;
     const container = img.closest('.allrecipes_container') as HTMLElement | null;
     if (!container) return null;
@@ -174,7 +186,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     const target = e.target as HTMLElement;
     if (target.closest('button')) return; // étoile, partage
     if (target.closest('.favourites-layout')) return; // grille, pas carrousel
-    const img = target.closest('.card--carousel-nav .card_img') as HTMLElement | null;
+    const img = this.photoAt(e);
     if (!img) return;
     const container = img.closest('.allrecipes_container') as HTMLElement | null;
     const scroller = container?.querySelector(':scope > .infinite-scroll') as HTMLElement | null;
