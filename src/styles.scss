@@ -1409,7 +1409,7 @@ body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar
 app-navbar header .nav-lang { width: 76px !important; min-width: 76px !important; max-width: 76px !important; }
 app-navbar header .lang-switch { width: 76px !important; height: 44px !important; flex: 0 0 76px !important; }
 app-navbar header .lang-trigger { width: 76px !important; height: 44px !important; min-height: 44px !important; }
-app-navbar header .lang-menu { width: 150px !important; }
+app-navbar header .lang-switch .lang-menu { width: 150px !important; }
 .allrecipes_container--card--buttons { padding: 0 12px !important; }
 .allrecipes_container--card--buttons .carousel-btn,
 .carousel-btn, .scroll-btn {
@@ -1498,3 +1498,217 @@ body.dark-mode .community header.community_hero.page-banner {
   body app-card-recipes .card_information--author { flex-wrap: wrap !important; }
   body app-card-recipes .card_price { margin-left: 0 !important; }
 }
+
+/* === Arturo 2026-12-23 13h10 : standardisation finale captures ===
+   Moitié, centré, marges, aucune superposition, boutons/nav premium. */
+:root { --cc-page: 1180px; --cc-radius: 20px; --cc-ink:#3a2a20; --cc-muted:#7a5c42; --cc-copper:#b3540a; }
+main { overflow-x: clip !important; }
+app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites {
+  display:block !important; width:100% !important; max-width:var(--cc-page) !important;
+  margin-inline:auto !important; box-sizing:border-box !important; padding-inline:24px !important;
+}
+/* 1 Langues : menu moitié (150 -> 76px), 3 dedans, fond opaque entier */
+app-navbar header .nav-lang { width:56px !important; min-width:56px !important; max-width:56px !important; }
+app-navbar header .lang-switch { width:56px !important; min-width:56px !important; height:40px !important; flex:0 0 56px !important; }
+app-navbar header .lang-trigger { width:56px !important; min-width:56px !important; height:40px !important; min-height:40px !important; font-size:12px !important; border-width:1px !important; }
+app-navbar header .lang-switch .lang-menu {
+  width:76px !important; min-width:76px !important; padding:4px !important; gap:2px !important;
+  left:50% !important; right:auto !important; transform:translateX(-50%) !important;
+  background:#fff8ee !important; border:1px solid rgba(214,138,69,.35) !important;
+  border-radius:14px !important; box-shadow:0 14px 32px rgba(60,30,5,.22) !important; overflow:hidden !important;
+}
+app-navbar header .lang-switch .lang-menu button {
+  height:36px !important; min-height:36px !important; padding:0 10px !important;
+  font-size:12px !important; border-radius:10px !important; color:#5b3416 !important;
+}
+body.dark-mode app-navbar header .lang-switch .lang-menu { background:#2b2018 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu button { color:#f3d9b8 !important; }
+/* 2 Footer moitié, centré, une ligne ordonnée desktop / empilé mobile */
+app-footer { display:block !important; padding:0 24px 18px !important; background:transparent !important; }
+app-footer footer {
+  width:760px !important;max-width:100% !important; margin:0 auto !important; padding:10px 18px !important;
+  border:1px solid rgba(214,138,69,.22) !important; border-radius:18px !important;
+  background:#fff8f1 !important; box-shadow:0 8px 24px rgba(60,30,5,.06) !important; box-sizing:border-box !important;
+}
+app-footer .content {
+  display:flex !important; flex-direction:row !important; flex-wrap:wrap !important;
+  align-items:center !important; justify-content:center !important; gap:4px 18px !important;
+  height:auto !important; min-height:0 !important; padding:0 !important; background:transparent !important; text-align:center !important;
+}
+app-footer .footer { display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; align-items:center !important; justify-content:center !important; gap:2px 10px !important; }
+app-footer .footer h3 { margin:0 !important; font-size:.82rem !important; letter-spacing:.04em; text-transform:uppercase; color:var(--cc-muted) !important; }
+app-footer .footer p { margin:0 !important; font-size:.82rem !important; color:var(--cc-muted) !important; }
+app-footer .about { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:center !important; gap:2px 10px !important; padding:0 !important; }
+app-footer .about a, app-footer .about button { min-height:36px !important; padding:4px 8px !important; font-size:.86rem !important; border-radius:999px !important; }
+app-footer .about_logo fa-icon, app-footer .footer-social fa-icon { font-size:17px !important; }
+body.dark-mode app-footer footer { background:#241a14 !important; border-color:rgba(245,158,76,.22) !important; }
+/* 3 Bandeau démo moitié, centré, pilule discrète */
+.demo-banner {
+  width:620px !important;max-width:calc(100% - 32px) !important; margin:10px auto 4px !important;
+  padding:7px 16px !important; border:1px solid rgba(214,138,69,.28) !important;
+  border-radius:999px !important; background:#fff3e0 !important; text-align:center !important;
+  box-sizing:border-box !important; box-shadow:none !important;
+}
+.demo-banner-text { font-size:12px !important; line-height:1.35 !important; }
+body.dark-mode .demo-banner { background:#2b2018 !important; }
+/* 4 Communauté : hero flux normal, aucun chevauchement, personnes centrées */
+.community { width:100% !important; max-width:100% !important; margin:0 auto !important; padding:0 0 28px !important; box-sizing:border-box !important; }
+body .community header.community_hero.page-banner {
+  width:100% !important; max-width:100% !important; margin:14px auto 18px !important;
+  min-height:0 !important; padding:30px 28px 24px !important; border-radius:var(--cc-radius) !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:flex-start !important;
+  gap:8px !important; overflow:hidden !important; box-sizing:border-box !important;
+}
+.community_hero h1 { margin:0 !important; font-size:clamp(1.9rem,4vw,3rem) !important; line-height:1.05 !important; position:static !important; transform:none !important; }
+.community_intro, .community-premium { position:static !important; transform:none !important; margin:0 auto !important; max-width:720px !important; font-size:.98rem !important; line-height:1.45 !important; }
+.community_cta { position:static !important; transform:none !important; margin:6px auto 0 !important; min-height:44px !important; padding:10px 24px !important; display:inline-flex !important; align-items:center !important; }
+.community_demo { position:static !important; transform:none !important; margin:4px auto 0 !important; max-width:640px !important; padding:8px 14px !important; font-size:.86rem !important; }
+.community_stats { position:static !important; transform:none !important; margin:8px auto 0 !important; gap:8px !important; }
+.community_stats li { padding:6px 12px !important; font-size:.84rem !important; border:none !important; box-shadow:none !important; }
+.community_tabs { width:520px !important;max-width:100% !important; margin:0 auto 18px !important; position:static !important; }
+.community_tabs button { min-height:46px !important; border-width:1px !important; font-size:.95rem !important; }
+.guest-gate { width:720px !important;max-width:100% !important; margin:0 auto 18px !important; box-sizing:border-box !important; }
+.people_title { width:860px !important;max-width:100% !important; margin:18px auto 10px !important; padding:0 4px !important; box-sizing:border-box !important; }
+.people_list { width:860px !important;max-width:100% !important; margin:0 auto 20px !important; }
+.people_item { border:1px solid rgba(214,138,69,.18) !important; box-shadow:0 6px 18px rgba(60,30,5,.06) !important; border-radius:16px !important; }
+.community_filter, .community_grid, .community_share, .chat { width:1040px !important;max-width:100% !important; margin-inline:auto !important; box-sizing:border-box !important; }
+/* 5 Profil Diego : neutre, aucun panneau orange ni rectangles imbriqués */
+app-profile .profile { width:100% !important; max-width:1040px !important; margin:0 auto !important; padding:18px 0 36px !important; box-sizing:border-box !important; }
+app-profile .profile_head, app-profile .profile_connect, app-profile .profile_mine,
+app-profile .guest-gate, app-profile .profile_request {
+  background:#fffdf9 !important; border:1px solid rgba(214,138,69,.2) !important;
+  border-radius:var(--cc-radius) !important; box-shadow:0 8px 24px rgba(60,30,5,.06) !important;
+  max-width:860px !important; margin:14px auto !important; padding:18px 20px !important; box-sizing:border-box !important;
+}
+app-profile .profile_connect .profile_connect, app-profile .profile_connect .guest-gate {
+  background:transparent !important; border:none !important; box-shadow:none !important; margin:0 auto !important; padding:6px 0 !important;
+}
+app-profile .profile_grid { width:1040px !important;max-width:100% !important; margin:18px auto 0 !important; gap:18px !important; }
+app-profile .profile_card { border:1px solid rgba(214,138,69,.18) !important; border-radius:18px !important; box-shadow:0 8px 24px rgba(60,30,5,.07) !important; background:#fffdf9 !important; }
+app-profile .profile_card-link img { aspect-ratio:16/10 !important; }
+body.dark-mode app-profile .profile_head, body.dark-mode app-profile .profile_connect,
+body.dark-mode app-profile .profile_mine, body.dark-mode app-profile .profile_card { background:#241a14 !important; }
+/* 6 Ajouter : image en bannière, formulaire dessous, aucune superposition */
+app-recipe-form .page-banner--ajouter {
+  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important;
+  min-height:190px !important; border-radius:var(--cc-radius) !important; box-sizing:border-box !important;
+}
+app-recipe-form .container { width:860px !important;max-width:100% !important; max-width:860px !important; margin:0 auto !important; padding:0 !important; box-sizing:border-box !important; background:transparent !important; }
+app-recipe-form .video-container { display:none !important; }
+app-recipe-form .video-overlay {
+  position:static !important; transform:none !important; width:100% !important; margin:0 auto 14px !important;
+  padding:16px 20px !important; border-radius:18px !important; box-sizing:border-box !important;
+  background:linear-gradient(135deg,#f59e4c,#f96b11) !important; color:#fff !important; text-align:center !important;
+}
+app-recipe-form .form-container { width:100% !important; max-width:860px !important; margin:0 auto !important; box-sizing:border-box !important; }
+app-recipe-form .recipe-form { border-radius:var(--cc-radius) !important; box-shadow:0 10px 30px rgba(60,30,5,.07) !important; }
+app-recipe-form .form-section { border:1px solid rgba(214,138,69,.16) !important; border-radius:16px !important; box-shadow:none !important; }
+/* 7 Titres sections alignés cartes, marges standard */
+.allrecipes--title {
+  width:1040px !important;max-width:100% !important; margin:26px auto 12px !important; padding:0 4px !important;
+  box-sizing:border-box !important; text-align:left !important;
+}
+app-recipesdisplay section, .allrecipes_container { width:1040px !important;max-width:100% !important; margin-inline:auto !important; box-sizing:border-box !important; }
+/* 8/9 Boutons standard site + nav icônes 2D premium */
+.community_cta, .guest-gate__btn, .share_send-btn, .profile_connect-btn,
+.recipe_share-btn, .filters_apply, .community_comments-form button,
+app-recipe-form .btn-submit, .favorites-empty__cta {
+  min-height:46px !important; padding:10px 24px !important; border:none !important; border-radius:999px !important;
+  background:linear-gradient(135deg,#f59e4c,#f96b11) !important; color:#fff !important;
+  font-weight:800 !important; font-size:.95rem !important; line-height:1.2 !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+  box-shadow:0 8px 20px rgba(249,107,17,.28) !important; text-decoration:none !important; cursor:pointer;
+}
+.recipe_share-btn { margin:10px auto !important; }
+app-navbar header .links_menu ul { display:flex !important; align-items:center !important; gap:4px !important; }
+app-navbar header .links_menu a, app-navbar header .nav-tab,
+app-navbar header .links_menu button {
+  min-height:44px !important; padding:7px 12px !important; border:1px solid transparent !important;
+  border-radius:14px !important; background:transparent !important; color:#6b4a2f !important;
+  font-size:13px !important; font-weight:750 !important; display:inline-flex !important;
+  flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:7px !important;
+  box-shadow:none !important; text-decoration:none !important;
+}
+app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover { background:rgba(249,107,17,.1) !important; color:#b3540a !important; }
+app-navbar header .links_menu a.nav-tab--active, app-navbar header .nav-tab--active {
+  background:linear-gradient(135deg,#f59e4c,#f96b11) !important; color:#fff !important;
+  box-shadow:0 8px 20px rgba(249,107,17,.3) !important;
+}
+app-navbar header .links_menu lucide-icon, app-navbar header .links_menu .login-icon {
+  width:19px !important; height:19px !important; flex:0 0 19px !important;
+  stroke-width:1.8 !important; color:inherit !important;
+}
+app-navbar header .community-hats { display:inline-flex !important; gap:0 !important; }
+app-navbar header .community-hats lucide-icon { width:15px !important; height:15px !important; flex-basis:15px !important; margin-left:-4px !important; }
+app-navbar header .community-hats lucide-icon:first-child { margin-left:0 !important; }
+body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { color:#f3d9b8 !important; }
+/* Mobile/tablette */
+@media (max-width:900px) {
+  app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites { padding-inline:16px !important; }
+  app-footer { padding:0 16px calc(84px + env(safe-area-inset-bottom)) !important; }
+  app-footer .content { flex-direction:column !important; gap:2px !important; }
+  .demo-banner { border-radius:16px !important; }
+  body .community header.community_hero.page-banner { padding:24px 18px 20px !important; }
+  .community_tabs { width:100% !important; }
+  app-navbar header .links_menu a, app-navbar header .nav-tab { flex-direction:column !important; gap:2px !important; font-size:11px !important; padding:5px 2px !important; }
+}
+@media (max-width:430px) {
+  app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites { padding-inline:12px !important; }
+  .community_stats li { font-size:.8rem !important; padding:5px 10px !important; }
+}
+
+/* Arturo 13h15 points 11-14 */
+.share_send-btn, .sheet_send, .sheet_ghost, .profile_connect-btn, .guest-gate__btn {
+  width:auto !important; max-width:340px !important; margin-left:auto !important; margin-right:auto !important;
+  display:flex !important; justify-content:center !important;
+}
+.sheet_confirm { display:flex !important; flex-direction:column !important; align-items:center !important; text-align:center !important; gap:10px !important; }
+.sheet { width:520px !important; max-width:calc(100vw - 32px) !important; margin-inline:auto !important; box-sizing:border-box !important; }
+.profile_connect:empty, .guest-gate:empty, .demo-social { display:none !important; }
+app-profile .page-banner--profil {
+  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important;
+  min-height:210px !important; border-radius:20px !important; overflow:hidden !important; box-sizing:border-box !important;
+  background-image:linear-gradient(90deg,rgba(24,16,12,.62),rgba(24,16,12,.18)),url("assets/banners/banner-chef.webp") !important;
+  background-size:cover !important; background-position:center 35% !important;
+  display:flex !important; align-items:flex-end !important; padding:24px !important;
+}
+app-profile .page-banner__veil { background:rgba(24,16,12,.5) !important; border-radius:16px !important; padding:16px 20px !important; max-width:560px !important; }
+app-profile .page-banner__veil h2, app-profile .page-banner__veil p { color:#fff !important; text-shadow:0 2px 10px rgba(0,0,0,.5) !important; }
+/* Petites largeurs recettes : cartes entières, prix entier, flèches hors texte */
+@media (max-width:760px) {
+  app-all-recipes, app-favorites { padding-inline:12px !important; }
+  .allrecipes_container { padding-inline:0 !important; }
+  .infinite-scroll { gap:12px !important; padding:4px 2px 12px !important; }
+  .infinite-scroll > * { flex:0 0 calc(100vw - 64px) !important; max-width:340px !important; }
+  app-card-recipes .card { width:100% !important; max-width:100% !important; margin:0 !important; overflow:hidden !important; border-radius:18px !important; }
+  app-card-recipes .card_information { padding:12px 14px !important; box-sizing:border-box !important; }
+  .card_price { white-space:normal !important; overflow-wrap:break-word !important; }
+  .allrecipes_container--card--buttons { padding:0 2px !important; }
+  .allrecipes_container--buttons--left { left:2px !important; }
+  .allrecipes_container--buttons--right { right:2px !important; }
+  .allrecipes--title { margin-top:20px !important; font-size:1.45rem !important; }
+  .taste-banner { width:100% !important; max-width:100% !important; margin-inline:auto !important; box-sizing:border-box !important; }
+}
+@media (max-width:430px) {
+  .infinite-scroll > * { flex-basis:calc(100vw - 56px) !important; }
+  app-navbar header .links_menu a, app-navbar header .nav-tab { font-size:10.5px !important; }
+}
+/* correctifs captures local4 */
+app-navbar header .lang-switch .lang-menu{justify-content:flex-start !important;gap:4px !important;height:auto !important}
+app-navbar header .links_menu a.active,app-navbar header .links_menu a.active *,app-navbar header .nav-tab.active,app-navbar header .nav-tab.active *{color:#fff !important}
+.demo-banner,.demo-banner *{text-decoration:none !important;border-bottom:none !important}
+app-recipe-form .form-header{display:none !important}
+app-footer footer .content{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;align-items:center !important;gap:6px 22px !important;text-align:center !important;padding:0 !important}
+app-footer footer .footer,app-footer footer .about,app-footer footer .team{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;align-items:center !important;gap:4px 14px !important;margin:0 !important;padding:0 !important}
+@media(max-width:760px){
+ .community_hero{height:auto !important;min-height:0 !important;overflow:visible !important;padding:22px 16px !important}
+ .community_hero h1{font-size:2rem !important;line-height:1.1 !important}
+ app-card-recipes .card img,.infinite-scroll img{height:auto !important;max-height:220px !important;aspect-ratio:16/10 !important;object-fit:cover !important}
+ app-navbar header .links_menu a span{white-space:nowrap !important;font-size:.6rem !important}
+ app-footer footer{width:calc(100vw - 32px) !important}
+}
+app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !important}
+app-navbar header .lang-switch .lang-menu button{margin:0 !important;flex:0 0 36px !important}
+app-card-recipes .card{height:auto !important;min-height:0 !important;background:#fff !important}
+body.dark-mode app-card-recipes .card{background:#241a14 !important}
+@media(max-width:760px){app-navbar header .links_menu a{overflow:hidden !important}app-navbar header .links_menu a span{max-width:100% !important;overflow:hidden !important;text-overflow:ellipsis !important}}
