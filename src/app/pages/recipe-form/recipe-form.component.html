@@ -159,7 +159,9 @@
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>
         </div>
-        <p class="form_error" role="alert" *ngIf="ingredientLineError">{{ ingredientLineError | tr }}</p>
+        <p class="form_error" role="alert" *ngIf="duplicateIngredient">{{ 'This ingredient is already listed twice. Merge the lines or change the name:' | tr }} {{ duplicateIngredient.name }}</p>
+        <p class="form_error" role="alert" *ngIf="ingredientLineError && !duplicateIngredient">{{ ingredientLineError | tr }}</p>
+        <button class="form_button--add form_button--merge" type="button" *ngIf="hasDuplicateIngredients" (click)="mergeDuplicateIngredients()">{{ 'Merge duplicate ingredients' | tr }}</button>
         <button class="form_button--add" type="button" (click)="addIngredient()">{{ '＋ Add an ingredient' | tr }}</button>
       </section>
 
@@ -184,9 +186,9 @@
       <div class="form-actions" [attr.aria-label]="'Recipe actions' | tr">
         <div class="form-actions__buttons">
           <button class="form-button" type="button" [disabled]="submitting" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
-          <button class="form-button form-button--primary" [class.form-button--incomplete]="recipeForm.invalid" type="submit" [disabled]="submitting" [attr.aria-busy]="submitting" aria-describedby="recipe-missing">{{ submitting ? ('Saving…' | tr) : ((editing ? '✓ Save my changes' : '✓ Add my recipe') | tr) }}</button>
+          <button class="form-button form-button--primary" [class.form-button--incomplete]="recipeForm.invalid || duplicateIngredient" type="submit" [disabled]="submitting" [attr.aria-busy]="submitting" aria-describedby="recipe-missing">{{ submitting ? ('Saving…' | tr) : ((editing ? '✓ Save my changes' : '✓ Add my recipe') | tr) }}</button>
         </div>
-        <p class="form-missing" id="recipe-missing" role="status" *ngIf="recipeForm.invalid">{{ 'To publish, complete:' | tr }} <ng-container *ngFor="let f of missingFields; let last = last">{{ f | tr }}{{ last ? '' : ' · ' }}</ng-container></p>
+        <p class="form-missing" id="recipe-missing" role="status" *ngIf="recipeForm.invalid || duplicateIngredient">{{ 'To publish, complete:' | tr }} <ng-container *ngFor="let f of missingFields; let last = last">{{ f | tr }}{{ last ? '' : ' · ' }}</ng-container></p>
       </div>
     </form>
   </div>

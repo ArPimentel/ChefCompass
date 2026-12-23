@@ -108,7 +108,14 @@ function validateRecipePayload(body, { partial = false } = {}) {
   const ingredients = pick('ingredients', 'ingredientRecipes');
   if (!partial || ingredients !== undefined) {
     const list = Array.isArray(ingredients) ? ingredients : [];
-    const valid = list.length >= 1 && list.length <= LIMITS.ingredientsMax && list.every((item) => {
+    // Même ingrédient : 2 lignes maximum (accents/casse ignorés), la 3e est refusée.
+    const counts = {};
+    list.forEach((item) => {
+      const key = normalize(ingredientParts(item).name).replace(/[.,;:]+$/, '');
+      if (key) counts[key] = (counts[key] || 0) + 1;
+    });
+    const noTriple = Object.values(counts).every((count) => count <= 2);
+    const valid = list.length >= 1 && list.length <= LIMITS.ingredientsMax && noTriple && list.every((item) => {
       const { name, quantity } = ingredientParts(item);
       return name.length >= 2 && name.length <= LIMITS.ingredientMax && plausibleQuantity(quantity);
     });

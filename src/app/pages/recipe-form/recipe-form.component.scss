@@ -297,3 +297,5 @@
 .draft-clear{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #b85c14;background:#fffdf9;color:#8a3d08;font-weight:700;cursor:pointer}
 :host-context(body.dark-mode) .draft-banner{background:#33241a;border-color:#8a5a33;color:#ffe8d2}
 :host-context(body.dark-mode) .draft-clear{background:#241b15;color:#ffb37a;border-color:#c47a3d}
+
+.form_button--merge { display: block; width: min(100%, 320px); min-height: 48px; margin: 8px auto; }

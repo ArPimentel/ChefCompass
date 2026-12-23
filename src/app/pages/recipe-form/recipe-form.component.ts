@@ -310,7 +310,91 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
    * sont complètes : sinon on montre le message sous la section et on
    * place le focus sur le premier champ vide, sans créer de ligne vide.
    */
+  /** Même ingrédient : 2 lignes maximum (ex. pâte + garniture), la 3e est bloquée. */
+  private normalizeIngredientName(name: string): string {
+    return String(name || '').trim().toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').replace(/[.,;:]+$/, '');
+  }
+  /** Premier ingrédient présent plus de 2 fois (accents/casse ignorés), sinon null. */
+  get duplicateIngredient(): { name: string; indexes: number[] } | null {
+    if (!this.recipeForm) return null;
+    const groups = new Map<string, { name: string; indexes: number[] }>();
+    this.ingredients.controls.forEach((row, index) => {
+      const raw = String(row.get('ingredient')?.value || '').trim();
+      const key = this.normalizeIngredientName(raw);
+      if (!key) return;
+      const group = groups.get(key) || { name: raw, indexes: [] };
+      group.indexes.push(index); groups.set(key, group);
+    });
+    for (const group of groups.values()) if (group.indexes.length > 2) return group;
+    return null;
+  }
+  /** Fusion proposée dès qu'un ingrédient apparaît au moins 2 fois. */
+  get hasDuplicateIngredients(): boolean {
+    if (!this.recipeForm) return false;
+    const seen = new Set<string>();
+    for (const row of this.ingredients.controls) {
+      const key = this.normalizeIngredientName(String(row.get('ingredient')?.value || ''));
+      if (!key) continue;
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+    return false;
+  }
+  /**
+   * Fusionne les lignes du même ingrédient quand les unités sont compatibles :
+   * g/kg additionnés en g (ou kg si >= 1 kg), ml/l en ml (ou l), même unité
+   * additionnée. Les unités incompatibles (ex. kg et l) restent séparées.
+   */
+  mergeDuplicateIngredients(): void {
+    const dimension = (unit: string) => unit === 'g' || unit === 'kg' ? 'mass'
+      : unit === 'ml' || unit === 'l' ? 'volume' : unit;
+    const toBase = (amount: number, unit: string) => unit === 'kg' || unit === 'l' ? amount * 1000 : amount;
+    const parseAmount = (raw: string) => raw.includes('/')
+      ? Number(raw.split('/')[0]) / Number(raw.split('/')[1]) : Number(raw.replace(',', '.'));
+    const format = (n: number) => String(Math.round(n * 1000) / 1000).replace('.', ',');
+    const groups = new Map<string, number[]>();
+    this.ingredients.controls.forEach((row, index) => {
+      const key = this.normalizeIngredientName(String(row.get('ingredient')?.value || ''));
+      if (!key) return;
+      groups.set(key, [...(groups.get(key) || []), index]);
+    });
+    const toRemove: number[] = [];
+    groups.forEach((indexes) => {
+      if (indexes.length < 2) return;
+      const byDimension = new Map<string, number[]>();
+      indexes.forEach((index) => {
+        const unit = String(this.ingredients.at(index).get('unit')?.value || 'g');
+        const dim = dimension(unit);
+        byDimension.set(dim, [...(byDimension.get(dim) || []), index]);
+      });
+      byDimension.forEach((rows, dim) => {
+        if (rows.length < 2) return;
+        let total = 0;
+        rows.forEach((index) => {
+          const row = this.ingredients.at(index);
+          total += toBase(parseAmount(String(row.get('amount')?.value || '0')) || 0, String(row.get('unit')?.value || 'g'));
+        });
+        const first = this.ingredients.at(rows[0]);
+        if (dim === 'mass' || dim === 'volume') {
+          const big = dim === 'mass' ? 'kg' : 'l'; const small = dim === 'mass' ? 'g' : 'ml';
+          if (total >= 1000) first.patchValue({ amount: format(total / 1000), unit: big });
+          else first.patchValue({ amount: format(total), unit: small });
+        } else {
+          first.patchValue({ amount: format(total) });
+        }
+        toRemove.push(...rows.slice(1));
+      });
+    });
+    toRemove.sort((a, b) => b - a).forEach((index) => { if (index > 0) this.ingredients.removeAt(index); });
+    if (!this.duplicateIngredient) this.ingredientLineError = '';
+  }
   addIngredient(): void {
+    if (this.duplicateIngredient) {
+      this.ingredientLineError = 'This ingredient is already listed twice. Merge the lines or change the name.';
+      this.focusField(`[data-ingredient-index="${this.duplicateIngredient.indexes[2]}"] [data-field="ingredient"]`);
+      return;
+    }
     const incomplete = this.ingredients.controls.findIndex((row) => row.invalid);
     if (incomplete >= 0) {
       this.ingredientLineError = 'Complete this ingredient and its quantity before adding another one.';
@@ -448,7 +532,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   get missingFields(): string[] {
     const labels: Record<string,string> = { names:'Recipe name', author:'Your first name', categories:'Type of dish', country:'Country', description:'Description', prepTime:'Preparation time', cookTime:'Cooking time', servings:'Servings' };
     const out = Object.keys(labels).filter((k)=>this.recipeForm.get(k)?.invalid).map((k)=>labels[k]);
-    if (this.ingredients.invalid) out.push('Ingredients');
+    if (this.ingredients.invalid || this.duplicateIngredient) out.push('Ingredients');
     if (this.steps.invalid) out.push('Steps');
     return out;
   }
@@ -456,6 +540,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     const order = ['names','author','categories','country','description','prepTime','cookTime','servings'];
     const field = order.find((k)=>this.recipeForm.get(k)?.invalid);
     if (field) { this.focusField('#'+field); return; }
+    if (this.duplicateIngredient) { this.focusField(`[data-ingredient-index="${this.duplicateIngredient.indexes[2]}"] [data-field="ingredient"]`); return; }
     const ing = this.ingredients.controls.findIndex((r)=>r.invalid);
     if (ing>=0) { const f=this.ingredients.at(ing).get('ingredient')?.invalid?'ingredient':'amount'; this.focusField(`[data-ingredient-index="${ing}"] [data-field="${f}"]`); return; }
     const step = this.steps.controls.findIndex((r)=>r.invalid);
@@ -469,8 +554,9 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     this.isFormSubmitted = true;
     this.ingredients.controls.forEach((g) => { this.parseFreeIngredient(g as FormGroup); this.parseFreeAmount(g as FormGroup); });
     // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
-    if (this.recipeForm.invalid) {
+    if (this.recipeForm.invalid || this.duplicateIngredient) {
       this.recipeForm.markAllAsTouched();
+      if (this.duplicateIngredient) this.ingredientLineError = 'This ingredient is already listed twice. Merge the lines or change the name.';
       this.focusFirstInvalid();
       return;
     }
