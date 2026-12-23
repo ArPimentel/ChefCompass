@@ -1764,3 +1764,56 @@ app-navbar header .search_clear,app-navbar .search_clear{
 }
 app-navbar .search_clear::after{content:''!important;position:absolute!important;inset:-6px!important;border-radius:50%!important}
 body.dark-mode app-navbar .search_clear{background:rgba(255,179,122,.18)!important;color:#ffd9b3!important}
+
+/* Arturo 2026-12-23 21h57 : filtres invasifs plein écran,
+   design changé. Cause : règle <=1023px panneau fixed
+   top:12/bottom:80/left:16/right:16 (quasi plein écran) +
+   voile flou plein écran ::before. Retour au panneau compact
+   précédent : ancré sous la recherche/burger, largeur max
+   400px, hauteur max 62dvh, scroll interne, aucun voile.
+   Cloche (et langue) masquées tant que les filtres sont
+   ouverts, place conservée pour ne rien faire sauter. */
+app-navbar .search_burger--nav::before{content:none!important;display:none!important}
+app-navbar header.header--filters-open .nav-bell,
+app-navbar header.header--filters-open .nav-lang{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+app-navbar .search_burger{position:relative!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+app-navbar .search_burger--size{height:44px!important;min-height:44px!important;max-height:44px!important;position:relative!important}
+app-navbar header .search_burger--nav{
+  position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:auto!important;bottom:auto!important;
+  width:min(400px,calc(100vw - 32px))!important;max-width:min(400px,calc(100vw - 32px))!important;
+  height:auto!important;max-height:min(62dvh,560px)!important;margin:0!important;padding:14px!important;
+  border-radius:18px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;box-sizing:border-box!important;z-index:3000!important;
+  opacity:1!important;visibility:visible!important;animation:none!important;pointer-events:auto!important;
+}
+app-navbar .search_burger--selected{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+app-navbar .search_burger--selected select{
+  width:100%!important;min-height:48px!important;height:48px!important;max-height:48px!important;
+  box-sizing:border-box!important;font-size:16px!important;
+}
+app-navbar .filters_head{position:sticky!important;top:-14px!important;z-index:2!important;margin:0 0 10px!important;padding:14px 0 8px!important}
+app-navbar .filters_actions{
+  position:sticky!important;bottom:-14px!important;z-index:2!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  justify-content:center!important;gap:8px!important;margin:12px 0 0!important;padding:10px 0 14px!important;
+}
+app-navbar .filters_apply,app-navbar .filters_clear{
+  flex:1 1 140px!important;width:auto!important;max-width:320px!important;
+  min-height:48px!important;height:48px!important;max-height:48px!important;box-sizing:border-box!important;
+}
+@media(max-width:1450px){
+  /* Header fixe 124px : panneau compact sous le header, à droite,
+     jamais top:12/bottom:80 plein écran. */
+  app-navbar header .search_burger--nav{
+    position:fixed!important;top:132px!important;right:16px!important;left:auto!important;bottom:auto!important;
+    width:min(400px,calc(100vw - 32px))!important;max-width:min(400px,calc(100vw - 32px))!important;
+    max-height:min(62dvh,560px)!important;margin:0!important;
+  }
+}
+@media(min-width:769px){
+  app-navbar .search_burger--selected{grid-template-columns:1fr 1fr!important}
+}
+app-navbar .filters_head,app-navbar .filters_actions{background:#fffdf9!important}
+body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actions{background:#241b15!important}
