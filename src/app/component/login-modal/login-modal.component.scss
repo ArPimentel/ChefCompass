@@ -62,7 +62,9 @@
 .modal-continue { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; color: #F96B11; font-weight: 600; text-align: center; }
 
 /* MODERN LOGIN 2026-12-22 */
-.modal { background: rgba(30,18,10,.45); backdrop-filter: blur(6px); }
+/* Pas de backdrop-filter : le flou plein écran + iframe reCAPTCHA rendait
+   la fermeture saccadée/lente sur Android. Fond uni, retrait immédiat. */
+.modal { background: rgba(30,18,10,.55); }
 .modal .modal-content { border:none; border-radius:24px; padding:28px 26px; box-shadow:0 24px 60px rgba(0,0,0,.25); background:#fffdf9; }
 .modal .modal-content h2 { text-align:center; margin:0 0 6px; }
 .modal .modal-content p { text-align:center; color:#6b5a4a; }
@@ -116,3 +118,11 @@
 .signup-hint { margin: 10px auto 0; max-width: 320px; text-align: center; font-size: 14px; line-height: 1.45; color: var(--text-muted, #6b5a4a); }
 .modal-action--incomplete { opacity: .72; }
 .recaptcha-box { display: flex; justify-content: center; margin: 12px 0; min-height: 78px; }
+
+/* Fermeture immédiate (Arturo 2026-12-23) : X 48px toujours au-dessus des
+   onglets (ils recouvraient son bord gauche), tap sans délai ni décalage. */
+.modal-close { z-index: 5; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.modal-close:active { transform: none; }
+.modal-tabs { margin-right: 56px; }
+.modal { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) { .modal, .modal .modal-content { transition: none !important; animation: none !important; } }

@@ -1,6 +1,6 @@
-<div class="modal" (contextmenu)="$event.stopPropagation()">
+<div class="modal" (contextmenu)="$event.stopPropagation()" (pointerdown)="onBackdropTap($event)">
   <div class="modal-content" role="dialog" aria-modal="true" [attr.aria-label]="'Login' | tr" (click)="$event.stopPropagation()">
-    <button type="button" class="modal-close" (click)="bsModalRef.hide()" [attr.aria-label]="'Close login' | tr">✕</button>
+    <button type="button" class="modal-close" (pointerdown)="close(); $event.preventDefault()" (click)="close()" [attr.aria-label]="'Close login' | tr">✕</button>
     <div class="modal-tabs" role="tablist">
       <button type="button" role="tab" [class.active]="mode === 'login'" (click)="switchMode('login')">{{ 'Login' | tr }}</button>
       <button type="button" role="tab" [class.active]="mode === 'signup'" (click)="switchMode('signup')">{{ 'Create account' | tr }}</button>
@@ -29,7 +29,7 @@
         <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
         <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
         <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('forgot')">{{ t('forgot') }}</button><button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
-        <a href="#" class="modal-continue" (click)="bsModalRef.hide(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>
+        <a href="#" class="modal-continue" (click)="close(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>
       </form>
     </ng-container>
 
@@ -94,6 +94,6 @@
 
     <div *ngIf="pasteMessage" class="demo-note demo-note--bottom" role="alert">{{ pasteMessage }}</div>
     <div *ngIf="demoMessage" class="demo-note demo-note--bottom" role="status">{{ demoMessage }}</div>
-    <button *ngIf="isLoggedIn" type="button" class="modal-action modal-action--ghost" (click)="bsModalRef.hide()">{{ 'Continue' | tr }}</button>
+    <button *ngIf="isLoggedIn" type="button" class="modal-action modal-action--ghost" (click)="close()">{{ 'Continue' | tr }}</button>
   </div>
 </div>

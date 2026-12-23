@@ -25,6 +25,10 @@ export class LoginModalService {
       backdrop: true,
       keyboard: true,
       ignoreBackdropClick: false,
+      // Fermeture immédiate au tap (Arturo 2026-12-23) : sans animation
+      // fade ngx-bootstrap, hide() retire la modale tout de suite au lieu
+      // d'attendre la fin de transition (galère sur Android + reCAPTCHA).
+      animated: false,
       // Évite que ngx-bootstrap focalise son conteneur en fin de document,
       // ce qui envoyait l'utilisateur près du footer à la fermeture.
       focus: false,
@@ -36,8 +40,10 @@ export class LoginModalService {
       released = true;
       handle.release(true);
     };
+    // Restauration scroll/focus dès le début de la fermeture (onHide),
+    // pas après une éventuelle animation : release est idempotent.
+    if (ref.onHide) ref.onHide.pipe(take(1)).subscribe(release);
     if (ref.onHidden) ref.onHidden.pipe(take(1)).subscribe(release);
-    else if (ref.onHide) ref.onHide.pipe(take(1)).subscribe(release);
     return ref;
   }
 }

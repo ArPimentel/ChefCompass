@@ -42,6 +42,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   forgotCooldownSeconds = 0;
   private forgotCooldownTimer: ReturnType<typeof setInterval> | null = null;
   private recaptchaWidgetId: number | null = null;
+  private destroyed = false;
+  private closing = false;
   @ViewChild('googleButton') googleButton?: ElementRef<HTMLDivElement>;
   @ViewChild('recaptchaBox') recaptchaBox?: ElementRef<HTMLDivElement>;
 
@@ -52,7 +54,22 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     void this.loadAuthConfig();
   }
   ngOnDestroy(): void {
+    this.destroyed = true;
     if (this.forgotCooldownTimer) clearInterval(this.forgotCooldownTimer);
+  }
+
+  /**
+   * Fermeture immédiate, jamais bloquée par busy/réseau/reCAPTCHA :
+   * déclenchée dès pointerdown sur le X (avant le click), idempotente.
+   */
+  close(): void {
+    if (this.closing) return;
+    this.closing = true;
+    this.bsModalRef.hide();
+  }
+  /** Tap sur le fond (hors carte) : ferme aussi, tout de suite. */
+  onBackdropTap(event: Event): void {
+    if (event.target === event.currentTarget) this.close();
   }
   get forgotButtonLabel(): string {
     if (this.forgotState === 'sending') return this.t('resetSending');
@@ -75,6 +92,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
    *  (GET /auth/config ou environment). Sinon, rien n'est affiché. */
   private async loadAuthConfig(): Promise<void> {
     const config = await this.api.authConfig();
+    if (this.destroyed || this.closing) return;
     this.googleClientId = config.googleClientId;
     this.recaptchaSiteKey = config.recaptchaSiteKey;
     this.configLoaded = true;
@@ -157,6 +175,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
           });
           return;
         }
+        if (this.destroyed || this.closing) return;
         await new Promise((r) => setTimeout(r, 100));
       }
       this.recaptchaState = 'failed';
@@ -167,7 +186,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.escape')
-  onEscape(): void { this.bsModalRef.hide(); }
+  onEscape(): void { this.close(); }
 
   t(key: string): string {
     const lang = (this.language.lang || 'fr') as 'fr' | 'en' | 'es';
@@ -316,7 +335,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       return;
     }
     this.demoMessage = this.t('approvedLogin');
-    setTimeout(() => this.bsModalRef.hide(), 600);
+    setTimeout(() => this.close(), 600);
   }
 
   async resendVerification(): Promise<void> {
