@@ -10,6 +10,6 @@ platformBrowserDynamic()
 // PWA : service worker (installable, hors-ligne léger). Jamais en localhost dev.
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => { /* PWA optionnelle */ });
+    navigator.serviceWorker.register('sw.js').catch(() => { /* PWA optionnelle */ });
   });
 }
