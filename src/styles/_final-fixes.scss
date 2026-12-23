@@ -628,3 +628,11 @@ app-card-recipes .card_information--description{min-height:2.8em!important}
 .account-dashboard__logout{flex:0 0 auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(214,138,69,.5);background:transparent;font-weight:800;cursor:pointer}
 .recipient-search{width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;box-sizing:border-box;border-radius:999px}
 .people_item:disabled{opacity:.75;cursor:not-allowed}
+
+/* Arturo vidéo carrousel ES : réponse immédiate, snap une carte,
+   aucune superposition texte, titre dégagé du header/recherche. */
+app-recipesdisplay .infinite-scroll{scroll-behavior:auto!important;scroll-snap-type:x mandatory!important}
+app-recipesdisplay .allrecipes--title{scroll-margin-top:140px!important}
+@media(max-width:1023px){app-recipesdisplay section{scroll-margin-top:140px!important}app-recipesdisplay .allrecipes--title{margin-top:28px!important}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){app-card-recipes .card:hover{transform:translateY(-2px) scale(1.015)!important;transition:transform 260ms ease-out,box-shadow 260ms ease-out!important}}
+@media(prefers-reduced-motion:reduce){app-card-recipes .card{transition:none!important;transform:none!important}}

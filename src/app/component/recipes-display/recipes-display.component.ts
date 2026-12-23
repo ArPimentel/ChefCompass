@@ -32,7 +32,23 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     // « suivant » avance, « précédent » recule, d'environ une carte.
     const btn = event?.currentTarget as HTMLElement | undefined;
     const scroller = btn?.closest('.allrecipes_container')?.querySelector('.infinite-scroll') as HTMLElement | null;
-    if (scroller) { const card = scroller.querySelector('app-card-recipes') as HTMLElement | null; const step = card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth; scroller.scrollBy({ left: step * direction, behavior: 'smooth' }); return; }
+    if (scroller) {
+      const card = scroller.querySelector('app-card-recipes') as HTMLElement | null;
+      const step = card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth;
+      const from = scroller.scrollLeft;
+      const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      const to = Math.max(0, Math.min(max, Math.round((from + step * direction) / step) * step));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollLeft = to; return; }
+      cancelAnimationFrame((scroller as any)._ccRaf || 0);
+      const start = performance.now(); const duration = 260;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        scroller.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
+        if (t < 1) (scroller as any)._ccRaf = requestAnimationFrame(tick);
+      };
+      (scroller as any)._ccRaf = requestAnimationFrame(tick);
+      return;
+    }
     const step = -375 * direction;
     if (category === 'desserts') this.translateValueDesserts = Math.min(0, this.translateValueDesserts + step);
     else if (category === 'mainDishes') this.translateValueMainDishes = Math.min(0, this.translateValueMainDishes + step);

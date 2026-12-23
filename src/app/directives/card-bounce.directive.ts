@@ -12,6 +12,6 @@ export class CardBounceDirective {
   @HostListener('pointerdown', ['$event'])
   onTap(event: PointerEvent): void {
     if (this.reduced || event.pointerType === 'mouse') return;
-    anime({ targets: this.el.nativeElement, scale: [1, 0.985, 1], duration: 220, easing: 'easeOutQuad' });
+    anime({ targets: this.el.nativeElement, scale: [1, 1.015, 1], translateY: [0, -2, 0], duration: 260, easing: 'easeOutQuad' });
   }
 }
