@@ -1197,3 +1197,40 @@ main { overflow-x: clip; }
   app-footer { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; display: block; }
   app-footer footer { padding: 12px 16px 8px !important; }
 }
+
+/* Arturo 2026-12-23 : Communauté premium simple, cartes propres,
+   aucun rectangle imbriqué ni cadre orange épais. */
+.community_card, .community_profile, .community_recipe, .community_share, .guest-gate {
+  border: 1px solid rgba(214,138,69,.22) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(60,30,5,.08) !important;
+  background: #fffdf9 !important;
+}
+.community_card .community_card, .community_profile .community_profile,
+.community_share .community_card { border: none !important; box-shadow: none !important; background: transparent !important; }
+.community_demo { border: none !important; background: rgba(255,248,238,.14) !important; border-radius: 16px !important; }
+body.dark-mode .community_card, body.dark-mode .community_profile,
+body.dark-mode .community_recipe, body.dark-mode .community_share, body.dark-mode .guest-gate {
+  background: #241a14 !important; border-color: rgba(245,158,76,.2) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35) !important;
+}
+@media (max-width: 900px) {
+  .community_card, .community_profile, .community_recipe, .community_share, .guest-gate {
+    margin: 0 16px 16px !important; padding: 18px !important; width: auto !important; box-sizing: border-box !important;
+  }
+}
+
+/* Arturo 2026-12-23 : profil Communauté premium neutre, pas orange plein,
+   grille recettes proportionnée images 16/10. */
+app-profile .profile_recipes, app-profile .profile_mine, app-profile section {
+  background: transparent !important;
+}
+app-profile .guest-gate { margin: 16px auto !important; max-width: 720px; }
+app-profile app-card-recipes img, app-profile .recipe-card img {
+  aspect-ratio: 16/10 !important; object-fit: cover !important; width: 100% !important; height: auto !important;
+}
+@media (min-width: 901px) {
+  app-profile .recipes-grid, app-profile .profile_recipes-grid {
+    display: grid !important; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)) !important; gap: 20px !important;
+  }
+}
