@@ -1107,3 +1107,93 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
   [class*=recipe-card]:hover, .recipe-card:hover, app-recipe-card:hover,
   app-card-recipes .card:hover { transform: none !important; }
 }
+
+/* Arturo 2026-12-23 : transitions de routes propres, aucun flash
+   ni superposition de l'ancienne page/bannière. */
+.page-banner { background-color: #241a14; }
+main > router-outlet + * { animation: cc-page-in .18s ease-out both; }
+@keyframes cc-page-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  main > router-outlet + * { animation: none; }
+}
+
+/* Arturo 2026-12-23 : menu langues overlay, nav immobile, contraste parfait.
+   Neutralise les anciens overrides hover/expansion. */
+app-navbar header .nav-lang {
+  width: auto !important; max-width: none !important; min-width: 0 !important;
+  height: auto !important; padding: 0 !important; overflow: visible !important;
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  backdrop-filter: none !important; transition: none !important; flex: 0 0 auto !important;
+}
+app-navbar header .nav-lang:hover, app-navbar header .nav-lang:focus-within {
+  width: auto !important; max-width: none !important; flex-basis: auto !important;
+  background: transparent !important;
+}
+app-navbar header .lang-switch {
+  position: relative !important; display: block !important;
+  width: 64px !important; min-width: 64px !important; height: 40px !important;
+  flex: 0 0 64px !important; padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: none !important; overflow: visible !important;
+  transform: none !important;
+}
+app-navbar header .lang-switch span { display: inline !important; }
+app-navbar header .lang-switch .lang-trigger {
+  position: static !important; display: inline-flex !important;
+  width: 64px !important; min-width: 64px !important; height: 40px !important;
+  padding: 0 !important; opacity: 1 !important; pointer-events: auto !important;
+  transform: none !important; color: #5b3416 !important;
+  background: rgba(255,248,238,.92) !important;
+}
+app-navbar header .lang-switch .lang-menu {
+  position: absolute !important; top: calc(100% + 8px) !important; right: 0 !important;
+  z-index: 1200 !important; background: #fff8ee !important;
+}
+app-navbar header .lang-switch .lang-menu button {
+  position: static !important; display: flex !important; width: 100% !important;
+  height: 40px !important; padding: 0 14px !important; opacity: 1 !important;
+  pointer-events: auto !important; transform: none !important;
+  color: #5b3416 !important; background: transparent !important; box-shadow: none !important;
+}
+app-navbar header .lang-switch .lang-menu button.active {
+  color: #fff !important; background: linear-gradient(135deg,#f59e4c,#f96b11) !important;
+}
+body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !important; background: rgba(43,32,24,.94) !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu { background: #2b2018 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu button { color: #f3d9b8 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu button.active { color: #fff !important; }
+
+/* Arturo 2026-12-23 : footer compact, icônes lisibles, texte jamais hors écran,
+   cartes Favoris marges 16px, rien sous la nav basse. */
+app-footer footer, app-footer .content { min-height: 0 !important; height: auto !important; }
+app-footer footer { padding: 18px 20px !important; }
+app-footer .content { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+app-footer .footer h3 { margin: 0 0 4px !important; }
+app-footer .footer p { margin: 0 !important; }
+app-footer .about { display: flex !important; align-items: center; gap: 14px; flex-wrap: wrap; }
+app-footer .about_logo { color: #f59e4c !important; opacity: 1 !important; }
+app-footer .about_logo fa-icon, app-footer .footer-social fa-icon { font-size: 22px !important; color: #f59e4c !important; }
+app-footer .about_logo span { color: inherit !important; }
+.community_hero, .community_hero * { max-width: 100% !important; box-sizing: border-box !important; overflow-wrap: break-word; }
+.community_hero { overflow: hidden !important; }
+main { overflow-x: clip; }
+@media (max-width: 900px) {
+  main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  .community_hero { margin: 0 16px !important; padding: 22px 18px !important; width: auto !important; }
+  app-favorites .recipes, app-favorites app-recipesdisplay { padding: 0 16px !important; box-sizing: border-box !important; }
+  app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  app-footer footer { padding: 14px 16px !important; }
+  app-footer .content { justify-content: center !important; text-align: center; }
+}
+@media (max-width: 900px) {
+  app-footer .content { flex-direction: column !important; gap: 8px !important; }
+  app-footer .about { flex-direction: row !important; justify-content: center !important; gap: 18px !important; }
+  app-footer .about_logo { display: inline-flex !important; align-items: center; gap: 6px; min-height: 44px; }
+  app-footer .footer-social { width: 44px; height: 44px; justify-content: center; border-radius: 999px; background: rgba(249,107,17,.14); }
+  .favorites-empty { margin: 16px !important; padding: 22px 18px !important; border-radius: 20px; background: #fff8ee; text-align: center; }
+  .favorites-empty__cta { display: inline-flex !important; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; margin-top: 10px; border-radius: 999px; background: linear-gradient(135deg,#f59e4c,#f96b11); color: #fff !important; font-weight: 800; text-decoration: none !important; }
+  body.dark-mode .favorites-empty { background: #2b2018; }
+}
+@media (max-width: 900px) {
+  app-footer { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; display: block; }
+  app-footer footer { padding: 12px 16px 8px !important; }
+}

@@ -1,59 +1,74 @@
 import { Component, HostListener } from '@angular/core';
 import { Lang, LanguageService } from '../../services/language/language.service';
 
-/* Arturo 2026-12-23 : petite boule langue active en haut à droite,
-   fond verre transparent. Tap = déplie FR/EN/ES horizontalement
-   dans le header, choix = replie automatiquement. Texte toujours
-   foncé sur clair, jamais blanc sur crème. */
+/* Arturo 2026-12-23 : menu langues déroulant indépendant en overlay.
+   Bouton taille fixe, panneau position absolute : ouverture/fermeture
+   ne déplace jamais la navigation ni aucun autre élément.
+   Une seule langue active, contraste parfait clair et sombre. */
 @Component({
   selector: 'app-language-switcher',
   template: `
-    <div class="lang-switch notranslate" [class.open]="open" translate="no" role="group"
-         [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
-      <button type="button" *ngFor="let l of langs"
-              [class.active]="language.lang === l"
-              [attr.aria-pressed]="language.lang === l"
-              [attr.aria-expanded]="open"
-              (click)="tap(l)">{{ l.toUpperCase() }}</button>
+    <div class="lang-switch notranslate" translate="no">
+      <button type="button" class="lang-trigger" (click)="open = !open"
+              [attr.aria-expanded]="open" aria-haspopup="listbox"
+              [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
+        {{ language.lang.toUpperCase() }}<span class="lang-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="lang-menu" *ngIf="open" role="listbox">
+        <button type="button" *ngFor="let l of langs" role="option"
+                [class.active]="language.lang === l"
+                [attr.aria-selected]="language.lang === l"
+                (click)="choose(l)">
+          <span>{{ l.toUpperCase() }}</span>
+          <span class="lang-check" *ngIf="language.lang === l" aria-hidden="true">✓</span>
+        </button>
+      </div>
     </div>
   `,
   styles: [`
     :host { display: inline-flex; flex: 0 0 auto; }
-    .lang-switch {
-      display: inline-flex; align-items: center; gap: 2px; height: 40px; padding: 2px;
-      box-sizing: border-box; border-radius: 999px;
-      background: rgba(255,248,238,.55); border: 1.5px solid rgba(249,107,17,.55);
+    .lang-switch { position: relative; width: 64px; height: 40px; flex: 0 0 64px; }
+    .lang-trigger {
+      width: 64px; height: 40px; min-height: 40px; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 999px; border: 1.5px solid rgba(249,107,17,.65);
+      background: rgba(255,248,238,.88); color: #5b3416;
+      font-weight: 800; font-size: 13px; line-height: 1; cursor: pointer;
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      transition: background .25s ease;
     }
-    .lang-switch.open { background: rgba(255,248,238,.92); }
-    .lang-switch button {
-      height: 34px; min-height: 34px; border: none; border-radius: 999px; cursor: pointer;
-      font-weight: 800; font-size: 13px; line-height: 1; padding: 0;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: transparent; color: #7a3b00;
-      width: 0; min-width: 0; opacity: 0; overflow: hidden; pointer-events: none;
-      transition: width .28s cubic-bezier(.2,.9,.25,1.2), opacity .2s ease;
+    .lang-caret { font-size: 10px; color: #b3540a; }
+    .lang-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 1200;
+      width: 112px; padding: 6px; box-sizing: border-box;
+      display: flex; flex-direction: column; gap: 4px;
+      border-radius: 16px; border: 1px solid rgba(249,107,17,.35);
+      background: #fff8ee; box-shadow: 0 18px 40px rgba(60,30,5,.28);
     }
-    .lang-switch button.active {
-      width: 44px; min-width: 44px; opacity: 1; pointer-events: auto;
+    .lang-menu button {
+      height: 40px; min-height: 40px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; border: none; border-radius: 11px; cursor: pointer;
+      background: transparent; color: #5b3416;
+      font-weight: 800; font-size: 14px; line-height: 1;
+    }
+    .lang-menu button:hover { background: #ffe8d2; color: #5b3416; }
+    .lang-menu button.active {
       background: linear-gradient(135deg,#f59e4c,#f96b11); color: #fff;
       box-shadow: 0 4px 14px rgba(249,107,17,.35);
     }
-    .lang-switch.open button { width: 44px; min-width: 44px; opacity: 1; pointer-events: auto; }
-    .lang-switch.open button:not(.active) { color: #7a3b00; background: transparent; }
-    @media (prefers-reduced-motion: reduce) { .lang-switch button { transition: none; } }
-    :host-context(body.dark-mode) .lang-switch { background: rgba(43,32,24,.55); border-color: rgba(245,158,76,.55); }
-    :host-context(body.dark-mode) .lang-switch.open { background: rgba(43,32,24,.94); }
-    :host-context(body.dark-mode) .lang-switch.open button:not(.active) { color: #f3d9b8; }
+    :host-context(body.dark-mode) .lang-trigger { background: rgba(43,32,24,.92); color: #f3d9b8; }
+    :host-context(body.dark-mode) .lang-caret { color: #f59e4c; }
+    :host-context(body.dark-mode) .lang-menu { background: #2b2018; border-color: rgba(245,158,76,.4); }
+    :host-context(body.dark-mode) .lang-menu button { color: #f3d9b8; }
+    :host-context(body.dark-mode) .lang-menu button:hover { background: #3d2c1e; color: #f3d9b8; }
+    :host-context(body.dark-mode) .lang-menu button.active { color: #fff; }
   `],
 })
 export class LanguageSwitcherComponent {
   open = false;
   langs: Lang[] = ['fr', 'en', 'es'];
   constructor(public language: LanguageService) {}
-  tap(lang: Lang): void {
-    if (!this.open) { this.open = true; return; }
+  choose(lang: Lang): void {
     this.language.set(lang);
     this.open = false;
   }
@@ -61,4 +76,6 @@ export class LanguageSwitcherComponent {
   onDocumentClick(event: Event): void {
     if (this.open && !(event.target as HTMLElement).closest('app-language-switcher')) this.open = false;
   }
+  @HostListener('document:keydown.escape')
+  onEscape(): void { this.open = false; }
 }

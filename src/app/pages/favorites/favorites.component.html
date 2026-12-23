@@ -1,3 +1,3 @@
 <section class="page-banner page-banner--favoris"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'Your favourite plates, kept with care' | tr }}</h2><p>{{ 'A personal collection shaped by taste, memory and craft.' | tr }}</p></div></section>
 <h1 class="page-title">{{ 'Favourites' | tr }}</h1>
-<app-recipesdisplay [recipes]="favoriteRecipes"></app-recipesdisplay><section class="favorites-empty"><h2>{{ 'No favourites yet' | tr }}</h2><p>{{ 'Discover recipes and keep the plates you love here.' | tr }}</p><a class="favorites-empty__cta" routerLink="/recipes">{{ 'Discover recipes' | tr }}</a></section>
+<app-recipesdisplay [recipes]="favoriteRecipes"></app-recipesdisplay><section class="favorites-empty" *ngIf="!hasFavorites"><h2>{{ 'No favourites yet' | tr }}</h2><p>{{ 'Discover recipes and keep the plates you love here.' | tr }}</p><a class="favorites-empty__cta" routerLink="/recipes">{{ 'Discover recipes' | tr }}</a></section>
