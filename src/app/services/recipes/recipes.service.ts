@@ -388,6 +388,7 @@ export class RecipesService {
         : numericId === 28 ? 'Emma L.'
         : numericId === 38 || numericId === 50 ? 'Diego L.'
         : demoAuthorFor(countryName, categoryName, numericId)),
+      authorPhoto: raw.authorPhoto || undefined,
       dishKey: raw.dishKey || dishKeyForName(name),
       allergens: (raw.allergens || []).map((a: any, i: number) => ({ id: i, allergenName: typeof a === 'string' ? a : a.allergenName || '' })),
       diets: (raw.diet || raw.diets || []).map((d: any, i: number) => ({ id: i, dietName: typeof d === 'string' ? d : d.dietName || '' })),

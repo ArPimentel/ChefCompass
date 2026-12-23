@@ -16,22 +16,22 @@ export class TeamService {
         'https://www.linkedin.com/in/arturo-pimentel/'
       ),
       new Teams(
-        'assets/tyler.jpg',
+        'https://avatars.githubusercontent.com/u/107479269?v=4',
         'Tyler',
         'https://github.com/td6904',
         'https://www.linkedin.com/in/tylerdurnion/'
       ),
       new Teams(
-        'assets/remy.jpg',
+        'https://github.com/remy-rm.png',
         'Rémy',
         'https://github.com/remy-rm',
-        'https://www.linkedin.com/in/remy-marquis-38b114278/'
+        ''
       ),
 
       new Teams(
         'assets/stock-photo.jpeg',
         'Daniel',
-        'Undefined',
+        '',
         'https://www.linkedin.com/in/daniel-ndoumbe-235aa5154'
       ),
     ];

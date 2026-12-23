@@ -89,6 +89,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'profile-approved': return this.language.t('Your profile was approved: you are visible in the community.');
       case 'profile-rejected': return this.language.t('Your profile was refused by the administrator.');
       case 'account-verified': return this.language.t('Your email is confirmed. Welcome to ChefCompass!');
+      case 'message-received': return actor + ' ' + this.language.t('sent you a private message.');
+      case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
+      case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
+      case 'message-hidden': return this.language.t('Your message was hidden after moderation.');
       default: return this.language.t('New notification');
     }
   }
@@ -101,8 +105,15 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.close();
-    const target = String(n.type || '').startsWith('request-')
-      ? '/mon-profil' : '/mon-profil';
+    if (n.type === 'message-received' && n.actorName) {
+      await this.router.navigate(['/community'], { queryParams: { with: n.actorName } });
+      return;
+    }
+    if (n.type === 'comment-created' && n.recipeSlug) {
+      await this.router.navigate(['/recipes', n.recipeSlug]);
+      return;
+    }
+    const target = '/mon-profil';
     await this.router.navigate([target], { fragment: String(n.type || '').startsWith('request-') ? 'demandes' : undefined });
     if (String(n.type || '').startsWith('request-')) {
       setTimeout(() => document.getElementById('demandes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);

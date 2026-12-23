@@ -18,12 +18,12 @@
       <div class="team_member--info">
         <h2>{{ team.getName() }}</h2>
         <h3>{{ 'Web Developer' | tr }}</h3>
-        <a [href]="team.getGithub()">
+        <a *ngIf="team.getGithub()" [href]="team.getGithub()">
           <p>{{ 'Github' | tr }}</p>
           <fa-icon [icon]="faGithub"></fa-icon>
         </a>
 
-        <a [href]="team.getLinkedin()">
+        <a *ngIf="team.getLinkedin()" [href]="team.getLinkedin()">
           <p>{{ 'Linkedin' | tr }}</p>
           <fa-icon [icon]="faLinkedin"></fa-icon>
         </a>

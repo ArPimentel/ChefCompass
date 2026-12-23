@@ -13,7 +13,7 @@ function getAuthConfig(env = process.env) {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
   return {
     emailConfigured,
-    emailVerificationRequired: true, // toujours bloquant ; sans Resend, inscription refusée (sauf ADMIN_EMAIL)
+    emailVerificationRequired: true, // toujours bloquant ; sans Resend, inscription refusée pour tous, admin compris
     googleConfigured: Boolean(env.GOOGLE_CLIENT_ID),
     // Identifiants publics destinés au front, pas des secrets :
     googleClientId: env.GOOGLE_CLIENT_ID || null,
@@ -22,6 +22,7 @@ function getAuthConfig(env = process.env) {
     imageModerationConfigured: Boolean(env.IMAGE_MODERATION_URL),
     translationConfigured: Boolean(env.TRANSLATION_URL),
     databaseConfigured: Boolean(env.DATABASE_URL),
+    adminConfigured: Boolean(env.ADMIN_EMAIL),
   };
 }
 

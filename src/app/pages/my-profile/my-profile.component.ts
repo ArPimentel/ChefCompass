@@ -29,6 +29,7 @@ export class MyProfileComponent implements OnInit {
   specialties = '';
   photo = '';
   currentPhoto = '';
+  pendingPhoto = '';
   photoPending = false;
   photoFileName = '';
   photoProcessing = false; // feedback immédiat pendant la préparation de la photo
@@ -123,9 +124,11 @@ export class MyProfileComponent implements OnInit {
     this.bio = profile.bio || '';
     this.specialties = (profile.specialties || []).join(', ');
     this.currentPhoto = profile.photo || '';
+    this.pendingPhoto = profile.pendingPhoto || '';
     this.photoPending = !!profile.photoPending;
   }
 
+  get initials(): string { return [this.firstName, this.lastName].filter(Boolean).map((x) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC'; }
   openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
 

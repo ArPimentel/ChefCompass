@@ -34,6 +34,7 @@ export class AdminComponent implements OnInit {
   get isAdmin(): boolean { return this.role === 'admin'; }
   get profiles(): any[] { return this.queue?.profiles || []; }
   get images(): any[] { return this.queue?.images || []; }
+  get reports(): any[] { return this.queue?.reports || []; }
 
   async load(): Promise<void> {
     this.loading = true;
@@ -87,6 +88,12 @@ export class AdminComponent implements OnInit {
   }
   rejectImage(id: string): Promise<void> {
     return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject', this.token || undefined), 'Image rejected.');
+  }
+  hideReported(id: string): Promise<void> {
+    return this.run('report-' + id, () => this.api.adminContentAction(id, 'approve', this.token || undefined), 'Content hidden.');
+  }
+  keepReported(id: string): Promise<void> {
+    return this.run('report-' + id, () => this.api.adminContentAction(id, 'reject', this.token || undefined), 'Content kept.');
   }
   setRole(id: string, role: string): Promise<void> {
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');

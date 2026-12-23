@@ -6,11 +6,15 @@ import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, author
 import { ApiService } from '../api/api.service';
 
 export interface DemoComment {
+  id?: string;
   recipeId: number;
   content: string;
   score: number;
   date: string;
   author?: string;
+  authorPhoto?: string | null;
+  userId?: string;
+  server?: boolean;
   demo?: boolean;
 }
 
@@ -19,7 +23,8 @@ export interface DemoComment {
  * synchronisés avec l'API (GET/POST/DELETE /favorites). Sans jeton ou
  * API injoignable, ils restent locaux et l'état de sync le dit
  * honnêtement (favoriteSync$), jamais un faux « synchronisé ».
- * Commentaires : locaux dans ce navigateur (pas encore d'écran avis API).
+ * Commentaires : serveur Neon via l'API quand la recette y existe ;
+ * repli local seulement pour une recette locale sans identifiant API.
  */
 @Injectable({ providedIn: 'root' })
 export class UsersService {
@@ -160,6 +165,8 @@ export class UsersService {
         content: 'Example comment: clear steps, I will make it again this weekend.' },
     ];
   }
+
+  exampleCommentsFor(recipeId: number): DemoComment[] { return this.exampleComments(recipeId); }
 
   getCommentsByRecipeId(recipeId: number): DemoComment[] {
     const local = this.comments.filter((c) => c.recipeId === recipeId)

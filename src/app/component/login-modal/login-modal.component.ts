@@ -140,7 +140,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       await this.afterLogin(response);
     } catch (e) {
       const err = e as ApiError;
-      this.demoMessage = err?.status === 501 ? this.t('googleNotVerified') : this.t('apiUnreachableLogin');
+      this.emailNotVerified = err?.code === 'email-not-verified'; this.demoMessage = err?.code === 'email-not-verified' ? this.t('emailNotVerified') : err?.status === 501 ? this.t('googleNotVerified') : this.t('apiUnreachableLogin');
     } finally { this.busy = false; }
   }
 
@@ -245,7 +245,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       captchaLoading: { fr: 'le contrôle anti-robot est en train de se charger', en: 'the anti-robot check is loading', es: 'el control anti-robot se está cargando' },
       captchaRetry: { fr: 'Réessayer le contrôle anti-robot', en: 'Retry the anti-robot check', es: 'Reintentar el control anti-robot' },
       recaptchaUnavailable: { fr: 'Le contrôle anti-robot n’a pas pu se charger. Aucun compte n’a été créé, réessaie dans un moment.', en: 'The anti-robot check could not load. No account was created, please try again in a moment.', es: 'El control anti-robot no pudo cargarse. No se creó ninguna cuenta, inténtalo de nuevo en un momento.' },
-      checkEmail: { fr: 'Vérifie ton e-mail : clique le lien de confirmation (valable 24 h). Ensuite, ton profil attendra une validation.', en: 'Check your email and click the confirmation link (valid for 24 hours). Your profile will then wait for approval.', es: 'Revisa tu correo y haz clic en el enlace de confirmación (válido 24 horas). Después, tu perfil esperará aprobación.' },
+      checkEmail: { fr: 'Vérifie ton e-mail', en: 'Check your email', es: 'Revisa tu correo' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
       apiUnreachableLogin: { fr: 'Problème de connexion : tu n’es pas connecté. Tes favoris restent sur cet appareil.', en: 'Connection problem: you are not signed in. Your favourites stay on this device.', es: 'Problema de conexión: no has iniciado sesión. Tus favoritos quedan en este dispositivo.' },
       invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Tu n’es pas connecté.', en: 'Incorrect email or password. You are not signed in.', es: 'Correo o contraseña incorrectos. No has iniciado sesión.' },
@@ -253,7 +253,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de conversation sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and conversation requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de conversación están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
       approvedLogin: { fr: 'Bienvenue ! Tu es connecté.', en: 'Welcome! You are signed in.', es: '¡Bienvenido! Has iniciado sesión.' },
       working: { fr: 'Connexion…', en: 'Signing in…', es: 'Iniciando sesión…' },
-      emailNotVerified: { fr: 'Ton e-mail n’est pas encore confirmé : clique le lien reçu par e-mail, ou demande un nouvel envoi ci-dessous.', en: 'Your email is not confirmed yet: click the link in your email, or request a new one below.', es: 'Tu correo aún no está confirmado: haz clic en el enlace de tu correo o pide uno nuevo abajo.' },
+      emailNotVerified: { fr: 'Vérifie ton e-mail', en: 'Check your email', es: 'Revisa tu correo' },
       resendVerification: { fr: 'Renvoyer l’e-mail de vérification', en: 'Resend the verification email', es: 'Reenviar el correo de verificación' },
       verificationResent: { fr: 'Si un compte non vérifié existe, un nouvel e-mail vient d’être envoyé : vérifie ta boîte mail et tes spams.', en: 'If an unverified account exists, a new email has just been sent: check your inbox and spam.', es: 'Si existe una cuenta no verificada, se acaba de enviar un correo nuevo: revisa tu bandeja y el spam.' },
       verificationCooldown: { fr: 'Attends 60 secondes avant de demander un nouvel e-mail de vérification.', en: 'Wait 60 seconds before requesting another verification email.', es: 'Espera 60 segundos antes de pedir otro correo de verificación.' },
@@ -413,10 +413,9 @@ export class LoginModalComponent implements OnInit, OnDestroy {
           ...(this.recaptchaToken ? { recaptchaToken: this.recaptchaToken } : {}),
         });
         this.created = true;
-        if (response?.moderationStatus === 'approved') {
-          this.demoMessage = this.t('approvedSignup');
-        } else if (response?.verificationEmailSent) {
-          this.demoMessage = this.t('pendingApproval') + ' ' + this.t('checkEmail');
+        if (response?.verificationEmailSent || response?.emailVerificationRequired) {
+          this.demoMessage = this.t('checkEmail');
+          this.emailNotVerified = true;
         } else {
           this.demoMessage = this.t('pendingNoEmail');
         }

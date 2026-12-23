@@ -42,6 +42,18 @@
       <button type="button" [disabled]="busyId === 'image-' + i.id" (click)="rejectImage(i.id)">{{ 'Refuse' | tr }}</button>
     </div>
 
+    <h2>{{ 'Reported comments and messages' | tr }} ({{ reports.length }})</h2>
+    <p *ngIf="!reports.length">{{ 'No reported content awaiting moderation.' | tr }}</p>
+    <div *ngFor="let r of reports" class="row">
+      <span>
+        <strong>{{ (r.contentType === 'comment' ? 'Comment' : 'Private message') | tr }}</strong>
+        <small><br />{{ r.snapshot }}</small>
+        <small><br />{{ 'Reported by' | tr }} {{ r.reporterName || r.reporterId }} · {{ r.reason }}</small>
+      </span>
+      <button type="button" [disabled]="busyId === 'report-' + r.id" (click)="hideReported(r.id)">{{ 'Hide content' | tr }}</button>
+      <button type="button" [disabled]="busyId === 'report-' + r.id" (click)="keepReported(r.id)">{{ 'Keep content' | tr }}</button>
+    </div>
+
     <ng-container *ngIf="isAdmin">
       <h2>{{ 'Roles' | tr }}</h2>
       <div *ngFor="let u of users" class="row">

@@ -21,6 +21,8 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   isUserCreateRecipe = false; confirmDelete = false;
   // Traduction recette membre : original affiché par défaut, jamais écrasé.
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
+  serverComments: any[] = []; commentsLoading = false; commentBusy = false; commentError = '';
+  reportedComments = new Set<string>();
   get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
   get displayTitle(): string {
     if (this.translated?.title) return this.translated.title;
@@ -77,6 +79,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
           this.seo.setRecipe(recipe, this.language.t(this.converter.getFormattedRecipeName(recipe.recipeName)), this.language.t(recipe.description), this.language.lang);
+          void this.loadServerComments();
         } else this.router.navigate(['/recipes']);
       });
     });
@@ -109,10 +112,66 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   openLogin(mode: 'login' | 'signup', event: Event): void {
     this.loginModal.open({ mode }, event.currentTarget as HTMLElement);
   }
-  addComment(recipeId: number, comment: string): void {
-    if (!this.auth.isLoggedIn()) return;
+  get displayComments(): any[] {
+    const examples = this.userService.exampleCommentsFor(this.recipe.id);
+    if (this.recipe.apiId) return [...examples, ...this.serverComments];
+    return this.userService.getCommentsByRecipeId(this.recipe.id);
+  }
+  async loadServerComments(): Promise<void> {
+    if (!this.recipe?.apiId) { this.serverComments = []; return; }
+    this.commentsLoading = true; this.commentError = '';
+    try {
+      const list = await this.api.comments(String(this.recipe.apiId));
+      this.serverComments = (Array.isArray(list) ? list : []).map((c: any) => ({
+        ...c, recipeId: this.recipe.id, content: c.content || c.comment || '',
+        score: Number(c.score ?? c.rating) || 0, date: c.date || c.createdAt || '',
+        author: c.authorName || 'Approved member', server: true,
+      }));
+    } catch {
+      this.commentError = 'Comments could not be loaded. Please try again.';
+    } finally { this.commentsLoading = false; }
+  }
+  isOwnServerComment(comment: any): boolean {
+    return !!comment?.server && !!comment.userId && String(comment.userId) === String(this.api.currentUser?.id || '');
+  }
+  async reportComment(comment: any): Promise<void> {
+    if (!comment?.id || this.reportedComments.has(String(comment.id))) return;
+    try {
+      await this.api.reportComment(String(comment.id));
+      this.reportedComments.add(String(comment.id));
+    } catch { this.commentError = 'The report was not sent. Please try again.'; }
+  }
+  async deleteServerComment(comment: any): Promise<void> {
+    if (!comment?.id || !this.isOwnServerComment(comment)) return;
+    try {
+      await this.api.deleteComment(String(comment.id));
+      this.serverComments = this.serverComments.filter((c) => String(c.id) !== String(comment.id));
+    } catch { this.commentError = 'The comment was not deleted. Please try again.'; }
+  }
+  async addComment(recipeId: number, comment: string): Promise<void> {
+    if (!this.auth.isLoggedIn() || this.commentBusy) return;
     if (comment.trim().length < 5) { this.isCommentTooShort = true; return; }
-    this.userService.addComment(recipeId, comment.trim(), this.rating);
+    this.commentError = '';
+    if (this.recipe.apiId) {
+      this.commentBusy = true;
+      try {
+        const created = await this.api.addComment(String(this.recipe.apiId), {
+          content: comment.trim(), rating: this.rating || undefined,
+        });
+        this.serverComments = [...this.serverComments, {
+          ...created, recipeId, content: created.content || created.comment || comment.trim(),
+          score: Number(created.score ?? created.rating) || 0, date: created.date || created.createdAt || '',
+          author: created.authorName || this.commenterName, server: true,
+        }];
+      } catch (e: any) {
+        this.commentError = e?.status === 403
+          ? 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.'
+          : 'Your comment was not published. Please try again.';
+        return;
+      } finally { this.commentBusy = false; }
+    } else {
+      this.userService.addComment(recipeId, comment.trim(), this.rating);
+    }
     this.commentText = ''; this.rating = 0; this.tempRating = 0; this.isCommentTooShort = false;
   }
   askDelete(): void {

@@ -65,3 +65,5 @@ button{box-sizing:border-box;min-height:50px;padding:12px 24px;border-radius:999
 .danger-delete--incomplete{opacity:.75}
 .danger-hint{font-size:.92rem;line-height:1.45;text-align:center}
 .danger-error{text-align:center;font-weight:700}
+
+.photo--initials { display:inline-flex; align-items:center; justify-content:center; width:96px; height:96px; border-radius:50%; background:#5b3416; color:#fff7ed; font-size:2rem; font-weight:800; }

@@ -52,6 +52,17 @@ CREATE TABLE IF NOT EXISTS cc_conversations (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cc_conversations_parties_idx ON cc_conversations (from_id, to_id);
+CREATE TABLE IF NOT EXISTS cc_messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL,
+  sender_id TEXT NOT NULL,
+  recipient_id TEXT NOT NULL,
+  data JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cc_messages_conversation_idx ON cc_messages (conversation_id, created_at);
+CREATE INDEX IF NOT EXISTS cc_messages_recipient_idx ON cc_messages (recipient_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS cc_moderation_queue (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL,
@@ -225,6 +236,22 @@ function createStore(state, env = process.env) {
          JSON.stringify(conversation)]);
     },
 
+    saveMessage(message) {
+      return run('message',
+        `INSERT INTO cc_messages (id, conversation_id, sender_id, recipient_id, data, updated_at)
+         VALUES ($1, $2, $3, $4, $5::jsonb, now())
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+        [message.id, message.conversationId, message.senderId, message.recipientId, JSON.stringify(message)]);
+    },
+
+    deleteMessage(id) {
+      return run('message-delete', 'DELETE FROM cc_messages WHERE id = $1', [id]);
+    },
+
+    deleteMessagesForConversation(conversationId) {
+      return run('messages-conversation-delete', 'DELETE FROM cc_messages WHERE conversation_id = $1', [conversationId]);
+    },
+
     deleteConversation(id) {
       return run('conversation-delete-one', 'DELETE FROM cc_conversations WHERE id = $1', [id]);
     },
@@ -243,9 +270,11 @@ function createStore(state, env = process.env) {
       const queries = [
         ['DELETE FROM cc_favorites WHERE user_id = $1', [userId]],
         ['DELETE FROM cc_reviews WHERE user_id = $1', [userId]],
+        ['DELETE FROM cc_messages WHERE sender_id = $1 OR recipient_id = $1', [userId]],
         ['DELETE FROM cc_conversations WHERE from_id = $1 OR to_id = $1', [userId]],
         ['DELETE FROM cc_moderation_queue WHERE owner_id = $1', [userId]],
         ['DELETE FROM cc_notifications WHERE user_id = $1', [userId]],
+        ["DELETE FROM cc_moderation_queue WHERE data->>'reporterId' = $1", [userId]],
       ];
       if (ids.length) {
         queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
@@ -344,6 +373,8 @@ function createStore(state, env = process.env) {
     for (const row of reviews.rows) if (row.data) state.reviews.push(row.data);
     const conversations = await store.pool.query('SELECT data FROM cc_conversations ORDER BY created_at');
     for (const row of conversations.rows) if (row.data) state.conversations.push(row.data);
+    const messages = await store.pool.query('SELECT data FROM cc_messages ORDER BY created_at');
+    for (const row of messages.rows) if (row.data && Array.isArray(state.messages)) state.messages.push(row.data);
     const queue = await store.pool.query('SELECT data FROM cc_moderation_queue ORDER BY created_at');
     for (const row of queue.rows) if (row.data) state.moderationQueue.push(row.data);
     const translations = await store.pool.query('SELECT data FROM cc_recipe_translations ORDER BY created_at');

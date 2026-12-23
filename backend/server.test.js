@@ -15,7 +15,7 @@ assert.strictEqual(configured.emailVerificationRequired, true);
 assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
 assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
 assert.ok(!JSON.stringify(configured).includes('fake-recaptcha-secret'));
-for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_moderation_queue']) {
+for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_messages','cc_moderation_queue','cc_notifications','cc_recipe_translations']) {
   assert.ok(SCHEMA_SQL.includes('CREATE TABLE IF NOT EXISTS ' + table), table);
 }
 assert.ok(!sanitizeError(new Error('boom postgres://u:p@host/db'), 'postgres://u:p@host/db').includes('u:p'));
@@ -36,7 +36,7 @@ const server = require('./server');
     assert.strictEqual(r.data.recaptchaConfigured, false); assert.strictEqual(r.data.persistence, 'memory');
     r = await call('/auth/google', 'POST', { idToken: 'whatever' }); assert.strictEqual(r.status, 501); assert.strictEqual(r.data.googleConfigured, false);
     // DATABASE_URL injoignable : fallback mémoire, pas de crash, pas de fuite d'URL
-    const deadStore = createStore({ users: new Map(), recipes: [], favorites: new Map(), reviews: [], conversations: [], moderationQueue: [], deletedSeedIds: new Set() }, { DATABASE_URL: 'postgres://test:test@127.0.0.1:1/test' });
+    const deadStore = createStore({ users: new Map(), recipes: [], favorites: new Map(), reviews: [], conversations: [], messages: [], moderationQueue: [], notifications: [], translations: [], deletedSeedIds: new Set() }, { DATABASE_URL: 'postgres://test:test@127.0.0.1:1/test' });
     await deadStore.init(); assert.strictEqual(deadStore.mode, 'memory'); assert.ok(deadStore.lastError); assert.ok(!deadStore.lastError.includes('test:test'));
     r = await call('/auth/register', 'POST', { email: 'blocked@example.com', password: 'motdepasse1' });
     assert.strictEqual(r.status, 503); assert.strictEqual(r.data.error, 'email-verification-unavailable'); assert.strictEqual(r.data.accountStatus, 'pending_email_verification');
@@ -99,8 +99,25 @@ const server = require('./server');
 
     // Rôles : aucun auto-admin, premier admin env, modérateur contenu seulement
     r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1', role: 'admin' }); assert.strictEqual(r.data.role, 'user'); assert.strictEqual(r.data.moderationStatus, 'pending');
-    r = await call('/auth/register', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); assert.strictEqual(r.data.role, 'admin'); assert.strictEqual(r.data.moderationStatus, 'approved');
-    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin');
+    // Propriétaire/admin : aucun bypass, lien e-mail obligatoire avant session
+    r = await call('/auth/register', 'POST', { email: 'boss@example.com', password: 'motdepasse1' });
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.role, 'admin');
+    assert.strictEqual(r.data.moderationStatus, 'pending');
+    assert.strictEqual(r.data.accountStatus, 'pending_email_verification');
+    assert.strictEqual(r.data.message, 'Vérifie ton e-mail');
+    assert.strictEqual(r.data.verificationEmailSent, true); assert.strictEqual(r.data.token, undefined);
+    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' });
+    assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified');
+    assert.strictEqual(r.data.message, 'Vérifie ton e-mail'); assert.strictEqual(r.data.token, undefined);
+    r = await call('/community/profiles');
+    assert.ok(!r.data.some((x) => x.firstName === 'Boss')); // non validé sans clic
+    const bossMail = earlyEmails.filter((e) => e.to && e.to.includes('boss@example.com')).at(-1);
+    assert.ok(bossMail);
+    const bossVerifyToken = bossMail.text.match(/verify-email-token=([a-f0-9]+)/)[1];
+    r = await call('/auth/verify-email?token=' + bossVerifyToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'admin');
+    assert.strictEqual(r.data.moderationStatus, 'approved'); assert.strictEqual(r.data.accountStatus, 'approved');
+    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
     r = await call('/admin/users', 'GET', null, bossToken); assert.strictEqual(r.status, 200); const testUser = r.data.find((u) => u.email === 'test@example.com');
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'moderator' }, bossToken); assert.strictEqual(r.data.role, 'moderator');
     r = await call('/admin/moderation/queue', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'moderator'); assert.strictEqual(r.data.profiles.length, 0);
@@ -174,13 +191,21 @@ const server = require('./server');
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);
       // Google : audience invalide refusée, token valide crée un profil pending
       r = await call('/auth/google', 'POST', { idToken: 'bad-google' }); assert.strictEqual(r.status, 401);
+      // Google ne remplace pas le clic e-mail : aucune session avant
       r = await call('/auth/google', 'POST', { idToken: 'good-google' });
-      assert.strictEqual(r.status, 201); assert.strictEqual(r.data.isNewUser, true);
-      assert.strictEqual(r.data.user.email, 'googleuser@example.com'); assert.strictEqual(r.data.user.moderationStatus, 'pending');
-      assert.strictEqual(r.data.user.verified, true);
-      const googleUserId = r.data.user.id;
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified');
+      assert.strictEqual(r.data.message, 'Vérifie ton e-mail'); assert.strictEqual(r.data.token, undefined);
+      assert.strictEqual(r.data.isNewUser, true); assert.strictEqual(r.data.verificationEmailSent, true);
+      const googleMail = capturedEmails.filter((e) => e.to && e.to.includes('googleuser@example.com')).at(-1);
+      assert.ok(googleMail);
       r = await call('/auth/google', 'POST', { idToken: 'good-google' });
-      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false); assert.strictEqual(r.data.user.id, googleUserId);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.token, undefined);
+      r = await call('/auth/verify-email?token=' + tokenFrom(googleMail));
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
+      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false);
+      assert.strictEqual(r.data.user.email, 'googleuser@example.com');
+      assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.verified, true);
       r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 401); // compte Google sans mot de passe
 
@@ -242,7 +267,93 @@ const server = require('./server');
       r = await call('/conversations', 'GET', null, otherUser.token);
       const enrichedReq = r.data.find((c) => c.direction === 'received' && c.status === 'pending');
       assert.ok(enrichedReq); assert.ok(enrichedReq.otherName);
+
+      // Messagerie privée : interdite avant approbation, ouverte après
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, delUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'connection-not-approved');
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'POST', { text: 'Trop tôt' }, delUser.token);
+      assert.strictEqual(r.status, 403);
+      r = await call('/conversations/' + enrichedReq.id + '/approve', 'POST', {}, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.status, 'approved');
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'POST', { text: 'Bonjour, ta recette a l’air super !' }, delUser.token);
+      assert.strictEqual(r.status, 201); const privateMessageId = r.data.id;
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'POST', { text: '   ' }, otherUser.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'message-empty');
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, bossToken);
+      assert.strictEqual(r.status, 403); // tiers exclu
+      r = await call('/conversations', 'GET', null, otherUser.token);
+      const threadSummary = r.data.find((c) => c.id === enrichedReq.id);
+      assert.strictEqual(threadSummary.unreadCount, 1); assert.strictEqual(threadSummary.lastMessage.id, privateMessageId);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === enrichedReq.id));
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.messages.length, 1); assert.strictEqual(r.data.unreadCount, 1);
+      r = await call('/conversations/' + enrichedReq.id + '/read', 'POST', {}, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.marked, 1);
+      r = await call('/conversations', 'GET', null, otherUser.token);
+      assert.strictEqual(r.data.find((c) => c.id === enrichedReq.id).unreadCount, 0);
+      // Signalement message -> modération masque, auteur notifié
+      r = await call('/messages/' + privateMessageId + '/report', 'POST', { reason: 'test' }, delUser.token);
+      assert.strictEqual(r.status, 400); // pas son propre contenu
+      r = await call('/messages/' + privateMessageId + '/report', 'POST', { reason: 'test' }, otherUser.token);
+      assert.strictEqual(r.status, 201); const messageReportId = r.data.reportId;
+      r = await call('/messages/' + privateMessageId + '/report', 'POST', {}, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.duplicate, true);
+      r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token');
+      assert.ok(r.data.reports.some((x) => x.id === messageReportId && x.contentType === 'message'));
+      r = await call('/admin/moderation/content/' + messageReportId + '/approve', 'POST', {}, null, 'test-admin-token');
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.status, 'approved');
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, otherUser.token);
+      assert.strictEqual(r.data.messages[0].moderationStatus, 'hidden'); assert.strictEqual(r.data.messages[0].text, '');
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'message-hidden'));
+      // Recette partagée dans le fil approuvé
+      r = await call('/conversations/share-recipe', 'POST', { userId: otherUser.id, recipeId: delRecipeId, text: 'La voici' }, delUser.token);
+      assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.recipeId, delRecipeId);
+
       r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 4, comment: 'Bien' }, delUser.token); assert.strictEqual(r.status, 201);
+
+      // Commentaires serveur : lecture publique, notification propriétaire, signalement/modération
+      r = await call('/recipes/' + delRecipeId + '/comments');
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.length, 1);
+      assert.strictEqual(r.data[0].content, 'Bien'); assert.ok(r.data[0].authorName);
+      const serverCommentId = r.data[0].id;
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'Merci pour la recette !', rating: 5 }, otherUser.token);
+      assert.strictEqual(r.status, 201);
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'comment-created' && n.recipeId === delRecipeId));
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'x' }, otherUser.token);
+      assert.strictEqual(r.status, 400);
+      r = await call('/comments/' + serverCommentId + '/report', 'POST', {}, otherUser.token);
+      assert.strictEqual(r.status, 201); const commentReportId = r.data.reportId;
+      r = await call('/admin/moderation/content/' + commentReportId + '/approve', 'POST', {}, null, 'test-admin-token');
+      assert.strictEqual(r.status, 200);
+      r = await call('/recipes/' + delRecipeId + '/comments');
+      assert.ok(!r.data.some((c) => c.id === serverCommentId));
+      assert.ok(r.data.some((c) => c.content.includes('Merci')));
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'comment-hidden'));
+
+      // Photo profil en attente : visible par le propriétaire seulement, AP public
+      r = await call('/profile', 'PUT', { photo: dishImage }, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.photoPending, true); assert.ok(r.data.pendingPhoto);
+      r = await call('/profile', 'GET', null, otherUser.token);
+      assert.strictEqual(r.data.photo, null); assert.ok(r.data.pendingPhoto); assert.strictEqual(r.data.role, 'user');
+      r = await call('/community/profiles');
+      assert.strictEqual(r.data.find((x) => x.id === otherUser.id).photo, null);
+      // ADMIN_EMAIL posé après création : session promeut le compte réel
+      process.env.ADMIN_EMAIL = 'other@example.com';
+      r = await call('/auth/session', 'GET', null, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.role, 'admin');
+      assert.strictEqual(r.data.user.moderationStatus, 'approved');
+      r = await call('/auth/config'); assert.strictEqual(r.data.adminConfigured, true);
+      // Sa propre photo admin est approuvée immédiatement
+      r = await call('/profile', 'PUT', { photo: dishImage }, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.photoPending, false); assert.ok(r.data.photo);
+      process.env.ADMIN_EMAIL = 'boss@example.com';
+
+      // Le commentaire de l'autre reste : suppression compte = 1 avis (le sien) + messages du fil
+
       // Confirmations obligatoires : mot, choix recettes, mot de passe
       r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'NON', recipes: 'anonymize' }, delUser.token);
       assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'confirmation-required');
@@ -255,7 +366,7 @@ const server = require('./server');
       r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'SUPPRIMER', recipes: 'anonymize', lang: 'es' }, delUser.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountDeleted, true);
       assert.strictEqual(r.data.deleted.anonymizedRecipes, 1); assert.strictEqual(r.data.deleted.recipes, 0);
-      assert.strictEqual(r.data.deleted.conversations, 1); assert.strictEqual(r.data.deleted.reviews, 1); assert.strictEqual(r.data.deleted.favorites, 1);
+      assert.strictEqual(r.data.deleted.conversations, 1); assert.strictEqual(r.data.deleted.messages, 2); assert.strictEqual(r.data.deleted.reviews, 1); assert.strictEqual(r.data.deleted.favorites, 1);
       assert.strictEqual(r.data.confirmationEmailSent, true);
       const deletionMail = capturedEmails.filter((e) => e.to && e.to.includes('delete-me@example.com')).at(-1);
       assert.ok(deletionMail.subject.includes('eliminada'));

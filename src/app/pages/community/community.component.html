@@ -27,7 +27,7 @@
   </nav>
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
-    <ng-container *ngIf="!withName && sentRequests.length"><h2 class="people_title">{{ 'Conversations and requests' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let person of sentRequests" (click)="openConversation(person.name)"><span class="people_text"><strong>{{ person.name }}</strong><small>{{ (person.requestStatus === 'approved' ? 'Request approved' : 'Request sent — waiting for approval') | tr }}<ng-container *ngIf="person.attachedRecipe"> · {{ person.attachedRecipe }}</ng-container><ng-container *ngIf="person.isDemo"> · {{ 'Example profile' | tr }}</ng-container></small></span><span aria-hidden="true">→</span></button></div></ng-container>
+    <ng-container *ngIf="!withName && sentRequests.length"><h2 class="people_title">{{ 'Conversations and requests' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let person of sentRequests" (click)="openConversation(person.name)"><span class="people_text"><strong>{{ person.name }}</strong><small>{{ (person.requestStatus === 'approved' ? 'Request approved' : 'Request sent — waiting for approval') | tr }}<ng-container *ngIf="person.attachedRecipe"> · {{ person.attachedRecipe }}</ng-container><ng-container *ngIf="person.isDemo"> · {{ 'Example profile' | tr }}</ng-container></small></span><span class="unread_badge" *ngIf="person.unreadCount">{{ person.unreadCount > 9 ? '9+' : person.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
     <!-- Parcours d'envoi d'une recette : choisir le destinataire d'abord -->
     <ng-container *ngIf="pendingRecipe && !withName">
       <div class="share_flow">
@@ -47,7 +47,7 @@
             <button type="button" class="people_item" *ngFor="let person of recipientChoices" (click)="chooseRecipient(person.name)"
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
-                <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+                <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
                 <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
               </span>
               <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.isOwn ? ('You — you cannot send a recipe to yourself' | tr) : (person.specialty | tr) }}</small><small><ng-container *ngIf="person.isDemo">{{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Example profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo">{{ 'Member profile' | tr }}</ng-container>{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
@@ -99,7 +99,7 @@
 
     <ng-container *ngIf="withName">
       <header class="chat_with">
-        <span class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
+        <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
         <div>
           <strong>{{ withName }}</strong>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
@@ -117,16 +117,36 @@
           <p><a [routerLink]="['/profile', withName]">{{ 'Go to' | tr }} {{ withName }}{{ '\'s profile to connect' | tr }}</a></p>
         </div>
         <ng-container *ngIf="!withIsOwn && withRequested">
-          <div class="chat_bubble chat_bubble--system" *ngIf="withStatus === 'approved'">
+          <div class="chat_bubble chat_bubble--system" *ngIf="withStatus === 'approved' && !canChat">
             <p><strong>{{ 'Request approved by' | tr }} {{ withName }}.</strong></p>
-            <p>{{ 'Private messages are not available yet.' | tr }}</p>
           </div>
+          <ng-container *ngIf="canChat">
+            <p class="chat_empty" *ngIf="messagesLoading">{{ 'Loading messages…' | tr }}</p>
+            <p class="chat_empty" *ngIf="!messagesLoading && !messages.length">{{ 'No private message yet. Write the first one below.' | tr }}</p>
+            <div class="chat_message" *ngFor="let message of messages" [class.chat_message--own]="isOwnMessage(message)">
+              <div class="chat_bubble" [class.chat_bubble--own]="isOwnMessage(message)">
+                <p *ngIf="message.moderationStatus === 'hidden'"><em>{{ 'This message was hidden after moderation.' | tr }}</em></p>
+                <p *ngIf="message.moderationStatus === 'deleted'"><em>{{ 'Message deleted.' | tr }}</em></p>
+                <p *ngIf="message.text">{{ message.text }}</p>
+                <a class="chat_recipe-link" *ngIf="message.recipeId && message.moderationStatus === 'approved'" [routerLink]="message.recipeSlug ? ['/recipes', message.recipeSlug] : ['/recipes']">
+                  🍽 {{ message.recipeName || ('Shared recipe' | tr) }}
+                </a>
+                <small>{{ messageDate(message) }}<ng-container *ngIf="isOwnMessage(message) && message.readAt"> · {{ 'Read' | tr }}</ng-container></small>
+              </div>
+              <div class="chat_message-actions" *ngIf="message.moderationStatus === 'approved'">
+                <button type="button" *ngIf="isOwnMessage(message)" (click)="deleteMessage(message)">{{ 'Delete' | tr }}</button>
+                <button type="button" *ngIf="!isOwnMessage(message) && !reportedMessages.has(message.id)" (click)="reportMessage(message)">{{ 'Report' | tr }}</button>
+                <span *ngIf="!isOwnMessage(message) && reportedMessages.has(message.id)">{{ 'Reported. Thank you.' | tr }}</span>
+              </div>
+            </div>
+            <p class="chat_error" *ngIf="messageError" role="alert">{{ messageError | tr }}</p>
+          </ng-container>
           <div class="chat_bubble chat_bubble--system" *ngIf="withStatus !== 'approved'">
             <p><strong>{{ 'Connection request sent — waiting for' | tr }} {{ withName }} {{ 'to approve.' | tr }}</strong></p>
             <p *ngIf="!withIsReal">{{ 'Example: nothing has been sent to' | tr }} {{ withName }} {{ 'yet.' | tr }}</p>
             <p *ngIf="withIsReal">{{ 'Request sent. The conversation opens if your request is accepted.' | tr }}</p>
           </div>
-          <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
+          <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe && !canChat">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
             <div class="chat_recipe-card">
               <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr" />
@@ -138,11 +158,16 @@
             </p>
             <p>{{ 'If' | tr }} {{ withName }} {{ 'approves, this recipe will be sent in your conversation. If' | tr }} {{ withName }} {{ 'refuses, nothing is sent.' | tr }}</p>
             </div>
-          <button type="button" class="share_back-btn" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
+          <button type="button" class="share_back-btn" *ngIf="withStatus !== 'approved'" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
         </ng-container>
       </div>
 
-      <div class="chat_composer" aria-disabled="true">
+      <form class="chat_composer" *ngIf="canChat" (ngSubmit)="sendMessage()">
+        <button type="button" class="chat_attach" [disabled]="!pendingRecipe || messageBusy" (click)="sendPendingRecipeMessage()" [attr.title]="(pendingRecipe ? 'Send this recipe' : 'Choose a recipe to share first') | tr" [attr.aria-label]="'Send a recipe' | tr">＋</button>
+        <input type="text" name="message" [(ngModel)]="messageDraft" maxlength="2000" autocomplete="off" [attr.placeholder]="'Write a private message…' | tr" [attr.aria-label]="'Private message' | tr" />
+        <button type="submit" class="chat_send" [disabled]="messageBusy || !messageDraft.trim()">{{ (messageBusy ? 'Sending…' : 'Send') | tr }}</button>
+      </form>
+      <div class="chat_composer" *ngIf="!canChat" aria-disabled="true">
         <button type="button" class="chat_attach" disabled [attr.title]="'Available after connection approval' | tr" [attr.aria-label]="'Send a recipe (available after approval)' | tr">＋</button>
         <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
         <button type="button" class="chat_send" disabled>{{ 'Send' | tr }}</button>
@@ -155,7 +180,7 @@
   <div class="people_list people_list--row">
     <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
-        <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
+        <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
         <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
       </span>
       <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }}<ng-container *ngIf="person.isDemo"> · {{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Example profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo"> · {{ 'Member profile' | tr }}</ng-container>{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
@@ -193,7 +218,7 @@
 
       <div class="community_comments">
         <button type="button" class="community_comments-toggle" (click)="toggleComments(recipe)">
-          {{ 'Comments (' | tr }}{{ userService.getCommentsByRecipeId(recipe.id).length }})
+          {{ 'Comments (' | tr }}{{ commentCountOf(recipe) }})
         </button>
         <ng-container *ngIf="openComments[recipe.id]">
           <p class="community_comments-empty" *ngIf="commentsOf(recipe).length === 0">
@@ -208,10 +233,17 @@
                 </a>
                 <span class="comment_stars" *ngIf="comment.score">{{ comment.score }} ★</span>
               </div>
-              <p>{{ comment.content | tr }}</p>
+              <p>{{ comment.server ? comment.content : (comment.content | tr) }}</p>
+              <div class="chat_message-actions" *ngIf="comment.server">
+                <button type="button" *ngIf="isOwnServerComment(comment)" (click)="deleteServerComment(recipe, comment)">{{ 'Delete' | tr }}</button>
+                <button type="button" *ngIf="!isOwnServerComment(comment) && !reportedComments.has(comment.id || '')" (click)="reportComment(comment)">{{ 'Report' | tr }}</button>
+                <span *ngIf="!isOwnServerComment(comment) && reportedComments.has(comment.id || '')">{{ 'Reported. Thank you.' | tr }}</span>
+              </div>
               <small>
                 <span *ngIf="userService.commentIsDemo(comment)">{{ 'Example profile' | tr }}</span>
-                <span *ngIf="!userService.commentIsDemo(comment)">{{ 'Your profile' | tr }}</span>
+                <span *ngIf="comment.server && isOwnServerComment(comment)">{{ 'Your profile' | tr }}</span>
+                <span *ngIf="comment.server && !isOwnServerComment(comment)">{{ 'Member profile' | tr }}</span>
+                <span *ngIf="!comment.server && !userService.commentIsDemo(comment)">{{ 'Your profile' | tr }}</span>
                 <span *ngIf="comment.date"> · {{ language.formatDate(comment.date) }}</span>
               </small>
             </li>
@@ -228,7 +260,7 @@
               [attr.aria-label]="('Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr"
               (keyup.enter)="addComment(recipe)"
             />
-            <button type="button" (click)="addComment(recipe)">{{ 'Post' | tr }}</button>
+            <button type="button" [disabled]="commentBusy[recipe.id]" (click)="addComment(recipe)">{{ (commentBusy[recipe.id] ? 'Publishing…' : 'Post') | tr }}</button>
           </div>
           <p class="community_comments-error" *ngIf="commentErrors[recipe.id]">{{ commentErrors[recipe.id] | tr }}</p>
         </ng-container>

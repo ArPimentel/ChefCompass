@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
@@ -17,15 +17,15 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
  *   /conversations/share-recipe) vers un profil approuvé, avec jeton ;
  *   vers un profil démo, demande simulée locale étiquetée, jamais un
  *   faux envoi. Demandes entrantes approuvables (approve/reject API).
- * - pas de messagerie privée dans le backend : le fil reste un état de
- *   demande honnête, le composer reste verrouillé.
+ * - messagerie privée réelle après demande approuvée : fil, envoi,
+ *   lecture, non-lus, recette jointe, signalement/suppression.
  */
 @Component({
   selector: 'app-community',
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.scss'],
 })
-export class CommunityComponent implements OnInit {
+export class CommunityComponent implements OnInit, OnDestroy {
   recipes: Recipe[] = [];
   filter = '';
   shownCount = 8;
@@ -48,6 +48,17 @@ export class CommunityComponent implements OnInit {
   contactError = '';
   contactBusy = false;
   recipientFilter = '';
+  messages: any[] = [];
+  messageDraft = '';
+  messagesLoading = false;
+  messageBusy = false;
+  messageError = '';
+  reportedMessages = new Set<string>();
+  ownRecipeCount: number | null = null;
+  serverComments: Record<number, DemoComment[]> = {};
+  commentBusy: Record<number, boolean> = {};
+  reportedComments = new Set<string>();
+  private messageTimer: any = null;
 
   constructor(
     private recipesService: RecipesService,
@@ -66,6 +77,10 @@ export class CommunityComponent implements OnInit {
     if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
     if (this.withName || this.pendingShareSlug) this.tab = 'chat';
     void this.loadApiCommunity();
+    this.messageTimer = setInterval(() => {
+      if (this.tab === 'chat' && this.canChat) void this.loadMessages(false);
+      else if (this.api.hasToken) void this.loadConversations();
+    }, 12000);
     this.recipesService.getAllRecipes().subscribe((all) => {
       // Les recettes ajoutées depuis ce navigateur d'abord (id = Date.now()).
       this.recipes = [...all].sort((a, b) => Number(this.isLocal(b)) - Number(this.isLocal(a)));
@@ -76,6 +91,8 @@ export class CommunityComponent implements OnInit {
       }
     });
   }
+
+  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -98,6 +115,13 @@ export class CommunityComponent implements OnInit {
       this.apiProfilesState = 'demo';
     }
     await this.loadConversations();
+    if (this.api.hasToken) {
+      try {
+        const mine = await this.api.myRecipes();
+        this.ownRecipeCount = Array.isArray(mine) ? mine.length : null;
+      } catch { this.ownRecipeCount = null; }
+    }
+    if (this.withName) await this.loadMessages(true);
   }
   async loadConversations(): Promise<void> {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
@@ -131,6 +155,7 @@ export class CommunityComponent implements OnInit {
       if (approve) await this.api.approveConversation(id);
       else await this.api.rejectConversation(id);
       await this.loadConversations();
+      if (this.withName) await this.loadMessages(true);
     } catch {
       this.contactError = 'Nothing was changed. Please try again.';
     } finally { this.contactBusy = false; }
@@ -142,7 +167,7 @@ export class CommunityComponent implements OnInit {
    * Présence online/offline d'exemple, stable par profil, étiquetée démo :
    * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
    */
-  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string }[] {
+  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
@@ -153,7 +178,7 @@ export class CommunityComponent implements OnInit {
       const conversation = this.conversationWith(id);
       return {
         id, name, initials: authorInitials(name),
-        count: this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0,
+        count: (id && id === this.myId && this.ownRecipeCount !== null ? this.ownRecipeCount : this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0),
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
         online: false, photo: profile.photo || '', bio: profile.bio || '',
@@ -163,7 +188,7 @@ export class CommunityComponent implements OnInit {
           ? (this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))
               ? this.converter.getFormattedRecipeName(this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))!.recipeName)
               : '')
-          : '',
+          : '', unreadCount: Number(conversation?.unreadCount || 0),
       };
     });
     const realNames = new Set(real.map((profile) => profile.name.toLowerCase()));
@@ -182,7 +207,7 @@ export class CommunityComponent implements OnInit {
           specialty: demoProfileEntry?.specialty || (isOwn ? 'Your recipes' : 'Recipe creator'),
           online: isOwn ? true : !!demoProfileEntry?.online, photo: '', bio: '',
           requested: this.hasConnectRequest(name), requestStatus: this.hasConnectRequest(name) ? 'pending' : '',
-          attachedRecipe: this.attachedRecipeName(name),
+          attachedRecipe: this.attachedRecipeName(name), unreadCount: 0,
         };
       });
     // 3) Mon profil en attente de validation : visible pour moi, pas public.
@@ -191,7 +216,7 @@ export class CommunityComponent implements OnInit {
           id: this.myId, name: mine, initials: authorInitials(mine), count: byName.get(mine) || 0,
           color: authorColor(mine), isDemo: false, isOwn: true,
           specialty: 'Profile awaiting approval', online: false, photo: '', bio: '',
-          requested: false, requestStatus: '', attachedRecipe: '',
+          requested: false, requestStatus: '', attachedRecipe: '', unreadCount: 0,
         }]
       : [];
     return [...real, ...pendingOwn, ...demo]
@@ -207,6 +232,74 @@ export class CommunityComponent implements OnInit {
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }
   get withIsReal(): boolean { return !!this.withPerson?.id && !this.withPerson?.isDemo; }
   get withStatus(): string { return this.withPerson?.requestStatus || ''; }
+  get withConversation(): any | null {
+    const person = this.withPerson;
+    return person?.id ? this.conversationWith(person.id) : null;
+  }
+  get canChat(): boolean {
+    return !!this.withConversation && this.withConversation.status === 'approved' && this.withIsReal && !this.withIsOwn;
+  }
+  async loadMessages(markRead: boolean): Promise<void> {
+    const conversation = this.withConversation;
+    if (!conversation || conversation.status !== 'approved') { this.messages = []; return; }
+    if (markRead) this.messagesLoading = true;
+    try {
+      const data = await this.api.messages(String(conversation.id));
+      this.messages = Array.isArray(data?.messages) ? data.messages : [];
+      this.messageError = '';
+      if (markRead || Number(data?.unreadCount || 0) > 0) {
+        await this.api.markConversationRead(String(conversation.id)).catch(() => null);
+        conversation.unreadCount = 0;
+      }
+    } catch {
+      if (markRead) this.messageError = 'Messages could not be loaded. Please try again.';
+    } finally { this.messagesLoading = false; }
+  }
+  async sendMessage(): Promise<void> {
+    const conversation = this.withConversation;
+    const text = this.messageDraft.trim();
+    if (!conversation || !this.canChat || !text || this.messageBusy) return;
+    this.messageBusy = true; this.messageError = '';
+    try {
+      const sent = await this.api.sendMessage(String(conversation.id), { text });
+      this.messages = [...this.messages, sent];
+      this.messageDraft = '';
+      await this.loadConversations();
+    } catch {
+      this.messageError = 'Your message was not sent. Please try again.';
+    } finally { this.messageBusy = false; }
+  }
+  async sendPendingRecipeMessage(): Promise<void> {
+    const conversation = this.withConversation;
+    if (!conversation || !this.canChat || !this.pendingRecipe || this.messageBusy) return;
+    this.messageBusy = true; this.messageError = '';
+    try {
+      const sent = await this.api.sendMessage(String(conversation.id), {
+        recipeId: this.recipesService.apiIdFor(this.pendingRecipe.id),
+      });
+      this.messages = [...this.messages, sent];
+      this.pendingRecipe = null;
+      await this.loadConversations();
+    } catch {
+      this.messageError = 'The recipe was not sent. Please try again.';
+    } finally { this.messageBusy = false; }
+  }
+  isOwnMessage(message: any): boolean { return String(message?.senderId || '') === this.myId; }
+  messageDate(message: any): string { return this.language.formatDate(message?.createdAt); }
+  async reportMessage(message: any): Promise<void> {
+    if (!message?.id || this.reportedMessages.has(String(message.id))) return;
+    try {
+      await this.api.reportMessage(String(message.id));
+      this.reportedMessages.add(String(message.id));
+    } catch { this.messageError = 'The report was not sent. Please try again.'; }
+  }
+  async deleteMessage(message: any): Promise<void> {
+    if (!message?.id || !this.isOwnMessage(message)) return;
+    try {
+      const result = await this.api.deleteMessage(String(message.id));
+      this.messages = this.messages.map((m) => String(m.id) === String(message.id) ? result.message : m);
+    } catch { this.messageError = 'The message was not deleted. Please try again.'; }
+  }
 
   private readRequests(): Record<string, { status: string; date: string; recipeSlug?: string; recipeName?: string }> {
     try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
@@ -290,7 +383,7 @@ export class CommunityComponent implements OnInit {
     if (name === this.recipientName) this.shareSent = false;
   }
 
-  openConversation(name: string): void { this.withName = name; this.tab = 'chat'; }
+  openConversation(name: string): void { this.withName = name; this.tab = 'chat'; this.messages = []; void this.loadMessages(true); }
 
 
 
@@ -340,7 +433,49 @@ export class CommunityComponent implements OnInit {
   }
 
   commentsOf(recipe: Recipe): DemoComment[] {
+    if (recipe.apiId) {
+      return [...this.userService.exampleCommentsFor(recipe.id), ...(this.serverComments[recipe.id] || [])].slice(-5);
+    }
     return this.userService.getLatestCommentsByRecipeId(recipe.id, 5);
+  }
+  commentCountOf(recipe: Recipe): number {
+    return recipe.apiId
+      ? this.userService.exampleCommentsFor(recipe.id).length + (this.serverComments[recipe.id]?.length || 0)
+      : this.userService.getCommentsByRecipeId(recipe.id).length;
+  }
+  async loadServerComments(recipe: Recipe): Promise<void> {
+    if (!recipe.apiId) return;
+    try {
+      const list = await this.api.comments(String(recipe.apiId));
+      this.serverComments[recipe.id] = (Array.isArray(list) ? list : []).map((c: any) => ({
+        id: c.id, recipeId: recipe.id, content: c.content || c.comment || '',
+        score: Number(c.score ?? c.rating) || 0, date: c.date || c.createdAt || '',
+        author: c.authorName || 'Approved member', authorPhoto: c.authorPhoto || null,
+        userId: c.userId, server: true,
+      }));
+    } catch {
+      this.commentErrors[recipe.id] = 'Comments could not be loaded. Please try again.';
+    }
+  }
+  isOwnServerComment(comment: DemoComment): boolean {
+    return !!comment.server && !!comment.userId && String(comment.userId) === this.myId;
+  }
+  async reportComment(comment: DemoComment): Promise<void> {
+    if (!comment.id || this.reportedComments.has(String(comment.id))) return;
+    try {
+      await this.api.reportComment(String(comment.id));
+      this.reportedComments.add(String(comment.id));
+    } catch { /* le bouton reste disponible pour réessayer */ }
+  }
+  async deleteServerComment(recipe: Recipe, comment: DemoComment): Promise<void> {
+    if (!comment.id || !this.isOwnServerComment(comment)) return;
+    try {
+      await this.api.deleteComment(String(comment.id));
+      this.serverComments[recipe.id] = (this.serverComments[recipe.id] || [])
+        .filter((c) => String(c.id) !== String(comment.id));
+    } catch {
+      this.commentErrors[recipe.id] = 'The comment was not deleted. Please try again.';
+    }
   }
 
   toggleComments(recipe: Recipe): void {
@@ -351,16 +486,36 @@ export class CommunityComponent implements OnInit {
     } else {
       this.commentOverlays[recipe.id] = this.overlayScroll.acquire();
       this.openComments[recipe.id] = true;
+      void this.loadServerComments(recipe);
     }
   }
 
-  addComment(recipe: Recipe): void {
+  async addComment(recipe: Recipe): Promise<void> {
     const text = (this.commentDrafts[recipe.id] || '').trim();
     if (text.length < 5) {
       this.commentErrors[recipe.id] = 'Comment must be at least 5 characters.';
       return;
     }
-    this.userService.addComment(recipe.id, text, 0);
+    if (recipe.apiId) {
+      if (!this.api.hasToken) { this.openLogin(); return; }
+      if (this.commentBusy[recipe.id]) return;
+      this.commentBusy[recipe.id] = true;
+      try {
+        const created = await this.api.addComment(String(recipe.apiId), { content: text });
+        this.serverComments[recipe.id] = [...(this.serverComments[recipe.id] || []), {
+          id: created.id, recipeId: recipe.id, content: created.content || created.comment || text,
+          score: Number(created.score ?? created.rating) || 0, date: created.date || created.createdAt || '',
+          author: created.authorName || 'Approved member', userId: created.userId, server: true,
+        }];
+      } catch (e) {
+        this.commentErrors[recipe.id] = (e as ApiError)?.status === 403
+          ? 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.'
+          : 'Your comment was not published. Please try again.';
+        return;
+      } finally { this.commentBusy[recipe.id] = false; }
+    } else {
+      this.userService.addComment(recipe.id, text, 0);
+    }
     this.commentDrafts[recipe.id] = '';
     this.commentErrors[recipe.id] = '';
     this.openComments[recipe.id] = true;

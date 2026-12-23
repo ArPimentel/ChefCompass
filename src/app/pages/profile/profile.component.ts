@@ -43,6 +43,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   apiProfile: any = null;
   apiState: 'loading' | 'api' | 'demo' = 'loading';
   conversation: any = null;
+  ownPendingPhoto = '';
   contactError = '';
   contactBusy = false;
   private guestGateOverlay: OverlayScrollHandle | null = null;
@@ -81,6 +82,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
           const state = await this.auth.validateSessionOnLoad();
           if (state !== 'valid') throw new ApiError(401, { error: 'session-ended' });
           const me = await this.api.profile();
+          this.ownPendingPhoto = me.pendingPhoto || '';
           this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
           const myName = [me.firstName, me.lastName].filter(Boolean).join(' ').trim();
@@ -198,7 +200,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     try { return JSON.parse(localStorage.getItem('chefcompass-local-profile') || '{}'); } catch { return { name: '', specialty: '', photo: '' }; }
   }
   get ownSpecialty(): string { return this.isLoggedIn ? (this.api.currentUser?.specialties || []).join(', ') : ''; }
-  get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.photo) : this.photo; }
+  get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.ownPendingPhoto || this.photo) : this.photo; }
   startEditProfile(): void {
     this.editOverlay = this.overlayScroll.acquire();
     const lp = this.localProfile();

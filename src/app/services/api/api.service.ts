@@ -169,8 +169,12 @@ export class ApiService {
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
   deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }
   reviews(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/reviews'); }
+  comments(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/comments'); }
   addReview(recipeId: string, body: any) { return this.post('/recipes/' + encodeURIComponent(recipeId) + '/reviews', body); }
+  addComment(recipeId: string, body: any) { return this.post('/recipes/' + encodeURIComponent(recipeId) + '/comments', body); }
   deleteReview(id: string) { return this.request('/reviews/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  deleteComment(id: string) { return this.request('/comments/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  reportComment(id: string) { return this.post('/comments/' + encodeURIComponent(id) + '/report', {}); }
   moderationImage(image: string, recipeId?: string) { return this.post('/moderation/image', { image, recipeId }); }
 
   // ---- Favoris --------------------------------------------------------
@@ -186,6 +190,13 @@ export class ApiService {
   approveConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/approve', {}); }
   rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
   friends() { return this.request('/friends'); }
+  messages(conversationId: string) { return this.request('/conversations/' + encodeURIComponent(conversationId) + '/messages'); }
+  sendMessage(conversationId: string, body: { text?: string; recipeId?: string }) {
+    return this.post('/conversations/' + encodeURIComponent(conversationId) + '/messages', body);
+  }
+  markConversationRead(conversationId: string) { return this.post('/conversations/' + encodeURIComponent(conversationId) + '/read', {}); }
+  reportMessage(id: string) { return this.post('/messages/' + encodeURIComponent(id) + '/report', {}); }
+  deleteMessage(id: string) { return this.request('/messages/' + encodeURIComponent(id), { method: 'DELETE' }); }
   cancelConversation(id: string) { return this.request('/conversations/' + encodeURIComponent(id), { method: 'DELETE' }); }
   notifications() { return this.request('/notifications'); }
   markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
@@ -204,6 +215,9 @@ export class ApiService {
   }
   adminImageAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  }
+  adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
+    return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
   adminSetRole(id: string, role: string, adminToken?: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/role', {
