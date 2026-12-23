@@ -38,14 +38,21 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
       const step = card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth;
       const from = scroller.scrollLeft;
       const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-      const to = Math.max(0, Math.min(max, Math.round((from + step * direction) / step) * step));
+      // Index de départ arrondi : clics rapides = une carte par clic,
+      // jamais un arrêt entre deux cartes.
+      const to = Math.max(0, Math.min(max, (Math.round(from / step) + direction) * step));
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollLeft = to; return; }
       cancelAnimationFrame((scroller as any)._ccRaf || 0);
+      // Le snap obligatoire se battrait avec l'animation image par
+      // image (sauts/superpositions) : coupé pendant, restauré à la fin.
+      const previousSnap = scroller.style.scrollSnapType;
+      scroller.style.scrollSnapType = 'none';
       const start = performance.now(); const duration = 260;
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
         scroller.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
         if (t < 1) (scroller as any)._ccRaf = requestAnimationFrame(tick);
+        else { scroller.scrollLeft = to; scroller.style.scrollSnapType = previousSnap; }
       };
       (scroller as any)._ccRaf = requestAnimationFrame(tick);
       return;
