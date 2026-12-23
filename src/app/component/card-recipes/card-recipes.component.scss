@@ -93,3 +93,14 @@
   background: rgba(255,248,238,.92); color: #d94f00; font-size: 1.15rem; font-weight: 800;
   box-shadow: 0 6px 18px rgba(60,30,5,.20);
 }
+
+/* Arturo 2026-12-23 desktop : hover stable, aucun tremblement.
+   Le translateY au survol faisait sortir la carte sous le curseur
+   en boucle. Ombre seulement, étoile toujours cliquable 44px. */
+.card { transition: box-shadow .25s ease; }
+.card:hover, .card:focus-within, .card:active { transform: none; box-shadow: rgba(0,0,0,.28) 0 16px 36px; }
+.card_fav, .card_share { z-index: 20; pointer-events: auto; touch-action: manipulation; }
+.card_fav { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.card_fav svg, .card_share svg { pointer-events: none; }
+.card_fav { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.card_fav ::ng-deep svg { pointer-events: none; }

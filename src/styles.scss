@@ -1102,3 +1102,8 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
   app-card-recipes .card_img { background: linear-gradient(135deg,#f59e4c,#f96b11) !important; }
   img.recipe-img--fallback { object-fit: contain !important; padding: 24px !important; box-sizing: border-box !important; background: #fff3e0 !important; }
 }
+/* Hover cartes stable desktop : ombre seule, pas de boucle transform */
+@media (hover: hover) {
+  [class*=recipe-card]:hover, .recipe-card:hover, app-recipe-card:hover,
+  app-card-recipes .card:hover { transform: none !important; }
+}

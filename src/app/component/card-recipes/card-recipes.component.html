@@ -25,7 +25,8 @@
     type="button"
     [ngClass]="{ 'card_fav--active': userService.isActive(recipe.id) }"
     class="card_fav"
-    (click)="userService.addFavorite(recipe.id)"
+    (pointerdown)="$event.stopPropagation()"
+    (pointerup)="$event.stopPropagation(); $event.preventDefault(); userService.addFavorite(recipe.id)"
     [attr.aria-label]="((userService.isActive(recipe.id) ? 'Remove from' : 'Add to') + ' favourites') | tr"
   >
     <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>

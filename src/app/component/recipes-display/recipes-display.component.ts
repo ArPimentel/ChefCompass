@@ -55,6 +55,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
       r.addEventListener('pointerdown', pause, { passive: true });
       r.addEventListener('touchstart', pause, { passive: true });
       r.addEventListener('wheel', pause, { passive: true });
+      r.addEventListener('pointermove', pause, { passive: true });
       r.addEventListener('mouseenter', () => (this.hovering = true));
       r.addEventListener('mouseleave', () => (this.hovering = false));
     });
