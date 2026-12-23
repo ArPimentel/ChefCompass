@@ -1094,10 +1094,10 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
   }
   /* Loupe dans le champ, burger séparé à droite */
   app-navbar header .search_module-button-icon {
-    position: absolute !important; right: 14px !important; top: 50% !important;
+    position: absolute !important; left: 14px !important; right: auto !important; top: 50% !important;
     transform: translateY(-50%) !important; margin: 0 !important; pointer-events: none !important;
   }
-  app-navbar header .search_module--input { padding-right: 44px !important; }
+  app-navbar header .search_module--input { padding-left: 42px !important; padding-right: 16px !important; }
   /* Fallback image élégant, jamais beige vide */
   app-card-recipes .card_img { background: linear-gradient(135deg,#f59e4c,#f96b11) !important; }
   img.recipe-img--fallback { object-fit: contain !important; padding: 24px !important; box-sizing: border-box !important; background: #fff3e0 !important; }

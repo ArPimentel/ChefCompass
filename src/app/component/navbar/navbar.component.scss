@@ -757,3 +757,21 @@ header.header--no-search .search { display: none !important; }
     header .links_menu { background: #241a14; border-top-color: #543d28; }
   }
 }
+
+/* Arturo 2026-12-23 : loupe entière à gauche dans le champ,
+   jamais coupée au bord droit, burger entier séparé. */
+@media (max-width: 900px) {
+  header .search_module { position: relative; }
+  header .search_module-button-icon {
+    position: absolute; left: 14px; right: auto; top: 50%;
+    transform: translateY(-50%); margin: 0; pointer-events: none; z-index: 2;
+  }
+  header .search_module--input { padding-left: 42px; padding-right: 16px; }
+  header .search_burger { flex: 0 0 44px; width: 44px; height: 44px; margin-left: 0; }
+}
+@media (max-width: 900px) {
+  header .search_module-button-icon {
+    left: 16px; width: 18px; height: 18px; display: flex;
+    align-items: center; justify-content: center; font-size: 16px; line-height: 1;
+  }
+}
