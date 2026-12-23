@@ -140,6 +140,17 @@ const server = require('./server');
     r = await call('/admin/moderation/queue', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'moderator'); assert.strictEqual(r.data.profiles.length, 0);
     r = await call('/admin/users', 'GET', null, token); assert.strictEqual(r.status, 403);
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'admin' }, token); assert.strictEqual(r.status, 403);
+    // Purge admin : fantôme non vérifié supprimable, vérifié protégé sans force
+    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 200);
+    const ghost = r.data.find((u) => u.email === 'sneaky@example.com'); assert.ok(ghost); assert.strictEqual(ghost.verified, false); assert.strictEqual(ghost.accountStatus, 'pending_email_verification');
+    r = await call('/admin/users/' + ghost.id, 'DELETE'); assert.strictEqual(r.status, 401); // token absent
+    r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'wrong-token'); assert.strictEqual(r.status, 401); // token refusé
+    r = await call('/admin/users/' + ghost.id, 'DELETE', null, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-required'); // modérateur refusé
+    r = await call('/admin/users/' + testUser.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'verified-account-protected'); // vérifié sans force
+    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(r.data.some((u) => u.id === testUser.id)); assert.ok(r.data.some((u) => u.id === ghost.id)); // rien supprimé
+    r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountDeleted, true); assert.strictEqual(r.data.verified, false);
+    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(!r.data.some((u) => u.email === 'sneaky@example.com')); // fantôme purgé
+    r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 201); // recréable aussitôt
     r = await call('/recipes'); assert.strictEqual(r.status, 200); // invité lecture
     r = await call('/unknown', 'GET', null, token); assert.strictEqual(r.status, 404);
 
