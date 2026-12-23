@@ -586,3 +586,17 @@ body.dark-mode app-footer .about_logo:hover,body.dark-mode app-footer .about_log
 @media(max-width:560px){app-my-profile{padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))!important}app-my-profile .my-profile{padding:20px 18px!important}}
 
 @media(max-width:430px){app-navbar header .links_menu a div,app-navbar header .links_menu ul>button div{font-size:9px!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}}
+
+/* Arturo 15h42 vidéo clignotement Recettes sombre : rendu unique,
+   cartes toujours visibles, hauteur stable, bandeau sous header. */
+app-card-recipes,app-card-recipes .card{opacity:1!important;visibility:visible!important;animation:none!important;content-visibility:visible!important}
+app-card-recipes .card_information{min-height:132px!important;box-sizing:border-box!important}
+app-card-recipes .card_information--title{min-height:2.5em!important}
+app-card-recipes .card_information--description{min-height:2.8em!important}
+.card_animation,.card_animation--slide,[class*=card_animation--]{animation:none!important;opacity:1!important;transform:none!important}
+@media(max-width:1023px){
+  .demo-banner{margin-top:10px!important}
+  body:has(app-navbar header:not(.header--no-search)) .demo-banner{margin-top:34px!important}
+  app-recipesdisplay .allrecipes_container{min-height:340px!important}
+  app-recipesdisplay .allrecipes_container--card--buttons{align-items:flex-start!important;padding-top:96px!important}
+}

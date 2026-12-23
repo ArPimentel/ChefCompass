@@ -12,7 +12,6 @@
             <app-card-recipes
               *ngFor="let recipe of recipes.appetizers; let i = index"
               [recipe]="recipe"
-              [ngClass]="[isPageLoaded ? 'yes' : 'card_animation--' + (i + 1)]"
             ></app-card-recipes>
           </div>
         </div>
@@ -46,7 +45,6 @@
             <app-card-recipes
               *ngFor="let recipe of recipes.breakfasts; let i = index"
               [recipe]="recipe"
-              [ngClass]="[isPageLoaded ? '' : 'card_animation--' + (i + 1)]"
             ></app-card-recipes>
           </div>
         </div>
@@ -80,7 +78,6 @@
             <app-card-recipes
               *ngFor="let recipe of recipes.mainDishes; let i = index"
               [recipe]="recipe"
-              [ngClass]="[isPageLoaded ? '' : 'card_animation--' + (i + 1)]"
             ></app-card-recipes>
           </div>
         </div>
@@ -114,7 +111,6 @@
             <app-card-recipes
               *ngFor="let recipe of recipes.sideDishes; let i = index"
               [recipe]="recipe"
-              [ngClass]="[isPageLoaded ? '' : 'card_animation--' + (i + 1)]"
             ></app-card-recipes>
           </div>
         </div>
@@ -148,7 +144,6 @@
             <app-card-recipes
               *ngFor="let recipe of recipes.desserts; let i = index"
               [recipe]="recipe"
-              [ngClass]="[isPageLoaded ? 'card_animation--slide' : 'card_animation--' + (i + 1)]"
             ></app-card-recipes>
           </div>
         </div>
