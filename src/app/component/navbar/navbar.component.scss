@@ -733,7 +733,7 @@ header.header--no-search .search { display: none !important; }
   header .brand-text { display: flex; flex-direction: column; }
   header .brand-name { display: block; font-size: 1.05rem; white-space: nowrap; color: #3a2a20; }
   header .brand-text .slogan { display: none; }
-  header .nav-lang { position: static; grid-column: 2; grid-row: 1; width: 138px; min-width: 138px; height: 36px; margin: 0; transform: none; }
+  header .nav-lang { position: static; grid-column: 2; grid-row: 1; width: auto; min-width: 0; height: 40px; margin: 0; transform: none; justify-self: end; }
   header .search {
     grid-column: 1 / -1; grid-row: 2; display: flex; width: 100%; max-width: 100%;
     margin: 0; gap: 8px; align-items: center; box-sizing: border-box;
