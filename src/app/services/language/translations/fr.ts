@@ -131,7 +131,7 @@ export const FR: Record<string, string> = {
   'Welcome to Chef\'s Compass': 'Bienvenue sur Chef\'s Compass',
   'Here We Go!': 'C\'est parti !',
   'About': 'À propos', 'About The': 'À propos de', 'Team': 'Équipe', 'Our': 'Notre',
-  'Web Developer': 'Développeur web', 'Web application': 'Application web',
+  'Web Developer': 'Développeur web', 'Founder': 'Fondateur', 'Web application': 'Application web',
   'Chef’s Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chef’s Compass show you the way.':
     'Chef’s Compass t’aide à trouver une recette selon tes envies et les ingrédients que tu as dans ta cuisine. Tu ne sais pas comment les utiliser au mieux ? Laisse Chef’s Compass te montrer le chemin.',
   'Page not found': 'Page introuvable', 'Return Home': 'Retour à l’accueil',
@@ -267,7 +267,7 @@ export const FR: Record<string, string> = {
   'Recipe attached:': 'Recette jointe :',
   // Envoi recette
   'Send this recipe — to who?': 'Envoyer cette recette — à qui ?',
-  'Your friends': 'Tes amis', 'Search a person…': 'Rechercher une personne…',
+  'Your friends': 'Tes amis', 'Select several approved friends, then send the recipe to each of them.': 'Sélectionne plusieurs amis approuvés, puis envoie la recette à chacun.', 'Select all friends': 'Tout sélectionner', 'Approved friend': 'Ami approuvé', 'Send to selected friends': 'Envoyer aux amis sélectionnés', 'Recipe sent to': 'Recette envoyée à', 'Could not send to': 'Envoi impossible pour', 'Search a person…': 'Rechercher une personne…',
   'No person found.': 'Aucune personne trouvée.', 'Back': 'Retour', 'Done': 'Terminé',
   'Send the request with this recipe': 'Envoyer la demande avec cette recette',
   'Choose someone else': 'Choisir quelqu’un d’autre',

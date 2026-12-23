@@ -135,3 +135,7 @@ span {
 :host-context(body.dark-mode) .team_member--info h2 { color:#f7ead9; }
 :host-context(body.dark-mode) .team_member--info h3 { color:#ffab73; }
 :host-context(body.dark-mode) .team_member--info a { background:#2b2018; color:#f3e9df; border-color:#ffab73; }
+
+/* Arturo fondateur seul, centré. */
+.team { width:100%; justify-content:center; }
+.team_member { margin-inline:auto; }

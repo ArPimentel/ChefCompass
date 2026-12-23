@@ -20,6 +20,9 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   recipe: Recipe | null = null;
   query = '';
   chosen: Person | null = null;
+  selectedIds = new Set<string>();
+  sentTo: Person[] = [];
+  failedTo: Person[] = [];
   sent = false;
   apiProfiles: any[] = [];
   conversationsList: any[] = [];
@@ -31,14 +34,14 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
-      this.recipe = r; this.chosen = null; this.sent = false; this.query = ''; this.sendError = '';
+      this.recipe = r; this.chosen = null; this.selectedIds.clear(); this.sentTo = []; this.failedTo = []; this.sent = false; this.query = ''; this.sendError = '';
       if (r && this.auth.isLoggedIn()) void this.loadPeople();
     });
   }
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
   @HostListener('document:keydown.escape') onEsc(): void { this.close(); }
   close(): void { this.share.close(); }
-  back(): void { this.chosen = null; this.sent = false; }
+  back(): void { this.chosen = null; this.sent = false; this.sentTo = []; this.failedTo = []; }
   imageSrc(r: Recipe): string { return optimizedRecipeImage(r?.imageUrl, 400); }
   onImageError(e: Event): void { recipeImageFallback(e); }
   get author(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
@@ -107,6 +110,34 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   }
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
   get others(): Person[] { return this.people.filter(p => !p.isFriend); }
+  get selectedFriends(): Person[] { return this.friends.filter((p) => p.id && this.selectedIds.has(p.id)); }
+  isSelected(p: Person): boolean { return !!p.id && this.selectedIds.has(p.id); }
+  toggle(p: Person): void {
+    if (!p.id || p.isDemo || !p.isFriend) return;
+    this.selectedIds.has(p.id) ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id);
+    this.sendError = '';
+  }
+  toggleAllFriends(): void {
+    const selectable = this.friends.filter((p) => p.id && !p.isDemo);
+    const all = selectable.length > 0 && selectable.every((p) => this.selectedIds.has(p.id));
+    selectable.forEach((p) => all ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id));
+  }
+  async sendSelected(): Promise<void> {
+    const recipients = this.selectedFriends;
+    if (!this.auth.isLoggedIn() || !this.recipe || !recipients.length || this.busy) return;
+    this.busy = true; this.sendError = ''; this.sentTo = []; this.failedTo = [];
+    try {
+      const response = await this.api.shareRecipeMany(recipients.map((p) => p.id), this.recipesService.apiIdFor(this.recipe.id));
+      const results = Array.isArray(response?.results) ? response.results : [];
+      this.sentTo = recipients.filter((p) => results.find((r: any) => String(r.userId) === p.id)?.ok);
+      this.failedTo = recipients.filter((p) => !this.sentTo.includes(p));
+      this.sent = this.sentTo.length > 0;
+      if (!this.sent) this.sendError = 'Nothing has been sent. Please try again.';
+    } catch {
+      this.failedTo = recipients;
+      this.sendError = 'Nothing has been sent. Please try again.';
+    } finally { this.busy = false; }
+  }
   choose(p: Person): void { if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
   async send(): Promise<void> {
     if (!this.auth.isLoggedIn() || !this.chosen || !this.recipe || this.busy || this.myNames().has(this.normalizeName(this.chosen.name))) { this.sendError = 'Sign in to send your request. Nothing has been sent.'; return; }

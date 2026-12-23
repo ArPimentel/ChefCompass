@@ -187,6 +187,7 @@ export class ApiService {
   conversations() { return this.request('/conversations'); }
   requestConversation(userId: string) { return this.post('/conversations/requests', { userId }); }
   shareRecipe(userId: string, recipeId: string) { return this.post('/conversations/share-recipe', { userId, recipeId }); }
+  shareRecipeMany(userIds: string[], recipeId: string) { return this.post('/conversations/share-recipe', { userIds, recipeId }); }
   approveConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/approve', {}); }
   rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
   friends() { return this.request('/friends'); }

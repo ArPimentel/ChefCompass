@@ -27,7 +27,7 @@ const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
 function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass-lille.web.app'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // session persistante longue, renouvelée à l’usage
 function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }
 function authState(req) {
   const t = (req.headers.authorization || '').replace('Bearer ', '');
@@ -198,7 +198,7 @@ async function startSession(user) {
   await store.saveUser(user);
   return raw;
 }
-const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 7, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, accountStatus: accountStatusOf(user), verified: user.verified === true } });
+const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 90, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, accountStatus: accountStatusOf(user), verified: user.verified === true } });
 const server = http.createServer(async (req, res) => { currentReq = req; try { await ready;
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
@@ -253,7 +253,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     ensureBootstrapAdmin(user);
     return send(res, 200, { ...sessionPayload(await startSession(user), user), isNewUser, googleConfigured: true });
   }
-  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 7, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
+  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.moderationStatus === 'approved'));
 
@@ -453,9 +453,22 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (friendDel && req.method === 'DELETE') { const removedIds = []; for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === friendDel[1]) || (c.to === user.id && c.from === friendDel[1])) { removedIds.push(c.id); conversations.splice(i, 1); } } for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1); for (const id of removedIds) await store.deleteMessagesForConversation(id); await store.deleteConversationsBetween(user.id, friendDel[1]); return send(res, 200, { ok: true }); }
   if (url.pathname === '/conversations/share-recipe' && req.method === 'POST') {
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
-    if (!b.userId || b.userId === user.id || !b.recipeId) return send(res, 400, { error: 'invalid-share' });
+    const batchIds = Array.isArray(b.userIds) ? [...new Set(b.userIds.map(String).filter((id) => id && id !== user.id))].slice(0, 50) : null;
+    if ((!b.userId && !batchIds?.length) || b.userId === user.id || !b.recipeId) return send(res, 400, { error: 'invalid-share' });
     const shared = recipes.find((r) => String(r.id) === String(b.recipeId));
     if (!shared || shared.moderationStatus !== 'approved') return send(res, 404, { error: 'recipe-not-found' });
+    if (batchIds) {
+      const results = [];
+      for (const recipientId of batchIds) {
+        const recipient = [...users.values()].find((u) => u.id === recipientId && u.moderationStatus === 'approved' && !emailBlocked(u));
+        const conversation = conversations.find((c) => c.status === 'approved' &&
+          ((c.from === user.id && c.to === recipientId) || (c.to === user.id && c.from === recipientId)));
+        if (!recipient || !conversation) { results.push({ userId: recipientId, ok: false, error: 'connection-not-approved' }); continue; }
+        const message = await createMessage(conversation, user, cleanText(b.text, 2000), shared.id);
+        results.push({ userId: recipientId, ok: true, conversationId: conversation.id, message: publicMessage(message) });
+      }
+      return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });
+    }
     const existing = conversations.find((c) => c.status !== 'rejected' &&
       ((c.from === user.id && c.to === b.userId) || (c.to === user.id && c.from === b.userId)));
     if (existing && existing.status === 'approved') {

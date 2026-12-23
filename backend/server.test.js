@@ -58,8 +58,8 @@ const server = require('./server');
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.accountStatus, 'pending_admin_moderation');
     const token = r.data.token;
-    assert.strictEqual(r.data.sessionTtlDays, 7); assert.ok(Date.parse(r.data.expiresAt) > Date.now() + 6.9 * 86400000);
-    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sessionTtlDays, 7);
+    assert.strictEqual(r.data.sessionTtlDays, 90); assert.ok(Date.parse(r.data.expiresAt) > Date.now() + 6.9 * 86400000);
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sessionTtlDays, 90);
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); const secondToken = r.data.token; assert.notStrictEqual(secondToken, token);
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); // 2e connexion n'écrase pas la 1re
     r = await call('/auth/logout', 'POST', {}, secondToken); assert.strictEqual(r.status, 200);
@@ -310,6 +310,10 @@ const server = require('./server');
       // Recette partagée dans le fil approuvé
       r = await call('/conversations/share-recipe', 'POST', { userId: otherUser.id, recipeId: delRecipeId, text: 'La voici' }, delUser.token);
       assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.recipeId, delRecipeId);
+      // Partage multiple : seulement les demandes approuvées reçoivent la recette
+      r = await call('/conversations/share-recipe', 'POST', { userIds: [otherUser.id, 'not-approved-user'], recipeId: delRecipeId }, delUser.token);
+      assert.strictEqual(r.status, 201); assert.strictEqual(r.data.results.length, 2);
+      assert.strictEqual(r.data.results[0].ok, true); assert.strictEqual(r.data.results[1].ok, false);
 
       r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 4, comment: 'Bien' }, delUser.token); assert.strictEqual(r.status, 201);
 
@@ -366,7 +370,7 @@ const server = require('./server');
       r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'SUPPRIMER', recipes: 'anonymize', lang: 'es' }, delUser.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountDeleted, true);
       assert.strictEqual(r.data.deleted.anonymizedRecipes, 1); assert.strictEqual(r.data.deleted.recipes, 0);
-      assert.strictEqual(r.data.deleted.conversations, 1); assert.strictEqual(r.data.deleted.messages, 2); assert.strictEqual(r.data.deleted.reviews, 1); assert.strictEqual(r.data.deleted.favorites, 1);
+      assert.strictEqual(r.data.deleted.conversations, 1); assert.strictEqual(r.data.deleted.messages, 3); assert.strictEqual(r.data.deleted.reviews, 1); assert.strictEqual(r.data.deleted.favorites, 1);
       assert.strictEqual(r.data.confirmationEmailSent, true);
       const deletionMail = capturedEmails.filter((e) => e.to && e.to.includes('delete-me@example.com')).at(-1);
       assert.ok(deletionMail.subject.includes('eliminada'));
