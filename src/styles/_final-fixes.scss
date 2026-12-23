@@ -600,3 +600,31 @@ app-card-recipes .card_information--description{min-height:2.8em!important}
   app-recipesdisplay .allrecipes_container{min-height:340px!important}
   app-recipesdisplay .allrecipes_container--card--buttons{align-items:flex-start!important;padding-top:96px!important}
 }
+
+/* Arturo capture ES profil + édition : marges16/560, onglets entiers,
+   boutons proportionnés, upload photo premium traduit. */
+.photo-upload{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box}
+.photo-upload__label{font-weight:700}
+.photo-upload__button{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,320px);min-height:52px;padding:12px 20px;box-sizing:border-box;border-radius:999px;background:linear-gradient(135deg,#f59e4c,#f96b11);color:#fff!important;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(249,107,17,.30)}
+.photo-upload__button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.photo-upload__input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important}
+.photo-upload__state{font-size:.9rem;overflow-wrap:anywhere;opacity:.85}
+@media(max-width:1023px){
+  app-profile .profile,app-profile .profile_grid{width:100%!important;max-width:560px!important;margin-inline:auto!important;box-sizing:border-box!important}
+  app-profile .account-dashboard{display:flex!important;gap:8px!important;width:100%!important;max-width:560px!important;margin:14px auto!important;padding:4px 0 12px!important;overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important;scroll-padding-inline:16px!important;-webkit-overflow-scrolling:touch}
+  app-profile .account-dashboard a{flex:0 0 auto!important;min-height:44px!important;display:inline-flex!important;align-items:center!important;white-space:nowrap!important;box-sizing:border-box!important}
+  app-profile .profile_connect-btn,app-profile .guest-gate__btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin-inline:auto!important;justify-content:center!important;align-items:center!important;text-align:center!important}
+  app-profile .profile_request{display:flex!important;flex-direction:column!important;gap:10px!important;align-items:stretch!important}
+  app-profile .profile_request p{margin:0!important}
+  app-profile .profile_mini-list{padding:0!important;margin:0 0 18px!important;list-style:none!important}
+  app-profile .profile_mini-list li{display:flex!important;flex-direction:column!important;gap:8px!important;padding:14px!important;margin:0 0 10px!important;border:1px solid rgba(214,138,69,.35)!important;border-radius:16px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+  app-profile .profile_mini-list .profile_cancel-btn{align-self:flex-start!important;min-height:44px!important}
+  app-profile .profile_fav-note,app-profile .profile_empty{max-width:560px!important;margin:16px auto!important;padding-inline:16px!important;box-sizing:border-box!important}
+  app-profile .profile_edit-actions,app-my-profile .my-profile{display:flex!important;flex-direction:column!important;gap:12px!important}
+  app-profile .profile_edit-actions{flex-direction:row!important;flex-wrap:wrap!important}
+  app-profile .profile_edit-actions .profile_connect-btn,app-profile .profile_edit-actions .profile_cancel-btn{flex:1 1 140px!important;width:auto!important;max-width:320px!important;min-height:52px!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+  app-my-profile .save-button,app-my-profile .logout-button,app-my-profile .login-button{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin-inline:auto!important;box-sizing:border-box!important}
+}
+.account-dashboard__logout{flex:0 0 auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(214,138,69,.5);background:transparent;font-weight:800;cursor:pointer}
+.recipient-search{width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;box-sizing:border-box;border-radius:999px}
+.people_item:disabled{opacity:.75;cursor:not-allowed}

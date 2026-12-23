@@ -249,6 +249,7 @@ export const FR: Record<string, string> = { 'You can explore profiles and recipe
   'Send this recipe to someone': 'Envoyer cette recette à quelqu’un',
   'Create an account or log in to send your connection request. Your request is saved and you will come back to this profile after logging in. Chat opens only after': 'Crée un compte ou connecte-toi pour envoyer ta demande de connexion. Ta demande est enregistrée et tu reviendras sur ce profil après connexion. La discussion s’ouvre seulement après que',
   'approves.': 'l’approuve.',
+  'This is your real approved account':'C’est ton vrai compte approuvé','Search a person':'Rechercher une personne','You — you cannot send a recipe to yourself':'Toi — tu ne peux pas t’envoyer une recette','Choose a photo':'Choisir une photo','No photo selected':'Aucune photo choisie',
 };
 
 // Messages du branchement API (compte, communauté, admin, favoris) FR/ES.
@@ -342,7 +343,8 @@ export const FR_API: Record<string, string> = {
   "Favourites kept in this browser. Sign in to sync them with your account.": "Favoris gardés dans ce navigateur. Connecte-toi pour les synchroniser avec ton compte.",
   "Continue": "Continuer",
   "Your profile is awaiting administrator approval: publishing unlocks after approval. Nothing was published.": "Ton profil est en attente de validation par l’administrateur : la publication se débloque après validation. Rien n’a été publié.",
-  "The API refused this recipe. Nothing was published; check the photo and try again.": "L’API a refusé cette recette. Rien n’a été publié ; vérifie la photo et réessaie."
+  "The API refused this recipe. Nothing was published; check the photo and try again.": "L’API a refusé cette recette. Rien n’a été publié ; vérifie la photo et réessaie.",
+  'This is your real approved account':'C’est ton vrai compte approuvé','Search a person':'Rechercher une personne','You — you cannot send a recipe to yourself':'Toi — tu ne peux pas t’envoyer une recette','Choose a photo':'Choisir une photo','No photo selected':'Aucune photo choisie',
 };
 
 export const DESCRIPTIONS_FR: Record<string, string> = {
@@ -396,4 +398,5 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   'A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals.': 'Pain de maïs classique à la semoule de maïs jaune, farine, lait et beurre, moelleux et savoureux.',
   'Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes.': 'Fines tranches de bacon cuites au four jusqu’à être croustillantes, accompagnement savoureux ou ingrédient polyvalent.',
   'A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.': 'Soupe froide et fraîche de tomates mûres, concombre, poivron rouge et pointe d’ail, saveurs d’été.',
+  'This is your real approved account':'C’est ton vrai compte approuvé','Search a person':'Rechercher une personne','You — you cannot send a recipe to yourself':'Toi — tu ne peux pas t’envoyer une recette','Choose a photo':'Choisir une photo','No photo selected':'Aucune photo choisie',
 };

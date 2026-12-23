@@ -41,14 +41,14 @@
 
         <ng-container *ngIf="!recipientName">
           <p class="chat_choose"><strong>{{ 'Step 1 — Choose the person' | tr }}</strong> {{ 'who will receive this recipe. Nothing is sent until you choose someone and confirm.' | tr }}</p>
-          <div class="people_list">
-            <button type="button" class="people_item" *ngFor="let person of recipientChoices" (click)="chooseRecipient(person.name)"
+          <input class="recipient-search" type="search" [(ngModel)]="recipientFilter" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" /><div class="people_list">
+            <button type="button" class="people_item" *ngFor="let person of recipientChoices" [disabled]="person.isOwn" (click)="chooseRecipient(person.name)"
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
                 <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
                 <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
               </span>
-              <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small><ng-container *ngIf="person.isDemo">{{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo">{{ 'Approved profile' | tr }}</ng-container>{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
+              <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.isOwn ? ('You — you cannot send a recipe to yourself' | tr) : (person.specialty | tr) }}</small><small><ng-container *ngIf="person.isDemo">{{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo">{{ 'Approved profile' | tr }}</ng-container>{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
               <span aria-hidden="true">→</span>
             </button>
           </div>

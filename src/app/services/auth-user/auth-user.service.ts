@@ -50,6 +50,7 @@ export class AuthUserService {
     };
     this.tokenService.setToken(token);
     this.api.saveSession(token, user);
+    try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
     this.setLoggedInUserFirstName(user.firstName || '');
     try {
       const profile = await this.api.profile();
@@ -85,7 +86,7 @@ export class AuthUserService {
     } catch { /* stockage indisponible */ }
   }
 
-  isLoggedIn(): boolean { return !!this.tokenService.getToken(); }
+  isLoggedIn(): boolean { return !!this.tokenService.getToken() && !!this.api.currentUser?.id; }
 
   saveUserCredentials(email: string, _password: string, userFirstName: string): void {
     try {

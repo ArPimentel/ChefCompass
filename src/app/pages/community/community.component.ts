@@ -45,6 +45,7 @@ export class CommunityComponent implements OnInit {
   conversationsList: any[] = [];
   contactError = '';
   contactBusy = false;
+  recipientFilter = '';
 
   constructor(
     private recipesService: RecipesService,
@@ -76,8 +77,18 @@ export class CommunityComponent implements OnInit {
 
   async loadApiCommunity(): Promise<void> {
     try {
+      if (this.api.hasToken) {
+        try {
+          await this.api.session();
+          const me = await this.api.profile();
+          this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
+          try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
+        } catch (e) { if ((e as ApiError)?.status === 401) this.api.clearSession(); }
+      }
       const profiles = await this.api.communityProfiles();
       this.apiProfiles = Array.isArray(profiles) ? profiles : [];
+      const me: any = this.api.currentUser;
+      if (me?.id && me.moderationStatus === 'approved' && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
       this.apiProfilesState = 'api';
     } catch {
       this.apiProfiles = [];
@@ -219,7 +230,7 @@ export class CommunityComponent implements OnInit {
   get recipientRequested(): boolean { return !!this.recipientName && this.hasConnectRequest(this.recipientName); }
   get recipientProfile() { return this.profiles.find((p) => p.name === this.recipientName) || null; }
   /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
-  get recipientChoices() { return this.profiles.filter((p) => !p.isOwn); }
+  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !q || p.name.toLowerCase().includes(q)); }
 
   chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;     }
   backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;     }

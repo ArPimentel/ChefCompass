@@ -29,6 +29,7 @@ export class MyProfileComponent implements OnInit {
   photo = '';
   currentPhoto = '';
   photoPending = false;
+  photoFileName = '';
   message = '';
   error = '';
   loading = true;
@@ -98,6 +99,7 @@ export class MyProfileComponent implements OnInit {
       this.error = 'Photo refused: JPG, PNG or WebP, 5 MB maximum.';
       return;
     }
+    this.photoFileName = file.name;
     const reader = new FileReader();
     reader.onload = () => { this.photo = String(reader.result); this.error = ''; };
     reader.onerror = () => { this.error = 'Unreadable photo, try another one.'; };
@@ -118,7 +120,7 @@ export class MyProfileComponent implements OnInit {
         ...(this.photo ? { photo: this.photo } : {}),
       });
       this.applyProfile({ ...profile, moderationStatus: profile.moderationStatus || this.status, email: profile.email || this.email });
-      this.photo = '';
+      this.photo = ''; this.photoFileName = '';
       this.api.updateSessionUser({
         firstName: this.firstName, lastName: this.lastName,
         photo: this.currentPhoto || null, bio: this.bio,

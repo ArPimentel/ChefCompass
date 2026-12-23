@@ -35,7 +35,7 @@ export class ProfileComponent implements OnInit {
   allRecipes: Recipe[] = [];
   confirmDeleteId: number | null = null;   showGuestGate = false;    
   editingProfile = false;
-  editName = ''; editSpecialty = ''; editPhoto = '';
+  editName = ''; editSpecialty = ''; editPhoto = ''; editPhotoName = '';
   profileSaved = false;
   /** Profil approuvé réel résolu via l'API, si ce nom y correspond. */
   apiProfile: any = null;
@@ -68,10 +68,24 @@ export class ProfileComponent implements OnInit {
 
   async loadApiProfile(): Promise<void> {
     try {
+      if (this.api.hasToken) {
+        try {
+          await this.api.session();
+          const me = await this.api.profile();
+          this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
+          try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
+        } catch (e) {
+          if ((e as ApiError)?.status === 401) this.api.clearSession();
+        }
+      }
       const profiles = await this.api.communityProfiles();
       this.apiState = 'api';
-      this.apiProfile = (Array.isArray(profiles) ? profiles : []).find((profile: any) =>
-        [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase()) || null;
+      const list = Array.isArray(profiles) ? profiles : [];
+      const me: any = this.api.currentUser;
+      if (me?.id && me.moderationStatus === 'approved' && !list.some((x: any) => String(x.id) === String(me.id))) list.push(me);
+      this.apiProfile = list.find((profile: any) =>
+        [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase() ||
+        String(profile.firstName || '').toLowerCase() === this.name.toLowerCase()) || null;
       if (this.apiProfile) {
         this.recipes = this.allRecipes.filter((r) =>
           String(r.ownerId || '') === String(this.apiProfile.id) || recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
@@ -97,6 +111,8 @@ export class ProfileComponent implements OnInit {
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
   get realBio(): string { return this.apiProfile?.bio || ''; }
   get myStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
+  get isLoggedIn(): boolean { return this.api.hasToken && !!this.api.currentUser?.id; }
+  logout(): void { this.api.logout().catch(() => undefined); this.api.clearSession(); this.router.navigate(['/']); }
   get initials(): string { return authorInitials(this.name); }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
@@ -139,14 +155,15 @@ export class ProfileComponent implements OnInit {
   private localProfile(): { name: string; specialty: string; photo: string } {
     try { return JSON.parse(localStorage.getItem('chefcompass-local-profile') || '{}'); } catch { return { name: '', specialty: '', photo: '' }; }
   }
-  get ownSpecialty(): string { return this.localProfile().specialty || ''; }
-  get ownPhoto(): string { return this.localProfile().photo || this.photo; }
+  get ownSpecialty(): string { return this.isLoggedIn ? (this.api.currentUser?.specialties || []).join(', ') : this.localProfile().specialty || ''; }
+  get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.photo) : this.localProfile().photo || this.photo; }
   startEditProfile(): void {
     const lp = this.localProfile();
     this.editName = lp.name || this.name; this.editSpecialty = lp.specialty || ''; this.editPhoto = lp.photo || '';
     this.editingProfile = true; this.profileSaved = false;
   }
   onProfilePhoto(event: Event): void {
+    this.editPhotoName = (event.target as HTMLInputElement).files?.[0]?.name || '';
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();

@@ -116,7 +116,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       case 'favourites':
         return path === '/favourites' || path.startsWith('/favourites/');
       case 'community':
-        return path === '/community' || path.startsWith('/profile/');
+        return path === '/community';
       case 'recipes':
         return path === '/recipes' || path.startsWith('/recipes/');
     }
