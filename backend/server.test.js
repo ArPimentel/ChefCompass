@@ -264,6 +264,15 @@ const server = require('./server');
       r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === delUser.id));
       r = await call('/recipes'); const anon = r.data.find((x) => x.id === delRecipeId);
       assert.ok(anon); assert.strictEqual(anon.ownerId, null); assert.strictEqual(anon.author, 'Former member'); assert.ok(!anon.authorPhoto);
+      // Traduction : sans provider configuré, 501 honnête, original intact
+      delete process.env.TRANSLATION_URL;
+      r = await call('/recipes/' + delRecipeId + '/translate', 'POST', { targetLang: 'es' });
+      assert.strictEqual(r.status, 501); assert.strictEqual(r.data.error, 'translation-not-configured'); assert.strictEqual(r.data.configured, false);
+      r = await call('/recipes/' + delRecipeId + '/translate', 'POST', { targetLang: 'de' });
+      assert.strictEqual(r.status, 400);
+      r = await call('/recipes/' + delRecipeId + '/translate/report', 'POST', { targetLang: 'es' });
+      assert.strictEqual(r.status, 404);
+      r = await call('/recipes'); assert.ok(r.data.find((x) => x.id === delRecipeId));
       r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.from === delUser.id || c.to === delUser.id));
       // Supprimer aussi les recettes
       r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'recette-a-supprimer' }, otherUser.token);

@@ -20,6 +20,7 @@ function getAuthConfig(env = process.env) {
     recaptchaConfigured: Boolean(env.RECAPTCHA_SECRET),
     recaptchaSiteKey: env.RECAPTCHA_SITE_KEY || null,
     imageModerationConfigured: Boolean(env.IMAGE_MODERATION_URL),
+    translationConfigured: Boolean(env.TRANSLATION_URL),
     databaseConfigured: Boolean(env.DATABASE_URL),
   };
 }

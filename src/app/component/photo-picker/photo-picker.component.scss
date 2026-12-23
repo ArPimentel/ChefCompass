@@ -37,3 +37,15 @@
 /* Input natif jamais visible par-dessus le label. */
 .photo-picker__input{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important;color:transparent!important;background:transparent!important}
 .photo-picker__button span{white-space:normal;overflow-wrap:break-word;text-align:center}
+
+.crop-overlay{position:fixed;inset:0;z-index:5000;background:rgba(20,14,10,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.crop-card{background:#fff8ee;color:#3a2a20;border-radius:20px;padding:18px;width:min(100%,560px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;text-align:center}
+.crop-card h3{margin:0 0 4px}.crop-card p{margin:0 0 12px}
+.crop-canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;cursor:grab;background:#241a14}
+.crop-canvas:active{cursor:grabbing}
+.crop-zoom{display:flex;align-items:center;gap:12px;margin:14px 0;font-weight:700}
+.crop-zoom input{flex:1;min-height:44px}
+.crop-actions{display:flex;flex-direction:column;align-items:center;gap:10px}
+.crop-btn{width:min(100%,320px);max-width:320px;min-height:48px;border-radius:999px;font-weight:800;cursor:pointer;padding:10px 18px;box-sizing:border-box}
+.crop-btn--main{background:linear-gradient(135deg,#f59e4c,#f96b11);color:#fff;border:none}
+.crop-btn--ghost{background:transparent;color:#9a4a12;border:1.5px solid rgba(249,107,17,.55)}

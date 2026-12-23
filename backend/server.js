@@ -9,11 +9,12 @@ const { validateImageDataUrl, classifyFoodImage, notifyAdmin } = require('./mode
 const { createStore } = require('./db');
 const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendPasswordResetEmail, sendAccountDeletedEmail } = require('./auth');
 const { validateRecipePayload } = require('./recipe-validation');
+const { translateTexts } = require('./translation');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
-const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], moderationQueue = [], notifications = [];
+const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, moderationQueue, notifications, deletedSeedIds: new Set() };
+const state = { users, recipes, favorites, reviews, conversations, moderationQueue, notifications, translations, deletedSeedIds: new Set() };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -154,6 +155,48 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(state.user)) return send(res, 403, { error: 'email-not-verified', accountStatus: 'pending_email_verification', emailVerificationRequired: true }); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 7, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.moderationStatus === 'approved'));
+
+  // Traduction recette membre : original jamais écrasé, traduction séparée
+  // mise en cache (Neon). Sans provider gratuit configuré : 501 honnête.
+  const translateMatch = url.pathname.match(/^\/recipes\/([^/]+)\/translate(\/report)?$/);
+  if (translateMatch && req.method === 'POST') {
+    const recipe = recipes.find((r) => String(r.id) === translateMatch[1]);
+    if (!recipe || recipe.moderationStatus !== 'approved') return send(res, 404, { error: 'not-found' });
+    const targetLang = ['fr', 'en', 'es'].includes(b.targetLang) ? b.targetLang : null;
+    if (!targetLang) return send(res, 400, { error: 'invalid-target-lang', fields: ['targetLang'] });
+    const cached = translations.find((t) => String(t.recipeId) === String(recipe.id) && t.targetLang === targetLang);
+    if (translateMatch[2]) {
+      if (!cached) return send(res, 404, { error: 'translation-not-found' });
+      cached.reports = (cached.reports || 0) + 1;
+      await store.saveTranslation(cached);
+      const item = { id: token().slice(0, 12), kind: 'translation-report', recipeId: String(recipe.id), ownerId: recipe.ownerId || null, status: 'pending', reason: 'translation-reported-' + targetLang, createdAt: new Date().toISOString() };
+      moderationQueue.push(item);
+      await store.saveModerationItem(item);
+      await notifyAdmin({ type: 'translation-report', queueId: item.id, recipeId: String(recipe.id), targetLang, reports: cached.reports });
+      return send(res, 200, { ok: true, reported: true, reports: cached.reports });
+    }
+    if (cached) return send(res, 200, { ...cached, cached: true, configured: true });
+    const title = recipe.name || recipe.title || recipe.recipeName || recipe.recipe_name || '';
+    const description = recipe.description || '';
+    const ingredientTexts = (Array.isArray(recipe.ingredients) ? recipe.ingredients : []).map((x) =>
+      typeof x === 'string' ? x : [x?.ingredient?.ingredientName || x?.ingredientName || x?.name || '', x?.quantity || ''].filter(Boolean).join(': '));
+    const stepTexts = (Array.isArray(recipe.steps) ? recipe.steps : []).map((x) =>
+      typeof x === 'string' ? x : (x?.stepDescription || x?.description || ''));
+    const texts = [title, description, ...ingredientTexts, ...stepTexts];
+    const result = await translateTexts(texts, targetLang, recipe.lang || recipe.language || 'auto');
+    if (!result.ok) return send(res, result.configured ? 502 : 501, { error: result.error, configured: result.configured });
+    const out = result.translations;
+    const translation = {
+      id: token().slice(0, 16), recipeId: String(recipe.id), targetLang,
+      title: out[0] || title, description: out[1] || description,
+      ingredients: out.slice(2, 2 + ingredientTexts.length),
+      steps: out.slice(2 + ingredientTexts.length),
+      reports: 0, createdAt: new Date().toISOString(),
+    };
+    translations.push(translation);
+    await store.saveTranslation(translation);
+    return send(res, 200, { ...translation, cached: false, configured: true });
+  }
   if (url.pathname === '/community/profiles' && req.method === 'GET') return send(res, 200, [...users.values()].filter((u) => u.moderationStatus === 'approved' && !emailBlocked(u)).map(publicProfile));
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
@@ -249,7 +292,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const shared = recipes.find((r) => String(r.id) === c.recipeId);
     if (c.to !== user.id) await notify(c.to, 'request-received', { actorId: user.id, actorName: displayName(user), conversationId: c.id, recipeId: c.recipeId, recipeName: shared ? (shared.name || shared.title || '') : '' });
     return send(res, 201, c); }
-  if (recipeMatch && req.method === 'DELETE') { const i = recipes.findIndex((r) => String(r.id) === recipeMatch[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (recipes[i].ownerId !== user.id && !['admin','moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' }); const [removedRecipe] = recipes.splice(i, 1); await store.deleteRecipe(removedRecipe); return send(res, 200, { ok: true }); }
+  if (recipeMatch && req.method === 'DELETE') { const i = recipes.findIndex((r) => String(r.id) === recipeMatch[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (recipes[i].ownerId !== user.id && !['admin','moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' }); const [removedRecipe] = recipes.splice(i, 1); for (let j = translations.length - 1; j >= 0; j--) if (String(translations[j].recipeId) === String(removedRecipe.id)) translations.splice(j, 1); await store.deleteTranslations(removedRecipe.id); await store.deleteRecipe(removedRecipe); return send(res, 200, { ok: true }); }
   const reviewDel = url.pathname.match(/^\/reviews\/([^/]+)$/);
   if (reviewDel && req.method === 'DELETE') { const i = reviews.findIndex((r) => r.id === reviewDel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (reviews[i].userId !== user.id && !['admin','moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' }); const [removedReview] = reviews.splice(i, 1); await store.deleteReview(removedReview); return send(res, 200, { ok: true }); }
   if (url.pathname === '/profile' && req.method === 'PUT') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval' }); if (b.firstName) user.firstName = String(b.firstName).slice(0, 60); if (b.lastName) user.lastName = String(b.lastName).slice(0, 60); if (typeof b.bio === 'string') user.bio = b.bio.slice(0, 500); if (Array.isArray(b.specialties)) user.specialties = b.specialties.map((x) => String(x).slice(0, 40)).slice(0, 8); let photoStatus = null; if (b.photo) { const v = validateImageDataUrl(b.photo); if (!v.ok) return send(res, 400, v); const c = await classifyFoodImage(b.photo); photoStatus = c.status; if (c.status === 'approved') user.photo = b.photo; else if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'profile-photo', recipeId: null, ownerId: user.id, image: b.photo, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'profile-photo-pending', queueId: item.id, ownerId: user.id }); } } await store.saveUser(user); return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, photo: user.photo || null, bio: user.bio || '', specialties: user.specialties || [], photoStatus, photoPending: photoStatus === 'pending' }); }

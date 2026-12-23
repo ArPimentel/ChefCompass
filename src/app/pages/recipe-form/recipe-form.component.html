@@ -61,10 +61,16 @@
           </div>
           <div class="form">
             <label class="form_label" for="country">{{ 'Country *' | tr }}</label>
-            <select appOverlayRestore class="form_select" id="country" formControlName="country">
-              <option value="" disabled>{{ 'Choose…' | tr }}</option>
-              <option *ngFor="let country of countries" [value]="country.countryName">{{ country.countryName | tr }}</option>
-            </select>
+            <div class="country-autocomplete">
+              <input class="form_input" id="country" type="text" autocomplete="off" [value]="countryQuery"
+                (input)="onCountryInput($event)" (blur)="onCountryBlur()"
+                [attr.placeholder]="'Type the first letters, e.g. Ven…' | tr" [attr.aria-label]="'Country *' | tr" />
+              <ul class="country-suggestions" *ngIf="showCountrySuggestions" role="listbox">
+                <li *ngFor="let country of countrySuggestions">
+                  <button type="button" (mousedown)="selectCountry(country)">{{ country.countryName | tr }}</button>
+                </li>
+              </ul>
+            </div>
             <p class="form_error" *ngIf="isFieldInvalid('country')">{{ 'Please choose a country.' | tr }}</p>
           </div>
         </div>
@@ -102,7 +108,7 @@
           <div class="form">
             <label class="form_label" for="newAllergen">{{ 'Allergens (optional)' | tr }}</label>
             <select appOverlayRestore class="form_select" id="newAllergen" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
-              <option value="" disabled>{{ 'Add an allergen…' | tr }}</option>
+              <option value="">{{ (allergens.length ? 'Add an allergen…' : 'None') | tr }}</option>
               <option *ngFor="let allergen of allergensData" [value]="allergen.id">{{ allergen.allergenName | tr }}</option>
             </select>
             <div class="form_button--all">
@@ -114,7 +120,7 @@
           <div class="form">
             <label class="form_label" for="newDiet">{{ 'Diets (optional)' | tr }}</label>
             <select appOverlayRestore class="form_select" id="newDiet" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
-              <option value="" disabled>{{ 'Add a diet…' | tr }}</option>
+              <option value="">{{ (diets.length ? 'Add a diet…' : 'None') | tr }}</option>
               <option *ngFor="let diet of dietsData" [value]="diet.id">{{ diet.dietName | tr }}</option>
             </select>
             <div class="form_button--all">
@@ -128,16 +134,23 @@
 
       <section class="form-section">
         <h3 class="form-section-title"><span class="form-step">3</span> {{ 'Ingredients' | tr }}</h3>
-        <p class="form-hint">{{ 'One ingredient per line. Example: Corn flour — 2 cups.' | tr }}</p>
+        <p class="form-hint">{{ 'Name, amount and unit. Examples: Meat — 200 g · Corn flour — 2 cups · Salt — 1 pinch. You can also type it all in the name: Meat 200g.' | tr }}</p>
         <div formArrayName="ingredients">
           <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i" [attr.data-ingredient-index]="i">
             <div class="ingredient-field">
-              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" [attr.aria-label]="'Ingredient' | tr" maxlength="60" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
+              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" [attr.aria-label]="'Ingredient' | tr" maxlength="60" (input)="autoGrow($event)" (blur)="parseFreeIngredient(group)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
               <p class="form_error" *ngIf="group.get('ingredient')?.invalid && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write a real ingredient (60 characters maximum).' | tr }}</p>
             </div>
             <div class="ingredient-field ingredient-field--qty">
-              <input class="form_input ingredient-qty" type="text" formControlName="quantity" data-field="quantity" [attr.aria-label]="'Quantity' | tr" maxlength="40" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
-              <p class="form_error" *ngIf="group.get('quantity')?.invalid && (group.get('quantity')?.touched || isFormSubmitted)">{{ 'Plausible quantity, e.g. 200 g, 1/2 cup or a pinch.' | tr }}</p>
+              <label class="ingredient-mini-label">{{ 'Quantity' | tr }}</label>
+              <input class="form_input ingredient-qty" type="text" inputmode="decimal" autocomplete="off" formControlName="amount" data-field="amount" [attr.aria-label]="'Quantity' | tr" maxlength="12" placeholder="200" (blur)="parseFreeAmount(group)" />
+            </div>
+            <div class="ingredient-field ingredient-field--unit">
+              <label class="ingredient-mini-label">{{ 'Unit' | tr }}</label>
+              <select appOverlayRestore class="form_select ingredient-unit" formControlName="unit" data-field="unit" [attr.aria-label]="'Unit' | tr">
+                <option *ngFor="let u of units" [value]="u">{{ u | tr }}</option>
+              </select>
+              <p class="form_error" *ngIf="(group.get('amount')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.touched || isFormSubmitted)">{{ 'Plausible quantity, e.g. 200 g, 1/2 cup or a pinch.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>

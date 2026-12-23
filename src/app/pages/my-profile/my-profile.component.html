@@ -29,7 +29,7 @@
     </label>
     <div class="photo-upload">
       <span class="photo-upload__label">{{ 'Profile photo' | tr }}</span>
-      <app-photo-picker (fileSelected)="onPhotoFile($event)"></app-photo-picker>
+      <app-photo-picker [aspect]="1" (fileSelected)="onPhotoFile($event)"></app-photo-picker>
       <span class="photo-upload__state">{{ photoFileName || ('No photo selected' | tr) }}</span>
     </div>
     <label>{{ 'Bio' | tr }}

@@ -164,6 +164,8 @@ export class ApiService {
   recipes() { return this.request('/recipes', {}, 12000); }
   myRecipes() { return this.request('/recipes/mine'); }
   createRecipe(body: any) { return this.post('/recipes', body); }
+  translateRecipe(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate', { targetLang }); }
+  reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
   deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }
   reviews(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/reviews'); }

@@ -72,6 +72,16 @@ CREATE TABLE IF NOT EXISTS cc_notifications (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cc_notifications_user_idx ON cc_notifications (user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS cc_recipe_translations (
+  id TEXT PRIMARY KEY,
+  recipe_id TEXT NOT NULL,
+  target_lang TEXT NOT NULL,
+  data JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (recipe_id, target_lang)
+);
+CREATE INDEX IF NOT EXISTS cc_recipe_translations_recipe_idx ON cc_recipe_translations (recipe_id);
 CREATE TABLE IF NOT EXISTS cc_deleted_seed_recipes (
   id TEXT PRIMARY KEY,
   deleted_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -241,6 +251,7 @@ function createStore(state, env = process.env) {
         queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
         queries.push(['DELETE FROM cc_reviews WHERE recipe_id = ANY($1::text[])', [ids]]);
         queries.push(['DELETE FROM cc_moderation_queue WHERE data->>\'recipeId\' = ANY($1::text[])', [ids]]);
+        queries.push(['DELETE FROM cc_recipe_translations WHERE recipe_id = ANY($1::text[])', [ids]]);
         queries.push(['DELETE FROM cc_recipes WHERE id = ANY($1::text[])', [ids]]);
       }
       queries.push(['DELETE FROM cc_users WHERE id = $1', [userId]]);
@@ -267,6 +278,18 @@ function createStore(state, env = process.env) {
            data = EXCLUDED.data, updated_at = now()`,
         [notification.id, notification.userId, notification.type,
          notification.read === true, JSON.stringify(notification)]);
+    },
+
+    saveTranslation(translation) {
+      return run('translation',
+        `INSERT INTO cc_recipe_translations (id, recipe_id, target_lang, data, updated_at)
+         VALUES ($1, $2, $3, $4::jsonb, now())
+         ON CONFLICT (recipe_id, target_lang) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+        [translation.id, String(translation.recipeId), translation.targetLang, JSON.stringify(translation)]);
+    },
+
+    deleteTranslations(recipeId) {
+      return run('translation-delete', 'DELETE FROM cc_recipe_translations WHERE recipe_id = $1', [String(recipeId)]);
     },
 
     saveModerationItem(item) {
@@ -323,6 +346,8 @@ function createStore(state, env = process.env) {
     for (const row of conversations.rows) if (row.data) state.conversations.push(row.data);
     const queue = await store.pool.query('SELECT data FROM cc_moderation_queue ORDER BY created_at');
     for (const row of queue.rows) if (row.data) state.moderationQueue.push(row.data);
+    const translations = await store.pool.query('SELECT data FROM cc_recipe_translations ORDER BY created_at');
+    for (const row of translations.rows) if (row.data && Array.isArray(state.translations)) state.translations.push(row.data);
     const notifications = await store.pool.query('SELECT data FROM cc_notifications ORDER BY created_at');
     for (const row of notifications.rows) if (row.data && Array.isArray(state.notifications)) state.notifications.push(row.data);
   }

@@ -22,6 +22,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   recipeForm!: FormGroup;
   countries: Country[] = []; allergensData: Allergen[] = []; dietsData: Diet[] = []; categories: Category[] = [];
   budgetOptions: string[] = ['Low', 'Medium', 'High'];
+  readonly units: string[] = ['g', 'kg', 'ml', 'l', 'cup', 'tablespoon', 'piece', 'pinch'];
   photoPreview = '';
   photoName = '';
   photoError = ''; submitting = false; private photoRequestId = 0;
@@ -30,6 +31,9 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   ingredientLineError = '';
   stepLineError = '';
   authorKnown = false;
+  countryQuery = '';
+  countrySuggestions: Country[] = [];
+  showCountrySuggestions = false;
   editing: Recipe | null = null;
   editingApiId: string | null = null; // recette serveur (Mes recettes), PUT /recipes/:id
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
@@ -57,7 +61,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     if (known) { this.authorKnown = true; this.recipeForm.patchValue({ author: known }); }
     this.addRecipeService.getMultipleQuery().subscribe(([country, allergen, diet, categories]) => {
       this.countries = country; this.allergensData = allergen; this.dietsData = diet; this.categories = categories;
-      if (this.editing) this.prefillAllergensDiets(this.editing);
+      if (this.editing) { this.prefillAllergensDiets(this.editing); this.syncCountryQuery(); }
     });
     // Mode Modifier : ta recette locale, ou ta recette serveur (Mes recettes).
     // Jamais celle de quelqu'un d'autre : /recipes/mine ne renvoie que les tiennes.
@@ -121,6 +125,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     (r.steps || []).forEach((st) => this.steps.push(this.stepControl(st.stepDescription)));
     if (!this.steps.length) this.steps.push(this.stepControl());
     this.prefillAllergensDiets(r);
+    this.syncCountryQuery();
   }
   private prefillAllergensDiets(r: Recipe): void {
     while (this.allergens.length) this.allergens.removeAt(0);
@@ -134,11 +139,60 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       if (found) this.diets.push(this.formBuilder.control(found.id));
     });
   }
+  private static readonly UNIT_ALIASES: Record<string, string> = {
+    g: 'g', gramo: 'g', gramos: 'g', gramme: 'g', grammes: 'g',
+    kg: 'kg', kilo: 'kg', kilos: 'kg', kilogramme: 'kg', kilogrammes: 'kg',
+    ml: 'ml', l: 'l', litre: 'l', litres: 'l', litro: 'l', litros: 'l',
+    cup: 'cup', cups: 'cup', tasse: 'cup', tasses: 'cup', taza: 'cup', tazas: 'cup',
+    tbsp: 'tablespoon', tablespoon: 'tablespoon', tablespoons: 'tablespoon',
+    cuillere: 'tablespoon', cuilleres: 'tablespoon', cucharada: 'tablespoon', cucharadas: 'tablespoon',
+    piece: 'piece', pieces: 'piece', pieza: 'piece', piezas: 'piece',
+    pinch: 'pinch', pinches: 'pinch', pincee: 'pinch', pincees: 'pinch', pizca: 'pinch', pizcas: 'pinch',
+  };
+  /** « 200 g », « 1,5 kg », « 2 tazas », « 1/2 cup » → nombre + unité de la liste. */
+  private parseQuantity(text: string): { amount: string; unit: string } {
+    const clean = String(text || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const m = clean.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*([a-z]+)?\.?$/);
+    if (!m) return { amount: '', unit: 'g' };
+    return { amount: m[1].replace(/\s+/g, ''), unit: RecipeFormComponent.UNIT_ALIASES[m[2] || ''] || 'g' };
+  }
+  /** Saisie libre acceptée : « Carne 200g » dans le nom → nom Carne, 200, g. */
+  parseFreeIngredient(group: any): void {
+    const name = String(group.get('ingredient')?.value || '').trim();
+    const m = name.match(/^(.+?)\s*[-\u2014:]?\s*(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*([a-zA-Z\u00e0-\u00ff]+)\.?$/);
+    if (!m) return;
+    const unit = RecipeFormComponent.UNIT_ALIASES[m[3].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+    if (!unit || !/[\p{L}]/u.test(m[1])) return;
+    group.patchValue({ ingredient: m[1].trim(), amount: m[2].replace(/\s+/g, ''), unit });
+  }
+  /** « 200g » tapé dans le champ nombre → 200 + g. */
+  parseFreeAmount(group: any): void {
+    const raw = String(group.get('amount')?.value || '').trim();
+    if (!/[a-zA-Z]/.test(raw)) return;
+    const parsed = this.parseQuantity(raw);
+    if (parsed.amount) group.patchValue(parsed);
+  }
+  private unitLabel(unit: string, amount: string): string {
+    const n = amount.includes('/') ? Number(amount.split('/')[0]) / Number(amount.split('/')[1]) : Number(amount.replace(',', '.'));
+    const plural: Record<string, string> = { cup: 'cups', tablespoon: 'tablespoons', piece: 'pieces', pinch: 'pinches' };
+    return this.language.t(n > 1 && plural[unit] ? plural[unit] : unit);
+  }
   private ingredientGroup(name = '', quantity = ''): FormGroup {
-    return this.formBuilder.group({
+    const parsed = this.parseQuantity(quantity);
+    const group = this.formBuilder.group({
       ingredient: [name, [Validators.required, Validators.maxLength(RECIPE_LIMITS.ingredientMax), realText(2), culinaryIngredientValidator]],
-      quantity: [quantity, [Validators.required, plausibleQuantityValidator]],
+      amount: [parsed.amount, [Validators.required]],
+      unit: [parsed.unit, [Validators.required]],
     });
+    // Quantité plausible selon l'unité choisie (5 000 g oui, 5 000 kg non).
+    group.setValidators((g: any) => {
+      const amount = String(g.get('amount')?.value || '').trim();
+      if (!amount) return null;
+      return plausibleQuantityValidator({ value: amount + ' ' + (g.get('unit')?.value || 'g') } as any)
+        ? { plausibleQuantity: true } : null;
+    });
+    if (name && !quantity) this.parseFreeIngredient(group);
+    return group;
   }
   private stepControl(value = '') {
     return this.formBuilder.control(value, [Validators.required, Validators.minLength(RECIPE_LIMITS.stepMin), Validators.maxLength(RECIPE_LIMITS.stepMax), realText(8), culinaryStepValidator]);
@@ -153,7 +207,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     if (incomplete >= 0) {
       this.ingredientLineError = 'Complete this ingredient and its quantity before adding another one.';
       this.ingredients.at(incomplete).markAllAsTouched();
-      const field = this.ingredients.at(incomplete).get('ingredient')?.invalid ? 'ingredient' : 'quantity';
+      const field = this.ingredients.at(incomplete).get('ingredient')?.invalid ? 'ingredient' : 'amount';
       this.focusField(`[data-ingredient-index="${incomplete}"] [data-field="${field}"]`);
       return;
     }
@@ -191,6 +245,33 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   private focusField(selector: string): void {
     setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: false }), 0);
   }
+
+  private normalizeSearch(value: string): string {
+    return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+  private syncCountryQuery(): void {
+    const value = this.recipeForm.get('country')?.value || '';
+    this.countryQuery = value ? this.language.t(value) : '';
+  }
+  /** Pays : taper les lettres, suggestions FR/EN/ES sans accents, max 8. */
+  onCountryInput(event: Event): void {
+    this.countryQuery = (event.target as HTMLInputElement).value;
+    const q = this.normalizeSearch(this.countryQuery);
+    const exact = this.countries.find((c) =>
+      this.normalizeSearch(c.countryName || '') === q || this.normalizeSearch(this.language.t(c.countryName || '')) === q);
+    this.recipeForm.patchValue({ country: exact ? exact.countryName : '' });
+    this.countrySuggestions = !q ? [] : this.countries.filter((c) =>
+      this.normalizeSearch(c.countryName || '').includes(q)
+      || this.normalizeSearch(this.language.t(c.countryName || '')).includes(q)).slice(0, 8);
+    this.showCountrySuggestions = this.countrySuggestions.length > 0 && !exact;
+  }
+  selectCountry(country: Country): void {
+    this.recipeForm.patchValue({ country: country.countryName });
+    this.countryQuery = this.language.t(country.countryName || '');
+    this.showCountrySuggestions = false;
+    this.countrySuggestions = [];
+  }
+  onCountryBlur(): void { setTimeout(() => { this.showCountrySuggestions = false; }, 150); }
   addAllergen(id: number): void { if (id && !this.allergens.value.includes(id)) this.allergens.push(this.formBuilder.control(id)); }
   removeAllergen(index: number): void { this.allergens.removeAt(index); }
   addDiet(id: number): void { if (id && !this.diets.value.includes(id)) this.diets.push(this.formBuilder.control(id)); }
@@ -225,7 +306,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       size: { fr: 'Photo refusée : 20 Mo maximum avant compression.', en: 'Photo refused: 20 MB maximum before compression.', es: 'Foto rechazada: máximo 20 MB antes de comprimir.' },
       small: { fr: 'Photo refusée : trop petite, 200×200 pixels minimum.', en: 'Photo refused: too small, 200×200 pixels minimum.', es: 'Foto rechazada: demasiado pequeña, mínimo 200×200 píxeles.' },
       unreadable: { fr: 'Photo illisible, essaie-en une autre.', en: 'Unreadable photo, try another one.', es: 'Foto ilegible, prueba otra.' },
-      moderation: { fr: 'Photo de plat uniquement : elle sera contrôlée (IA si configurée, sinon validation manuelle) avant publication.', en: 'Dish photos only: it will be checked (AI if configured, otherwise manual approval) before publishing.', es: 'Solo fotos de platos: se controlará (IA si está configurada, si no validación manual) antes de publicar.' },
+      moderation: { fr: 'Photos de plats uniquement. Elle sera vérifiée avant publication.', en: 'Dish photos only. It will be reviewed before publishing.', es: 'Solo fotos de platos. Se revisará antes de publicar.' },
     };
     return dict[key]?.[lang] || dict[key]?.['fr'] || key;
   }
@@ -268,7 +349,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     const field = order.find((k)=>this.recipeForm.get(k)?.invalid);
     if (field) { this.focusField('#'+field); return; }
     const ing = this.ingredients.controls.findIndex((r)=>r.invalid);
-    if (ing>=0) { const f=this.ingredients.at(ing).get('ingredient')?.invalid?'ingredient':'quantity'; this.focusField(`[data-ingredient-index="${ing}"] [data-field="${f}"]`); return; }
+    if (ing>=0) { const f=this.ingredients.at(ing).get('ingredient')?.invalid?'ingredient':'amount'; this.focusField(`[data-ingredient-index="${ing}"] [data-field="${f}"]`); return; }
     const step = this.steps.controls.findIndex((r)=>r.invalid);
     if (step>=0) this.focusField(`[data-step-index="${step}"] textarea`);
   }
@@ -278,6 +359,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   }
   private async submitOnce(): Promise<void> {
     this.isFormSubmitted = true;
+    this.ingredients.controls.forEach((g) => { this.parseFreeIngredient(g as FormGroup); this.parseFreeAmount(g as FormGroup); });
     // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
     if (this.recipeForm.invalid) {
       this.recipeForm.markAllAsTouched();
@@ -298,7 +380,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         allergens: (v.allergens || []).map((id: number) => ({ id, allergenName: this.allergenName(id) })),
         diets: (v.diets || []).map((id: number) => ({ id, dietName: this.dietName(id) })),
         steps: (v.steps || []).filter((x: string) => x.trim()).map((x: string, i: number) => ({ id: i, stepDescription: x.trim() })),
-        ingredientRecipes: (v.ingredients || []).filter((x: any) => x.ingredient.trim()).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient.trim() }, quantity: x.quantity || '' })),
+        ingredientRecipes: (v.ingredients || []).filter((x: any) => x.ingredient.trim()).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient.trim() }, quantity: String(x.amount || '').trim() + ' ' + this.unitLabel(x.unit || 'g', String(x.amount || '')) })),
       } as any;
     // Modifier ta recette serveur : PUT réel, aucun repli local trompeur.
     if (this.editingApiId) {

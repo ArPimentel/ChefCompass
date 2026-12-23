@@ -11,7 +11,7 @@
       <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
     <div class="recipe_title-row">
-      <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h1>
+      <h1 class="title" appFirstWord>{{ displayTitle }}</h1>
     <button
       [ngClass]="{ 'recipe_fav--active': userService.isActive(recipe.id) }"
       class="recipe_fav"
@@ -22,6 +22,12 @@
       <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
       <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
     </button>
+    </div>
+    <div class="recipe_translate" *ngIf="isMemberRecipe">
+      <button type="button" class="recipe_translate-btn" [disabled]="translating" (click)="translateRecipe()">{{ (translating ? 'Translating…' : translated ? 'See original' : 'Translate') | tr }}</button>
+      <button type="button" class="recipe_translate-report" *ngIf="translated && !translationReported" (click)="reportTranslation()">{{ 'Report a translation error' | tr }}</button>
+      <span *ngIf="translationReported">{{ 'Thanks, the error was reported.' | tr }}</span>
+      <p *ngIf="translationMessage" role="alert">{{ translationMessage | tr }}</p>
     </div>
     <p class="recipe_share-community">
       <button type="button" class="recipe_share-btn" (click)="share.open(recipe)">{{ 'Send this recipe to someone →' | tr }}</button>
@@ -74,7 +80,7 @@
           </p>
         </section>
         <section class="recipe_information--card--description">
-          <p>{{ recipe.description | tr }}</p>
+          <p>{{ displayDescription }}</p>
         </section>
       </section>
       <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="'Recipe Image' | tr" class="recipe_information--img" />
@@ -85,14 +91,14 @@
         <h2>{{ 'Ingredients' | tr }}</h2>
         <ul>
           <li *ngFor="let ingredient of recipe.ingredientRecipes; let i = index" [appCardBounce]="i">
-            {{ ingredient.ingredient.ingredientName | tr }} : {{ ingredient.quantity | tr }}
+            {{ displayIngredient(i) }}
           </li>
         </ul>
       </section>
       <section class="recipe_details--steps">
         <h2>{{ 'Steps' | tr }}</h2>
         <ol>
-          <li *ngFor="let step of recipe.steps">{{ step.stepDescription | tr }}</li>
+          <li *ngFor="let step of recipe.steps; let i = index">{{ displayStep(i) }}</li>
         </ol>
       </section>
     </article>

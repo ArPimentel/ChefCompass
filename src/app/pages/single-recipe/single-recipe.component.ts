@@ -14,13 +14,55 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
 import { AuthUserService } from '../../services/auth-user/auth-user.service';
 import { LoginModalService } from '../../services/login-modal/login-modal.service';
 import { SeoService } from '../../services/seo/seo.service';
+import { ApiService } from '../../services/api/api.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
   isUserCreateRecipe = false; confirmDelete = false;
+  // Traduction recette membre : original affiché par défaut, jamais écrasé.
+  translated: any = null; translating = false; translationMessage = ''; translationReported = false;
+  get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
+  get displayTitle(): string {
+    if (this.translated?.title) return this.translated.title;
+    const name = this.converter.getFormattedRecipeName(this.recipe.recipeName);
+    return this.isMemberRecipe ? name : this.language.t(name);
+  }
+  get displayDescription(): string {
+    if (this.translated?.description) return this.translated.description;
+    return this.isMemberRecipe ? this.recipe.description : this.language.t(this.recipe.description);
+  }
+  displayIngredient(i: number): string {
+    if (this.translated?.ingredients?.[i]) return this.translated.ingredients[i];
+    const ing = this.recipe.ingredientRecipes[i];
+    const text = ing.ingredient.ingredientName + ' : ' + ing.quantity;
+    return this.isMemberRecipe ? text : this.language.t(ing.ingredient.ingredientName) + ' : ' + this.language.t(ing.quantity);
+  }
+  displayStep(i: number): string {
+    if (this.translated?.steps?.[i]) return this.translated.steps[i];
+    const text = this.recipe.steps[i].stepDescription;
+    return this.isMemberRecipe ? text : this.language.t(text);
+  }
+  async translateRecipe(): Promise<void> {
+    if (this.translating) return;
+    if (this.translated) { this.translated = null; this.translationMessage = ''; return; }
+    this.translating = true; this.translationMessage = '';
+    try {
+      this.translated = await this.api.translateRecipe(String(this.recipe.id), this.language.lang);
+    } catch (e: any) {
+      this.translationMessage = e?.status === 501
+        ? 'Automatic translation is not available yet. The recipe stays in its original language.'
+        : 'Translation failed. The recipe stays in its original language.';
+    } finally { this.translating = false; }
+  }
+  async reportTranslation(): Promise<void> {
+    try {
+      await this.api.reportTranslation(String(this.recipe.id), this.language.lang);
+      this.translationReported = true;
+    } catch { this.translationMessage = 'Translation failed. The recipe stays in its original language.'; }
+  }
   private confirmOverlay: OverlayScrollHandle | null = null; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService, private seo: SeoService) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService, private seo: SeoService, private api: ApiService) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
@@ -30,7 +72,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
         const recipe = all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
-          this.recipe = recipe; this.isLoading = false;
+          this.recipe = recipe; this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
