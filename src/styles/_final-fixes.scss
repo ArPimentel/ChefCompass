@@ -1424,3 +1424,100 @@ html { scrollbar-gutter: stable; }
     box-sizing: border-box !important;
   }
 }
+
+/* Arturo 2026-12-23 20h09-20h11 : nav basse Comunidad sans icône,
+   alignement étrange, cloche chevauchant Comunidad, recherche
+   disparue en largeur intermédiaire.
+   Causes : icône Communauté = span.community-hats, masqué par la
+   règle 761-1023px `.links_menu a span{display:none}` (libellé seul,
+   remonté au centre) ; cloche sans place explicite entre 761 et
+   900px (auto-placement grille, hors rangée header).
+   Règle unique <=1450px (nav basse) : 6 entrées égales centrées
+   (Connexion OU Mon profil + Accueil, Communauté, Favoris, Ajouter,
+   Recettes), icône Communauté `users` 20px comme toutes les autres,
+   cloche dans le header seulement (rangée 1, avant les langues),
+   jamais dans/sur la nav basse. */
+@media (max-width: 1450px) {
+  /* Header : marque | cloche | langues, recherche rangée 2. */
+  app-navbar header {
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+  }
+  app-navbar header .chefs-compass { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
+  app-navbar header .nav-bell {
+    grid-column: 2 !important; grid-row: 1 !important;
+    position: relative !important; top: auto !important; right: auto !important;
+    bottom: auto !important; left: auto !important;
+    width: 44px !important; height: 44px !important;
+    margin: 0 !important; align-self: center !important; justify-self: end !important;
+  }
+  app-navbar header .nav-lang {
+    grid-column: 3 !important; grid-row: 1 !important;
+    margin: 0 0 0 6px !important; align-self: center !important; justify-self: end !important;
+  }
+  /* Recherche toujours visible en 2e rangée (Arturo 20h11, remplace
+     le masquage header--no-search hors Recettes à ces largeurs) :
+     rangée réservée de 48px déjà prévue, aucun saut de hauteur,
+     saisie = navigation vers Recettes (searchRecipes). */
+  app-navbar header .search,
+  app-navbar header.header--no-search .search {
+    display: flex !important; visibility: visible !important; opacity: 1 !important;
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    align-items: center !important; gap: 8px !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    margin: 0 !important; box-sizing: border-box !important;
+  }
+  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; position: relative !important; }
+  app-navbar header .search_module--input {
+    width: 100% !important; max-width: 100% !important; height: 48px !important;
+    box-sizing: border-box !important;
+  }
+  app-navbar header .search_burger { flex: 0 0 44px !important; width: 44px !important; }
+  app-navbar header .search_burger--button {
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+  }
+
+  /* Nav basse : grille 6 colonnes égales, centrée, aucune entrée
+     masquée (Mon profil remplace Connexion quand connecté).
+     Arturo 20h12 éléments trop espacés : largeur max 640 centrée
+     (pleine largeur seulement sous 640px), gap réduit à 2px. */
+  app-navbar header .links_menu ul {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2px !important; align-items: stretch !important;
+    width: 100% !important; max-width: min(100%, 640px) !important;
+    margin: 0 auto !important; padding: 0 !important; box-sizing: border-box !important;
+  }
+  app-navbar header .links_menu li,
+  app-navbar header .links_menu ul > button {
+    display: flex !important; width: 100% !important; min-width: 0 !important; margin: 0 !important;
+  }
+  app-navbar header .links_menu li.nav-myprofile { display: flex !important; }
+  app-navbar header .links_menu a.nav-tab,
+  app-navbar header .links_menu li > .nav-tab,
+  app-navbar header .links_menu ul > button {
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    gap: 3px !important; width: 100% !important; min-width: 0 !important;
+    height: 56px !important; min-height: 56px !important; max-height: 56px !important;
+    padding: 6px 2px !important; box-sizing: border-box !important; text-align: center !important;
+  }
+  /* Toutes les icônes même boîte 20x20, Communauté incluse,
+     toujours visibles (aucun span masqué). */
+  app-navbar header .links_menu lucide-icon,
+  app-navbar header .links_menu .login-icon {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 20px !important; height: 20px !important; flex: 0 0 20px !important;
+    color: inherit !important; opacity: 1 !important; visibility: visible !important;
+  }
+  app-navbar header .links_menu lucide-icon svg,
+  app-navbar header .links_menu .login-icon svg {
+    display: block !important; width: 20px !important; height: 20px !important;
+  }
+  app-navbar header .links_menu a div,
+  app-navbar header .links_menu li > .nav-tab div,
+  app-navbar header .links_menu ul > button div {
+    width: 100% !important; max-width: 100% !important;
+    text-align: center !important; line-height: 1.1 !important;
+  }
+}

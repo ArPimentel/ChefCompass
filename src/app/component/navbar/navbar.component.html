@@ -116,8 +116,8 @@
         <div>{{ 'Login' | tr }}</div>
       </button>
       <li *ngIf="authUserService.isCheckingSession" class="nav-myprofile" aria-busy="true"><span class="nav-tab"><lucide-icon class="links_menu-icon" name="user"></lucide-icon><div>{{ 'My profile' | tr }}</div></span></li>
-      <li *ngIf="authUserService.isLoggedIn() && myProfileName" class="nav-myprofile">
-        <a [routerLink]="['/profile', myProfileName]" class="nav-tab" [class.nav-tab--active]="isOwnProfilePath" [attr.aria-current]="isOwnProfilePath ? 'page' : null">
+      <li *ngIf="authUserService.isLoggedIn()" class="nav-myprofile">
+        <a [routerLink]="myProfileName ? ['/profile', myProfileName] : ['/mon-profil']" class="nav-tab" [class.nav-tab--active]="isOwnProfilePath" [attr.aria-current]="isOwnProfilePath ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="user"></lucide-icon>
           <div>{{ 'My profile' | tr }}</div>
         </a>
@@ -130,7 +130,7 @@
       </li>
       <li>
         <a routerLink="/community" class="nav-tab" (click)="onNavClick($event, 'community')" [class.nav-tab--active]="isActiveTab('community')" [attr.aria-current]="isActiveTab('community') ? 'page' : null">
-          <span class="community-hats" aria-hidden="true"><lucide-icon name="chef-hat"></lucide-icon><lucide-icon name="chef-hat"></lucide-icon><lucide-icon name="chef-hat"></lucide-icon></span>
+          <lucide-icon class="links_menu-icon" name="users"></lucide-icon>
           <div>{{ 'Community' | tr }}</div>
         </a>
       </li>
