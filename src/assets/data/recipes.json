@@ -551,7 +551,7 @@
       "Garnish with fresh basil.",
       "Enjoy!"
     ],
-    "imgUrl": "assets/recipes/chicken-parmesan.webp",
+    "imgUrl": "assets/recipes/chicken-parmesan.svg",
     "description": "Breaded chicken cutlets topped with marinara sauce, melted cheese, and served with spaghetti."
   },
   {
@@ -1263,7 +1263,7 @@
       "Serve the seafood risotto with a sprinkle of grated Parmesan cheese and a garnish of fresh parsley.",
       "Enjoy the creamy and flavorful seafood risotto!"
     ],
-    "imgUrl": "assets/recipes/seafood-risotto.webp",
+    "imgUrl": "assets/recipes/seafood-risotto.svg",
     "description": "Creamy and rich risotto cooked with a variety of fresh seafood, resulting in a luxurious and satisfying dish."
   },
   {
@@ -1443,7 +1443,7 @@
       "If desired, add chia seeds and blend for a few more seconds.",
       "Pour into a glass and serve immediately for a refreshing and nutritious green smoothie!"
     ],
-    "imgUrl": "assets/recipes/green-smoothie.webp",
+    "imgUrl": "assets/recipes/green-smoothie.svg",
     "description": "A vibrant and healthy smoothie packed with spinach, fruits, and hydrating coconut water or almond milk, offering a refreshing way to start your day."
   },
   {
@@ -1742,7 +1742,7 @@
       "Before serving, garnish the chilled tomato soup with fresh chopped basil leaves.",
       "Serve the refreshing chilled tomato soup as a delightful side dish or a light appetizer."
     ],
-    "imgUrl": "assets/recipes/chilled-tomato-soup.webp",
+    "imgUrl": "assets/recipes/chilled-tomato-soup.svg",
     "description": "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days."
   },
   {
