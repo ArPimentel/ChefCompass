@@ -634,4 +634,6 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "Clear search": "Effacer la recherche",
   "Enter your password and type the confirmation word above, then tap Delete.": "Saisis ton mot de passe et tape le mot de confirmation ci-dessus, puis appuie sur Supprimer.",
   "Too many attempts. Wait a moment, then try again. Nothing was deleted.": "Trop de tentatives. Attends un moment, puis réessaie. Rien n'a été supprimé.",
+  "recipes shown": "recettes affichées",
+  "Close": "Fermer",
 };

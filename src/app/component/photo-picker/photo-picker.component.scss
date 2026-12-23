@@ -17,12 +17,19 @@
   width: 21px; height: 21px; flex: 0 0 auto; fill: none;
   stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round;
 }
+/* Contraste AA texte + icône (currentColor) : le thème sombre global
+   force les <label> en crème (!important), d'où les !important ici —
+   sinon « Elegir de la galería » crème sur fond blanc, illisible. */
 .photo-picker__button--camera {
-  background: linear-gradient(135deg, #f59e4c, #f96b11); color: #fff;
+  background: linear-gradient(135deg, #c75008, #a63f04); color: #fff !important;
   box-shadow: 0 8px 22px rgba(249, 107, 17, .30);
 }
 .photo-picker__button--gallery {
-  background: #fff; color: #9a4a12; border: 1.5px solid rgba(249, 107, 17, .55);
+  background: #fff; color: #7c3a0d !important; border: 1.5px solid #c75008;
+}
+.photo-picker__button span, .photo-picker__button svg { color: inherit !important; }
+:host-context(body.dark-mode) .photo-picker__button--gallery {
+  background: #2b2018; color: #f7ead9 !important; border-color: #ffb37a;
 }
 .photo-picker__input {
   position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;

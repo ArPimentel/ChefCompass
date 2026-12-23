@@ -202,7 +202,7 @@
   </p>
 
   <div class="community_grid">
-    <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i">
+    <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
@@ -220,7 +220,8 @@
         <button type="button" class="community_comments-toggle" (click)="toggleComments(recipe)">
           {{ 'Comments (' | tr }}{{ commentCountOf(recipe) }})
         </button>
-        <ng-container *ngIf="openComments[recipe.id]">
+        <div class="community_comments-panel" *ngIf="openComments[recipe.id]">
+          <button type="button" class="community_comments-close" (click)="toggleComments(recipe)" [attr.aria-label]="'Close' | tr">✕</button>
           <p class="community_comments-empty" *ngIf="commentsOf(recipe).length === 0">
             {{ 'No comments yet. Tell the cook what you thought!' | tr }}
           </p>
@@ -263,13 +264,14 @@
             <button type="button" [disabled]="commentBusy[recipe.id]" (click)="addComment(recipe)">{{ (commentBusy[recipe.id] ? 'Publishing…' : 'Post') | tr }}</button>
           </div>
           <p class="community_comments-error" *ngIf="commentErrors[recipe.id]">{{ commentErrors[recipe.id] | tr }}</p>
-        </ng-container>
+        </div>
       </div>
     </article>
   </div>
   <div class="community_pagination">
-    <button type="button" class="community_more" *ngIf="shownCount < visibleRecipes.length" (click)="showMore()">{{ 'Show more' | tr }} ({{ visibleRecipes.length - shownCount }})</button>
-    <button type="button" class="community_top" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>
+    <p class="community_count" *ngIf="visibleRecipes.length > 0">{{ displayedCount }} / {{ visibleRecipes.length }} {{ 'recipes shown' | tr }}</p>
+    <button type="button" class="community_more" *ngIf="remainingCount > 0" (click)="showMore()">{{ 'Show more' | tr }} ({{ remainingCount }})</button>
+    <button type="button" class="community_top" *ngIf="showBackToTop" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>
   </div>
 
   </ng-container>

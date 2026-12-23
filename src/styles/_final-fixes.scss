@@ -501,11 +501,11 @@ app-navbar header .links_menu a.nav-tab--favourites.nav-tab--active lucide-icon 
   .community_card-meta{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 6px!important}
   .community_author{display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}
   .community_demo-badge{font-size:.62rem!important;padding:1px 7px!important;margin-left:2px!important;white-space:nowrap!important}
-  .community_pagination{display:flex!important;flex-direction:column!important;gap:10px!important;align-items:center!important;margin:18px 0 8px!important}
-  .community_more,.community_top{width:auto!important;max-width:340px!important;min-height:48px!important;padding:12px 28px!important;border-radius:999px!important;font-weight:800!important;cursor:pointer}
-  .community_more{border:none!important;background:linear-gradient(135deg,#f59e4c,#f96b11)!important;color:#fff!important}
+  .community_pagination{display:flex!important;flex-direction:column!important;gap:14px!important;align-items:center!important;margin:22px 16px 28px!important;box-sizing:border-box!important}
+  .community_more,.community_top{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;padding:12px 20px!important;border-radius:999px!important;font-weight:800!important;cursor:pointer;box-sizing:border-box!important}
+  .community_more{border:none!important;background:linear-gradient(135deg,#c75008,#a63f04)!important;color:#fff!important}
   .community_top{border:1.5px solid rgba(214,138,69,.5)!important;background:transparent!important;color:#b3540a!important}
-  body.dark-mode .community_top{color:#f59e4c!important}
+  body.dark-mode .community_top{color:#ffb37a!important;border-color:#ffb37a!important;background:#2b2018!important}
 }
 
 /* Arturo 14h15 iPhone 13 Safari : image jamais beige vide,

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
@@ -29,6 +29,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   recipes: Recipe[] = [];
   filter = '';
   shownCount = 8;
+  showBackToTop = false;
   isLoading = true;
   commentDrafts: Record<number, string> = {};
   commentErrors: Record<number, string> = {};
@@ -405,9 +406,16 @@ export class CommunityComponent implements OnInit, OnDestroy {
   get withSpecialty(): string { return this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; }
 
   get visibleRecipes(): Recipe[] {
+    // Compteur réel : une seule carte par recette (pas de doublon API/local).
+    const seen = new Set<string>();
+    const unique = this.recipes.filter((r) => {
+      const key = String(r.apiId || r.id);
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    });
     const q = this.filter.trim().toLowerCase();
-    if (!q) return this.recipes;
-    return this.recipes.filter((r) =>
+    if (!q) return unique;
+    return unique.filter((r) =>
       [r.recipeName.replace(/-/g, ' '), r.description, r.country?.countryName || '', this.authorOf(r)]
         .join(' ')
         .toLowerCase()
@@ -416,8 +424,15 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   get pagedRecipes(): Recipe[] { return this.visibleRecipes.slice(0, this.shownCount); }
+  get displayedCount(): number { return Math.min(this.shownCount, this.visibleRecipes.length); }
+  get remainingCount(): number { return Math.max(0, this.visibleRecipes.length - this.shownCount); }
   showMore(): void { this.shownCount += 8; }
   onFilterChange(): void { this.shownCount = 8; }
+  /** Retour haut seulement après un long scroll (pas collé en permanence). */
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.showBackToTop = window.scrollY > Math.max(1200, window.innerHeight * 1.5);
+  }
   backToTop(): void { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   get localCount(): number {
@@ -480,14 +495,43 @@ export class CommunityComponent implements OnInit, OnDestroy {
 
   toggleComments(recipe: Recipe): void {
     if (this.openComments[recipe.id]) {
-      this.openComments[recipe.id] = false;
-      this.commentOverlays[recipe.id]?.release(true);
-      delete this.commentOverlays[recipe.id];
+      this.closeComments(recipe.id, true);
     } else {
+      // Desktop : un seul panneau overlay à la fois. Mobile inchangé.
+      if (window.innerWidth >= 901) {
+        Object.keys(this.openComments).forEach((id) => {
+          if (this.openComments[Number(id)]) this.closeComments(Number(id), false);
+        });
+      }
       this.commentOverlays[recipe.id] = this.overlayScroll.acquire();
       this.openComments[recipe.id] = true;
       void this.loadServerComments(recipe);
     }
+  }
+
+  private closeComments(id: number, restore: boolean): void {
+    this.openComments[id] = false;
+    this.commentOverlays[id]?.release(restore);
+    delete this.commentOverlays[id];
+  }
+
+  /** Desktop : clic extérieur ou Échap ferme le panneau commentaires. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (window.innerWidth < 901) return;
+    if (!Object.values(this.openComments).some(Boolean)) return;
+    if ((event.target as HTMLElement)?.closest?.('.community_comments')) return;
+    Object.keys(this.openComments).forEach((id) => {
+      if (this.openComments[Number(id)]) this.closeComments(Number(id), false);
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (window.innerWidth < 901) return;
+    Object.keys(this.openComments).forEach((id) => {
+      if (this.openComments[Number(id)]) this.closeComments(Number(id), true);
+    });
   }
 
   async addComment(recipe: Recipe): Promise<void> {
