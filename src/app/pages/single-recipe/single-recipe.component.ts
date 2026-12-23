@@ -13,13 +13,14 @@ import { LanguageService } from '../../services/language/language.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 import { AuthUserService } from '../../services/auth-user/auth-user.service';
 import { LoginModalService } from '../../services/login-modal/login-modal.service';
+import { SeoService } from '../../services/seo/seo.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
   isUserCreateRecipe = false; confirmDelete = false;
   private confirmOverlay: OverlayScrollHandle | null = null; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService, private seo: SeoService) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
@@ -33,6 +34,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
+          this.seo.setRecipe(recipe, this.language.t(this.converter.getFormattedRecipeName(recipe.recipeName)), this.language.t(recipe.description), this.language.lang);
         } else this.router.navigate(['/recipes']);
       });
     });

@@ -7,6 +7,7 @@ import { RecipesService } from './services/recipes/recipes.service';
 import { AuthUserService } from './services/auth-user/auth-user.service';
 import { UsersService } from './services/users/users.service';
 import { environment } from '../environments/environment';
+import { SeoService } from './services/seo/seo.service';
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
@@ -15,7 +16,7 @@ export class AppComponent implements OnInit {
   closeMaintenance(): void { this.maintenanceVisible = false; try { sessionStorage.setItem('chefcompass-maintenance-closed','1'); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService) {}
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService) {}
   ngOnInit(): void {
     if (this.api.enabled) { this.authUser.validateSessionOnLoad().then((state) => { if (state === 'ended') { this.users.setGuestMode(); const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); this.flashMessage = lang==='es' ? 'Tu sesión ha terminado. Vuelve a iniciar sesión o crea tu cuenta.' : lang==='en' ? 'Your session has ended. Sign in again or create your account.' : 'Ta session est terminée. Reconnecte-toi ou recrée ton compte.'; setTimeout(() => (this.flashMessage = ''), 7000); } }).catch(() => {}); }
     if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
@@ -50,6 +51,14 @@ export class AppComponent implements OnInit {
         }
       } catch { /* stockage indisponible */ }
       this.lastPath = path;
+      const pages: Record<string, [string, string]> = {
+        '/': ['ChefCompass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
+        '/recipes': ['Toutes les recettes | ChefCompass', 'Parcours les recettes ChefCompass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
+        '/community': ['Communauté de chefs | ChefCompass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
+        '/about': ['À propos et équipe | ChefCompass', 'ChefCompass célèbre le métier, la curiosité et la joie de la table. Découvre l’équipe derrière le projet.'],
+      };
+      const page = pages[path];
+      if (page) this.seo.setPage({ title: page[0], description: page[1], path });
     });
   }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }

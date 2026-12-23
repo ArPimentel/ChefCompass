@@ -1,0 +1,10 @@
+# ChefCompass — pages publiques indexables, zones privées exclues.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /mon-profil
+Disallow: /favourites
+Disallow: /add-recipe
+Disallow: /logout
+
+Sitemap: https://chef-compass-lille.web.app/sitemap.xml
