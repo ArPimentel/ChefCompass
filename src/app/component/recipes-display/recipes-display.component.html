@@ -1,7 +1,4 @@
 <div *ngIf="recipes" [class.favourites-layout]="currentRoute === 'favourites'">
-  <ng-container *ngIf="!haveFavorites && currentRoute === 'favourites'">
-    <h2>{{ 'You haven\'t added any recipes to your favorites.' | tr }}</h2>
-  </ng-container>
 
   <div class="allrecipes" *ngIf="recipes">
     <section *ngIf="recipes.appetizers.length > 0">

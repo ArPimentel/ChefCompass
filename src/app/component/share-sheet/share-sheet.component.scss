@@ -60,3 +60,9 @@
   .sheet_note { background: #332416; color: #f3c98f; }
   .sheet_ghost { color: #f3c98f; }
 }
+
+/* Desktop : modale centrée cohérente avec la sheet mobile. */
+@media (min-width: 901px) {
+  .sheet-backdrop { align-items: center; padding: 24px; box-sizing: border-box; }
+  .sheet { border-radius: 24px; max-height: calc(100dvh - 48px); }
+}
