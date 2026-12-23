@@ -29,7 +29,7 @@ const FR: Record<string, string> = { 'You can explore profiles and recipes as a 
   'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.':
     'Démo publique — les recettes sont des données locales de démo ; favoris, commentaires et recettes ajoutées restent dans ton navigateur. La connexion et la suppression demandent le back-end.',
   'Global flavours from your kitchen': 'Les saveurs du monde depuis ta cuisine',
-  'Dishes,ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…',
+  'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…',
   'Filters': 'Filtres', 'Recipe filters': 'Filtres des recettes', 'Close filters': 'Fermer les filtres',
   'countries': 'Pays', 'allergens': 'Allergènes', 'diets': 'Régimes', 'pays': 'Pays',
   'Clear all': 'Tout effacer', 'Apply filters': 'Appliquer les filtres',
@@ -330,7 +330,7 @@ const ES: Record<string, string> = { 'You can explore profiles and recipes as a 
   "Please fill in your first name, email and password.": "Completa tu nombre, tu correo y tu contraseña.",
   "Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.": "Demo pública — las recetas son datos locales de demostración; favoritos, comentarios y recetas añadidas se quedan en tu navegador. Iniciar sesión y eliminar necesitan el back-end.",
   "Global flavours from your kitchen": "Los sabores del mundo desde tu cocina",
-  "Dishes,ingredients...": "Platos, ingredientes…",
+  "Dishes, ingredients...": "Platos, ingredientes…",
   "Dishes...": "Platos…",
   "Filters": "Filtros",
   "Recipe filters": "Filtros de recetas",

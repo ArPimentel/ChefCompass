@@ -16,7 +16,7 @@
         type="text"
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
-        [attr.placeholder]="'Dishes,ingredients...' | tr"
+        [attr.placeholder]="'Dishes, ingredients...' | tr"
         [attr.aria-label]="'Search recipes' | tr"
       />
       <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
