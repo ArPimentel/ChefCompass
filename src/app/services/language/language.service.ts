@@ -145,8 +145,10 @@ export class LanguageService {
       .replace(/^Add cancelled — you are back on All Recipes\.$/, 'Ajout annulé, tu es de retour sur Toutes les recettes.')
       .replace(/^Add cancelled — you are back on the profile page\.$/, 'Ajout annulé, tu es de retour sur le profil.')
       .replace(/^Add cancelled — you are back on the recipe page\.$/, 'Ajout annulé, tu es de retour sur la recette.')
-      .replace(/^✓ "(.+)" is published\. Opening the community…$/, '✓ « $1 » est publiée. Ouverture de la communauté…')
-      .replace(/^✓ "(.+)" was received and is waiting for photo approval before publishing\.$/, '✓ « $1 » a été reçue et attend la validation de la photo avant publication.')
+      .replace(/^✓ "(.+)" is published\. Opening your recipes…$/, '✓ « $1 » est publiée. Ouverture de Mes recettes…')
+      .replace(/^✓ "(.+)" is updated\. Opening your recipes…$/, '✓ « $1 » est modifiée. Ouverture de Mes recettes…')
+      .replace(/^✓ "(.+)" is updated and waiting for photo approval before publishing again\. Opening your recipes…$/, '✓ « $1 » est modifiée et attend la validation de la photo avant republication. Ouverture de Mes recettes…')
+      .replace(/^✓ "(.+)" was received and is waiting for photo approval before publishing\. Opening your recipes…$/, '✓ « $1 » a été reçue et attend la validation de la photo avant publication. Ouverture de Mes recettes…')
       .replace(/^✓ "(.+)" is saved on this device only because the connection failed\. Opening your recipe…$/, '✓ « $1 » est enregistrée sur cet appareil seulement, car la connexion a échoué. Ouverture de ta recette…')
       .replace(/ · you$/, ' · toi');
     return out;
@@ -222,8 +224,10 @@ export class LanguageService {
       .replace(/^Add cancelled — you are back on All Recipes\.$/, 'Añadido cancelado, estás de vuelta en Todas las recetas.')
       .replace(/^Add cancelled — you are back on the profile page\.$/, 'Añadido cancelado, estás de vuelta en el perfil.')
       .replace(/^Add cancelled — you are back on the recipe page\.$/, 'Añadido cancelado, estás de vuelta en la receta.')
-      .replace(/^✓ "(.+)" is published\. Opening the community…$/, '✓ «$1» se publicó. Abriendo la comunidad…')
-      .replace(/^✓ "(.+)" was received and is waiting for photo approval before publishing\.$/, '✓ «$1» se recibió y espera la aprobación de la foto antes de publicarse.')
+      .replace(/^✓ "(.+)" is published\. Opening your recipes…$/, '✓ «$1» se publicó. Abriendo Mis recetas…')
+      .replace(/^✓ "(.+)" is updated\. Opening your recipes…$/, '✓ «$1» se actualizó. Abriendo Mis recetas…')
+      .replace(/^✓ "(.+)" is updated and waiting for photo approval before publishing again\. Opening your recipes…$/, '✓ «$1» se actualizó y espera la aprobación de la foto antes de volver a publicarse. Abriendo Mis recetas…')
+      .replace(/^✓ "(.+)" was received and is waiting for photo approval before publishing\. Opening your recipes…$/, '✓ «$1» se recibió y espera la aprobación de la foto antes de publicarse. Abriendo Mis recetas…')
       .replace(/^✓ "(.+)" is saved on this device only because the connection failed\. Opening your recipe…$/, '✓ «$1» se guardó solo en este dispositivo porque falló la conexión. Abriendo tu receta…')
       .replace(/ · you$/, ' · tú');
     return out;

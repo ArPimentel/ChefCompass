@@ -101,6 +101,7 @@
             <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>
             <span> · {{ converter.calculateTotalTime(recipe) | tr }}</span>
           </p>
+          <p class="profile_card-meta" *ngIf="isOwnProfile"><span class="profile_recipe-status">{{ recipeStatus(recipe) | tr }}</span></p>
           <p class="profile_card-description">{{ recipe.description | tr }}</p>
         </div>
       </a>

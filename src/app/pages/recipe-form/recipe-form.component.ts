@@ -591,11 +591,13 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
           ingredients: recipeData.ingredientRecipes.map((i: any) => i.ingredient.ingredientName + ': ' + i.quantity),
           steps: recipeData.steps.map((step: any) => step.stepDescription),
         });
-        this.recipeService.refreshAll();
+        this.recipeService.upsertApiRecipe(updated);
+        void this.recipeService.refreshAll();
         this.successMessage = updated?.moderationStatus === 'pending'
-          ? `✓ "${name}" is updated and waiting for photo approval before publishing again.`
+          ? `✓ "${name}" is updated and waiting for photo approval before publishing again. Opening your recipes…`
           : `✓ "${name}" is updated. Opening your recipes…`;
-        setTimeout(() => this.router.navigate(['/mon-profil']), 1600);
+        try { sessionStorage.setItem('chefcompass-flash', this.successMessage); } catch {}
+        setTimeout(() => this.router.navigate(['/mon-profil'], { fragment: 'mes-recettes' }), 1400);
       } catch (e) {
         const err = e as ApiError;
         this.photoError = err?.status === 403
@@ -622,11 +624,13 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
           steps: recipeData.steps.map((step: any) => step.stepDescription),
         });
         this.deleteDraftAfterPublish();
-        this.recipeService.refreshAll();
+        this.recipeService.upsertApiRecipe(created);
+        void this.recipeService.refreshAll();
         this.successMessage = created?.moderationStatus === 'approved'
-          ? `✓ "${name}" is published. Opening the community…`
-          : `✓ "${name}" was received and is waiting for photo approval before publishing.`;
-        setTimeout(() => this.router.navigate(['/community']), 1800);
+          ? `✓ "${name}" is published. Opening your recipes…`
+          : `✓ "${name}" was received and is waiting for photo approval before publishing. Opening your recipes…`;
+        try { sessionStorage.setItem('chefcompass-flash', this.successMessage); } catch {}
+        setTimeout(() => this.router.navigate(['/mon-profil'], { fragment: 'mes-recettes' }), 1400);
         return;
       } catch (e) {
         const err = e as ApiError;

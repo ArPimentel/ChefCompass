@@ -69,10 +69,11 @@ export class MyProfileComponent implements OnInit {
       return;
     }
     await this.load();
-    // Lien direct « Eliminar mi cuenta » depuis Mon profil : ouvrir et montrer la zone danger.
-    if (window.location.hash === '#danger-zone' && !this.needsLogin) {
-      this.dangerOpen = true;
-      setTimeout(() => document.getElementById('danger-zone')?.scrollIntoView({ block: 'start' }), 50);
+    // Liens directs Mon profil : Mes recettes après publication, zone danger suppression.
+    if (!this.needsLogin && (window.location.hash === '#danger-zone' || window.location.hash === '#mes-recettes')) {
+      const target = window.location.hash.slice(1);
+      if (target === 'danger-zone') this.dangerOpen = true;
+      setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 50);
     }
   }
 
@@ -223,7 +224,8 @@ export class MyProfileComponent implements OnInit {
       this.myRecipes = this.myRecipes.filter((r) => String(r.id) !== String(recipe.id));
       this.confirmDeleteRecipeId = null;
       this.recipeMessage = 'Recipe deleted.';
-      this.recipesService.refreshAll();
+      this.recipesService.forgetApiRecipe(String(recipe.id));
+      void this.recipesService.refreshAll();
     } catch (e) {
       const err = e as ApiError;
       this.recipesError = err?.status === 403

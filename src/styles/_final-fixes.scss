@@ -1163,3 +1163,13 @@ app-single-recipe .recipe_translate-btn,app-single-recipe .recipe_translate-repo
 app-single-recipe .recipe_translate-btn{background:#c6530a!important;color:#fff!important;border:none!important}
 app-single-recipe .recipe_translate-report{background:transparent!important;color:#9a4a12!important;border:1.5px solid rgba(249,107,17,.55)!important}
 app-single-recipe .recipe_translate p{flex:1 1 100%!important;margin:0!important}
+
+/* Zone danger : radios 22px (jamais écrasés par la règle globale input 100%),
+   labels pleine largeur texte entier, marges 16, boutons max320. */
+app-my-profile .danger-zone{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:16px!important;margin-inline:0!important;min-width:0!important;overflow-wrap:break-word!important}
+app-my-profile .danger-choice{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+app-my-profile label.danger-radio{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;box-sizing:border-box!important;padding:6px 0!important;cursor:pointer!important}
+app-my-profile label.danger-radio input[type="radio"]{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;margin:0!important;padding:0!important;accent-color:#b3261e!important;cursor:pointer!important}
+app-my-profile label.danger-radio span{flex:1 1 auto!important;min-width:0!important;overflow-wrap:break-word!important;line-height:1.4!important}
+app-my-profile .danger-open,app-my-profile .danger-delete,app-my-profile .danger-cancel,app-my-profile .logout-button{width:min(100%,320px)!important;max-width:320px!important;height:48px!important;min-height:48px!important;max-height:48px!important;margin-inline:auto!important;box-sizing:border-box!important}
+app-profile .account-dashboard__logout{width:min(100%,320px)!important;max-width:320px!important;height:48px!important;min-height:48px!important;max-height:48px!important;box-sizing:border-box!important}

@@ -43,8 +43,8 @@
     </button>
     <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
 
-    <section class="my-recipes" aria-labelledby="my-recipes-title">
-      <h2 id="my-recipes-title">{{ 'My recipes' | tr }}</h2>
+    <section class="my-recipes" id="mes-recettes" aria-labelledby="my-recipes-title">
+      <h2 id="my-recipes-title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
       <p *ngIf="recipesLoading">{{ 'Loading…' | tr }}</p>
       <p class="error" *ngIf="recipesError" role="alert">{{ recipesError | tr }}</p>
       <button type="button" *ngIf="recipesError" (click)="loadMyRecipes()">{{ 'Try again' | tr }}</button>
@@ -113,8 +113,8 @@
         <p>{{ 'Deleting your account is permanent: your profile, sign-in, favourites, connection requests and reviews are erased. It cannot be undone.' | tr }}</p>
         <fieldset class="danger-choice">
           <legend>{{ 'What should happen to your recipes?' | tr }}</legend>
-          <label class="danger-radio"><input type="radio" name="recipesChoice" value="delete" [(ngModel)]="recipesChoice" /> {{ 'Delete my recipes too' | tr }}</label>
-          <label class="danger-radio"><input type="radio" name="recipesChoice" value="anonymize" [(ngModel)]="recipesChoice" /> {{ 'Keep my recipes without my name' | tr }}</label>
+          <label class="danger-radio"><input type="radio" name="recipesChoice" value="delete" [(ngModel)]="recipesChoice" /><span>{{ 'Delete my recipes too' | tr }}</span></label>
+          <label class="danger-radio"><input type="radio" name="recipesChoice" value="anonymize" [(ngModel)]="recipesChoice" /><span>{{ 'Keep my recipes without my name' | tr }}</span></label>
           <p class="danger-note">{{ 'Kept recipes stay visible signed as a former member, with no link to you.' | tr }}</p>
         </fieldset>
         <label *ngIf="hasPassword">{{ 'Password' | tr }}

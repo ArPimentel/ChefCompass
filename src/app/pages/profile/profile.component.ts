@@ -65,7 +65,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.request = this.readRequests()[this.name] || null;
     this.recipesService.getAllRecipes().subscribe((all) => {
       this.allRecipes = all;
-      this.recipes = all.filter((r) => recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
+      this.recipes = all.filter((r) => recipeAuthor(r).toLowerCase() === this.name.toLowerCase()
+        || (!!this.api.currentUser?.id && String(r.ownerId || '') === String(this.api.currentUser.id) && this.isOwnProfile));
+      this.mergeOwnRecipes();
       this.isLoading = false;
     });
     void this.loadApiProfile();
@@ -81,6 +83,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
           const me = await this.api.profile();
           this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
+          const myName = [me.firstName, me.lastName].filter(Boolean).join(' ').trim();
+          if (myName.toLowerCase() === this.name.toLowerCase() || String(me.firstName || '').toLowerCase() === this.name.toLowerCase()) {
+            await this.loadOwnRecipes();
+          }
         } catch (e) {
           if ((e as ApiError)?.status === 401) this.api.clearSession();
         }
@@ -96,12 +102,34 @@ export class ProfileComponent implements OnInit, OnDestroy {
       if (this.apiProfile) {
         this.recipes = this.allRecipes.filter((r) =>
           String(r.ownerId || '') === String(this.apiProfile.id) || recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
+        this.mergeOwnRecipes();
       }
     } catch {
       this.apiState = 'demo';
       this.apiProfile = null;
     }
     await this.loadConversation();
+  }
+  /** Propriétaire : toutes tes recettes, publiées ET en attente/refusées,
+   *  compteur réel — la liste publique seule ne montre que les approuvées. */
+  ownApiRecipes: Recipe[] = [];
+  async loadOwnRecipes(): Promise<void> {
+    try {
+      const list = await this.api.myRecipes();
+      this.ownApiRecipes = (Array.isArray(list) ? list : []).map((r: any) => this.recipesService.normalizeApiRecipe(r));
+      this.mergeOwnRecipes();
+    } catch { /* la liste publique reste affichée */ }
+  }
+  private mergeOwnRecipes(): void {
+    if (!this.ownApiRecipes.length) return;
+    const ownKeys = new Set(this.ownApiRecipes.map((r) => String(r.apiId || r.id)));
+    const others = this.recipes.filter((r) => !ownKeys.has(String(r.apiId || r.id)));
+    this.recipes = [...this.ownApiRecipes, ...others];
+  }
+  recipeStatus(recipe: Recipe): string {
+    return recipe.moderationStatus === 'approved' ? 'Published'
+      : recipe.moderationStatus === 'rejected' ? 'Refused after checking'
+      : 'Waiting for photo approval';
   }
   async loadConversation(): Promise<void> {
     this.conversation = null;

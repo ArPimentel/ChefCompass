@@ -3,7 +3,8 @@
 // estimés et choix d'image (avec fallback) pour les cartes.
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, firstValueFrom, from, map, shareReplay } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, filter, firstValueFrom, map, take } from 'rxjs';
+import { RECIPE_TITLES_FR, RECIPE_TITLES_ES, INGREDIENTS_FR, INGREDIENTS_ES } from '../language/translations/recipe-names-ingredients';
 import { ApiService } from '../api/api.service';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
@@ -27,7 +28,22 @@ const CATEGORY_ALIASES: Record<string, string> = {
   sidedish: 'SideDishes',
   sidedishes: 'SideDishes',
   'side-dish': 'SideDishes',
+  entree: 'Appetizers', entrees: 'Appetizers', entrada: 'Appetizers', entradas: 'Appetizers', aperitif: 'Appetizers', aperitivos: 'Appetizers',
+  plat: 'MainDishes', plats: 'MainDishes', 'plat principal': 'MainDishes', 'plato principal': 'MainDishes', 'platos principales': 'MainDishes',
+  postre: 'Desserts', postres: 'Desserts',
+  'petit dejeuner': 'Breakfasts', 'petits dejeuners': 'Breakfasts', desayuno: 'Breakfasts', desayunos: 'Breakfasts',
+  accompagnement: 'SideDishes', accompagnements: 'SideDishes', acompanamiento: 'SideDishes', acompanamientos: 'SideDishes', guarnicion: 'SideDishes',
 };
+
+/** Recherche insensible aux accents/casse/ponctuation : « creme » trouve « Crème ». */
+export function normalizeSearchText(value: unknown): string {
+  return String(value || '')
+    .replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[-_]+/g, ' ')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
 
 /**
  * Profils d'exemple de la démo (demande d'Arturo, 21/12/2026) : pour que
@@ -174,7 +190,7 @@ export function recipeImageFallback(event: Event): void {
 }
 
 export function normalizeCategory(raw: string): string {
-  return CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
+  return CATEGORY_ALIASES[normalizeSearchText(raw)] || CATEGORY_ALIASES[(raw || '').trim().toLowerCase()] || raw;
 }
 
 /**
@@ -248,15 +264,19 @@ export class RecipesService {
   private searchQuerySubject = new Subject<string>();
   searchQuery$ = this.searchQuerySubject.asObservable();
 
-  private allRecipes$: Observable<Recipe[]>;
+  private recipesCache$ = new BehaviorSubject<Recipe[] | null>(null);
+  /** Recettes approuvées fraîchement créées/modifiées : indexées tout de
+   *  suite en recherche, même si le rechargement API tarde ou échoue. */
+  private optimisticApproved = new Map<string, Recipe>();
+  private lastQuery = '';
+  private lastParam = '';
 
   /** Provenance réelle des recettes affichées, pour l'étiquette honnête. */
   readonly source$ = new BehaviorSubject<'loading' | 'api' | 'demo'>('loading');
   get source(): 'loading' | 'api' | 'demo' { return this.source$.value; }
 
   constructor(private http: HttpClient, private api: ApiService) {
-    this.allRecipes$ = this.fetchAllRecipes();
-    this.loadRecipes();
+    void this.refreshAll();
   }
 
   /**
@@ -265,8 +285,10 @@ export class RecipesService {
    * chargement, avant toute émission : l'arepa affiche sa photo même
    * dans un navigateur qui avait l'ancienne version sans photo.
    */
-  private fetchAllRecipes(): Observable<Recipe[]> {
-    return from(this.loadAllRecipes()).pipe(shareReplay(1));
+  private mergeOptimistic(recipes: Recipe[]): Recipe[] {
+    const known = new Set(recipes.map((r) => String(r.apiId || r.id)));
+    const missing = [...this.optimisticApproved.values()].filter((r) => !known.has(String(r.apiId || r.id)));
+    return missing.length ? uniqueSlugs([...recipes, ...missing]) : recipes;
   }
 
   private async loadAllRecipes(): Promise<Recipe[]> {
@@ -287,14 +309,14 @@ export class RecipesService {
           const seed = recipesResult.value.map((r: any) => this.toRecipe(r, 'api', authorByOwner));
           this.rememberApiIds(seed);
           this.source$.next('api');
-          return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
+          return this.mergeOptimistic(uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]));
         }
       } catch { /* fallback démo ci-dessous, étiqueté */ }
     }
     const raw = await firstValueFrom(this.http.get<any[]>(this.recipesUrl));
     const seed = this.withDemoVersions(raw.map((r) => this.toRecipe(r, 'demo')));
     this.source$.next('demo');
-    return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
+    return this.mergeOptimistic(uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]));
   }
 
   /** Correspondance id numérique front -> id API, pour les favoris sync. */
@@ -374,6 +396,9 @@ export class RecipesService {
     } as Recipe;
   }
 
+  /** Normalise une recette API (Mes recettes propriétaire, tous statuts). */
+  normalizeApiRecipe(raw: any): Recipe { return this.toRecipe(raw, 'api'); }
+
   /**
    * Quelques variantes démo étiquetées (profils d'exemple déjà étiquetés,
    * aucun faux membre réel) pour montrer le modèle « un plat, plusieurs
@@ -405,7 +430,7 @@ export class RecipesService {
   }
 
   getRecipes(): Observable<Recipe[]> {
-    return this.allRecipes$;
+    return this.recipesCache$.pipe(filter((list): list is Recipe[] => !!list));
   }
 
   getAllRecipes(): Observable<Recipe[]> {
@@ -482,10 +507,42 @@ export class RecipesService {
   isLocalRecipe(id: number): boolean {
     return this.localRecipes().some((r) => r.id === id);
   }
-  /** Recharge les recettes (API ou fallback) après une création. */
-  refreshAll(): void {
-    this.allRecipes$ = this.fetchAllRecipes();
-    this.loadRecipes();
+  /** Recharge les recettes (API ou fallback) et réapplique recherche/filtres en cours. */
+  async refreshAll(): Promise<void> {
+    try {
+      const all = await this.loadAllRecipes();
+      this.recipesCache$.next(all);
+      this.loadRecipes(this.lastQuery, this.lastParam);
+    } catch { /* le cache existant reste affiché, aucun faux vide */ }
+  }
+  /**
+   * Indexation immédiate après création/modification : approuvée = visible
+   * en recherche/liste sans attendre le rechargement ; en attente/refusée =
+   * retirée du public (visible seulement dans Mes recettes du propriétaire).
+   */
+  upsertApiRecipe(raw: any): void {
+    if (!raw) return;
+    const recipe = this.toRecipe(raw, 'api');
+    const key = String(recipe.apiId || recipe.id);
+    const current = this.recipesCache$.value || [];
+    if (recipe.moderationStatus === 'approved') {
+      this.optimisticApproved.set(key, recipe);
+      this.rememberApiIds([recipe]);
+      const rest = current.filter((r) => String(r.apiId || r.id) !== key);
+      this.recipesCache$.next(uniqueSlugs([...rest, recipe]));
+    } else {
+      this.optimisticApproved.delete(key);
+      this.recipesCache$.next(current.filter((r) => String(r.apiId || r.id) !== key));
+    }
+    this.loadRecipes(this.lastQuery, this.lastParam);
+  }
+  /** Oublie une recette supprimée pour qu'elle ne réapparaisse pas en recherche. */
+  forgetApiRecipe(id: string | number): void {
+    const key = String(id);
+    this.optimisticApproved.delete(key);
+    const current = this.recipesCache$.value;
+    if (current) this.recipesCache$.next(current.filter((r) => String(r.apiId || r.id) !== key && String(r.id) !== key));
+    this.loadRecipes(this.lastQuery, this.lastParam);
   }
   /** Modifie une de tes recettes locales, enregistrée dans ce navigateur. */
   updateLocalRecipe(recipe: Recipe): boolean {
@@ -526,69 +583,90 @@ export class RecipesService {
   }
 
   loadRecipes(query = '', param = ''): void {
+    this.lastQuery = query; this.lastParam = param;
+    const current = this.recipesCache$.value;
+    if (current) { this.applyFilters(current, query, param); return; }
+    this.getAllRecipes().pipe(take(1)).subscribe((all) => this.applyFilters(all, query, param));
+  }
+
+  private applyFilters(all: Recipe[], query: string, param: string): void {
     const params = new URLSearchParams(param);
-    const split = (key: string) =>
-      (params.get(key) || '')
-        .split(',')
-        .map((v) => v.trim().toLowerCase())
-        .filter(Boolean);
+    const split = (key: string) => (params.get(key) || '').split(',').map((v) => normalizeSearchText(v)).filter(Boolean);
     const countries = split('countryNames');
     const allergens = split('allergenNames');
     const diets = split('dietNames');
     const maxTime = Number(params.get('maxTime') || 0);
     const difficulty = (params.get('difficulty') || '').toLowerCase();
     const maxPrice = Number(params.get('maxPrice') || 0);
-    const mainIngredient = (params.get('mainIngredient') || '').trim().toLowerCase();
-    const q = query.trim().toLowerCase();
+    const mainIngredient = normalizeSearchText(params.get('mainIngredient') || '');
+    const q = normalizeSearchText(query);
+    const tokens = q.split(' ').filter(Boolean);
+    const myId = String(this.api.currentUser?.id || '');
 
-    this.getAllRecipes().subscribe((all) => {
-      const filtered = all.filter((r) => {
-        if (q) {
-          const haystack = [
-            r.recipeName.replace(/-/g, ' '),
-            r.description,
-            r.country.countryName || '',
-            ...r.ingredientRecipes.map((i) => i.ingredient.ingredientName),
-          ]
-            .join(' ')
-            .toLowerCase();
-          if (!haystack.includes(q)) return false;
-        }
-        if (maxTime && (r.prepTime || 0) + (r.cookTime || 0) > maxTime) return false;
-        if (difficulty && recipeDifficulty(r) !== difficulty) return false;
-        if (maxPrice && Number(r.price || 0) > maxPrice) return false;
-        if (mainIngredient && !r.ingredientRecipes.some((i) =>
-          i.ingredient.ingredientName.toLowerCase().includes(mainIngredient))) return false;
-        if (countries.length && !countries.includes((r.country.countryName || '').toLowerCase())) return false;
-        if (diets.length && !r.diets.some((d) => diets.includes(d.dietName.toLowerCase()))) return false;
-        // Allergènes sélectionnés = à exclure.
-        if (
-          allergens.length &&
-          r.allergens.some((a) => allergens.some((sel) => a.allergenName.toLowerCase().includes(sel)))
-        ) {
-          return false;
-        }
-        return true;
-      });
+    const haystackFor = (r: Recipe): string => {
+      const ingredients = r.ingredientRecipes.map((i) => i.ingredient.ingredientName);
+      const translated = [
+        RECIPE_TITLES_FR[r.recipeName], RECIPE_TITLES_ES[r.recipeName],
+        ...ingredients.flatMap((name) => [INGREDIENTS_FR[name], INGREDIENTS_ES[name]]),
+      ];
+      return normalizeSearchText([
+        r.recipeName, r.recipeSlug, r.description, r.country.countryName || '',
+        r.category.categoryName, recipeAuthor(r), ...ingredients, ...translated,
+      ].join(' '));
+    };
 
-      // Liste/recherche : une carte par plat (la version principale),
-      // le badge « N versions » sur la carte montre les autres auteurs.
-      const seenDishes = new Set<string>();
-      const grouped = filtered.filter((r) => {
-        const key = recipeDishKey(r);
-        if (seenDishes.has(key)) return false;
-        seenDishes.add(key);
-        return true;
-      });
-      this.recipes = {
-        desserts: grouped.filter((r) => r.category.categoryName === 'Desserts'),
-        mainDishes: grouped.filter((r) => r.category.categoryName === 'MainDishes'),
-        appetizers: grouped.filter((r) => r.category.categoryName === 'Appetizers'),
-        breakfasts: grouped.filter((r) => r.category.categoryName === 'Breakfasts'),
-        sideDishes: grouped.filter((r) => r.category.categoryName === 'SideDishes'),
-      };
-      this.recipesSubject.next(this.recipes);
+    let filtered = all.filter((r) => {
+      // Public/recherche : approuvées seulement. En attente = Mes recettes propriétaire.
+      if (r.moderationStatus && r.moderationStatus !== 'approved') return false;
+      if (tokens.length) {
+        const haystack = haystackFor(r);
+        if (!tokens.every((token) => haystack.includes(token))) return false;
+      }
+      if (maxTime && (r.prepTime || 0) + (r.cookTime || 0) > maxTime) return false;
+      if (difficulty && recipeDifficulty(r) !== difficulty) return false;
+      if (maxPrice && Number(r.price || 0) > maxPrice) return false;
+      if (mainIngredient && !r.ingredientRecipes.some((i) =>
+        normalizeSearchText(i.ingredient.ingredientName).includes(mainIngredient)
+        || normalizeSearchText(INGREDIENTS_FR[i.ingredient.ingredientName] || '').includes(mainIngredient)
+        || normalizeSearchText(INGREDIENTS_ES[i.ingredient.ingredientName] || '').includes(mainIngredient))) return false;
+      if (countries.length && !countries.includes(normalizeSearchText(r.country.countryName || ''))) return false;
+      if (diets.length && !r.diets.some((d) => diets.includes(normalizeSearchText(d.dietName)))) return false;
+      if (allergens.length && r.allergens.some((a) => allergens.some((sel) => normalizeSearchText(a.allergenName).includes(sel)))) return false;
+      return true;
     });
+
+    if (q) {
+      // Recherche : toutes les versions correspondantes restent visibles
+      // (une recette fraîchement ajoutée du même plat n'est pas masquée),
+      // titre exact d'abord, puis tes recettes.
+      const score = (r: Recipe): number => {
+        const title = normalizeSearchText(r.recipeName);
+        const translated = [RECIPE_TITLES_FR[r.recipeName], RECIPE_TITLES_ES[r.recipeName]].map((x) => normalizeSearchText(x || ''));
+        return (title === q || translated.includes(q) ? 0 : title.startsWith(q) ? 1 : 2)
+          + (myId && String(r.ownerId || '') === myId ? 0 : 0.5);
+      };
+      filtered = [...filtered].sort((a, b) => score(a) - score(b));
+    }
+    // Liste sans recherche : une carte par plat (version principale).
+    const seenDishes = new Set<string>();
+    const grouped = (q || mainIngredient) ? filtered : filtered.filter((r) => {
+      const key = recipeDishKey(r);
+      if (seenDishes.has(key)) return false;
+      seenDishes.add(key);
+      return true;
+    });
+    const bucket = (r: Recipe): string => {
+      const category = normalizeCategory(r.category.categoryName || '');
+      return ['Desserts', 'MainDishes', 'Appetizers', 'Breakfasts', 'SideDishes'].includes(category) ? category : 'MainDishes';
+    };
+    this.recipes = {
+      desserts: grouped.filter((r) => bucket(r) === 'Desserts'),
+      mainDishes: grouped.filter((r) => bucket(r) === 'MainDishes'),
+      appetizers: grouped.filter((r) => bucket(r) === 'Appetizers'),
+      breakfasts: grouped.filter((r) => bucket(r) === 'Breakfasts'),
+      sideDishes: grouped.filter((r) => bucket(r) === 'SideDishes'),
+    };
+    this.recipesSubject.next(this.recipes);
   }
 
   updateRecipes(updatedRecipes: Recipes): void {
