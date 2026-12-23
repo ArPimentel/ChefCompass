@@ -1300,3 +1300,18 @@ body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !im
   body.dark-mode .community header.community_hero.page-banner h1,
   body.dark-mode .community header.community_hero.page-banner p { color: #f3e9df !important; }
 }
+
+/* Arturo 2026-12-23 : flèches carrousel fixes, clic immédiat,
+   cartes dimensions stables, aucun conflit swipe/clic. */
+.allrecipes_container { position: relative !important; }
+.allrecipes_container--card--buttons {
+  position: absolute !important; inset: 0 !important; pointer-events: none !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  padding: 0 8px !important; box-sizing: border-box !important; z-index: 30 !important;
+}
+.allrecipes_container--card--buttons .carousel-btn {
+  pointer-events: auto !important; flex: 0 0 44px !important;
+  width: 44px !important; height: 44px !important; touch-action: manipulation !important;
+}
+.infinite-scroll { scroll-snap-type: x proximity; }
+.infinite-scroll > * { flex-shrink: 0 !important; scroll-snap-align: start; }
