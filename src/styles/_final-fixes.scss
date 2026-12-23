@@ -1733,3 +1733,34 @@ body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil
     background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../assets/banners/banner-dressage.webp")!important;
   }
 }
+
+/* Arturo 2026-12-23 21h56 : X recherche mal situé, énorme cercle.
+   Cause : bouton 44px décalé right:44px sur mobile (la règle
+   right:8px ne couvrait que 901-1450px), cercle presque aussi
+   haut que le champ. Règle unique toutes largeurs : X visuel
+   32x32, right:8px, centré verticalement dans le champ, loupe
+   à gauche (comme mobile) pour ne jamais chevaucher le X.
+   Zone tactile étendue à 44px par ::after invisible. */
+app-navbar .search_module{position:relative!important}
+app-navbar .search_module--input{padding-left:44px!important;padding-right:48px!important;box-sizing:border-box!important}
+app-navbar .search_module-button-icon{
+  position:absolute!important;left:16px!important;right:auto!important;
+  top:50%!important;transform:translateY(-50%)!important;
+  margin:0!important;pointer-events:none!important;z-index:2!important;
+}
+app-navbar header .search_clear,app-navbar .search_clear{
+  position:absolute!important;right:8px!important;left:auto!important;
+  top:50%!important;transform:translateY(-50%)!important;
+  width:32px!important;height:32px!important;
+  min-width:32px!important;min-height:32px!important;
+  max-width:32px!important;max-height:32px!important;
+  flex:0 0 32px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+  background:rgba(198,83,10,.12)!important;color:#9a3412!important;
+  font-size:13px!important;font-weight:800!important;line-height:1!important;
+  box-shadow:none!important;cursor:pointer!important;z-index:3!important;box-sizing:border-box!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+app-navbar .search_clear::after{content:''!important;position:absolute!important;inset:-6px!important;border-radius:50%!important}
+body.dark-mode app-navbar .search_clear{background:rgba(255,179,122,.18)!important;color:#ffd9b3!important}
