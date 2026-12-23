@@ -3,6 +3,8 @@
 // ici uniquement des données, aucune logique.
 
 export const ES: Record<string, string> = {
+  'Switch to light mode': 'Cambiar a modo claro', 'Switch to dark mode': 'Cambiar a modo oscuro',
+  'To publish, complete:': 'Para publicar, completa:', 'Recipe name': 'Nombre de la receta', 'Your first name': 'Tu nombre', 'Type of dish': 'Tipo de plato', 'Description': 'Descripción', 'Preparation time': 'Tiempo de preparación', 'Cooking time': 'Tiempo de cocción', 'Servings': 'Porciones', 'Saving…': 'Guardando…',
   'Scrambled Eggs': 'Huevos revueltos',
   'Log in to rate and comment': 'Inicia sesión para valorar y comentar',
   'You can read every recipe as a guest. To leave a rating or a comment, log in first.': 'Puedes leer todas las recetas como invitado. Para dejar una valoración o un comentario, inicia sesión primero.',

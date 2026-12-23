@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { faGear, faPeopleGroup} from "@fortawesome/free-solid-svg-icons";
+import { faMoon, faPeopleGroup, faSun} from "@fortawesome/free-solid-svg-icons";
 import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
 
 @Component({
@@ -8,7 +8,8 @@ import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
   styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent implements OnInit {
-    faGear = faGear;
+    faMoon = faMoon;
+    faSun = faSun;
     faPeopleGroup = faPeopleGroup;
     faFacebook = faFacebook;
     faInstagram = faInstagram;

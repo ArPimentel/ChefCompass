@@ -10,7 +10,19 @@
       <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
       <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
-    <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h1>
+    <div class="recipe_title-row">
+      <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h1>
+    <button
+      [ngClass]="{ 'recipe_fav--active': userService.isActive(recipe.id) }"
+      class="recipe_fav"
+      [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from favourites' : 'Add to favourites') | tr"
+      [attr.aria-pressed]="userService.isActive(recipe.id)"
+      (click)="userService.addFavorite(recipe.id)"
+    >
+      <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
+      <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
+    </button>
+    </div>
     <p class="recipe_share-community">
       <button type="button" class="recipe_share-btn" (click)="share.open(recipe)">{{ 'Send this recipe to someone →' | tr }}</button>
     </p>
@@ -145,15 +157,6 @@
       <span *ngIf="userService.getCommentsByRecipeId(recipe.id).length === 0">{{ 'No comments yet.' | tr }}</span>
     </article>
 
-    <button
-      [ngClass]="{ 'recipe_fav--active': userService.isActive(recipe.id) }"
-      class="recipe_fav"
-      [attr.aria-label]="(userService.isActive(recipe.id) ? 'Remove from favourites' : 'Add to favourites') | tr"
-      (click)="userService.addFavorite(recipe.id)"
-    >
-      <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
-      <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
-    </button>
     <a class="recipe_author" [attr.aria-label]="'Recipe author profile' | tr" [routerLink]="['/profile', authorName]">
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>

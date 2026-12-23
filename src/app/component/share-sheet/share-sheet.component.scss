@@ -66,3 +66,8 @@
   .sheet-backdrop { align-items: center; padding: 24px; box-sizing: border-box; }
   .sheet { border-radius: 24px; max-height: calc(100dvh - 48px); }
 }
+
+.sheet_guest-gate{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:8px 0 4px}
+.sheet_guest-gate p{margin:0;line-height:1.45;font-weight:700}
+.sheet_guest-gate .sheet_send,.sheet_guest-gate .sheet_ghost{width:min(100%,320px);max-width:320px;min-height:52px;box-sizing:border-box}
+.sheet_confirm .sheet_send,.sheet_confirm .sheet_ghost{width:min(100%,320px);max-width:320px;box-sizing:border-box}

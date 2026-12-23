@@ -6,6 +6,8 @@ import { ConverterRecipesService } from 'src/app/services/converter/converter-re
 import { ShareService } from 'src/app/services/share/share.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
+import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
+import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 
 interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
 
@@ -25,12 +27,12 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   busy = false;
   private sub?: Subscription;
 
-  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService) {}
+  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService, public auth: AuthUserService, private loginModal: LoginModalService) {}
 
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
       this.recipe = r; this.chosen = null; this.sent = false; this.query = ''; this.sendError = '';
-      if (r) void this.loadPeople();
+      if (r && this.auth.isLoggedIn()) void this.loadPeople();
     });
   }
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
@@ -41,7 +43,21 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   onImageError(e: Event): void { recipeImageFallback(e); }
   get author(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
 
+  openLogin(mode: 'login' | 'signup', event: Event): void {
+    const opener = event.currentTarget as HTMLElement;
+    this.close();
+    this.loginModal.open({ mode }, opener);
+  }
+  private normalizeName(value: string): string {
+    return (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  }
+  private myNames(): Set<string> {
+    const u = this.auth.currentUser;
+    const full = [u?.firstName, u?.lastName].filter(Boolean).join(' ').trim();
+    return new Set([full, u?.firstName || '', storedAuthorName() || ''].map((v) => this.normalizeName(v)).filter(Boolean));
+  }
   private async loadPeople(): Promise<void> {
+    if (!this.auth.isLoggedIn()) { this.apiProfiles = []; this.conversationsList = []; return; }
     try {
       const profiles = await this.api.communityProfiles();
       this.apiProfiles = Array.isArray(profiles) ? profiles : [];
@@ -58,10 +74,11 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   }
   /** Approuvés réels d'abord (amis = conversation approuvée), puis démo étiquetés. */
   get people(): Person[] {
-    const req = this.requests(); const mine = (storedAuthorName() || '').toLowerCase();
+    if (!this.auth.isLoggedIn()) return [];
+    const req = this.requests(); const mine = this.myNames();
     const myId = this.api.currentUser?.id || '';
     const real: Person[] = this.apiProfiles
-      .filter((profile) => String(profile.id) !== myId)
+      .filter((profile) => String(profile.id) !== myId && !mine.has(this.normalizeName([profile.firstName, profile.lastName].filter(Boolean).join(' '))))
       .map((profile) => {
         const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
         const conversation = this.conversationsList.find((c) =>
@@ -77,7 +94,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       });
     const realNames = new Set(real.map((person) => person.name.toLowerCase()));
     const demo: Person[] = DEMO_PROFILES
-      .filter((profile) => profile.name.toLowerCase() !== mine && !realNames.has(profile.name.toLowerCase()))
+      .filter((profile) => !mine.has(this.normalizeName(profile.name)) && !realNames.has(profile.name.toLowerCase()))
       .map((profile) => ({
         id: '', name: profile.name, specialty: profile.specialty,
         color: profile.color || authorColor(profile.name), online: !!profile.online,
@@ -90,9 +107,9 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   }
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
   get others(): Person[] { return this.people.filter(p => !p.isFriend); }
-  choose(p: Person): void { this.chosen = p; this.sent = false; }
+  choose(p: Person): void { if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
   async send(): Promise<void> {
-    if (!this.chosen || !this.recipe || this.busy) return;
+    if (!this.auth.isLoggedIn() || !this.chosen || !this.recipe || this.busy || this.myNames().has(this.normalizeName(this.chosen.name))) { this.sendError = 'Sign in to send your request. Nothing has been sent.'; return; }
     this.sendError = '';
     if (this.chosen.id && !this.chosen.isDemo) {
       if (!this.api.hasToken) {

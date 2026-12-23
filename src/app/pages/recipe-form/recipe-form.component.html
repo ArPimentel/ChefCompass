@@ -164,10 +164,12 @@
         <button class="form_button--add" type="button" (click)="addStep()">{{ '＋ Add a step' | tr }}</button>
       </section>
 
-      <p class="form-demo-note">{{ 'Your recipe is saved on this device. You will find it in search and in the Community.' | tr }}</p>
       <div class="form-actions" [attr.aria-label]="'Recipe actions' | tr">
-        <button class="form-button" type="button" [disabled]="submitting" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
-        <button class="form-button form-button--primary" type="submit" [disabled]="recipeForm.invalid || submitting" [attr.aria-busy]="submitting">{{ (editing ? '✓ Save my changes' : '✓ Add my recipe') | tr }}</button>
+        <div class="form-actions__buttons">
+          <button class="form-button" type="button" [disabled]="submitting" (click)="onCancel()">{{ 'Cancel' | tr }}</button>
+          <button class="form-button form-button--primary" [class.form-button--incomplete]="recipeForm.invalid" type="submit" [disabled]="submitting" [attr.aria-busy]="submitting" aria-describedby="recipe-missing">{{ submitting ? ('Saving…' | tr) : ((editing ? '✓ Save my changes' : '✓ Add my recipe') | tr) }}</button>
+        </div>
+        <p class="form-missing" id="recipe-missing" role="status" *ngIf="recipeForm.invalid">{{ 'To publish, complete:' | tr }} <ng-container *ngFor="let f of missingFields; let last = last">{{ f | tr }}{{ last ? '' : ' · ' }}</ng-container></p>
       </div>
     </form>
   </div>

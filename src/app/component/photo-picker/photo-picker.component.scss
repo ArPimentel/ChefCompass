@@ -3,11 +3,11 @@
    ils s'empilent sans jamais dépasser la largeur de l'écran. */
 :host { display: block; width: 100%; box-sizing: border-box; }
 .photo-picker {
-  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  display: flex; flex-direction: column; flex-wrap: nowrap; gap: 12px; align-items: center; justify-content: center;
   width: 100%; max-width: 650px; margin: 10px auto 0; box-sizing: border-box;
 }
 .photo-picker__button {
-  position: relative; flex: 1 1 150px; width: min(100%, 320px); max-width: 320px;
+  position: relative; flex: 0 0 auto; width: min(100%, 320px); max-width: 320px;
   min-height: 52px; box-sizing: border-box; padding: 12px 16px;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   border-radius: 999px; font-weight: 800; font-size: 15px; line-height: 1.2;
@@ -30,3 +30,10 @@
 .photo-picker__button:focus-within {
   outline: 3px solid rgba(249, 107, 17, .55); outline-offset: 2px;
 }
+
+.photo-picker__button{margin:0!important;transform:none!important}
+.photo-picker__button span{min-width:0;overflow-wrap:break-word}
+
+/* Input natif jamais visible par-dessus le label. */
+.photo-picker__input{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important;color:transparent!important;background:transparent!important}
+.photo-picker__button span{white-space:normal;overflow-wrap:break-word;text-align:center}

@@ -13,9 +13,9 @@
       </a>
 
       <button type="button" class="about_logo settings-toggle" (click)="toggleDark()"
-        [attr.aria-pressed]="dark">
-        <fa-icon [icon]="faGear" size="xl"></fa-icon>
-        <span>{{ (dark ? 'Light mode' : 'Dark mode') | tr }}</span>
+        [attr.aria-pressed]="dark" [attr.aria-label]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr">
+        <fa-icon [icon]="dark ? faSun : faMoon" size="xl" aria-hidden="true"></fa-icon>
+        <span>{{ (dark ? 'Switch to light mode' : 'Switch to dark mode') | tr }}</span>
       </button>
     </div>
   </div>

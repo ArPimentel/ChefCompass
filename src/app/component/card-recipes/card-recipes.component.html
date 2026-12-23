@@ -1,7 +1,7 @@
 <article class="card" [appCardBounce]="0">
-  <a class="card_link" draggable="false" [routerLink]="['/recipes', recipe.recipeSlug]" [attr.aria-label]="converter.getFormattedRecipeName(recipe.recipeName)">
+  <a class="card_link" draggable="false" [routerLink]="['/recipes', recipe.recipeSlug]" [attr.aria-label]="converter.getFormattedRecipeName(recipe.recipeName) | tr">
     <section class="card_img">
-      <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+      <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
       <span class="card_time">⏱ {{ converter.calculateTotalTime(recipe) | tr }}</span>
       <span class="card_versions" *ngIf="versions.length > 1">
         <span class="card_versions--avatars" aria-hidden="true">
@@ -11,7 +11,7 @@
       </span>
     </section>
     <section class="card_information">
-      <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
+      <h2 class="card_information--title">{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
       <p class="card_information--author">
         <img *ngIf="recipe.authorPhoto" class="card_author-photo" [src]="recipe.authorPhoto" [alt]="authorName" />
         <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>

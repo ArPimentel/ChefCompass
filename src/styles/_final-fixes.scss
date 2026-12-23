@@ -999,3 +999,31 @@ app-navbar .search_module--input{color:#33261d!important;-webkit-text-fill-color
 app-navbar .search_module--input::placeholder{color:#6b5545!important;-webkit-text-fill-color:#6b5545!important;opacity:1!important}
 body.dark-mode app-navbar .search_module--input{color:#fff7ec!important;-webkit-text-fill-color:#fff7ec!important}
 body.dark-mode app-navbar .search_module--input::placeholder{color:#d8c3ae!important;-webkit-text-fill-color:#d8c3ae!important}
+
+
+/* Arturo 17h27 : étoile jamais collée au titre, boutons photo
+   empilés, transitions sans superposition, bandeau entier. */
+app-single-recipe .recipe_title-row{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:16px!important;align-items:start!important;width:100%!important;max-width:100%!important;margin:0 0 14px!important;box-sizing:border-box!important}
+app-single-recipe .recipe_title-row .title{width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;min-width:0!important;text-align:center!important;overflow-wrap:break-word!important;word-break:normal!important}
+app-single-recipe .recipe_title-row .recipe_fav{position:static!important;top:auto!important;right:auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:2px 0 0!important;padding:0!important;transform:none!important}
+app-photo-picker .photo-picker{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+app-photo-picker .photo-picker__button{position:relative!important;flex:0 0 auto!important;width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;transform:none!important;box-sizing:border-box!important}
+main{isolation:isolate}
+main > router-outlet + *{display:block;position:relative;z-index:0;animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+html,main,section{scroll-snap-type:none!important;scroll-snap-align:none!important}
+.maintenance-banner{position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:calc(100% - 32px)!important;max-width:760px!important;min-height:52px!important;height:auto!important;max-height:none!important;margin:12px auto!important;padding:8px 8px 8px 16px!important;box-sizing:border-box!important;border-radius:16px!important;overflow:visible!important;transform:none!important}
+.maintenance-banner span{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+.maintenance-banner button{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important}
+
+/* Inputs fichier natifs invisibles partout, label seul visible. */
+app-photo-picker .photo-picker__input,.photo-upload__input,input[type=file].photo-picker__input,input[type=file].photo-upload__input{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important;color:transparent!important;background:transparent!important}
+app-photo-picker .photo-picker__button,.photo-upload__button{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;box-sizing:border-box!important;white-space:normal!important}
+app-photo-picker .photo-picker__button span{white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+
+/* Bannière Ajouter : marges16 symétriques, voile intégré image. */
+@media(min-width:901px){
+  app-recipe-form{display:block;box-sizing:border-box}
+  app-recipe-form .page-banner--ajouter{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:240px!important;height:auto!important;margin:12px auto 20px!important;padding:24px!important;border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../assets/banners/banner-dressage.webp")!important;background-size:cover!important;background-position:center!important}
+  app-recipe-form .page-banner--ajouter .page-banner__veil{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+  app-recipe-form .page-banner--ajouter .page-banner__veil :where(h2,p){color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.65)!important;overflow-wrap:break-word!important}
+}

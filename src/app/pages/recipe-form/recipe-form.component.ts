@@ -226,8 +226,24 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     reader.readAsDataURL(file);
   }
 
+  get missingFields(): string[] {
+    const labels: Record<string,string> = { names:'Recipe name', author:'Your first name', categories:'Type of dish', country:'Country', description:'Description', prepTime:'Preparation time', cookTime:'Cooking time', servings:'Servings' };
+    const out = Object.keys(labels).filter((k)=>this.recipeForm.get(k)?.invalid).map((k)=>labels[k]);
+    if (this.ingredients.invalid) out.push('Ingredients');
+    if (this.steps.invalid) out.push('Steps');
+    return out;
+  }
+  private focusFirstInvalid(): void {
+    const order = ['names','author','categories','country','description','prepTime','cookTime','servings'];
+    const field = order.find((k)=>this.recipeForm.get(k)?.invalid);
+    if (field) { this.focusField('#'+field); return; }
+    const ing = this.ingredients.controls.findIndex((r)=>r.invalid);
+    if (ing>=0) { const f=this.ingredients.at(ing).get('ingredient')?.invalid?'ingredient':'quantity'; this.focusField(`[data-ingredient-index="${ing}"] [data-field="${f}"]`); return; }
+    const step = this.steps.controls.findIndex((r)=>r.invalid);
+    if (step>=0) this.focusField(`[data-step-index="${step}"] textarea`);
+  }
   async onSubmit(): Promise<void> {
-    if (this.submitting) return; this.submitting = true;
+    if (this.submitting) return; this.successMessage=''; this.submitting = true;
     try { await this.submitOnce(); } finally { /* navigation différée : garder verrouillé jusqu'au départ, sauf erreur */ if (!this.successMessage) this.submitting = false; }
   }
   private async submitOnce(): Promise<void> {
@@ -235,7 +251,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
     if (this.recipeForm.invalid) {
       this.recipeForm.markAllAsTouched();
-      setTimeout(() => document.querySelector('.form_error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      this.focusFirstInvalid();
       return;
     }
     const v = this.recipeForm.value;

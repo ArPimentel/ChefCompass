@@ -32,8 +32,8 @@
       <div class="share_flow">
         <h2>{{ 'Send this recipe — to who?' | tr }}</h2>
         <div class="chat_recipe-card share_recipe">
-          <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
-          <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
+          <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr" />
+          <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
         </div>
         <p class="share_actions">
           <a [routerLink]="['/recipes', pendingRecipe.recipeSlug]">{{ 'View the recipe' | tr }}</a>
@@ -75,7 +75,7 @@
         <ng-container *ngIf="recipientName && shareSent">
           <div class="share_done" role="status">
             <p><strong>{{ '✓ Request sent to' | tr }} {{ recipientName }} {{ '— waiting for approval.' | tr }}</strong></p>
-            <p>{{ 'The recipe' | tr }} <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}</strong> {{ 'is attached. If' | tr }} {{ recipientName }} {{ 'approves, the conversation opens and the recipe goes into the thread. If they refuse, nothing is sent.' | tr }}</p>
+            <p>{{ 'The recipe' | tr }} <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}</strong> {{ 'is attached. If' | tr }} {{ recipientName }} {{ 'approves, the conversation opens and the recipe goes into the thread. If they refuse, nothing is sent.' | tr }}</p>
             <p class="share_demo" *ngIf="recipientProfile?.isDemo">{{ 'Example saved here. You can cancel it below.' | tr }}</p>
             <p class="share_demo" *ngIf="recipientProfile && !recipientProfile.isDemo">{{ 'Request sent. Waiting for an answer. You can cancel it below.' | tr }}</p>
           </div>
@@ -128,8 +128,8 @@
           <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
             <div class="chat_recipe-card">
-              <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName)" />
-              <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
+              <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr" />
+              <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
             </div>
             <p class="share_actions">
               <a [routerLink]="['/recipes', pendingRecipe.recipeSlug]">{{ 'View the recipe' | tr }}</a>
@@ -178,9 +178,9 @@
   <div class="community_grid">
     <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
-          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
+          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
           <p class="community_card-meta">
             <span class="community_author"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> {{ 'by' | tr }} {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">{{ 'Example profile' | tr }}</span></span>
             <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>

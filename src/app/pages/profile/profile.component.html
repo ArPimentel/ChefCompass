@@ -92,9 +92,9 @@
   </div><div class="profile_grid">
     <article class="profile_card" *ngFor="let recipe of recipes">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="profile_card-body">
-          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h2>
+          <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
           <p class="profile_card-meta">
             <span>{{ 'by' | tr }} {{ name }}</span>
             <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>
