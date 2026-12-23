@@ -147,7 +147,7 @@ async function sendVerificationEmail(user, rawToken, env = process.env, fetchImp
 async function sendWelcomeEmail(user, env = process.env, fetchImpl = fetch) {
   const lang = normalizeLang(user && user.lang);
   return sendEmail(user && user.email, 'welcome', lang,
-    { name: user && user.firstName, link: frontendUrl(env) + '/?lang=' + lang }, env, fetchImpl);
+    { name: user && user.firstName, link: frontendUrl(env) + '/mon-profil?lang=' + lang + '&welcome=1' }, env, fetchImpl);
 }
 
 async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
@@ -159,7 +159,7 @@ async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchIm
 async function sendPasswordChangedEmail(user, env = process.env, fetchImpl = fetch) {
   const lang = normalizeLang(user && user.lang);
   return sendEmail(user && user.email, 'passwordChanged', lang,
-    { name: user && user.firstName, link: frontendUrl(env) + '/?lang=' + lang }, env, fetchImpl);
+    { name: user && user.firstName, link: frontendUrl(env) + '/mon-profil?lang=' + lang }, env, fetchImpl);
 }
 
 // Confirmation de suppression de compte, envoyée après effacement réel.

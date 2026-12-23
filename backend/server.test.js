@@ -63,6 +63,10 @@ const server = require('./server');
     r = await call('/auth/resend-verification', 'POST', { email: 'test@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, false); assert.ok(r.data.cooldownSeconds > 0); // cooldown 60s
     const earlyToken = earlyEmails.at(-1).text.match(/verify-email-token=([a-f0-9]+)/)[1];
     r = await call('/auth/verify-email?token=' + earlyToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
+    assert.ok(r.data.token); assert.strictEqual(r.data.user.moderationStatus, 'pending'); // session immédiate, profil à compléter
+    const verifySession = r.data.token;
+    r = await call('/auth/session', 'GET', null, verifySession); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pending toujours invisible communauté
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.accountStatus, 'pending_admin_moderation');
     const token = r.data.token;
@@ -205,10 +209,11 @@ const server = require('./server');
       r = await call('/auth/resend-verification', 'POST', { email: 'newuser@example.com' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, false); assert.ok(r.data.cooldownSeconds > 0);
       assert.strictEqual(verificationEmails().length, 1);
-      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true); assert.ok(r.data.token);
       assert.ok(verificationEmails().at(-1).subject.includes('tu correo está confirmado')); // bienvenue ES après clic
+      assert.ok(verificationEmails().at(-1).text.includes('/mon-profil?lang=es&welcome=1')); // bouton -> profil, pas accueil invité
       assert.strictEqual(r.data.accountStatus, 'pending_admin_moderation');
-      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.alreadyVerified, true); // re-clic idempotent, pas un faux échec
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.alreadyVerified, true); assert.strictEqual(r.data.token, undefined); // re-clic: pas de session réémise, connexion demandée
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
       // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées

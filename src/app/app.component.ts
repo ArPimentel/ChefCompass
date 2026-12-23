@@ -25,10 +25,21 @@ export class AppComponent implements OnInit {
       const resetToken = new URLSearchParams(window.location.search).get('reset-password-token');
       if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'reset', resetToken }); }
       const token = new URLSearchParams(window.location.search).get('verify-email-token');
+      const welcome = new URLSearchParams(window.location.search).get('welcome');
+      if (welcome && !token) {
+        window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+        const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2);
+        if (this.api.hasToken) { this.flashMessage = lang==='es' ? 'Completa tu perfil para unirte a la comunidad.' : lang==='en' ? 'Complete your profile to join the community.' : 'Complète ton profil pour rejoindre la communauté.'; }
+        else { this.flashMessage = lang==='es' ? 'Cuenta confirmada ✅ Inicia sesión para completar tu perfil.' : lang==='en' ? 'Account confirmed ✅ Sign in to complete your profile.' : 'Compte confirmé ✅ Connecte-toi pour compléter ton profil.'; this.loginModal.open(); }
+        setTimeout(() => (this.flashMessage = ''), 7000);
+      }
       if (token) {
         window.history.replaceState({}, '', window.location.pathname + window.location.hash);
         this.api.verifyEmail(token)
-          .then((r:any) => { const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); const pending=r?.moderationStatus==='pending'; this.flashMessage = lang==='es' ? (pending?'Correo confirmado ✅ Ahora espera la validación del administrador; luego podrás iniciar sesión.':'Correo confirmado ✅ Ya puedes iniciar sesión.') : lang==='en' ? (pending?'Email confirmed ✅ Now awaiting administrator approval; then you can sign in.':'Email confirmed ✅ You can now sign in.') : (pending?'E-mail confirmé ✅ En attente de validation administrateur, puis tu pourras te connecter.':'E-mail confirmé ✅ Tu peux te connecter.'); setTimeout(() => (this.flashMessage = ''), 6000); })
+          .then(async (r:any) => { const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); const pending=r?.moderationStatus==='pending';
+            if (r?.token) { await this.authUser.onLoginSuccess(r); this.flashMessage = lang==='es' ? (pending?'Correo confirmado ✅ Sesión abierta: completa tu perfil; la comunidad se abrirá tras la validación.':'Correo confirmado ✅ Sesión abierta: completa tu perfil.') : lang==='en' ? (pending?'Email confirmed ✅ Signed in: complete your profile; the community opens after approval.':'Email confirmed ✅ Signed in: complete your profile.') : (pending?'E-mail confirmé ✅ Tu es connecté : complète ton profil, la communauté s’ouvrira après validation.':'E-mail confirmé ✅ Tu es connecté : complète ton profil.'); this.router.navigateByUrl('/mon-profil'); }
+            else { this.flashMessage = lang==='es' ? 'Cuenta ya confirmada ✅ Inicia sesión para continuar.' : lang==='en' ? 'Account already confirmed ✅ Sign in to continue.' : 'Compte déjà confirmé ✅ Connecte-toi pour continuer.'; this.loginModal.open(); }
+            setTimeout(() => (this.flashMessage = ''), 8000); })
           .catch(() => { this.flashMessage = 'Lien de confirmation invalide ou expiré. Demande un nouvel e-mail.'; setTimeout(() => (this.flashMessage = ''), 6000); });
       }
     } catch { /* URL illisible */ }
