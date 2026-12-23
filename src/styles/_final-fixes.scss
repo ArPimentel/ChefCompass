@@ -1068,3 +1068,18 @@ body.dark-mode app-favorites app-card-recipes .card_fav--active{background:#c241
 /* Bouton Recetas / Toutes les recettes : jamais énorme. */
 app-favorites .favourites-more{display:flex!important;justify-content:center!important;width:100%!important;margin:24px 0 8px!important;padding-inline:16px!important;box-sizing:border-box!important}
 app-favorites .favourites-more a{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0 auto!important;padding:12px 20px!important;box-sizing:border-box!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word!important;background:#c6530a!important;color:#fff!important;border:none!important;border-radius:999px!important;opacity:1!important}
+
+/* Arturo 18h04 Équipe : bannière noire collée droite, rectangle intérieur.
+   Cause : .page-banner{width:100%!important} + margin 16 = débordement
+   droite ; image --apropos seulement en règle desktop, fond noir mobile ;
+   voile = second rectangle. Un seul fond image+dégradé, marges16. */
+app-about{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow-x:clip!important}
+app-about section.page-banner.page-banner--apropos{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:220px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto 20px!important;padding:16px!important;border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;background-color:#241a14!important;background-image:linear-gradient(180deg,rgba(24,16,12,.20),rgba(24,16,12,.68)),url("../assets/banners/banner-partage.webp")!important;background-size:cover!important;background-position:center!important}
+app-about .page-banner--apropos .page-banner__veil{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+app-about .page-banner--apropos .page-banner__veil :where(h2,p){color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.65)!important;overflow-wrap:break-word!important}
+app-about .page-banner--apropos .page-banner__eyebrow{color:#ffd9b3!important}
+app-about .team{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;width:100%!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+app-about .team_member{margin:0 auto!important;text-align:center!important;box-sizing:border-box!important}
+app-about .team_member--image{display:flex!important;justify-content:center!important;width:100%!important;margin:0 auto 12px!important}
+app-about .team_member--image img{display:block!important;margin:0 auto!important;object-fit:cover!important}
+@media(min-width:901px){app-about section.page-banner.page-banner--apropos{min-height:260px!important;padding:24px!important;background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../assets/banners/banner-partage.webp")!important}}
