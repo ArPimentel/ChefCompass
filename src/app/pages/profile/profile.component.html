@@ -60,7 +60,7 @@
     </label>
     <p *ngIf="myFavorites.length > 0 && filteredFavorites.length === 0">{{ 'No recipe matches your search.' | tr }}</p>
     <ul class="profile_favorites-grid">
-      <li class="profile_favorite-card" *ngFor="let recipe of pagedFavorites; trackBy: trackRecipe">
+      <li class="profile_favorite-card" appCardSwipe *ngFor="let recipe of pagedFavorites; trackBy: trackRecipe">
         <a [routerLink]="['/recipes', recipe.recipeSlug]">
           <img [src]="thumbSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="192" height="120" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
           <span class="profile_favorite-body">
@@ -111,7 +111,7 @@
   </p>
 
   </div><div class="profile_grid">
-    <article class="profile_card" *ngFor="let recipe of pagedDisplayRecipes; trackBy: trackRecipe">
+    <article class="profile_card" appCardSwipe *ngFor="let recipe of pagedDisplayRecipes; trackBy: trackRecipe">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="profile_card-body">

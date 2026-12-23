@@ -178,7 +178,7 @@
   <ng-container *ngIf="tab === 'recipes'">
   <h2 class="people_title">{{ 'People in the community' | tr }}</h2>
   <div class="people_list people_list--row">
-    <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
+    <a class="people_item" appCardSwipe *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
         <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
         <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
@@ -202,7 +202,7 @@
   </p>
 
   <div class="community_grid">
-    <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
+    <article class="community_card" appCardSwipe *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">

@@ -1817,3 +1817,22 @@ app-navbar .filters_apply,app-navbar .filters_clear{
 }
 app-navbar .filters_head,app-navbar .filters_actions{background:#fffdf9!important}
 body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actions{background:#241b15!important}
+
+/* Arturo 2026-12-23 21h58 : swipe toutes cartes site.
+   Carrousels Recettes/Favoris : déjà toute la carte.
+   Communauté + Profil : directive appCardSwipe, pan-y =
+   scroll vertical libre, horizontal = carte suivante/
+   précédente. Images jamais traînées/sélectionnées. */
+@media(max-width:900px){
+  app-community .community_card,app-community .people_item,
+  app-profile .profile_favorite-card,app-profile .profile_card{
+    touch-action:pan-y!important;-webkit-tap-highlight-color:transparent!important;
+  }
+  app-community .community_card img,app-community .people_item img,
+  app-profile .profile_favorite-card img,app-profile .profile_card img{
+    -webkit-user-drag:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;
+  }
+  app-community .community_card button,app-profile .profile_card button{
+    touch-action:manipulation!important;
+  }
+}

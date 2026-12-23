@@ -37,6 +37,7 @@ import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
 import { TranslatePipe } from './pipes/translate.pipe';
 import { CardBounceDirective } from './directives/card-bounce.directive';
+import { CardSwipeDirective } from './directives/card-swipe.directive';
 import { OverlayRestoreDirective } from './directives/overlay-restore.directive';
 import { ShareSheetComponent } from './component/share-sheet/share-sheet.component';
 import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
@@ -69,6 +70,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     TranslatePipe,
     LanguageSwitcherComponent,
     CardBounceDirective,
+    CardSwipeDirective,
     OverlayRestoreDirective,
     ShareSheetComponent,
     PhotoPickerComponent,
