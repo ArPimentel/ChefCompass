@@ -1680,3 +1680,22 @@ app-profile .profile_card-link img { height: auto !important; max-height: none !
   app-my-profile .my-request__actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
   app-my-profile .my-request__actions button { flex: 1 1 120px !important; width: auto !important; max-width: 320px !important; height: 52px !important; min-height: 52px !important; max-height: 52px !important; padding: 8px 14px !important; box-sizing: border-box !important; white-space: normal !important; overflow-wrap: break-word !important; font-size: 16px !important; }
 }
+
+/* Arturo 2026-12-23 21h49 : swipe mobile sur TOUTE la carte,
+   pas seulement la photo. pan-y sur la carte carrousel entière
+   et son lien (photo + titre + auteur + prix + description) :
+   vertical = scroll page natif libre, horizontal = Pointer
+   Events du swipe une carte. Tap sans déplacement = recette.
+   Étoile/partage gardent manipulation (tap immédiat). */
+@media (max-width: 900px) {
+  app-recipesdisplay app-card-recipes .card--carousel-nav,
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_link,
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_img,
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_information {
+    touch-action: pan-y !important;
+  }
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_fav,
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_share {
+    touch-action: manipulation !important;
+  }
+}

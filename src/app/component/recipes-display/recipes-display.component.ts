@@ -134,7 +134,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     return { direction, container, img };
   }
   private readonly onImageClick = (e: MouseEvent): void => {
-    // Après un swipe tactile sur la photo, le clic synthétique ne
+    // Après un swipe tactile sur la carte, le clic synthétique ne
     // doit surtout pas ouvrir la recette.
     if (Date.now() < this.suppressClickUntil) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return;
@@ -166,14 +166,15 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
 
 
   /* Mobile/tablette (Arturo 2026-12-23, correction) : swipe
-     tactile DIRECTEMENT sur la photo de la carte, pas seulement
-     le défilement natif du rail. Glisser vers la gauche =
-     recette suivante, vers la droite = précédente, exactement
-     une carte, la photo suit le doigt. Tap sans déplacement =
-     ouverture recette normale. Scroll vertical libre :
-     touch-action pan-y sur la photo (voir _final-fixes.scss),
-     le navigateur prend la main en vertical (pointercancel),
-     l'horizontal nous est livré en Pointer Events. */
+     tactile sur TOUTE la carte (photo, titre, auteur, prix,
+     description), pas seulement la photo ni le défilement natif
+     du rail. Glisser vers la gauche = recette suivante, vers la
+     droite = précédente, exactement une carte, la carte suit le
+     doigt. Tap sans déplacement = ouverture recette normale.
+     Scroll vertical libre : touch-action pan-y sur toute la
+     carte/lien (voir _final-fixes.scss), le navigateur prend la
+     main en vertical (pointercancel), l'horizontal nous est
+     livré en Pointer Events. Étoile/partage exclus. */
   private suppressClickUntil = 0;
   private touchSwipe: {
     pointerId: number; startX: number; startY: number; startTime: number;
@@ -186,9 +187,15 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     const target = e.target as HTMLElement;
     if (target.closest('button')) return; // étoile, partage
     if (target.closest('.favourites-layout')) return; // grille, pas carrousel
-    const img = this.photoAt(e);
-    if (!img) return;
-    const container = img.closest('.allrecipes_container') as HTMLElement | null;
+    // Toute la carte est la zone de swipe : on valide le point
+    // dans le rectangle complet de la carte carrousel, pas
+    // seulement dans .card_img. La cible réelle est a.card_link
+    // (enfants pointer-events:none), qui couvre photo + infos.
+    const card = target.closest('.card--carousel-nav') as HTMLElement | null;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const container = card.closest('.allrecipes_container') as HTMLElement | null;
     const scroller = container?.querySelector(':scope > .infinite-scroll') as HTMLElement | null;
     if (!container || !scroller) return;
     const step = this.carouselStep(scroller);
@@ -215,7 +222,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
       try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* capture optionnelle */ }
     }
     e.preventDefault();
-    // La photo suit le doigt, bornée aux extrémités du rail.
+    // La carte suit le doigt, bornée aux extrémités du rail.
     const max = Math.max(0, swipe.scroller.scrollWidth - swipe.scroller.clientWidth);
     swipe.scroller.scrollLeft = Math.max(0, Math.min(max, swipe.startScroll - dx));
   };
