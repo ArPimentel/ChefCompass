@@ -1234,3 +1234,12 @@ app-profile app-card-recipes img, app-profile .recipe-card img {
     display: grid !important; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)) !important; gap: 20px !important;
   }
 }
+
+/* Arturo 2026-12-23 : une seule barre de scroll, celle de la page.
+   Aucun panneau scrollable imbriqué hors modale/sheet/carrousel horizontal. */
+html { overflow-y: auto !important; }
+body { overflow-y: visible !important; height: auto !important; }
+.wrapper, .pages, main, app-community, app-profile, app-all-recipes,
+app-recipe-form, app-favorites, .community, .profile {
+  overflow-y: visible !important; height: auto !important; max-height: none !important;
+}
