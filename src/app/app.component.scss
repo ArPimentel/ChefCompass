@@ -47,9 +47,6 @@ main { min-width: 0; }
 @media (min-width: 769px) {
   main { padding-top: 75px; }
 }
-@media (max-width: 768px) {
-  main { padding-bottom: 176px; }
-}
 @media (min-width: 1600px) { main { padding-top: 88px; } }
 
 /* Message clair après Annuler (retour à la page d'origine) */
@@ -69,34 +66,9 @@ main { min-width: 0; }
 }
 .demo-banner { position: relative; z-index: 1; }
 
-/* Langues compactes mobile : espace réservé en haut, recherche/filtres jamais recouverts. */
-@media (max-width: 768px) { main { padding-top: 68px; } }
-
-/* Arturo 2026-12-22 : pilule langues fixe en haut à droite (mobile)
-   recouvrait le bandeau démo. Espace réservé en haut du bandeau :
-   le texte démo commence sous la pilule, jamais dessous. */
-@media (max-width: 768px) {
-  .demo-banner { padding: calc(68px + env(safe-area-inset-top)) 20px 10px; }
-  .demo-banner-text { max-width: 680px; }
-}
-
-/* Mobile léger (retour Arturo 2026-12-22) : pilule langues réduite,
-   espace réservé du bandeau démo réduit d'autant, texte jamais
-   recouvert, bandeau moins haut. */
-@media (max-width: 768px) {
-  .demo-banner { padding: calc(56px + env(safe-area-inset-top)) 16px 8px; }
-  main { padding-top: 56px; }
-}
-
-/* Mobile stable au scroll (retour Arturo 2026-12-22) : l'espace
-   réservé pour la pilule langues fixe était compté deux fois
-   (padding-top du bandeau démo + padding-top de main), ce qui
-   repoussait le hero et faisait réapparaître bandeau/langues au
-   scroll. Une seule réserve, dans le bandeau. */
-@media (max-width: 768px) {
-  main { padding-top: 0; }
-  html { scroll-behavior: auto; }
-}
+/* Mobile : header sticky hauteur fixe et padding main unique
+   toutes pages — règle autoritative dans styles/_final-fixes.scss
+   (fin de fichier). Ne pas ré-empiler de padding-top ici. */
 
 /* REFONTE mobile Arturo 2026-12-23 : bandeau démo une seule bande
    propre lisible, fond uni, jamais surlignage orange ni hero. */

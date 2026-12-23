@@ -1394,3 +1394,33 @@ body.cc-overlay-open app-root .wrapper *::before,
 body.cc-overlay-open app-root .wrapper *::after {
   animation-play-state: paused !important;
 }
+
+/* Arturo 2026-12-23 20h06 : la barre bougeait Recettes -> Favoris.
+   Cause : rangée recherche masquée sur Favoris (header--no-search)
+   = header sticky raccourci de ~54px, contenu qui saute ; plus
+   paddings main empilés contradictoires (0/10/14/56/68px).
+   Règle unique, toutes pages, mobile + intermédiaire :
+   header hauteur FIXE 124px (rangées 48 + 48, gap 8, padding 10),
+   rangée recherche réservée même masquée, main padding unique
+   12px haut / bas = nav basse 64-68 + marge. Ne pas ré-empiler. */
+html { scrollbar-gutter: stable; }
+@media (max-width: 1450px) {
+  app-navbar header {
+    height: 124px !important; min-height: 124px !important; max-height: 124px !important;
+    grid-template-rows: 48px 48px !important; row-gap: 8px !important;
+    padding-top: 10px !important; padding-bottom: 10px !important;
+    box-sizing: border-box !important;
+  }
+  app-navbar header .chefs-compass,
+  app-navbar header .nav-bell,
+  app-navbar header .nav-lang,
+  app-navbar header .search { max-height: 48px !important; align-self: center !important; }
+  /* Recherche masquée (Favoris, Communauté…) : rangée réservée,
+     hauteur identique à Recettes, rien ne bouge. */
+  app-navbar header.header--no-search .search { display: none !important; }
+  main {
+    padding-top: 12px !important;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+}
