@@ -877,3 +877,145 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
 
 /* Arturo app mobile addictive : swipe snap, tap haptique visuel, favoris pop, squelette */
 @keyframes chefPop{0%{transform:scale(1)}50%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}@keyframes chefSkeleton{0%{background-position:200% 0}100%{background-position:-200% 0}}@media(max-width:760px){html{scroll-behavior:smooth}main{scroll-snap-type:y proximity}section{scroll-snap-align:start}[class*=carousel],[class*=cards],[class*=recipes-row]{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}[class*=recipe-card],.recipe-card,app-recipe-card{scroll-snap-align:center;touch-action:pan-y}button,a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(249,107,17,.25)}button:active,a:active{transform:scale(.96)}[class*=favorite] button:active,[aria-label*=avori]:active{animation:chefPop .35s cubic-bezier(.2,.9,.25,1.4)}img{background:linear-gradient(100deg,#e8dcc8 40%,#fff3df 50%,#e8dcc8 60%);background-size:200% 100%;animation:chefSkeleton 1.4s linear infinite}app-navbar header .links_menu a{transition:transform .2s cubic-bezier(.2,.9,.25,1.4),color .2s}app-navbar header .links_menu a:active{transform:translateY(2px) scale(.94)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== Mobile Arturo 2026-12-23 (captures vertes) =====
+   Causes : empilement d'overrides contradictoires (langues absolues
+   46px + min-height composant = gros rond orange coupé, carrousel
+   padding-inline 56px qui étrangle les cartes, images portrait,
+   blocs crème lourds). Ce bloc final fait foi sur mobile. */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden !important; }
+  main { padding-left: 0 !important; padding-right: 0 !important; box-sizing: border-box !important; }
+
+  /* Header : logo + nom à gauche, pilule langue à droite,
+     recherche pleine largeur en dessous, burger séparé. */
+  app-navbar header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 54px !important;
+    grid-template-rows: 44px auto !important;
+    column-gap: 10px !important; row-gap: 8px !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    padding: 8px 14px 10px !important; box-sizing: border-box !important;
+    overflow: visible !important; align-items: center !important;
+  }
+  app-navbar header .chefs-compass { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
+  app-navbar header .compass-link { display: flex !important; align-items: center !important; gap: 8px !important; min-width: 0 !important; }
+  app-navbar header .nav-logo, app-navbar header #nav-logo {
+    width: 36px !important; height: 36px !important; flex: 0 0 36px !important; display: block !important;
+  }
+  app-navbar header .brand-name { font-size: 1.08rem !important; white-space: nowrap !important; }
+  app-navbar header .slogan { display: none !important; }
+  app-navbar header .nav-lang {
+    grid-column: 2 !important; grid-row: 1 !important;
+    width: 54px !important; min-width: 54px !important; max-width: 54px !important;
+    height: 34px !important; margin: 0 !important; overflow: visible !important;
+    justify-self: end !important; z-index: 60 !important;
+  }
+  /* Neutralise les anciens overrides langues absolus/hover */
+  app-navbar header .lang-switch {
+    width: 54px !important; min-width: 54px !important; height: 34px !important;
+    transform: none !important; margin: 0 !important;
+  }
+  app-navbar header .lang-switch button {
+    width: 54px !important; min-width: 54px !important;
+    height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+    padding: 0 !important; font-size: 13px !important; border-radius: 999px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  }
+  app-navbar header .lang-switch:not(.open) button:not(.active) {
+    opacity: 0 !important; pointer-events: none !important; transform: none !important;
+  }
+  app-navbar header .lang-switch.open { height: auto !important; }
+  app-navbar header .lang-switch.open button {
+    position: static !important; opacity: 1 !important; pointer-events: auto !important; transform: none !important;
+  }
+
+  app-navbar header .search {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    display: flex !important; align-items: center !important; gap: 8px !important;
+    width: 100% !important; max-width: 100% !important; margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; }
+  app-navbar header .search_module--input {
+    width: 100% !important; height: 44px !important; box-sizing: border-box !important;
+    border-radius: 999px !important; padding: 0 42px 0 16px !important; font-size: 16px !important;
+  }
+  app-navbar header .search_burger {
+    flex: 0 0 44px !important; width: 44px !important; height: 44px !important;
+    position: relative !important;
+  }
+  app-navbar header .search_burger--button {
+    width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+    border-radius: 50% !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+  }
+
+  /* Cartes recettes : pleine largeur utile, image paysage,
+     texte entier, flèches petites sur les bords. */
+  .allrecipes { padding: 14px 0 6px !important; margin: 0 !important; }
+  .allrecipes_container { padding-inline: 0 !important; overflow: hidden !important; }
+  .allrecipes_container > .infinite-scroll { padding: 4px 16px 14px !important; box-sizing: border-box !important; }
+  .allrecipes_container--card { gap: 14px !important; }
+  app-card-recipes { flex: 0 0 auto !important; }
+  app-card-recipes .card, .recipe-card, [class*=recipe-card] {
+    width: calc(100vw - 64px) !important; max-width: 340px !important;
+    margin: 0 !important; border-radius: 20px !important; overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  app-card-recipes .card_img { aspect-ratio: 16 / 10 !important; height: auto !important; }
+  app-card-recipes .card_img--img, .recipe-card img {
+    width: 100% !important; height: 100% !important; aspect-ratio: 16 / 10 !important;
+    object-fit: cover !important; display: block !important;
+  }
+  app-card-recipes .card_information { padding: 12px 14px 14px !important; }
+  app-card-recipes .card_information--author { white-space: normal !important; flex-wrap: wrap !important; }
+  app-card-recipes .card_information--description { overflow-wrap: break-word !important; }
+  .allrecipes_container--buttons--left, .allrecipes_container--buttons--right {
+    width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+    top: 38% !important;
+  }
+  .allrecipes_container--buttons--left { left: 6px !important; }
+  .allrecipes_container--buttons--right { right: 6px !important; }
+
+  /* Détail recette : image pleine largeur paysage, pas de bandes
+     noires latérales ni d'image portrait étroite. */
+  app-single-recipe .recipe { padding: 16px 16px 32px !important; max-width: 100% !important; }
+  app-single-recipe .recipe_information { grid-template-columns: 1fr !important; gap: 16px !important; }
+  app-single-recipe .recipe_information--img {
+    width: 100% !important; height: auto !important;
+    aspect-ratio: 4 / 3 !important; min-height: 0 !important; max-height: none !important;
+    object-fit: cover !important; border-radius: 18px !important;
+  }
+
+  /* Communauté : hero pleine largeur, titre jamais coupé en
+     plein mot, encadré démo entier. */
+  .community { padding: 0 16px !important; box-sizing: border-box !important; }
+  .community_hero.page-banner {
+    width: 100% !important; max-width: 100% !important; margin: 12px 0 !important;
+    min-height: 0 !important; padding: 30px 20px !important; box-sizing: border-box !important;
+    border-radius: 22px !important;
+  }
+  .community_hero h1, .community_hero h2 {
+    font-size: clamp(1.7rem, 8vw, 2.3rem) !important; line-height: 1.12 !important;
+    overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important;
+  }
+  .community_demo, .guest-gate {
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+    padding: 16px !important; border-radius: 18px !important;
+  }
+
+  /* Ajouter : sections légères translucides, pas de gros bloc
+     crème basique et lourd. */
+  app-recipe-form .form-container { padding: 14px 16px 28px !important; box-sizing: border-box !important; }
+  app-recipe-form .form-section {
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+    background: rgba(255,248,238,.72) !important; backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(249,107,17,.22) !important; border-radius: 20px !important;
+    box-shadow: 0 8px 24px rgba(60,30,5,.10) !important; padding: 18px 16px !important;
+  }
+  body.dark-mode app-recipe-form .form-section {
+    background: rgba(43,31,21,.72) !important; border-color: rgba(249,107,17,.30) !important;
+  }
+  app-recipe-form .photo-drop { border-radius: 16px !important; box-sizing: border-box !important; }
+}
