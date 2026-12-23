@@ -1243,3 +1243,20 @@ body { overflow-y: visible !important; height: auto !important; }
 app-recipe-form, app-favorites, .community, .profile {
   overflow-y: visible !important; height: auto !important; max-height: none !important;
 }
+
+/* Arturo 2026-12-23 : breakpoints intermédiaires, header entier,
+   langue jamais coupée, modale centrée avec marges. */
+@media (min-width: 600px) and (max-width: 1199px) {
+  app-navbar header { width: 100% !important; max-width: 100vw !important; box-sizing: border-box !important; overflow: visible !important; }
+  app-navbar header .nav-lang { margin-right: 4px !important; }
+}
+.modal-dialog { margin: 24px auto !important; max-width: min(520px, calc(100vw - 32px)) !important; }
+.modal-content { max-width: 100% !important; box-sizing: border-box !important; }
+
+/* Arturo 2026-12-23 : lisibilité fenêtre étroite, minimums. */
+body { font-size: 16px; }
+@media (max-width: 1199px) {
+  app-navbar header .links_menu a, app-navbar header .nav-tab { font-size: 12px !important; min-height: 44px !important; }
+  .community_demo, .demo-banner-text { font-size: 13px !important; }
+  button, a { min-height: 44px; }
+}
