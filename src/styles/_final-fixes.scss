@@ -791,3 +791,20 @@ app-profile .profile_edit-main,app-profile .profile_logout-main{display:flex!imp
 app-profile .profile_logout-main{color:#b91c1c!important;background:transparent!important;border:2px solid rgba(185,28,28,.6)!important;cursor:pointer!important}
 body.dark-mode app-profile .profile_logout-main{color:#fca5a5!important}
 @media(max-width:430px){app-profile .account-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}app-profile .page-banner--profil{min-height:200px!important;padding:18px!important}}
+
+/* Arturo 17h08 Communauté mobile : ligne orange, bouton énorme,
+   bannière coupée, cartes sous nav. Cause ligne : règle historique
+   body header::after (2px orange) appliquée au hero <header>. */
+body header.community_hero::after,
+body .community_tabs::before,
+body .community_tabs::after,
+body .community_tabs button::before,
+body .community_tabs button::after{content:none!important;display:none!important;background:none!important;border:none!important}
+app-community .guest-gate__btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:10px auto 0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+@media(max-width:1023px){
+  app-community .community{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+  app-community .community_hero{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:28px 18px 22px!important;overflow:visible!important;box-sizing:border-box!important}
+  app-community .community_hero h1{line-height:1.15!important;margin:0 0 10px!important;overflow-wrap:break-word!important}
+  app-community .people_list,app-community .community_grid,app-community .community_share{margin-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+  app-community .people_item{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+}

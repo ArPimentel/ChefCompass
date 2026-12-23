@@ -78,6 +78,7 @@ export class CommunityComponent implements OnInit {
   }
 
   async loadApiCommunity(): Promise<void> {
+    if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
     try {
       if (this.api.hasToken) {
         try {
@@ -167,14 +168,14 @@ export class CommunityComponent implements OnInit {
     });
     const realNames = new Set(real.map((profile) => profile.name.toLowerCase()));
     // 2) Profils d'exemple démo étiquetés (fallback / illustration).
+    // Seuls les profils d'exemple connus : un nom local (ancien compte
+    // fantôme, auteur d'une recette locale) n'est jamais un membre.
     const names = new Set<string>(DEMO_PROFILES.map((profile) => profile.name));
-    for (const name of byName.keys()) names.add(name);
-    if (mine && !this.api.hasToken) names.add(mine);
     const demo = [...names]
       .filter((name) => !realNames.has(name.toLowerCase()))
       .map((name) => {
         const demoProfileEntry = demoProfile(name);
-        const isOwn = name === 'You' || (!!mine && mine.toLowerCase() === name.toLowerCase() && !this.api.hasToken);
+        const isOwn = false;
         return {
           id: '', name, count: byName.get(name) || 0, initials: authorInitials(name),
           color: authorColor(name), isDemo: !!demoProfileEntry, isOwn,
@@ -199,9 +200,8 @@ export class CommunityComponent implements OnInit {
 
   get withInitials(): string { return authorInitials(this.withName); }
   get withIsOwn(): boolean {
-    if (this.withPerson) return this.withPerson.isOwn;
-    const mine = storedAuthorName();
-    return this.withName === 'You' || (!!mine && mine.toLowerCase() === this.withName.toLowerCase());
+    // Sans session serveur validée, aucun profil local n'est « moi ».
+    return !!this.withPerson?.isOwn;
   }
   get withRequested(): boolean { return this.hasConnectRequest(this.withName); }
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }

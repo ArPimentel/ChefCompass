@@ -115,6 +115,7 @@ export class ApiService {
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem('chefcompass-account-email');
       localStorage.removeItem('chefcompass-local-profile');
+      localStorage.removeItem('chefcompass-chat-name');
     } catch { /* stockage indisponible */ }
   }
 
