@@ -1260,3 +1260,43 @@ body { font-size: 16px; }
   .community_demo, .demo-banner-text { font-size: 13px !important; }
   button, a { min-height: 44px; }
 }
+app-navbar header .lang-switch .lang-menu { width: 140px !important; }
+app-navbar header .lang-switch .lang-trigger { color: #5b3416 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !important; }
+
+/* Arturo 2026-12-23 : hero Communauté allégé, pas gros carré foncé plein.
+   Voile léger seulement derrière le titre, intégré à la page. */
+@media (max-width: 900px) {
+  .community_hero.page-banner {
+    background: linear-gradient(180deg, rgba(255,248,238,.92), rgba(255,248,238,.75)),
+      url("assets/banners/banner-communaute-premium.webp") center / cover no-repeat !important;
+    color: #3a2a20 !important; box-shadow: none !important;
+  }
+  .community_hero.page-banner h1, .community_hero.page-banner p,
+  .community_hero .community-premium { color: #3a2a20 !important; text-shadow: none !important; }
+  .community_demo { background: rgba(255,255,255,.72) !important; color: #5b3416 !important; }
+  body.dark-mode .community_hero.page-banner {
+    background: linear-gradient(180deg, rgba(36,26,20,.88), rgba(36,26,20,.7)),
+      url("assets/banners/banner-communaute-premium.webp") center / cover no-repeat !important;
+    color: #f3e9df !important;
+  }
+  body.dark-mode .community_hero.page-banner h1, body.dark-mode .community_hero.page-banner p,
+  body.dark-mode .community_hero .community-premium { color: #f3e9df !important; }
+  body.dark-mode .community_demo { background: rgba(43,32,24,.8) !important; color: #f3d9b8 !important; }
+}
+@media (max-width: 900px) {
+  body .community header.community_hero.page-banner {
+    background-image: linear-gradient(180deg, rgba(255,248,238,.94), rgba(255,248,238,.8)),
+      url("assets/banners/banner-communaute-premium.webp") !important;
+    background-color: #fff8ee !important; background-size: cover !important; background-position: center !important;
+  }
+  body .community header.community_hero.page-banner h1,
+  body .community header.community_hero.page-banner p { color: #3a2a20 !important; text-shadow: none !important; }
+  body.dark-mode .community header.community_hero.page-banner {
+    background-image: linear-gradient(180deg, rgba(36,26,20,.9), rgba(36,26,20,.75)),
+      url("assets/banners/banner-communaute-premium.webp") !important;
+    background-color: #241a14 !important;
+  }
+  body.dark-mode .community header.community_hero.page-banner h1,
+  body.dark-mode .community header.community_hero.page-banner p { color: #f3e9df !important; }
+}

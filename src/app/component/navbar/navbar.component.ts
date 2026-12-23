@@ -221,7 +221,7 @@ toggleNav() {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
-    if (this.showNav && !target.closest('.search_burger--nav') && !target.closest('.search')) {
+    if (this.showNav && !target.closest('.search_burger--nav') && !target.closest('.search') && !target.closest('app-language-switcher')) {
       this.showNav = false;
     }
   }

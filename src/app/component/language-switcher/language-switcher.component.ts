@@ -39,7 +39,7 @@ import { Lang, LanguageService } from '../../services/language/language.service'
     .lang-caret { font-size: 10px; color: #b3540a; }
     .lang-menu {
       position: absolute; top: calc(100% + 8px); right: 0; z-index: 1200;
-      width: 112px; padding: 6px; box-sizing: border-box;
+      width: 140px; padding: 6px; box-sizing: border-box;
       display: flex; flex-direction: column; gap: 4px;
       border-radius: 16px; border: 1px solid rgba(249,107,17,.35);
       background: #fff8ee; box-shadow: 0 18px 40px rgba(60,30,5,.28);
