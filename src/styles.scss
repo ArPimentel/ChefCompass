@@ -1923,3 +1923,13 @@ app-card-recipes .card_share{right:62px!important}
  app-recipesdisplay .carousel-btn .carousel-arrow{font-size:24px!important;line-height:1!important}
  app-card-recipes .card_img{height:min(56.25vw,220px)!important;aspect-ratio:auto!important}
 }
+
+/* Arturo 2026-12-23 14h38 : navigation instantanée stable, zéro flash/
+   superposition, zéro animation d'entrée/skeleton qui clignote. */
+main > router-outlet + * { animation: none !important; opacity: 1 !important; transform: none !important; }
+[class*=recipe-card], .recipe-card, app-recipe-card, app-card-recipes .card { animation: none !important; }
+.reveal, body.immersive .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+img { animation: none !important; background-image: none !important; }
+.page-banner { min-height: 220px; background-size: cover; background-position: center; }
+@media (max-width: 760px) { .page-banner { min-height: 180px; } }
+main { min-height: 60vh; }

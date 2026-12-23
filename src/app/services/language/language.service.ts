@@ -249,6 +249,9 @@ const FR: Record<string, string> = { 'You can explore profiles and recipes as a 
   'Previous recipes': 'Recettes précédentes', 'Next recipes': 'Recettes suivantes',
   'Settings': 'Réglages', 'Dark mode': 'Mode sombre', 'Light mode': 'Mode clair', 'Share recipe': 'Partager la recette', 'Country': 'Pays',
   'Remove from my list': 'Retirer de ma liste',
+  'Send this recipe to someone': 'Envoyer cette recette à quelqu’un',
+  'Create an account or log in to send your connection request. Your request is saved and you will come back to this profile after logging in. Chat opens only after': 'Crée un compte ou connecte-toi pour envoyer ta demande de connexion. Ta demande est enregistrée et tu reviendras sur ce profil après connexion. La discussion s’ouvre seulement après que',
+  'approves.': 'l’approuve.',
 };
 
 const DESCRIPTIONS_FR: Record<string, string> = {
@@ -633,6 +636,10 @@ const ES: Record<string, string> = { 'You can explore profiles and recipes as a 
   "Settings": "Ajustes", "Dark mode": "Modo oscuro", "Light mode": "Modo claro", "Share recipe": "Compartir la receta", "Country": "País",
   "Remove from my list": "Quitar de mi lista",
   "'s profile to connect": "para conectarse",
+  'Choose someone else': 'Elegir a otra persona',
+  'Send this recipe to someone': 'Enviar esta receta a alguien',
+  'Create an account or log in to send your connection request. Your request is saved and you will come back to this profile after logging in. Chat opens only after': 'Crea una cuenta o inicia sesión para enviar tu solicitud de conexión. Tu solicitud se guarda y volverás a este perfil tras iniciar sesión. El chat se abre solo después de que',
+  'approves.': 'la apruebe.',
 };
 
 const DESCRIPTIONS_ES: Record<string, string> = {
@@ -691,9 +698,11 @@ const DESCRIPTIONS_ES: Record<string, string> = {
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   lang$ = new BehaviorSubject<Lang>(this.initial());
+  constructor() { try { document.documentElement.lang = this.lang; document.documentElement.setAttribute('translate','no'); } catch {} }
   get lang(): Lang { return this.lang$.value; }
 
   private initial(): Lang {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'fr' || q === 'en' || q === 'es') return q; } catch {}
     try {
       const saved = localStorage.getItem(KEY);
       if (saved === 'fr' || saved === 'en' || saved === 'es') return saved;
