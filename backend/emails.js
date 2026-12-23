@@ -199,27 +199,29 @@ const COPY = {
   },
 };
 
-function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr' } = {}) {
-  const lang = normalizeLang(langInput);
-  const copy = COPY[lang];
-  const item = copy[kind] || copy.verify;
-  const safeName = String(name || '').trim().slice(0, 60);
-  const hello = copy.hello(safeName);
-  const ctaLink = link || siteUrl;
-  const stepsText = item.steps.length ? '\n' + item.steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
-  const text = `${hello}\n\n${item.title}\n\n${item.body}${stepsText}\n${item.cta} :\n${ctaLink}\n\n${item.noteTitle}. ${item.note}\n\n${copy.ignore}\n\n${copy.footer}`;
-  const stepsHtml = item.steps.length ? `
+function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
+  const stepsText = steps.length ? '\n' + steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
+  const detailsText = details.length ? '\n' + details.map((d) => `${d.label} : ${d.value}`).join('\n') + '\n' : '';
+  const text = `${hello}\n\n${title}\n\n${body}${detailsText}${stepsText}\n${cta} :\n${ctaLink}\n\n${noteTitle}. ${note}\n\n${copy.ignore}\n\n${copy.footer}`;
+  const stepsHtml = steps.length ? `
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px;border-collapse:separate;border-spacing:0 8px;">
-                ${item.steps.map((step, i) => `<tr>
+                ${steps.map((step, i) => `<tr>
                   <td width="38" valign="top"><span style="display:inline-block;width:30px;height:30px;line-height:30px;border-radius:50%;background:#fff1e5;color:#c2410c;font-size:15px;font-weight:800;text-align:center;">${i + 1}</span></td>
                   <td valign="middle" style="font-size:16px;line-height:1.45;color:#4a3426;">${escapeHtml(step)}</td>
                 </tr>`).join('')}
               </table>` : '';
+  const detailsHtml = details.length ? `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 2px;background:#fff7ed;border:1px solid #fed7aa;border-radius:18px;">
+            ${details.map((d) => `<tr>
+              <td style="padding:11px 18px 11px 18px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#9a3412;white-space:nowrap;" valign="top">${escapeHtml(d.label)}</td>
+              <td style="padding:11px 18px 11px 0;font-size:16px;line-height:1.45;color:#4a3426;word-break:break-word;">${escapeHtml(d.value)}</td>
+            </tr>`).join('')}
+          </table>` : '';
   const html = `<!doctype html>
 <html lang="${lang}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(item.subject)}</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3e7da;font-family:Arial,Helvetica,sans-serif;color:#33261d;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(item.preheader)}</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7da;padding:28px 12px;">
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffaf4;border-radius:28px;overflow:hidden;box-shadow:0 18px 48px rgba(74,44,20,.18);">
@@ -229,18 +231,19 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
           <div style="margin-top:8px;font-size:15px;line-height:1.45;color:#fed7aa;">${escapeHtml(copy.tagline)}</div>
         </td></tr>
         <tr><td style="padding:36px 38px 14px;">
-          <div style="display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:#c2410c;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(item.eyebrow)}</div>
-          <h1 style="margin:18px 0 14px;font-size:32px;line-height:1.16;color:#2b1b12;">${escapeHtml(item.title)}</h1>
+          <div style="display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:#c2410c;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(eyebrow)}</div>
+          <h1 style="margin:18px 0 14px;font-size:32px;line-height:1.16;color:#2b1b12;">${escapeHtml(title)}</h1>
           <p style="margin:0 0 12px;font-size:17px;line-height:1.55;color:#4a3426;"><strong>${escapeHtml(hello)}</strong></p>
-          <p style="margin:0;font-size:17px;line-height:1.65;color:#5b4232;">${escapeHtml(item.body)}</p>
+          <p style="margin:0;font-size:17px;line-height:1.65;color:#5b4232;">${escapeHtml(body)}</p>
+          ${detailsHtml}
           ${stepsHtml}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0 22px;"><tr><td align="center">
-            <a href="${escapeHtml(ctaLink)}" style="display:inline-block;max-width:100%;padding:16px 30px;border-radius:999px;background:#ea580c;background:linear-gradient(135deg,#f97316,#c2410c);color:#ffffff;font-size:17px;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28);">${escapeHtml(item.cta)} &nbsp;→</a>
+            <a href="${escapeHtml(ctaLink)}" style="display:inline-block;max-width:100%;padding:16px 30px;border-radius:999px;background:#ea580c;background:linear-gradient(135deg,#f97316,#c2410c);color:#ffffff;font-size:17px;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28);">${escapeHtml(cta)} &nbsp;→</a>
           </td></tr></table>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff4e8;border:1px solid #fed7aa;border-radius:18px;">
             <tr><td style="padding:17px 19px;">
-              <div style="font-size:15px;font-weight:800;color:#9a3412;">${escapeHtml(item.noteTitle)}</div>
-              <div style="margin-top:5px;font-size:15px;line-height:1.55;color:#6b4a35;">${escapeHtml(item.note)}</div>
+              <div style="font-size:15px;font-weight:800;color:#9a3412;">${escapeHtml(noteTitle)}</div>
+              <div style="margin-top:5px;font-size:15px;line-height:1.55;color:#6b4a35;">${escapeHtml(note)}</div>
             </td></tr>
           </table>
           <p style="margin:24px 0 7px;font-size:13px;line-height:1.55;color:#8a6a55;">${escapeHtml(copy.fallback)}</p>
@@ -257,7 +260,115 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
   </table>
 </body>
 </html>`;
-  return { subject: item.subject, text, html, lang };
+  return { subject, text, html, lang };
 }
 
-module.exports = { buildEmail, normalizeLang, escapeHtml };
+function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr' } = {}) {
+  const lang = normalizeLang(langInput);
+  const copy = COPY[lang];
+  const item = copy[kind] || copy.verify;
+  const safeName = String(name || '').trim().slice(0, 60);
+  return renderEmail({
+    lang, copy, siteUrl,
+    subject: item.subject, preheader: item.preheader, eyebrow: item.eyebrow,
+    title: item.title, hello: copy.hello(safeName), body: item.body,
+    steps: item.steps, cta: item.cta, ctaLink: link || siteUrl,
+    noteTitle: item.noteTitle, note: item.note,
+  });
+}
+
+// E-mail admin : français simple, aucun JSON, aucun détail technique.
+// Le webhook de modération garde, lui, son format technique.
+const ADMIN_COPY = {
+  'profile-pending-approval': {
+    subject: 'ChefCompass — un nouveau membre attend ta validation',
+    eyebrow: 'Nouveau membre',
+    title: 'Un profil à valider',
+    body: (e) => `${personName(e)} vient de confirmer son adresse e-mail. Son profil attend ta validation avant d’apparaître dans la communauté.`,
+    todo: 'Ouvre la page Admin, lis sa description, puis approuve ou refuse son profil.',
+  },
+  'profile-photo-pending': {
+    subject: 'ChefCompass — une photo de profil à vérifier',
+    eyebrow: 'Photo à vérifier',
+    title: 'Une photo de profil attend ton avis',
+    body: (e) => `${personName(e)} a ajouté une photo de profil. Elle reste invisible tant que tu ne l’as pas validée.`,
+    todo: 'Ouvre la page Admin, regarde la photo, puis approuve-la ou refuse-la.',
+  },
+  'image-pending': {
+    subject: 'ChefCompass — une photo de recette à vérifier',
+    eyebrow: 'Recette à vérifier',
+    title: 'Une photo de recette attend ton avis',
+    body: (e) => e.recipeName
+      ? `La recette « ${clean(e.recipeName, 120)} »${e.ownerName ? ` de ${clean(e.ownerName, 80)}` : ''} attend la validation de sa photo avant publication.`
+      : 'Une recette attend la validation de sa photo avant publication.',
+    todo: 'Ouvre la page Admin, vérifie que la photo montre bien un plat, puis approuve-la ou refuse-la.',
+  },
+  'content-report': {
+    subject: 'ChefCompass — un contenu a été signalé',
+    eyebrow: 'Signalement',
+    title: 'Un membre a signalé un contenu',
+    body: (e) => `${e.reporterName ? clean(e.reporterName, 80) : 'Un membre'} a signalé ${e.contentType === 'comment' ? 'un commentaire' : 'un message'}. Il reste visible tant que tu n’as pas décidé.`,
+    todo: 'Ouvre la page Admin, lis le contenu signalé, puis garde-le ou masque-le.',
+  },
+  'translation-report': {
+    subject: 'ChefCompass — une traduction a été signalée',
+    eyebrow: 'Signalement',
+    title: 'Une traduction semble incorrecte',
+    body: (e) => `La traduction${e.recipeName ? ` de la recette « ${clean(e.recipeName, 120)} »` : ' d’une recette'} a été signalée par un membre.`,
+    todo: 'Ouvre la page Admin pour vérifier la traduction concernée.',
+  },
+  'password-reset-no-email': {
+    subject: 'ChefCompass — un membre n’a pas reçu son e-mail',
+    eyebrow: 'Aide à un membre',
+    title: 'Un e-mail de mot de passe n’est pas parti',
+    body: (e) => `${personName(e)} a demandé un nouveau mot de passe, mais l’e-mail n’a pas pu être envoyé.`,
+    todo: 'Vérifie l’envoi des e-mails, puis préviens le membre qu’il peut réessayer.',
+  },
+};
+const clean = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
+function personName(e) {
+  const name = clean([e.firstName, e.lastName].filter(Boolean).join(' ') || e.ownerName || e.reporterName || '', 100);
+  return name || 'Un nouveau membre';
+}
+function formatDateFr(value) {
+  const d = value ? new Date(value) : new Date();
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+  } catch { return ''; }
+}
+
+function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {}) {
+  const copy = { ...COPY.fr, ignore: 'Tu reçois cet e-mail parce que tu administres ChefCompass.' };
+  const item = ADMIN_COPY[event.type] || {
+    subject: 'ChefCompass — quelque chose attend ton attention',
+    eyebrow: 'À vérifier',
+    title: 'Une action t’attend sur ChefCompass',
+    body: () => 'Un élément de la communauté attend ta vérification.',
+    todo: 'Ouvre la page Admin pour voir ce qui t’attend.',
+  };
+  const details = [];
+  const name = clean([event.firstName, event.lastName].filter(Boolean).join(' ') || event.ownerName || '', 100);
+  if (name) details.push({ label: 'Membre', value: name });
+  if (event.email) details.push({ label: 'E-mail', value: clean(event.email, 160) });
+  if (event.recipeName) details.push({ label: 'Recette', value: clean(event.recipeName, 160) });
+  if (event.reporterName && event.type === 'content-report') details.push({ label: 'Signalé par', value: clean(event.reporterName, 100) });
+  const date = formatDateFr(event.createdAt);
+  if (date) details.push({ label: 'Date', value: date });
+  return renderEmail({
+    lang: 'fr', copy, siteUrl,
+    subject: item.subject,
+    preheader: item.todo,
+    eyebrow: item.eyebrow,
+    title: item.title,
+    hello: 'Bonjour Arturo,',
+    body: item.body(event),
+    details,
+    cta: 'Ouvrir la page Admin',
+    ctaLink: siteUrl.replace(/\/$/, '') + '/admin?lang=fr',
+    noteTitle: 'Ce qu’il faut faire',
+    note: item.todo,
+  });
+}
+
+module.exports = { buildEmail, buildAdminEmail, normalizeLang, escapeHtml };

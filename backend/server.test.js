@@ -14,7 +14,7 @@ const configured = getAuthConfig({ RESEND_API_KEY: 'fake-resend-secret', GOOGLE_
 assert.strictEqual(configured.emailVerificationRequired, true);
 assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
 assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
-const { buildEmail } = require('./emails');
+const { buildEmail, buildAdminEmail } = require('./emails');
 for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
   for (const lang of ['fr','en','es']) {
     const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass.fr/?lang=' + lang });
@@ -22,6 +22,16 @@ for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
     assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('ChefCompass'));
   }
 }
+for (const type of ['profile-pending-approval','profile-photo-pending','image-pending','content-report','translation-report','password-reset-no-email','inconnu']) {
+  const mail = buildAdminEmail({ type, firstName: '<Arturo>', lastName: 'PIMENTEL', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
+  assert.ok(mail.subject.includes('ChefCompass'), type);
+  assert.ok(mail.html.includes('Chef<span') && mail.html.includes('/admin?lang=fr'), type);
+  assert.ok(mail.html.includes('&lt;Arturo&gt;') && !mail.html.includes('<Arturo>'), type);
+  for (const banned of ['X-Admin-Token', '/admin/moderation/', 'profile-pending-approval', 'secret-queue', '"type"', 'queueId']) {
+    assert.ok(!mail.html.includes(banned) && !mail.text.includes(banned) && !mail.subject.includes(banned), type + ' contient ' + banned);
+  }
+}
+assert.ok(buildAdminEmail({ type: 'profile-pending-approval', firstName: 'Arturo', lastName: 'PIMENTEL', email: 'play@example.com', createdAt: '2026-12-23T20:14:30.917Z' }).text.includes('play@example.com'));
 assert.ok(!JSON.stringify(configured).includes('fake-recaptcha-secret'));
 for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_messages','cc_moderation_queue','cc_notifications','cc_recipe_translations']) {
   assert.ok(SCHEMA_SQL.includes('CREATE TABLE IF NOT EXISTS ' + table), table);

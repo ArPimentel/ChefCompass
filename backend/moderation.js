@@ -5,6 +5,7 @@
 //   l'image part en file de modération manuelle (pending), jamais publiée automatiquement.
 // - Notification admin : webhook (MODERATION_WEBHOOK_URL) et/ou e-mail Resend
 //   (RESEND_API_KEY + ADMIN_EMAIL) si configurés ; sinon journal serveur honnête.
+const { buildAdminEmail } = require('./emails');
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIN_DIM = 200;
 const MAX_DIM = 6000;
@@ -113,14 +114,20 @@ async function notifyAdmin(event) {
   }
   if (process.env.RESEND_API_KEY && process.env.ADMIN_EMAIL) {
     try {
+      // E-mail admin lisible par un humain : modèle premium, français simple,
+      // aucun JSON ni détail technique (le webhook garde son format).
+      const configured = String(process.env.FRONTEND_URL || '').replace(/\/$/, '');
+      const siteUrl = !configured || configured.includes('arpimentel.github.io') ? 'https://chef-compass.fr' : configured;
+      const message = buildAdminEmail(event, { siteUrl });
       const res = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.RESEND_API_KEY },
         body: JSON.stringify({
           from: process.env.MAIL_FROM || process.env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
           to: [process.env.ADMIN_EMAIL],
-          subject: '[ChefCompass] Modération : ' + event.type,
-          text: JSON.stringify(event, null, 2),
+          subject: message.subject,
+          text: message.text,
+          html: message.html,
         }),
       });
       if (res.ok) channels.push('email');
