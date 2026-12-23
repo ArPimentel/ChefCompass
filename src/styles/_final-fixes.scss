@@ -1182,3 +1182,113 @@ app-profile .account-dashboard__logout{width:min(100%,320px)!important;max-width
 @media (max-width:900px){
   app-login-modal .modal,app-login-modal .modal-content{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* Arturo 19h53 desktop Mon profil trop petit centré vide (capture
+   /profile/Arturo PIMENTEL) : conteneur 1100, texte 16, boutons
+   lisibles, favoris en grille, compteur propriétaire réel (TS).
+   Mobile <=1023 inchangé. */
+@media(min-width:1024px){
+  app-profile{display:block!important;width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:0 24px 64px!important;box-sizing:border-box!important;font-size:16px!important;line-height:1.55!important}
+  app-profile app-back-button{max-width:1100px!important;margin-inline:auto!important}
+  app-profile section.page-banner.page-banner--profil{width:100%!important;max-width:1100px!important;margin:12px auto 24px!important}
+  app-profile .profile,app-profile .profile_grid{width:100%!important;max-width:1100px!important;margin-inline:auto!important;box-sizing:border-box!important}
+  app-profile .profile{padding:0 0 40px!important;font-size:16px!important}
+  app-profile .profile_page-title{font-size:2.2rem!important;line-height:1.15!important;margin:0 0 20px!important}
+  app-profile .profile_head,app-profile .profile_connect,app-profile .profile_mine,app-profile .profile_danger,app-profile .guest-gate,app-profile .profile_request{width:100%!important;max-width:1100px!important;margin:18px auto!important;padding:28px!important;box-sizing:border-box!important;font-size:16px!important;line-height:1.55!important}
+  app-profile .profile_head{gap:24px!important}
+  app-profile .profile_avatar,app-profile .profile_photo{width:104px!important;height:104px!important;font-size:2.2rem!important}
+  app-profile .profile_identity h1{font-size:2rem!important;line-height:1.15!important;margin:0 0 8px!important}
+  app-profile .profile_identity p,app-profile .profile_mine p,app-profile .profile_fav-note,app-profile .profile_empty{font-size:16px!important;line-height:1.55!important}
+  app-profile .profile_demo-badge{font-size:.85rem!important;padding:4px 12px!important}
+  app-profile .account-dashboard{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:1100px!important;margin:18px auto!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important}
+  app-profile .account-dashboard a,app-profile .account-dashboard__logout{width:100%!important;max-width:none!important;height:auto!important;min-height:52px!important;max-height:none!important;padding:12px 18px!important;font-size:16px!important;line-height:1.3!important;box-sizing:border-box!important}
+  app-profile .profile_mine h2{font-size:1.5rem!important;line-height:1.25!important;margin:28px 0 14px!important}
+  app-profile .profile_mine h2:first-of-type{margin-top:0!important}
+  app-profile .profile_favorites-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+  app-profile .profile_favorite-card a{flex-direction:column!important;align-items:stretch!important;gap:0!important;height:100%!important}
+  app-profile .profile_favorite-card img{width:100%!important;aspect-ratio:16/10!important}
+  app-profile .profile_favorite-body{padding:14px 16px 16px!important;font-size:16px!important}
+  app-profile .profile_mini-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  app-profile .profile_mini-list li{font-size:16px!important;line-height:1.5!important;padding:14px 16px!important;border:1px solid rgba(214,138,69,.35)!important;border-radius:16px!important;box-sizing:border-box!important}
+  app-profile .profile_grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;margin-top:22px!important}
+  app-profile .profile_card-body h2{font-size:1.2rem!important}
+  app-profile .profile_card-body p,app-profile .profile_card-description{font-size:16px!important;line-height:1.5!important}
+  app-profile .profile_fav,app-profile .profile_edit-btn,app-profile .profile_delete-btn,app-profile .profile_connect-btn,app-profile .profile_message-btn,app-profile .profile_cancel-btn,app-profile .profile_danger-btn{min-height:52px!important;font-size:16px!important;line-height:1.3!important}
+  app-profile .profile_danger{text-align:center!important}
+  app-profile .profile_fav-note,app-profile .profile_empty{max-width:1100px!important;margin:20px auto!important;padding-inline:0!important;box-sizing:border-box!important}
+  /* /mon-profil desktop : même conteneur 1100, texte/boutons 16. */
+  app-my-profile{max-width:1100px!important;margin:0 auto!important;padding:28px 24px 64px!important;font-size:16px!important;line-height:1.55!important}
+  app-my-profile .my-profile{width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:32px!important;font-size:16px!important;line-height:1.55!important}
+  app-my-profile .my-profile p,app-my-profile label,app-my-profile input,app-my-profile textarea{font-size:16px!important;line-height:1.5!important}
+  app-my-profile button{min-height:52px!important;font-size:16px!important;line-height:1.3!important}
+  app-my-profile .my-recipes__grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+  app-my-profile .my-recipe__body strong{font-size:16px!important}
+  app-my-profile .my-recipe__status{font-size:.95rem!important}
+}
+
+/* Arturo 19h55 Demandes : bloc marron rectangulaire pas beau, texte
+   coupé. Carte arrondie premium, padding, fond harmonieux clair/sombre,
+   texte entier jamais coupé (Mon profil + profil propriétaire). */
+app-my-profile .my-requests,app-profile .profile_mine{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+  padding:24px!important;border-radius:28px!important;overflow:visible!important;
+  background:linear-gradient(145deg,#fffaf2,#fff1df)!important;color:#4a2c14!important;
+  border:1px solid rgba(214,138,69,.38)!important;box-shadow:0 14px 36px rgba(90,50,15,.12)!important;
+}
+body.dark-mode app-my-profile .my-requests,body.dark-mode app-profile .profile_mine{
+  background:linear-gradient(145deg,#2e2117,#241a12)!important;color:#f7ead8!important;
+  border-color:rgba(255,179,122,.32)!important;box-shadow:0 14px 36px rgba(0,0,0,.35)!important;
+}
+app-my-profile .my-requests :where(h2,h3,p,strong,span),app-profile .profile_mine :where(h2,p,strong,span,a){
+  min-width:0!important;max-width:100%!important;overflow-wrap:break-word!important;white-space:normal!important;line-height:1.55!important;
+}
+app-my-profile .my-request{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+  padding:18px!important;border-radius:20px!important;overflow:visible!important;
+  background:rgba(255,255,255,.72)!important;border:1px solid rgba(214,138,69,.30)!important;
+}
+body.dark-mode app-my-profile .my-request{background:rgba(255,240,220,.06)!important;border-color:rgba(255,179,122,.24)!important}
+app-my-profile .my-request__body{min-width:0!important;flex:1 1 0!important}
+app-my-profile .my-request__actions{display:flex!important;flex-wrap:wrap!important;gap:10px!important;width:100%!important;box-sizing:border-box!important}
+app-my-profile .my-request__accept,app-my-profile .my-request__decline{
+  flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-height:52px!important;
+  padding:12px 18px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;font-size:16px!important;
+}
+app-profile .profile_mini-list li{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+  padding:16px 18px!important;border-radius:18px!important;overflow:visible!important;
+  background:rgba(255,255,255,.66)!important;border:1px solid rgba(214,138,69,.28)!important;
+}
+body.dark-mode app-profile .profile_mini-list li{background:rgba(255,240,220,.06)!important;border-color:rgba(255,179,122,.22)!important}
+app-profile .profile_mini-list li>*{min-width:0!important;overflow-wrap:break-word!important}
+app-profile .profile_mini-list .profile_cancel-btn{flex:0 1 320px!important;width:auto!important;max-width:320px!important;margin-left:auto!important;white-space:normal!important}
+@media(min-width:1024px){
+  app-my-profile .my-requests,app-profile .profile_mine{padding:32px!important;border-radius:32px!important}
+  app-my-profile .my-request{padding:22px!important;border-radius:22px!important}
+}
+@media(max-width:560px){
+  app-my-profile .my-requests,app-profile .profile_mine{padding:20px 16px!important;border-radius:24px!important}
+  app-my-profile .my-request{padding:16px!important}
+  app-my-profile .my-request__accept,app-my-profile .my-request__decline{flex-basis:100%!important;max-width:320px!important;margin-inline:auto!important}
+}
+
+/* Arturo 19h56 bouton galerie énorme, intérieur invisible : max320
+   forcé contre les règles label pleine largeur, contraste forcé
+   texte + icône, clair et sombre, Ajouter et profils. */
+body app-photo-picker .photo-picker{width:100%!important;max-width:100%!important;align-items:center!important;box-sizing:border-box!important}
+body app-photo-picker label.photo-picker__button{
+  width:min(100%,320px)!important;max-width:320px!important;height:52px!important;min-height:52px!important;max-height:52px!important;
+  margin:0 auto!important;padding:12px 18px!important;box-sizing:border-box!important;flex:0 0 auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  font-size:16px!important;line-height:1.25!important;font-weight:800!important;text-align:center!important;
+  opacity:1!important;visibility:visible!important;overflow:visible!important;
+}
+body app-photo-picker label.photo-picker__button--gallery{background:#ffffff!important;color:#7c3a0d!important;border:1.5px solid #c75008!important}
+body.dark-mode app-photo-picker label.photo-picker__button--gallery{background:#2b2018!important;color:#f7ead9!important;border-color:#ffb37a!important}
+body app-photo-picker label.photo-picker__button--camera{background:linear-gradient(135deg,#c75008,#a63f04)!important;color:#ffffff!important}
+body app-photo-picker label.photo-picker__button span,
+body app-photo-picker label.photo-picker__button svg{
+  color:inherit!important;opacity:1!important;visibility:visible!important;min-width:0!important;
+  white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important;
+}
+body app-photo-picker label.photo-picker__button svg{stroke:currentColor!important;fill:none!important;flex:0 0 auto!important}

@@ -104,6 +104,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       if (this.apiProfile) {
         this.recipes = this.allRecipes.filter((r) =>
           String(r.ownerId || '') === String(this.apiProfile.id) || recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
+        if (this.isOwnProfile && !this.ownRecipesLoaded) await this.loadOwnRecipes();
         this.mergeOwnRecipes();
       }
     } catch {
@@ -115,19 +116,24 @@ export class ProfileComponent implements OnInit, OnDestroy {
   /** Propriétaire : toutes tes recettes, publiées ET en attente/refusées,
    *  compteur réel — la liste publique seule ne montre que les approuvées. */
   ownApiRecipes: Recipe[] = [];
+  ownRecipesLoaded = false;
   async loadOwnRecipes(): Promise<void> {
     try {
       const list = await this.api.myRecipes();
       this.ownApiRecipes = (Array.isArray(list) ? list : []).map((r: any) => this.recipesService.normalizeApiRecipe(r));
+      this.ownRecipesLoaded = true;
       this.mergeOwnRecipes();
     } catch { /* la liste publique reste affichée */ }
   }
   private mergeOwnRecipes(): void {
-    if (!this.ownApiRecipes.length) return;
-    const ownKeys = new Set(this.ownApiRecipes.map((r) => String(r.apiId || r.id)));
-    const others = this.recipes.filter((r) => !ownKeys.has(String(r.apiId || r.id)));
-    this.recipes = [...this.ownApiRecipes, ...others];
+    // Liste propriétaire autoritaire : publiées + en attente + refusées.
+    // Elle remplace le filtre public par nom, qui donnait un faux 0 quand
+    // la seule recette attendait encore l'approbation de sa photo.
+    if (!this.ownRecipesLoaded) return;
+    this.recipes = [...this.ownApiRecipes];
   }
+  get displayRecipes(): Recipe[] { return this.ownRecipesLoaded ? this.ownApiRecipes : this.recipes; }
+  get recipeCount(): number { return this.displayRecipes.length; }
   recipeStatus(recipe: Recipe): string {
     return recipe.moderationStatus === 'approved' ? 'Published'
       : recipe.moderationStatus === 'rejected' ? 'Refused after checking'

@@ -16,7 +16,7 @@
       <p *ngIf="isOwnProfile && myStatus === 'approved'" class="profile_demo-note">{{ 'Your profile is visible in the community.' | tr }} <a routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a></p>
       <p *ngIf="isGuestOwnName" class="profile_demo-note">{{ 'Log in to see and edit your profile.' | tr }}</p>
       <p class="profile_presence" *ngIf="isDemoProfile && !isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }} {{ '— example.' | tr }}</p>
-      <p class="profile_count">{{ recipes.length }} {{ 'recipe' | tr }}{{ recipes.length === 1 ? '' : 's' }}</p>
+      <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>
     </div>
   </section>
 
@@ -52,10 +52,15 @@
     <p class="profile_saved" *ngIf="profileSaved">{{ '✓ Profile saved.' | tr }}</p>
     <h2>{{ 'My favourite recipes' | tr }} ({{ myFavorites.length }})</h2>
     <p *ngIf="myFavorites.length === 0">{{ 'No favourites yet — tap the star on a recipe to add it here.' | tr }}</p>
-    <ul class="profile_mini-list">
-      <li *ngFor="let recipe of myFavorites">
-        <a [routerLink]="['/recipes', recipe.recipeSlug]">{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</a>
-        <span> · {{ 'by' | tr }} {{ recipe.author }}</span>
+    <ul class="profile_favorites-grid">
+      <li class="profile_favorite-card" *ngFor="let recipe of myFavorites">
+        <a [routerLink]="['/recipes', recipe.recipeSlug]">
+          <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
+          <span class="profile_favorite-body">
+            <strong>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</strong>
+            <span>{{ 'by' | tr }} {{ recipe.author }}</span>
+          </span>
+        </a>
       </li>
     </ul>
 
@@ -80,7 +85,7 @@
       </ul>
     </ng-container>
 
-    <h2>{{ 'My shared recipes' | tr }} ({{ recipes.length }})</h2>
+    <h2>{{ 'My shared recipes' | tr }} ({{ recipeCount }})</h2>
   </section>
 
   <section class="profile_danger" *ngIf="isOwnProfile" aria-labelledby="profile-danger-title">
@@ -90,12 +95,12 @@
 
   <p class="profile_fav-note">{{ '★ Add any of these recipes to your list freely — no connection needed.' | tr }}</p>
 
-  <p *ngIf="!isLoading && recipes.length === 0" class="profile_empty">
+  <p *ngIf="!isLoading && recipeCount === 0" class="profile_empty">
     {{ 'No recipe from' | tr }} {{ name }} {{ 'yet.' | tr }}
   </p>
 
   </div><div class="profile_grid">
-    <article class="profile_card" *ngFor="let recipe of recipes">
+    <article class="profile_card" *ngFor="let recipe of displayRecipes">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="profile_card-body">
