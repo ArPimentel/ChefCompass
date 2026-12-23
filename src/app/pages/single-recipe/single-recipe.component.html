@@ -90,29 +90,22 @@
           <span class="comment_avatar" [style.background]="userService.localProfileColor" aria-hidden="true">{{ userService.localProfileInitials }}</span>
           <span><strong>{{ userService.localProfileName | tr }}</strong><br /><small>{{ 'Your rating and comment will be signed by your local profile.' | tr }}</small></span>
         </div>
-        <div class="recipe_comments--ratings">
-          <fa-icon
-            *ngFor="let star of [1, 2, 3, 4, 5]; let i = index"
-            (mousemove)="setTempRating(i + 1, $event)"
-            (mouseleave)="resetTempRating()"
-            (click)="setRating(i + 1, $event)"
-            [icon]="getStarType(i + 1)"
-            class="recipe_comments--star"
-          ></fa-icon>
+        <div class="recipe_comments--ratings" role="radiogroup" [attr.aria-label]="'Your rating' | tr">
+          <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]; let i = index" role="radio" [attr.aria-checked]="rating === i + 1" [attr.aria-label]="((i + 1) + ' / 5')" (mousemove)="setTempRating(i + 1, $event)" (mouseleave)="resetTempRating()" (click)="setRating(i + 1, $event)" class="recipe_comments--star-btn"><fa-icon [icon]="getStarType(i + 1)" class="recipe_comments--star" aria-hidden="true"></fa-icon></button>
         </div>
 
         <div class="recipe_comments--send--flex">
-          <textarea
+          <label for="comment">{{ 'Write a comment...' | tr }}</label><textarea
             name="comment"
             id="comment"
             cols="30"
-            rows="10"
+            rows="4" [attr.aria-describedby]="isCommentTooShort ? 'comment-error' : null"
             [(ngModel)]="commentText"
             (input)="isCommentTooShort = false"
           ></textarea>
           <br />
-          <button (click)="addComment(recipe.id, commentText)">{{ 'Here We Go!' | tr }}</button>
-          <div *ngIf="isCommentTooShort" class="error-message">{{ 'Your comment must be at least 5 characters long.' | tr }}</div>
+          <button type="button" (click)="addComment(recipe.id, commentText)">{{ 'Post my comment' | tr }}</button>
+          <div *ngIf="isCommentTooShort" id="comment-error" role="alert" class="error-message">{{ 'Your comment must be at least 5 characters long.' | tr }}</div>
         </div>
       </section>
       <section class="recipe_comments--msg" *ngIf="userService.getCommentsByRecipeId(recipe.id).length > 0">

@@ -769,3 +769,10 @@ app-navbar header .lang-trigger { height:44px !important; min-height:44px !impor
 body.dark-mode .maintenance-banner{background:#2b2018;color:#f3d9b8}
 @media(max-width:760px){.maintenance-banner{margin-inline:16px;border-radius:16px}}
 app-card-recipes .card_link, app-card-recipes .card_link img { -webkit-user-drag:none; user-select:none; }
+
+:focus-visible{outline:3px solid #8a3d08!important;outline-offset:2px!important}
+body.dark-mode :focus-visible{outline-color:#ffb37a!important}
+app-navbar header .links_menu a.nav-tab--active{background:linear-gradient(135deg,#c2410c,#9a3412)!important;color:#fff!important}
+.taste-banner{display:block!important}
+
+.recipe_comments--star-btn{min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer;padding:0}

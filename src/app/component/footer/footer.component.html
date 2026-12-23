@@ -3,28 +3,20 @@
 <footer>
   <div class="content">
     <div class="footer">
-      <h3>{{ 'Web application' | tr }}</h3>
-      <p>{{ '© 2023–2026 Chef\'s Compass. All rights reserved' | tr }}</p>
+      <h3>ChefCompass</h3>
+      <p>{{ '© 2023–2026 ChefCompass. All rights reserved' | tr }}</p>
     </div>
       <div class="about">
-      <a [routerLink]="['/about']" class="about_logo about-link" [attr.aria-label]="'About' | tr">
+      <a [routerLink]="['/about']" class="about_logo about-link">
           <fa-icon [icon]="faPeopleGroup" size="xl"></fa-icon>
           <span>{{ 'About' | tr }} · {{ 'Team' | tr }}</span>
       </a>
 
       <button type="button" class="about_logo settings-toggle" (click)="toggleDark()"
-        [attr.aria-label]="'Settings' | tr" [attr.aria-pressed]="dark">
+        [attr.aria-pressed]="dark">
         <fa-icon [icon]="faGear" size="xl"></fa-icon>
         <span>{{ (dark ? 'Light mode' : 'Dark mode') | tr }}</span>
       </button>
-
-      <a href="" class="about_logo footer-social">
-        <fa-icon [icon]="faFacebook" size="xl"></fa-icon>
-      </a>
-
-      <a href="" class="about_logo footer-social">
-        <fa-icon [icon]="faInstagram" size="xl"></fa-icon>
-      </a>
     </div>
   </div>
 </footer>

@@ -308,6 +308,16 @@ export const FR: Record<string, string> = { 'You can explore profiles and recipe
   "Connection problem: your profile was not saved. Please try again.": "Problème de connexion : ton profil n’a pas été enregistré. Réessaie.",
   "Your recipe has been deleted.": "Ta recette a été supprimée.",
   "We are improving ChefCompass. If something does not work, please reload in a few minutes.": "Nous améliorons ChefCompass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.",
+  "Admin access code (if you are not signed in as admin)": "Code d'accès admin (si tu n'es pas connecté en admin)",
+  "Photo link": "Lien de la photo",
+  "Ingredient": "Ingrédient",
+  "Quantity": "Quantité",
+  "Step": "Étape",
+  "waiting for approval.": "en attente d'approbation.",
+  "My account": "Mon compte",
+  "\u00a9 2023\u20132026 ChefCompass. All rights reserved": "© 2023–2026 ChefCompass. Tous droits réservés",
+  "Your rating": "Ta note",
+  "Post my comment": "Publier mon commentaire",
 };
 
 // Messages du branchement API (compte, communauté, admin, favoris) FR/ES.

@@ -394,6 +394,16 @@ export const ES: Record<string, string> = { 'You can explore profiles and recipe
   "Connection problem: your profile was not saved. Please try again.": "Problema de conexión: tu perfil no se guardó. Inténtalo de nuevo.",
   "Your recipe has been deleted.": "Tu receta ha sido eliminada.",
   "We are improving ChefCompass. If something does not work, please reload in a few minutes.": "Estamos mejorando ChefCompass. Si algo no funciona, recarga la página en unos minutos.",
+  "Admin access code (if you are not signed in as admin)": "Código de acceso de admin (si no has iniciado sesión como admin)",
+  "Photo link": "Enlace de la foto",
+  "Ingredient": "Ingrediente",
+  "Quantity": "Cantidad",
+  "Step": "Paso",
+  "waiting for approval.": "esperando aprobación.",
+  "My account": "Mi cuenta",
+  "\u00a9 2023\u20132026 ChefCompass. All rights reserved": "© 2023–2026 ChefCompass. Todos los derechos reservados",
+  "Your rating": "Tu valoración",
+  "Post my comment": "Publicar mi comentario",
 };
 
 export const ES_API: Record<string, string> = {
