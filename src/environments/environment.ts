@@ -1,8 +1,14 @@
-// Configuration publique (aucun secret). useBackend=false = démo honnête, aucun appel API.
-// Hébergement en dernier : renseigner apiBaseUrl + googleClientId, passer useBackend à true.
+// Configuration publique (aucun secret). API Render Free live, 0 €.
 export const environment = {
   production: true,
   googleClientId: '',
-  apiBaseUrl: '',
-  useBackend: false
+  apiBaseUrl: 'https://chefcompass-api-upc4.onrender.com',
+  useBackend: true
 };
+
+
+
+
+
+
+
