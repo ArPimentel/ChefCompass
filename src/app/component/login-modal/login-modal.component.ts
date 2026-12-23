@@ -344,7 +344,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
           : !this.passwordValid ? 'signupPassword'
           : (!this.confirmPassword || this.confirmPassword !== this.password) ? 'confirmPassword' : '';
         if (firstInvalid) document.getElementById(firstInvalid)?.focus();
-        else this.recaptchaBox?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else { this.recaptchaBox?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }); void this.renderRecaptcha(); }
         return;
       }
     }
@@ -419,6 +419,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       }
     } finally {
       this.busy = false;
+      setTimeout(() => document.querySelector('app-login-modal .error-message, app-login-modal .demo-note, app-login-modal .signup-hint')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     }
   }
 }

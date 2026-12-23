@@ -86,8 +86,8 @@
         <p *ngIf="configLoaded && !recaptchaConfigured" class="demo-note">{{ t('recaptchaMissing') }}</p>
         <div *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</div>
         <!-- Bouton jamais bloqué en silence : cliquable (hors envoi) pour expliquer ce qui manque. -->
-        <button type="submit" class="modal-action" [class.modal-action--incomplete]="!formValid && !busy" [disabled]="busy" [attr.aria-disabled]="!formValid || busy" [attr.aria-busy]="busy">{{ busy ? t('signupCreating') : ('Create my account' | tr) }}</button>
         <p *ngIf="signupHint" class="signup-hint" role="status" aria-live="polite">{{ signupHint }}</p>
+        <button type="submit" class="modal-action" [class.modal-action--incomplete]="!formValid && !busy" [disabled]="busy" [attr.aria-disabled]="!formValid || busy" [attr.aria-busy]="busy">{{ busy ? t('signupCreating') : ('Create my account' | tr) }}</button>
         <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('login')">{{ 'Already have an account? Login' | tr }}</button>
       </form>
     </ng-container>

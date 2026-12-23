@@ -859,3 +859,113 @@ app-single-recipe .recipe_comments--msg .recipe_comments--ratings{margin:0!impor
   app-single-recipe .recipe_information--card,app-single-recipe .recipe_details--ingredients,app-single-recipe .recipe_details--steps{padding:16px!important}
   app-single-recipe .title{margin-inline:48px!important}
 }
+
+/* Arturo 17h18 champs invisibles blanc sur blanc mobile clair.
+   Le navigateur Android appliquait son thème/autofill sombre alors
+   que le site est clair. Chaque champ déclare fond, texte, curseur,
+   placeholder et autofill dans les deux thèmes, sans héritage blanc. */
+body:not(.dark-mode){color-scheme:light}
+body.dark-mode{color-scheme:dark}
+body:not(.dark-mode) :where(input,textarea,select){
+  background-color:#fffdf9!important;color:#33261d!important;
+  -webkit-text-fill-color:#33261d!important;caret-color:#c2410c!important;
+  border-color:#d9b48f!important;opacity:1!important;filter:none!important;
+}
+body:not(.dark-mode) :where(input,textarea)::placeholder{
+  color:#7a6655!important;-webkit-text-fill-color:#7a6655!important;opacity:1!important;
+}
+body:not(.dark-mode) :where(input,textarea,select):focus{
+  background-color:#fff!important;color:#241910!important;
+  -webkit-text-fill-color:#241910!important;border-color:#c2410c!important;
+  box-shadow:0 0 0 4px rgba(194,65,12,.18)!important;outline:none!important;
+}
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill,
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill:hover,
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill:focus{
+  -webkit-text-fill-color:#33261d!important;caret-color:#c2410c!important;
+  -webkit-box-shadow:0 0 0 1000px #fff7ec inset!important;
+  box-shadow:0 0 0 1000px #fff7ec inset!important;transition:background-color 9999s ease-out 0s;
+}
+body.dark-mode :where(input,textarea,select){
+  background-color:#2b2018!important;color:#fff7ec!important;
+  -webkit-text-fill-color:#fff7ec!important;caret-color:#ffb37a!important;
+  border-color:#7a5638!important;opacity:1!important;filter:none!important;
+}
+body.dark-mode :where(input,textarea)::placeholder{
+  color:#d8c3ae!important;-webkit-text-fill-color:#d8c3ae!important;opacity:1!important;
+}
+body.dark-mode :where(input,textarea,select):focus{
+  background-color:#33261c!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border-color:#ffb37a!important;
+  box-shadow:0 0 0 4px rgba(255,179,122,.22)!important;outline:none!important;
+}
+body.dark-mode :where(input,textarea):-webkit-autofill,
+body.dark-mode :where(input,textarea):-webkit-autofill:hover,
+body.dark-mode :where(input,textarea):-webkit-autofill:focus{
+  -webkit-text-fill-color:#fff7ec!important;caret-color:#ffb37a!important;
+  -webkit-box-shadow:0 0 0 1000px #2b2018 inset!important;
+  box-shadow:0 0 0 1000px #2b2018 inset!important;transition:background-color 9999s ease-out 0s;
+}
+:where(input,textarea,select):disabled{
+  opacity:1!important;cursor:not-allowed!important;
+}
+body:not(.dark-mode) :where(input,textarea,select):disabled{
+  background-color:#efe4d8!important;color:#6b5544!important;-webkit-text-fill-color:#6b5544!important;
+}
+body.dark-mode :where(input,textarea,select):disabled{
+  background-color:#3a2c20!important;color:#d8c3ae!important;-webkit-text-fill-color:#d8c3ae!important;
+}
+/* Modale + clavier mobile : défilement interne, champ focalisé jamais
+   caché sous le clavier ni sous un message sticky. */
+app-login-modal .modal{
+  align-items:flex-start!important;overflow-y:auto!important;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  scroll-padding-block:96px!important;-webkit-overflow-scrolling:touch;
+}
+app-login-modal .modal-content{
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important;scroll-padding-block:96px!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;
+}
+app-login-modal :where(input,textarea,select,button,.field-error,.error-message,.signup-hint){
+  scroll-margin-block:96px!important;
+}
+app-login-modal .demo-note--bottom{
+  position:static!important;bottom:auto!important;margin-top:14px!important;
+  box-shadow:none!important;
+}
+app-login-modal .field-error,app-login-modal .error-message{
+  position:static!important;display:block!important;clear:both!important;
+  margin:8px 0 0!important;line-height:1.45!important;
+}
+app-login-modal .signup-hint{
+  display:block!important;max-width:100%!important;margin:12px 0!important;
+  padding:11px 13px!important;border-radius:14px!important;text-align:left!important;
+  background:#fff1df!important;color:#7a3b12!important;border:1px solid rgba(194,65,12,.3)!important;
+  font-weight:700!important;
+}
+body.dark-mode app-login-modal .signup-hint{
+  background:#3a2c20!important;color:#ffd9b8!important;border-color:rgba(255,179,122,.4)!important;
+}
+/* Crear incomplet : gris lisible, pas orange délavé, raison juste au-dessus. */
+app-login-modal .modal-action--incomplete{
+  opacity:1!important;background:#d8cec4!important;color:#5f4a3a!important;
+  box-shadow:none!important;cursor:pointer!important;
+}
+body.dark-mode app-login-modal .modal-action--incomplete{
+  background:#4a3a2e!important;color:#f3d9b8!important;
+}
+
+/* Anti-robot toujours visible ou raison précise, jamais zone vide. */
+app-login-modal .recaptcha-box{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:86px!important;margin:14px 0!important;padding:8px!important;
+  box-sizing:border-box!important;border:1.5px dashed rgba(194,65,12,.45)!important;
+  border-radius:16px!important;background:#fff7ec!important;overflow:visible!important;
+}
+body.dark-mode app-login-modal .recaptcha-box{background:#2b2018!important;border-color:rgba(255,179,122,.5)!important}
+app-login-modal .recaptcha-box:empty::before{
+  content:'Contrôle anti-robot en cours de chargement…';
+  color:#7a3b12;font-weight:700;text-align:center;line-height:1.4;
+}
+body.dark-mode app-login-modal .recaptcha-box:empty::before{color:#ffd9b8}

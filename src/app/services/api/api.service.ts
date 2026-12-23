@@ -133,7 +133,7 @@ export class ApiService {
         recaptchaSiteKey: (environment as any).recaptchaSiteKey || '',
         fromApi: false,
       };
-      this.configPromise = this.request('/auth/config', {}, 6000)
+      this.configPromise = this.request('/auth/config', {}, 25000)
         .then((cfg: any) => ({
           googleClientId: cfg?.googleClientId || cfg?.google_client_id || fromEnv.googleClientId,
           recaptchaSiteKey: cfg?.recaptchaSiteKey || cfg?.recaptcha_site_key || cfg?.recaptchaKey || fromEnv.recaptchaSiteKey,
