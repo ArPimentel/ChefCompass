@@ -3,6 +3,7 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
 import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, authorColor, isDemoProfileName } from '../recipies/recipes.service';
+import { ApiService } from '../api/api.service';
 
 export interface DemoComment {
   recipeId: number;
@@ -27,7 +28,7 @@ export class UsersService {
   private comments: DemoComment[] = this.read<DemoComment[]>('chefcompass-comments', []);
   private createdRecipeIds: number[] = this.read<number[]>('chefcompass-created', []);
 
-  constructor(private recipesService: RecipesService) {}
+  constructor(private recipesService: RecipesService, private api: ApiService) {}
 
   private read<T>(key: string, fallback: T): T {
     try {
@@ -57,6 +58,10 @@ export class UsersService {
       this.favoriteIds = [...this.favoriteIds, recipeId];
     }
     this.write(this.favoritesKey(), this.favoriteIds);
+    if (this.api.enabled && this.api.hasToken) {
+      const call = this.isActive(recipeId) ? this.api.addFavorite(String(recipeId)) : this.api.removeFavorite(String(recipeId));
+      call.catch(() => { /* hors ligne : le local reste la référence démo */ });
+    }
     this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
   }
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
+<rect width="900" height="675" fill="#f7ead9"/>
+<ellipse cx="450" cy="360" rx="330" ry="215" fill="#fffdf8"/>
+<ellipse cx="450" cy="350" rx="285" ry="180" fill="#f3e3c8"/>
+<g fill="#d99a3d" stroke="#b97722" stroke-width="6">
+<ellipse cx="340" cy="315" rx="118" ry="72"/>
+<ellipse cx="545" cy="300" rx="122" ry="74"/>
+<ellipse cx="445" cy="405" rx="132" ry="78"/>
+</g>
+<g fill="#f2c063" opacity=".85">
+<ellipse cx="320" cy="295" rx="72" ry="34"/>
+<ellipse cx="525" cy="282" rx="74" ry="35"/>
+<ellipse cx="425" cy="382" rx="80" ry="37"/>
+</g>
+<g stroke="#8a5a16" stroke-width="5" stroke-linecap="round" opacity=".55">
+<path d="M285 320l55-18M360 345l48-14M490 315l58-16M565 335l42-12M390 425l62-18M475 445l52-14"/>
+</g>
+<circle cx="450" cy="350" r="34" fill="#fff8ec"/>
+<path d="M432 350c12-16 28-16 38 0-12 14-28 14-38 0z" fill="#7fae4c"/>
+<text x="450" y="625" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#7a4a12">Potato pancakes</text>
+</svg>

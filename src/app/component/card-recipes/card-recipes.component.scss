@@ -104,3 +104,6 @@
 .card_fav svg, .card_share svg { pointer-events: none; }
 .card_fav { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .card_fav ::ng-deep svg { pointer-events: none; }
+
+.card_information--author { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; }
+.card_price { margin-left: 0 !important; white-space: nowrap !important; }

@@ -270,6 +270,8 @@ export class RecipesService {
       prepTime: parseMinutes(raw.prep_time),
       cookTime: parseMinutes(raw.cook_time),
       price: raw.price,
+      servings: raw.servings || 4,
+      pricePerServing: raw.price_per_serving ?? Math.round((raw.price || 0) / (raw.servings || 4) * 2) / 2,
       imageUrl: raw.imgUrl,
       description: raw.description,
       // Vrais doublons des données : même plat, autre auteur d'exemple,

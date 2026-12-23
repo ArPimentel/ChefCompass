@@ -46,3 +46,6 @@ Thumbs.db
 .env.*
 !.env.example
 *.log
+
+# Firebase local cache
+.firebase/

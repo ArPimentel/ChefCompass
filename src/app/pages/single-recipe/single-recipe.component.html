@@ -58,7 +58,7 @@
           </p>
           <p>
             <fa-icon [icon]="faPlusMinus" size="sm"></fa-icon>
-            : {{ recipe.price }}€
+            : ≈ {{ recipe.price }}€ · {{ recipe.pricePerServing }}€/{{ 'serving' | tr }} ({{ recipe.servings || 4 }} {{ 'servings' | tr }})
           </p>
         </section>
         <section class="recipe_information--card--description">

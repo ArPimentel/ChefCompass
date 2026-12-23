@@ -1404,3 +1404,97 @@ body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar
     padding: 6px 2px !important; text-align: center !important;
   }
 }
+
+/* === Correctif final vérifié captures 2026-12-23 === */
+app-navbar header .nav-lang { width: 76px !important; min-width: 76px !important; max-width: 76px !important; }
+app-navbar header .lang-switch { width: 76px !important; height: 44px !important; flex: 0 0 76px !important; }
+app-navbar header .lang-trigger { width: 76px !important; height: 44px !important; min-height: 44px !important; }
+app-navbar header .lang-menu { width: 150px !important; }
+.allrecipes_container--card--buttons { padding: 0 12px !important; }
+.allrecipes_container--card--buttons .carousel-btn,
+.carousel-btn, .scroll-btn {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  background: rgba(255,248,238,.92) !important; color: #b3540a !important;
+  border: 1px solid rgba(249,107,17,.45) !important; border-radius: 50% !important;
+  box-shadow: 0 6px 18px rgba(60,30,5,.22) !important; backdrop-filter: blur(8px);
+}
+.carousel-btn .carousel-arrow { color: #b3540a !important; font-size: 26px !important; line-height: 1 !important; }
+app-card-recipes .card_img--img { animation: none !important; background: linear-gradient(135deg,#f59e4c,#f96b11) !important; }
+@media (max-width: 900px) {
+  .page-banner:not(.community_hero) {
+    display: flex !important; align-items: flex-end !important;
+    margin: 12px 16px 18px !important; padding: 18px !important; min-height: 180px !important;
+    max-height: none !important; aspect-ratio: auto !important; border-radius: 20px !important;
+    box-sizing: border-box !important; overflow: hidden !important; background-size: cover !important; background-position: center !important;
+  }
+  .page-banner--ajouter { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("assets/banners/banner-dressage.webp") !important; }
+  .page-banner--detail { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("assets/banners/banner-plats.webp") !important; }
+  .page-banner--favoris { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("assets/banners/banner-plats.webp") !important; }
+  .page-banner__veil { background: rgba(24,16,12,.55) !important; padding: 14px 16px !important; border-radius: 16px !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .page-banner__veil h2, .page-banner__veil p { color: #fff !important; text-shadow: 0 2px 10px rgba(0,0,0,.5) !important; }
+  .page-banner__veil h2 { font-size: 1.65rem !important; }
+  body .community header.community_hero.page-banner {
+    background-image: linear-gradient(180deg,rgba(24,16,12,.48),rgba(24,16,12,.22) 55%,rgba(24,16,12,.38)),url("assets/banners/banner-communaute-premium.webp") !important;
+    margin: 12px 16px 16px !important; width: auto !important;
+  }
+  .community { padding: 0 !important; }
+  .community_tabs, .guest-gate, .chat, .community_share { margin-left: 16px !important; margin-right: 16px !important; width: auto !important; }
+  app-recipe-form .video-container { display: none !important; }
+  app-recipe-form .video-overlay { position: static !important; margin: 0 16px 14px !important; padding: 18px !important; border-radius: 20px !important; background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important; box-sizing: border-box !important; }
+  app-recipe-form .video-title, app-recipe-form .video-subtitle { color: #fff !important; margin: 0 0 6px !important; }
+  app-recipe-form .container, app-single-recipe .container { padding-left: 16px !important; padding-right: 16px !important; box-sizing: border-box !important; }
+  .allrecipes--title, .page-title { margin-left: 16px !important; margin-right: 16px !important; }
+}
+
+/* Desktop vérifié capture 1280 : recherche lisible, prix entier, stats lisibles */
+@media (min-width: 901px) {
+  app-navbar header { height: auto !important; min-height: 76px !important; padding: 10px 22px !important; box-sizing: border-box !important; }
+  app-navbar header .search { flex: 0 1 300px !important; min-width: 220px !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; position: relative !important; }
+  app-navbar header .search_module--input { width: 100% !important; height: 46px !important; border-radius: 999px !important; padding-left: 42px !important; box-sizing: border-box !important; }
+  app-navbar header .search_module-button-icon { position: absolute !important; left: 18px !important; top: 50% !important; transform: translateY(-50%) !important; pointer-events: none !important; }
+  app-navbar header .links_menu a, app-navbar header .nav-tab { padding: 6px 10px !important; font-size: 13px !important; }
+}
+.card_information--author { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; }
+.card_price { margin-left: auto !important; }
+.community_stats li { color: #5b3416 !important; background: rgba(255,248,238,.92) !important; }
+.community_stats li strong { color: #d94f00 !important; }
+body.dark-mode .community_stats li { color: #f3d9b8 !important; background: rgba(43,32,24,.92) !important; }
+
+/* Spécificité renforcée vérifiée captures */
+body .allrecipes_container .allrecipes_container--card--buttons button.carousel-btn {
+  background: rgba(255,248,238,.94) !important; color: #b3540a !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+}
+body .community header.community_hero.page-banner .community_stats li {
+  color: #5b3416 !important; background: rgba(255,248,238,.94) !important;
+}
+body.dark-mode .community header.community_hero.page-banner {
+  background-image: linear-gradient(180deg,rgba(24,16,12,.48),rgba(24,16,12,.22) 55%,rgba(24,16,12,.38)),url("assets/banners/banner-communaute-premium.webp") !important;
+  background-size: cover !important; background-position: center !important;
+}
+@media (max-width: 900px) {
+  body app-recipe-form .video-container { display: none !important; }
+  body app-recipe-form section.page-banner.page-banner--ajouter {
+    display: flex !important; margin: 12px 16px 18px !important; min-height: 180px !important;
+    border-radius: 20px !important; overflow: hidden !important; padding: 18px !important; box-sizing: border-box !important;
+    background-image: linear-gradient(180deg,rgba(24,16,12,.15),rgba(24,16,12,.6)),url("assets/banners/banner-dressage.webp") !important;
+    background-size: cover !important; background-position: center !important; align-items: flex-end !important;
+  }
+  body app-recipe-form .page-banner__veil { background: rgba(24,16,12,.55) !important; border-radius: 16px !important; padding: 14px 16px !important; }
+  body app-recipe-form .page-banner__veil h2, body app-recipe-form .page-banner__veil p { color: #fff !important; }
+  body app-single-recipe section.page-banner.page-banner--detail {
+    display: flex !important; margin: 12px 16px 18px !important; min-height: 180px !important;
+    border-radius: 20px !important; overflow: hidden !important; padding: 18px !important; box-sizing: border-box !important;
+    background-image: linear-gradient(180deg,rgba(24,16,12,.15),rgba(24,16,12,.6)),url("assets/banners/banner-plats.webp") !important;
+    background-size: cover !important; background-position: center !important; align-items: flex-end !important;
+  }
+  body app-single-recipe .page-banner__veil { background: rgba(24,16,12,.55) !important; border-radius: 16px !important; padding: 14px 16px !important; }
+  body app-single-recipe .page-banner__veil h2, body app-single-recipe .page-banner__veil p { color: #fff !important; }
+}
+@media (min-width: 901px) {
+  body app-navbar header .search { flex: 0 1 320px !important; min-width: 240px !important; }
+  body app-navbar header .search_module--input { width: 100% !important; }
+  body app-card-recipes .card_information--author { flex-wrap: wrap !important; }
+  body app-card-recipes .card_price { margin-left: 0 !important; }
+}

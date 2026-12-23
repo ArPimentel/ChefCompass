@@ -6,13 +6,7 @@
       community is cooking.' | tr }}
     </p><p class="community-premium">{{ 'The craft of great cooking, shared' | tr }} — {{ 'For passionate cooks who love technique, seasonality and generous plates.' | tr }}</p>
     <a class="community_cta" routerLink="/add-recipe">{{ 'Share your recipe' | tr }}</a>
-    <p class="community_demo">
-      {{ 'Demo mode — there is no back-end yet: the recipe authors below are example
-      « Demo profiles » so you can see how profiles and connection requests will work.
-      The green/grey presence dot (Online/Offline) is also a demo example — no real
-      member is connected yet. They are not real members yet; connection requests are simulated in this browser,
-      and real accounts, approval and private conversation will come with the back-end.' | tr }}
-    </p>
+    <p class="community_demo">{{ 'Demo profiles — connection requests are simulated in this browser.' | tr }}</p>
     <ul class="community_stats" *ngIf="!isLoading">
       <li><strong>{{ recipes.length }}</strong> {{ 'shared recipes' | tr }}</li>
       <li><strong>{{ countryCount }}</strong> {{ 'countries' | tr }}</li>

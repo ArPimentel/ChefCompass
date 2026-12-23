@@ -257,3 +257,6 @@
   }
   .form-container { padding-bottom: 84px; }
 }
+
+/* Mobile : titre sur vidéo, pas de bannière doublon */
+@media (max-width: 900px) { .page-banner { display: none !important; } }

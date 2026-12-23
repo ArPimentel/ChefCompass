@@ -36,9 +36,10 @@ export class CardBounceDirective implements AfterViewInit, OnDestroy {
     this.observer.observe(node);
   }
 
-  @HostListener('pointerdown')
-  onTap(): void {
-    if (this.reduced) return;
+  @HostListener('pointerdown', ['$event'])
+  onTap(event: PointerEvent): void {
+    // Desktop : aucun rebond à la souris, sinon la carte tremble sous le curseur.
+    if (this.reduced || event.pointerType === 'mouse') return;
     anime({ targets: this.el.nativeElement, scale: [1, 0.975, 1.012, 1], duration: 340, easing: 'easeOutQuad' });
   }
 

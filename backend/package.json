@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "scripts": {
     "start": "node server.js",
-    "test": "node -e \"const s=require('./server');s.listen(0,async()=>{const p=s.address().port;const r=await fetch('http://127.0.0.1:'+p+'/health');console.log(await r.text());s.close();if(!r.ok)process.exit(1)})\""
+    "test": "node server.test.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

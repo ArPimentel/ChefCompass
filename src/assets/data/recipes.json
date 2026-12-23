@@ -6,7 +6,7 @@
     "country_of_origin": "France",
     "prep_time": "20 minutes",
     "cook_time": "30 minutes",
-    "price": 20,
+    "price": 12,
     "ingredients": [
       "Salted Butter: 200 gr",
       "Chocolate :200 gr",
@@ -26,8 +26,10 @@
       "Butter and flour a cake pan.",
       "Pour the mixture into the pan and bake at 190 degrees for 15 to 20 minutes."
     ],
-    "imgUrl": "https://images.pexels.com/photos/4110008/pexels-photo-4110008.jpeg",
-    "description": "Indulgent and moist chocolate cake, perfect for chocoholics and special occasions."
+    "imgUrl": "assets/recipes-img/chocolate-cake.webp",
+    "description": "Indulgent and moist chocolate cake, perfect for chocoholics and special occasions.",
+    "servings": 4,
+    "price_per_serving": 3.0
   },
   {
     "recipe_id": 2,
@@ -36,7 +38,7 @@
     "country_of_origin": "Italy",
     "prep_time": "30 minutes",
     "cook_time": "0 minutes (no cooking required)",
-    "price": 10,
+    "price": 14,
     "ingredients": [
       "Mascarpone Cheese: 250 gr",
       "Ladyfingers: 24",
@@ -61,8 +63,10 @@
       "Refrigerate for at least 4 hours or overnight before serving.",
       "Sprinkle additional cocoa powder on top before serving, if desired."
     ],
-    "imgUrl": "https://images.pexels.com/photos/14766327/pexels-photo-14766327.jpeg",
-    "description": "Luscious Italian dessert with layers of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa."
+    "imgUrl": "assets/recipes-img/tiramisu.webp",
+    "description": "Luscious Italian dessert with layers of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa.",
+    "servings": 4,
+    "price_per_serving": 3.5
   },
   {
     "recipe_id": 3,
@@ -71,7 +75,7 @@
     "country_of_origin": "Italy",
     "prep_time": "15 minutes",
     "cook_time": "1 hour",
-    "price": 5,
+    "price": 10,
     "ingredients": [
       "Spaghetti: 300 g",
       "Ground Beef: 500 g",
@@ -104,8 +108,10 @@
       "Garnish with grated Parmesan cheese.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/15500451/pexels-photo-15500451/free-photo-of-nourriture-diner-repas-pates.jpeg",
-    "description": "Hearty Italian pasta dish with rich tomato sauce, ground beef, and aromatic herbs."
+    "imgUrl": "assets/recipes-img/spaghetti-bolognese.webp",
+    "description": "Hearty Italian pasta dish with rich tomato sauce, ground beef, and aromatic herbs.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 4,
@@ -114,7 +120,7 @@
     "country_of_origin": "Mexico",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes (no cooking required)",
-    "price": 10,
+    "price": 8,
     "ingredients": [
       "Ripe Avocados: 2",
       "Lime: 1",
@@ -139,8 +145,10 @@
       "Serve the guacamole with tortilla chips.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/3535380/pexels-photo-3535380.jpeg",
-    "description": "Creamy avocado dip with fresh lime juice, red onion, tomato, cilantro, and jalapeño pepper."
+    "imgUrl": "assets/recipes-img/guacamole.webp",
+    "description": "Creamy avocado dip with fresh lime juice, red onion, tomato, cilantro, and jalapeño pepper.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 5,
@@ -149,7 +157,7 @@
     "country_of_origin": "China",
     "prep_time": "15 minutes",
     "cook_time": "15 minutes",
-    "price": 15,
+    "price": 14,
     "ingredients": [
       "Chicken Breast: 500 g",
       "Bell Peppers: 2",
@@ -180,8 +188,10 @@
       "Serve the chicken stir-fry with steamed rice or noodles.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/16108119/pexels-photo-16108119/free-photo-of-nourriture-poulet-viande-barbecue.jpeg",
-    "description": "Quick and healthy dish with tender chicken, crisp vegetables, and a savory stir-fry sauce."
+    "imgUrl": "assets/recipes-img/chicken-stir-fry.webp",
+    "description": "Quick and healthy dish with tender chicken, crisp vegetables, and a savory stir-fry sauce.",
+    "servings": 4,
+    "price_per_serving": 3.5
   },
   {
     "recipe_id": 6,
@@ -190,7 +200,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "5 minutes",
-    "price": 25,
+    "price": 6,
     "ingredients": [
       "Eggs: 4",
       "Milk: 2 tablespoons",
@@ -210,8 +220,10 @@
       "Serve the scrambled eggs hot.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/8055162/pexels-photo-8055162.jpeg",
-    "description": "Light and fluffy scrambled eggs, perfect for a quick and satisfying breakfast."
+    "imgUrl": "assets/recipes-img/scrambled-eggs.webp",
+    "description": "Light and fluffy scrambled eggs, perfect for a quick and satisfying breakfast.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 7,
@@ -220,7 +232,7 @@
     "country_of_origin": "United States",
     "prep_time": "30 minutes",
     "cook_time": "50 minutes",
-    "price": 30,
+    "price": 10,
     "ingredients": [
       "Pie Crust: 2 (store-bought or homemade)",
       "Apples: 6",
@@ -254,8 +266,10 @@
       "Serve the apple pie warm or at room temperature.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/1282279/pexels-photo-1282279.jpeg",
-    "description": "Classic dessert with a buttery crust and sweet and tangy apple filling, perfect for special occasions."
+    "imgUrl": "assets/recipes-img/apple-pie.webp",
+    "description": "Classic dessert with a buttery crust and sweet and tangy apple filling, perfect for special occasions.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 8,
@@ -297,8 +311,10 @@
       "Serve the spicy Thai basil chicken over steamed rice.",
       "Enjoy!"
     ],
-    "imgUrl": "https://thewoksoflife.com/wp-content/uploads/2016/06/thai-basil-chicken-8.jpg",
-    "description": "Fiery stir-fry dish with chicken, Thai basil leaves, chili peppers, and a blend of savory sauces."
+    "imgUrl": "assets/recipes-img/spicy-thai-basil-chicken.webp",
+    "description": "Fiery stir-fry dish with chicken, Thai basil leaves, chili peppers, and a blend of savory sauces.",
+    "servings": 4,
+    "price_per_serving": 4.0
   },
   {
     "recipe_id": 9,
@@ -307,7 +323,7 @@
     "country_of_origin": "Various",
     "prep_time": "15 minutes",
     "cook_time": "20 minutes",
-    "price": 25,
+    "price": 6,
     "ingredients": [
       "Potatoes: 1 kg",
       "Garlic Cloves: 4",
@@ -334,8 +350,10 @@
       "Serve the garlic mashed potatoes hot.",
       "Enjoy!"
     ],
-    "imgUrl": "https://www.recette-americaine.com/wp-content/uploads/2013/12/mashed-potatoes.jpg",
-    "description": "Creamy mashed potatoes infused with aromatic garlic, creating a flavorful side dish."
+    "imgUrl": "assets/recipes-img/garlic-mashed-potatoes.webp",
+    "description": "Creamy mashed potatoes infused with aromatic garlic, creating a flavorful side dish.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 10,
@@ -344,7 +362,7 @@
     "country_of_origin": "Various",
     "prep_time": "15 minutes",
     "cook_time": "20 minutes",
-    "price": 10,
+    "price": 9,
     "ingredients": [
       "All-Purpose Flour: 1 1/2 cups",
       "Baking Powder: 1 1/2 teaspoons",
@@ -375,8 +393,10 @@
       "Once cooled, decorate the cupcakes with buttercream frosting or any desired toppings.",
       "Enjoy the vanilla cupcakes!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/913134/pexels-photo-913134.jpeg",
-    "description": "Soft and moist vanilla-flavored cupcakes crowned with creamy frosting, perfect for special occasions."
+    "imgUrl": "assets/recipes-img/vanilla-cupcakes.webp",
+    "description": "Soft and moist vanilla-flavored cupcakes crowned with creamy frosting, perfect for special occasions.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 11,
@@ -385,7 +405,7 @@
     "country_of_origin": "Russia",
     "prep_time": "15 minutes",
     "cook_time": "30 minutes",
-    "price": 55,
+    "price": 22,
     "ingredients": [
       "Beef Sirloin: 500 g",
       "Onion: 1",
@@ -425,8 +445,10 @@
       "Serve the beef stroganoff over the cooked egg noodles.",
       "Enjoy!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/16134562/pexels-photo-16134562/free-photo-of-nourriture-diner-viande-delicieux.jpeg",
-    "description": "Comforting dish of tender beef strips, mushrooms, and onions cooked in a creamy sauce, ideal for special occasions."
+    "imgUrl": "assets/recipes-img/beef-troganoff.webp",
+    "description": "Comforting dish of tender beef strips, mushrooms, and onions cooked in a creamy sauce, ideal for special occasions.",
+    "servings": 4,
+    "price_per_serving": 5.5
   },
   {
     "recipe_id": 12,
@@ -435,7 +457,7 @@
     "country_of_origin": "Italy",
     "prep_time": "15 minutes",
     "cook_time": "0 minutes (no cooking required)",
-    "price": 17,
+    "price": 9,
     "ingredients": [
       "Cherry Tomatoes: 20",
       "Fresh Mozzarella Balls: 20",
@@ -459,8 +481,10 @@
       "Serve the caprese skewers as a delicious appetizer.",
       "Enjoy!"
     ],
-    "imgUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2021/08/caprese-skewers-1-746x1024.jpg",
-    "description": "Refreshing skewers featuring fresh mozzarella, cherry tomatoes, and basil leaves, drizzled with balsamic glaze."
+    "imgUrl": "assets/recipes-img/caprese-skewers.webp",
+    "description": "Refreshing skewers featuring fresh mozzarella, cherry tomatoes, and basil leaves, drizzled with balsamic glaze.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 13,
@@ -469,7 +493,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "15 minutes",
-    "price": 10,
+    "price": 6,
     "ingredients": [
       "All-Purpose Flour: 1 1/2 cups",
       "Sugar: 2 tablespoons",
@@ -500,8 +524,10 @@
       "Serve the pancakes hot with maple syrup or any desired toppings.",
       "Enjoy a stack of fluffy pancakes!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/2516025/pexels-photo-2516025.jpeg",
-    "description": "Fluffy and golden breakfast staples, perfect for a leisurely morning meal."
+    "imgUrl": "assets/recipes-img/pancakes.webp",
+    "description": "Fluffy and golden breakfast staples, perfect for a leisurely morning meal.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 14,
@@ -510,7 +536,7 @@
     "country_of_origin": "Italy",
     "prep_time": "20 minutes",
     "cook_time": "30 minutes",
-    "price": 150,
+    "price": 18,
     "ingredients": [
       "Chicken Breasts: 2",
       "All-Purpose Flour: 1/2 cup",
@@ -552,7 +578,9 @@
       "Enjoy!"
     ],
     "imgUrl": "assets/recipes/chicken-parmesan.svg",
-    "description": "Breaded chicken cutlets topped with marinara sauce, melted cheese, and served with spaghetti."
+    "description": "Breaded chicken cutlets topped with marinara sauce, melted cheese, and served with spaghetti.",
+    "servings": 4,
+    "price_per_serving": 4.5
   },
   {
     "recipe_id": 15,
@@ -561,7 +589,7 @@
     "country_of_origin": "United States",
     "prep_time": "15 minutes",
     "cook_time": "10 minutes",
-    "price": 20,
+    "price": 8,
     "ingredients": [
       "All-Purpose Flour: 2 1/4 cups",
       "Baking Soda: 1/2 teaspoon",
@@ -592,8 +620,10 @@
       "Transfer the cookies to a wire rack to cool completely.",
       "Enjoy the delicious homemade chocolate chip cookies!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/189536/pexels-photo-189536.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
-    "description": "Irresistible homemade cookies loaded with chunks of rich chocolate for chocoholics and special occasions."
+    "imgUrl": "assets/recipes-img/chocolate-chip-cookies.webp",
+    "description": "Irresistible homemade cookies loaded with chunks of rich chocolate for chocoholics and special occasions.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 16,
@@ -602,7 +632,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "25 minutes",
-    "price": 50,
+    "price": 7,
     "ingredients": [
       "Brussels Sprouts: 500 g",
       "Olive Oil: 3 tablespoons",
@@ -631,8 +661,10 @@
       "Serve as a flavorful side dish.",
       "Enjoy!"
     ],
-    "imgUrl": "https://cookieandkate.com/images/2019/11/best-roasted-brussels-sprouts-recipe-1-768x1154.jpg",
-    "description": "Crispy and flavorful roasted Brussels sprouts seasoned with olive oil, garlic, and a touch of salt."
+    "imgUrl": "assets/recipes-img/roasted-brussels-sprouts.webp",
+    "description": "Crispy and flavorful roasted Brussels sprouts seasoned with olive oil, garlic, and a touch of salt.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 17,
@@ -641,7 +673,7 @@
     "country_of_origin": "Japan",
     "prep_time": "30 minutes",
     "cook_time": "0 minutes (no cooking required)",
-    "price": 10,
+    "price": 20,
     "ingredients": [
       "Sushi Rice: 2 cups (cooked and seasoned)",
       "Nori Sheets: 10",
@@ -667,8 +699,10 @@
       "Serve the sushi rolls with soy sauce, wasabi, and pickled ginger.",
       "Enjoy the homemade sushi rolls!"
     ],
-    "imgUrl": "https://images.pexels.com/photos/8951148/pexels-photo-8951148.jpeg",
-    "description": "Traditional Japanese rolls made with vinegared rice, fresh seafood or vegetables, and wrapped in seaweed."
+    "imgUrl": "assets/recipes-img/sushi-rolls.webp",
+    "description": "Traditional Japanese rolls made with vinegared rice, fresh seafood or vegetables, and wrapped in seaweed.",
+    "servings": 4,
+    "price_per_serving": 5.0
   },
   {
     "recipe_id": 18,
@@ -677,7 +711,7 @@
     "country_of_origin": "Belgium",
     "prep_time": "20 minutes",
     "cook_time": "15 minutes",
-    "price": 20,
+    "price": 18,
     "ingredients": [
       "Mussels: 1 kg",
       "Shallots: 2",
@@ -706,8 +740,10 @@
       "Serve the moules frites with the crispy fries on the side.",
       "Enjoy!"
     ],
-    "imgUrl": "https://static.750g.com/images/640-420/203a157ca1eec1f5271705aa553435f4/adobestock-184713102.jpeg",
-    "description": "Classic Belgian dish of steamed mussels served with crispy golden fries."
+    "imgUrl": "assets/recipes-img/moules-frites.webp",
+    "description": "Classic Belgian dish of steamed mussels served with crispy golden fries.",
+    "servings": 4,
+    "price_per_serving": 4.5
   },
   {
     "recipe_id": 19,
@@ -716,7 +752,7 @@
     "country_of_origin": "France",
     "prep_time": "30 minutes",
     "cook_time": "2 hours",
-    "price": 30,
+    "price": 24,
     "ingredients": [
       "Veal Stew Meat: 800 gr",
       "Onion: 1",
@@ -752,8 +788,10 @@
       "Serve the veal blanquette with steamed rice or boiled potatoes.",
       "Enjoy!"
     ],
-    "imgUrl": "https://assets.afcdn.com/recipe/20190529/93191_w1024h1024c1cx4330cy2886.jpg",
-    "description": "Tender veal stew cooked in a creamy white sauce with vegetables, herbs, and aromatic spices."
+    "imgUrl": "assets/recipes-img/veal-blanquette.webp",
+    "description": "Tender veal stew cooked in a creamy white sauce with vegetables, herbs, and aromatic spices.",
+    "servings": 4,
+    "price_per_serving": 6.0
   },
   {
     "recipe_id": 20,
@@ -762,7 +800,7 @@
     "country_of_origin": "France",
     "prep_time": "30 minutes",
     "cook_time": "4 hours",
-    "price": 15,
+    "price": 14,
     "ingredients": [
       "Ladyfinger Biscuits: 200 gr",
       "Fresh Strawberries: 500 gr",
@@ -794,8 +832,10 @@
       "Serve the strawberry charlotte chilled.",
       "Enjoy!"
     ],
-    "imgUrl": "https://www.spatuladesserts.com/wp-content/uploads/2022/02/Strawberry-charlotte-cake-2170260.jpg",
-    "description": "Delightful dessert with layers of sponge cake and fresh strawberries, topped with a creamy filling."
+    "imgUrl": "assets/recipes-img/strawberry-charlotte.webp",
+    "description": "Delightful dessert with layers of sponge cake and fresh strawberries, topped with a creamy filling.",
+    "servings": 4,
+    "price_per_serving": 3.5
   },
   {
     "recipe_id": 21,
@@ -804,7 +844,7 @@
     "country_of_origin": "Greece",
     "prep_time": "20 minutes",
     "cook_time": "25 minutes",
-    "price": 25,
+    "price": 10,
     "ingredients": [
       "Button mushrooms: 12",
       "Spinach: 1 cup, chopped",
@@ -829,8 +869,10 @@
       "Serve the spinach and feta stuffed mushrooms warm.",
       "Enjoy!"
     ],
-    "imgUrl": "https://sp-ao.shortpixel.ai/client/to_webp,q_glossy,ret_img,w_680/https://www.appetizeraddiction.com/wp-content/uploads/2018/11/spinach-feta-stuffed-mushrooms-picture.jpg",
-    "description": "Delicious button mushrooms stuffed with a flavorful mixture of spinach, feta cheese, and bread crumbs."
+    "imgUrl": "assets/recipes-img/spinach-and-feta-stuffed-mushrooms.webp",
+    "description": "Delicious button mushrooms stuffed with a flavorful mixture of spinach, feta cheese, and bread crumbs.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 22,
@@ -839,7 +881,7 @@
     "country_of_origin": "Italy",
     "prep_time": "15 minutes",
     "cook_time": "5 minutes",
-    "price": 20,
+    "price": 8,
     "ingredients": [
       "Baguette: 1",
       "Tomatoes: 4, diced",
@@ -859,8 +901,10 @@
       "Serve the tomato and basil bruschetta warm.",
       "Enjoy!"
     ],
-    "imgUrl": "https://cookieandkate.com/images/2019/08/tomato-bruschetta-with-balsamic-drizzle-768x1155.jpg",
-    "description": "Delicious toasted baguette slices topped with fresh tomatoes, basil, and a drizzle of olive oil."
+    "imgUrl": "assets/recipes-img/tomato-and-basil-bruschetta.webp",
+    "description": "Delicious toasted baguette slices topped with fresh tomatoes, basil, and a drizzle of olive oil.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 23,
@@ -869,7 +913,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "20 minutes",
     "cook_time": "25 minutes",
-    "price": 15,
+    "price": 11,
     "ingredients": [
       "Pie crust: 1, store-bought or homemade",
       "Eggs: 4",
@@ -894,8 +938,10 @@
       "Serve the mini vegetable quiches warm or at room temperature.",
       "Enjoy!"
     ],
-    "imgUrl": "https://media.soscuisine.com/images/recettes/large/4081.jpg",
-    "description": "Individual-sized quiches filled with a medley of vegetables and savory custard, baked to perfection."
+    "imgUrl": "assets/recipes-img/mini-vegetable-quiches.webp",
+    "description": "Individual-sized quiches filled with a medley of vegetables and savory custard, baked to perfection.",
+    "servings": 4,
+    "price_per_serving": 3.0
   },
   {
     "recipe_id": 24,
@@ -904,7 +950,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "15 minutes",
     "cook_time": "0 minutes",
-    "price": 25,
+    "price": 16,
     "ingredients": [
       "Baguette: 1",
       "Smoked salmon: 4 ounces",
@@ -925,8 +971,10 @@
       "Serve the smoked salmon and cream cheese canapés chilled.",
       "Enjoy!"
     ],
-    "imgUrl": "https://www.hintofhealthy.com/wp-content/uploads/2021/10/Smoked-Salmon-Canapes-3.jpg",
-    "description": "Delicate canapés with creamy herbed cheese and smoked salmon, perfect for elegant occasions."
+    "imgUrl": "assets/recipes-img/smoked-salmon-and-cream-cheese-canapes.webp",
+    "description": "Delicate canapés with creamy herbed cheese and smoked salmon, perfect for elegant occasions.",
+    "servings": 4,
+    "price_per_serving": 4.0
   },
   {
     "recipe_id": 25,
@@ -935,7 +983,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "20 minutes",
     "cook_time": "8 minutes",
-    "price": 35,
+    "price": 20,
     "ingredients": [
       "Shrimp: 1 pound, peeled and deveined",
       "Lemon: 1, juiced",
@@ -956,8 +1004,10 @@
       "Serve the grilled shrimp skewers hot, garnished with additional parsley if desired.",
       "Enjoy!"
     ],
-    "imgUrl": "https://feelgoodfoodie.net/wp-content/uploads/2020/05/Grilled-Shrimp-Skewers-6.jpg",
-    "description": "Juicy and flavorful grilled shrimp skewers marinated in a zesty lemon garlic sauce."
+    "imgUrl": "assets/recipes-img/grilled-shrimp-skewers.webp",
+    "description": "Juicy and flavorful grilled shrimp skewers marinated in a zesty lemon garlic sauce.",
+    "servings": 4,
+    "price_per_serving": 5.0
   },
   {
     "recipe_id": 26,
@@ -966,7 +1016,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "20 minutes",
     "cook_time": "1 hour",
-    "price": 18,
+    "price": 10,
     "ingredients": [
       "Heavy cream: 2 cups",
       "Vanilla bean: 1, split lengthwise",
@@ -993,8 +1043,10 @@
       "Serve the vanilla crème brûlée chilled.",
       "Enjoy!"
     ],
-    "imgUrl": "https://static01.nyt.com/images/2017/12/13/dining/15COOKING-CREME-BRULEE1/15COOKING-CREME-BRULEE1-articleLarge.jpg",
-    "description": "Silky smooth vanilla custard with a caramelized sugar crust, a classic French dessert."
+    "imgUrl": "assets/recipes-img/vanilla-creme-brulee.webp",
+    "description": "Silky smooth vanilla custard with a caramelized sugar crust, a classic French dessert.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 27,
@@ -1003,7 +1055,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "15 minutes",
     "cook_time": "12 minutes",
-    "price": 22,
+    "price": 11,
     "ingredients": [
       "Unsalted butter: 1/2 cup",
       "Dark chocolate: 4 ounces, chopped",
@@ -1032,8 +1084,10 @@
       "Serve the cakes immediately while the centers are still warm and gooey.",
       "Enjoy the indulgent molten chocolate lava cakes!"
     ],
-    "imgUrl": "https://www.billyparisi.com/wp-content/uploads/2022/02/lava-cake-1.jpg",
-    "description": "Decadent individual chocolate cakes with a warm and gooey chocolate center, a true chocolate lover's delight."
+    "imgUrl": "assets/recipes-img/molten-chocolate-lava-cake.webp",
+    "description": "Decadent individual chocolate cakes with a warm and gooey chocolate center, a true chocolate lover's delight.",
+    "servings": 4,
+    "price_per_serving": 3.0
   },
   {
     "recipe_id": 28,
@@ -1042,7 +1096,7 @@
     "country_of_origin": "Italy",
     "prep_time": "30 minutes",
     "cook_time": "0 minutes",
-    "price": 20,
+    "price": 14,
     "ingredients": [
       "Ladyfingers: 24",
       "Strong brewed coffee: 1 1/2 cups, cooled",
@@ -1068,8 +1122,10 @@
       "Serve the classic tiramisu chilled.",
       "Enjoy the rich and creamy classic Italian dessert!"
     ],
-    "imgUrl": "https://img.cuisineaz.com/660x660/2016/04/28/i57769-tiramisu-simple.webp",
-    "description": "Layered dessert of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa powder."
+    "imgUrl": "assets/recipes-img/classic-tiramisu.webp",
+    "description": "Layered dessert of coffee-soaked ladyfingers and creamy mascarpone cheese, dusted with cocoa powder.",
+    "servings": 4,
+    "price_per_serving": 3.5
   },
   {
     "recipe_id": 29,
@@ -1078,7 +1134,7 @@
     "country_of_origin": "Unknown",
     "prep_time": "20 minutes",
     "cook_time": "0 minutes",
-    "price": 16,
+    "price": 10,
     "ingredients": [
       "Dark chocolate: 8 ounces, chopped",
       "Eggs: 4, separated",
@@ -1103,8 +1159,10 @@
       "Serve the light and creamy chocolate mousse chilled.",
       "Enjoy the fluffy and indulgent chocolate dessert!"
     ],
-    "imgUrl": "https://www.recipetineats.com/wp-content/uploads/2018/09/Chocolate-Mousse_9.jpg",
-    "description": "Airy and smooth chocolate mousse with a velvety texture, a delightful treat for chocolate enthusiasts."
+    "imgUrl": "assets/recipes-img/light-and-creamy-chocolate-mousse.webp",
+    "description": "Airy and smooth chocolate mousse with a velvety texture, a delightful treat for chocolate enthusiasts.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 30,
@@ -1113,7 +1171,7 @@
     "country_of_origin": "France",
     "prep_time": "15 minutes",
     "cook_time": "10 minutes",
-    "price": 18,
+    "price": 16,
     "ingredients": [
       "Fresh mussels: 2 kg",
       "Garlic: 4 cloves, minced",
@@ -1138,8 +1196,10 @@
       "Enjoy the moules marinières with fries or fresh bread.",
       "Bon appétit!"
     ],
-    "imgUrl": "https://foodandjourneys.net/wp-content/uploads/2023/04/Mussels-in-White-Wine-PIC3.jpg",
-    "description": "Fresh mussels cooked in a delicious garlic and white wine sauce, a classic dish from French cuisine."
+    "imgUrl": "assets/recipes-img/mussels-in-garlic-and-white-wine-sauce.webp",
+    "description": "Fresh mussels cooked in a delicious garlic and white wine sauce, a classic dish from French cuisine.",
+    "servings": 4,
+    "price_per_serving": 4.0
   },
   {
     "recipe_id": 31,
@@ -1148,7 +1208,7 @@
     "country_of_origin": "Italy",
     "prep_time": "30 minutes",
     "cook_time": "40 minutes",
-    "price": 22,
+    "price": 16,
     "ingredients": [
       "Lasagna sheets: 12",
       "Fresh spinach: 500 grams",
@@ -1180,8 +1240,10 @@
       "Serve the vegetarian spinach and ricotta lasagna with a fresh green salad.",
       "Enjoy!"
     ],
-    "imgUrl": "https://www.simplyrecipes.com/thmb/4VWpZSlGbHzQiJIzJhhl_gXaaLE=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/Simply-Recipes-Vegetarian-Spinach-Mushroom-Lasagna-Lead-16-0902d3dd54d3489c8c013a1f147a1878.jpg",
-    "description": "Layers of lasagna sheets filled with a savory mixture of spinach, ricotta cheese, and tomato sauce, topped with melted mozzarella cheese."
+    "imgUrl": "assets/recipes-img/vegetarian-spinach-and-ricotta-lasagna.webp",
+    "description": "Layers of lasagna sheets filled with a savory mixture of spinach, ricotta cheese, and tomato sauce, topped with melted mozzarella cheese.",
+    "servings": 4,
+    "price_per_serving": 4.0
   },
   {
     "recipe_id": 32,
@@ -1190,7 +1252,7 @@
     "country_of_origin": "India",
     "prep_time": "30 minutes",
     "cook_time": "40 minutes",
-    "price": 25,
+    "price": 16,
     "ingredients": [
       "Chicken breasts: 500 grams, cut into bite-sized pieces",
       "Yogurt: 1 cup",
@@ -1223,8 +1285,10 @@
       "Serve the Indian chicken tikka masala with naan bread and steamed basmati rice.",
       "Enjoy the flavorful and spicy chicken tikka masala!"
     ],
-    "imgUrl": "https://cafedelites.com/wp-content/uploads/2018/04/Best-Chicken-Tikka-Masala-IMAGE-1.jpg",
-    "description": "Tender chicken pieces marinated in aromatic spices, cooked in a creamy tomato-based sauce, and served with soft and fluffy naan bread."
+    "imgUrl": "assets/recipes-img/indian-chicken-tikka.webp",
+    "description": "Tender chicken pieces marinated in aromatic spices, cooked in a creamy tomato-based sauce, and served with soft and fluffy naan bread.",
+    "servings": 4,
+    "price_per_serving": 4.0
   },
   {
     "recipe_id": 33,
@@ -1233,7 +1297,7 @@
     "country_of_origin": "Italy",
     "prep_time": "15 minutes",
     "cook_time": "30 minutes",
-    "price": 30,
+    "price": 24,
     "ingredients": [
       "Arborio rice: 1 cup",
       "Olive oil: 2 tablespoons",
@@ -1264,7 +1328,9 @@
       "Enjoy the creamy and flavorful seafood risotto!"
     ],
     "imgUrl": "assets/recipes/seafood-risotto.svg",
-    "description": "Creamy and rich risotto cooked with a variety of fresh seafood, resulting in a luxurious and satisfying dish."
+    "description": "Creamy and rich risotto cooked with a variety of fresh seafood, resulting in a luxurious and satisfying dish.",
+    "servings": 4,
+    "price_per_serving": 6.0
   },
   {
     "recipe_id": 34,
@@ -1273,7 +1339,7 @@
     "country_of_origin": "Various",
     "prep_time": "20 minutes",
     "cook_time": "45 minutes",
-    "price": 15,
+    "price": 13,
     "ingredients": [
       "Bell peppers: 4, any color",
       "Ground meat (beef, pork, or chicken): 500 grams",
@@ -1301,8 +1367,10 @@
       "Serve the stuffed bell peppers as a hearty and delicious main course.",
       "Enjoy the flavorful combination of rice, ground meat, and melted cheese!"
     ],
-    "imgUrl": "https://thecozycook.com/wp-content/uploads/2022/08/Stuffed-Bell-Peppers-1.jpg",
-    "description": "Bell peppers filled with a savory mixture of rice, ground meat, and tomato sauce, topped with melted cheese and baked to perfection."
+    "imgUrl": "assets/recipes-img/stuffed-bell-peppers-with-rice-and-ground-meat.webp",
+    "description": "Bell peppers filled with a savory mixture of rice, ground meat, and tomato sauce, topped with melted cheese and baked to perfection.",
+    "servings": 4,
+    "price_per_serving": 3.0
   },
   {
     "recipe_id": 35,
@@ -1311,7 +1379,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
-    "price": 10,
+    "price": 8,
     "ingredients": [
       "Frozen mixed berries: 1 cup",
       "Banana: 1, sliced",
@@ -1328,8 +1396,10 @@
       "Top the smoothie with your choice of toppings, such as granola, sliced fruits, and chia seeds.",
       "Enjoy the refreshing and nutritious smoothie bowl as a healthy breakfast option!"
     ],
-    "imgUrl": "https://www.lesfruitsetlegumesfrais.com/app/uploads/cache/2017/02/r781-2-smoothie-bowl-framboises/1251983193.jpg",
-    "description": "A thick and creamy smoothie made with mixed berries, banana, spinach, and Greek yogurt, topped with delicious and wholesome toppings."
+    "imgUrl": "assets/recipes-img/smoothie-bowl.webp",
+    "description": "A thick and creamy smoothie made with mixed berries, banana, spinach, and Greek yogurt, topped with delicious and wholesome toppings.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 36,
@@ -1338,7 +1408,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "0 minutes",
-    "price": 8,
+    "price": 7,
     "ingredients": [
       "Greek yogurt: 1 cup",
       "Assorted fresh fruits (berries, sliced bananas, diced mango, etc.): As desired",
@@ -1353,8 +1423,10 @@
       "Drizzle honey or maple syrup, if desired, for added sweetness.",
       "Enjoy the delightful combination of creamy yogurt, fresh fruits, and crunchy granola for a satisfying breakfast."
     ],
-    "imgUrl": "https://images.radio-canada.ca/q_auto,w_844/v1/ici-tele/16x9/savourer-recette-9-octobre-yogourt-aux-fruits-maison.jpg",
-    "description": "A delicious and nutritious breakfast bowl consisting of creamy Greek yogurt, a variety of fresh fruits, crunchy granola, and optional sweet drizzle."
+    "imgUrl": "assets/recipes-img/fruit-yogurt-with-granola.webp",
+    "description": "A delicious and nutritious breakfast bowl consisting of creamy Greek yogurt, a variety of fresh fruits, crunchy granola, and optional sweet drizzle.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 37,
@@ -1363,7 +1435,7 @@
     "country_of_origin": "France",
     "prep_time": "15 minutes",
     "cook_time": "20 minutes",
-    "price": 12,
+    "price": 10,
     "ingredients": [
       "All-purpose flour: 1 cup",
       "Eggs: 2",
@@ -1386,8 +1458,10 @@
       "Top with whipped cream and dust with powdered sugar.",
       "Serve the fruit crepes as a delightful and elegant breakfast treat."
     ],
-    "imgUrl": "https://img.cuisineaz.com/660x660/2017/02/07/i120939-crepes-aux-fruits-rouges-et-creme-chantilly.webp",
-    "description": "Thin and delicate crepes filled with a selection of fresh fruits, topped with whipped cream and a dusting of powdered sugar, creating a delightful breakfast delicacy."
+    "imgUrl": "assets/recipes-img/fruit-crepes.webp",
+    "description": "Thin and delicate crepes filled with a selection of fresh fruits, topped with whipped cream and a dusting of powdered sugar, creating a delightful breakfast delicacy.",
+    "servings": 4,
+    "price_per_serving": 2.5
   },
   {
     "recipe_id": 38,
@@ -1396,7 +1470,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "5 minutes",
-    "price": 5,
+    "price": 6,
     "ingredients": [
       "Eggs: 3",
       "Milk: 2 tablespoons",
@@ -1416,8 +1490,10 @@
       "Serve the scrambled eggs on a plate and add optional toppings such as grated cheese, chopped herbs, or diced tomatoes if desired.",
       "Enjoy a classic and satisfying breakfast with creamy and fluffy scrambled eggs!"
     ],
-    "imgUrl": "https://www.ptitchef.com/imgupl/recipe/oeufs-brouilles-la-vraie-recette--md-456485p710185.jpg",
-    "description": "Light and fluffy scrambled eggs cooked to perfection, offering a simple yet delicious breakfast option that can be customized with various toppings."
+    "imgUrl": "assets/recipes-img/scrambled-eggs.webp",
+    "description": "Light and fluffy scrambled eggs cooked to perfection, offering a simple yet delicious breakfast option that can be customized with various toppings.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 39,
@@ -1426,7 +1502,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "0 minutes",
-    "price": 8,
+    "price": 6,
     "ingredients": [
       "Spinach: 2 cups",
       "Banana: 1",
@@ -1444,7 +1520,9 @@
       "Pour into a glass and serve immediately for a refreshing and nutritious green smoothie!"
     ],
     "imgUrl": "assets/recipes/green-smoothie.svg",
-    "description": "A vibrant and healthy smoothie packed with spinach, fruits, and hydrating coconut water or almond milk, offering a refreshing way to start your day."
+    "description": "A vibrant and healthy smoothie packed with spinach, fruits, and hydrating coconut water or almond milk, offering a refreshing way to start your day.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 40,
@@ -1453,7 +1531,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
-    "price": 10,
+    "price": 12,
     "ingredients": [
       "Bagel: 1",
       "Smoked salmon: 3-4 slices",
@@ -1473,8 +1551,10 @@
       "Cover with the other half of the bagel.",
       "Serve the salmon bagel as a delicious and satisfying breakfast sandwich."
     ],
-    "imgUrl": "https://feelgoodfoodie.net/wp-content/uploads/2021/03/smoked-salmon-bagel-13.jpg",
-    "description": "A classic breakfast combination of a toasted bagel spread with cream cheese, topped with smoked salmon, red onion, capers, and fresh dill, creating a flavorful and filling meal."
+    "imgUrl": "assets/recipes-img/salmon-bagel.webp",
+    "description": "A classic breakfast combination of a toasted bagel spread with cream cheese, topped with smoked salmon, red onion, capers, and fresh dill, creating a flavorful and filling meal.",
+    "servings": 4,
+    "price_per_serving": 3.0
   },
   {
     "recipe_id": 41,
@@ -1483,7 +1563,7 @@
     "country_of_origin": "Various",
     "prep_time": "15 minutes",
     "cook_time": "15 minutes",
-    "price": 12,
+    "price": 9,
     "ingredients": [
       "Quinoa: 1 cup",
       "Water or vegetable broth: 2 cups",
@@ -1504,8 +1584,10 @@
       "If desired, add honey or maple syrup and cinnamon for extra sweetness and flavor.",
       "Serve the quinoa with dried fruits as a wholesome and nutritious breakfast option."
     ],
-    "imgUrl": "https://chefcuisto.com/files/2019/05/salade-fruits-quinoa-1024x837.jpg",
-    "description": "A protein-packed breakfast bowl of cooked quinoa mixed with a variety of dried fruits and nuts, offering a delightful combination of flavors, textures, and nutrients."
+    "imgUrl": "assets/recipes-img/quinoa-with-dried-fruits.webp",
+    "description": "A protein-packed breakfast bowl of cooked quinoa mixed with a variety of dried fruits and nuts, offering a delightful combination of flavors, textures, and nutrients.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 42,
@@ -1514,7 +1596,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "10 minutes",
-    "price": 8,
+    "price": 7,
     "ingredients": [
       "Assorted vegetables (broccoli, carrots, bell peppers, snap peas, etc.): 4 cups, sliced or chopped",
       "Garlic cloves: 3, minced",
@@ -1532,8 +1614,10 @@
       "Sauté the vegetables for about 8-10 minutes until they are tender-crisp.",
       "Remove from heat and serve the sautéed garlic vegetables as a flavorful and healthy side dish."
     ],
-    "imgUrl": "https://www.allrecipes.com/thmb/Hv6LB4S2e3mk6LEyPryfYcacmkk=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/Garlic-Sauteed-Vegetables-57a3ddca9b2346a0b598e21885c6705e.jpg",
-    "description": "A colorful medley of assorted vegetables sautéed with garlic, olive oil, and seasonings, creating a quick and tasty side dish that complements any main course."
+    "imgUrl": "assets/recipes-img/sauteed-garlic-vegetables.webp",
+    "description": "A colorful medley of assorted vegetables sautéed with garlic, olive oil, and seasonings, creating a quick and tasty side dish that complements any main course.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 43,
@@ -1562,8 +1646,10 @@
       "Remove from heat and garnish with chopped fresh parsley.",
       "Serve the cheesy corn as a comforting and flavorful side dish."
     ],
-    "imgUrl": "https://i.pinimg.com/564x/6a/8b/fd/6a8bfd809a419fa0387966e0684be2bf.jpg",
-    "description": "A creamy and cheesy corn dish made with fresh corn kernels, melted cheddar cheese, and a touch of herbs, delivering a delightful side to complement any meal."
+    "imgUrl": "assets/recipes-img/cheesy-corn.webp",
+    "description": "A creamy and cheesy corn dish made with fresh corn kernels, melted cheddar cheese, and a touch of herbs, delivering a delightful side to complement any meal.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 44,
@@ -1572,7 +1658,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
-    "price": 7,
+    "price": 8,
     "ingredients": [
       "Baby spinach leaves: 4 cups",
       "Cherry tomatoes: 1 cup, halved",
@@ -1592,8 +1678,10 @@
       "Toss gently to coat the salad with the dressing.",
       "Serve the spinach salad as a refreshing and nutritious side dish."
     ],
-    "imgUrl": "https://www.gimmesomeoven.com/wp-content/uploads/2016/09/Apple-Spinach-Recipe-4-1024x1536.jpg",
-    "description": "A vibrant salad featuring fresh baby spinach leaves, cherry tomatoes, red onion, feta cheese, and toasted almonds, dressed with a tangy balsamic vinaigrette for a burst of flavors and textures."
+    "imgUrl": "assets/recipes-img/spinach-salad.webp",
+    "description": "A vibrant salad featuring fresh baby spinach leaves, cherry tomatoes, red onion, feta cheese, and toasted almonds, dressed with a tangy balsamic vinaigrette for a burst of flavors and textures.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 45,
@@ -1602,7 +1690,7 @@
     "country_of_origin": "Various",
     "prep_time": "20 minutes",
     "cook_time": "10 minutes",
-    "price": 5,
+    "price": 6,
     "ingredients": [
       "Potatoes: 4 medium-sized, peeled and grated",
       "Onion: 1 small, grated",
@@ -1624,8 +1712,10 @@
       "Remove the pancakes from the skillet and place them on a paper towel to drain excess oil.",
       "Serve the potato pancakes hot with a dollop of sour cream and a sprinkle of chopped fresh chives."
     ],
-    "imgUrl": "https://cooktoria.com/wp-content/uploads/2022/04/Potato-Pancakes-8-768x1152.jpg",
-    "description": "Crispy and golden potato pancakes made from grated potatoes, onion, and seasonings, creating a delicious and satisfying side dish that pairs well with various main courses."
+    "imgUrl": "assets/recipes/potato-pancakes.svg",
+    "description": "Crispy and golden potato pancakes made from grated potatoes, onion, and seasonings, creating a delicious and satisfying side dish that pairs well with various main courses.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 46,
@@ -1634,7 +1724,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "15 minutes",
-    "price": 4,
+    "price": 6,
     "ingredients": [
       "Green beans: 1 pound, trimmed",
       "Olive oil: 2 tablespoons",
@@ -1651,8 +1741,10 @@
       "Roast the green beans in the preheated oven for about 12-15 minutes, stirring once halfway through, until they are tender and slightly charred.",
       "Remove from the oven and serve the oven-roasted green beans as a nutritious and flavorful side dish."
     ],
-    "imgUrl": "https://healthyrecipesblogs.com/wp-content/uploads/2015/04/Roasted-Green-Beans-1-2021-853x640.jpg",
-    "description": "Fresh green beans tossed with olive oil and seasonings, then roasted to perfection in the oven, resulting in tender yet slightly crisp green beans with a delightful savory flavor."
+    "imgUrl": "assets/recipes-img/oven-roasted-greenbeans.webp",
+    "description": "Fresh green beans tossed with olive oil and seasonings, then roasted to perfection in the oven, resulting in tender yet slightly crisp green beans with a delightful savory flavor.",
+    "servings": 4,
+    "price_per_serving": 1.5
   },
   {
     "recipe_id": 47,
@@ -1661,7 +1753,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "25 minutes",
-    "price": 3,
+    "price": 5,
     "ingredients": [
       "Yellow cornmeal: 1 cup",
       "All-purpose flour: 1 cup",
@@ -1682,8 +1774,10 @@
       "Bake in the preheated oven for about 20-25 minutes until the cornbread is golden brown and a toothpick inserted into the center comes out clean.",
       "Remove from the oven and let it cool slightly before serving the cornbread as a delicious and comforting side dish."
     ],
-    "imgUrl": "https://www.hervecuisine.com/wp-content/uploads/2020/09/cornbread-ou-pain-au-mais.jpeg",
-    "description": "A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals."
+    "imgUrl": "assets/recipes-img/cornbread.webp",
+    "description": "A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals.",
+    "servings": 4,
+    "price_per_serving": 1.0
   },
   {
     "recipe_id": 48,
@@ -1692,7 +1786,7 @@
     "country_of_origin": "Various",
     "prep_time": "5 minutes",
     "cook_time": "15 minutes",
-    "price": 4,
+    "price": 7,
     "ingredients": [
       "Bacon slices: 8",
       "Black pepper: 1/4 teaspoon",
@@ -1708,8 +1802,10 @@
       "Remove from the oven and transfer the bacon to a paper towel-lined plate to drain excess grease.",
       "Drizzle with maple syrup if desired and serve the crispy bacon as a flavorful and indulgent side dish or a topping for other dishes."
     ],
-    "imgUrl": "https://madaboutfood.co/wp-content/uploads/2018/11/2021-07-04-10.04.53-768x1024.jpg",
-    "description": "Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes."
+    "imgUrl": "assets/recipes-img/crispy-bacon.webp",
+    "description": "Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 49,
@@ -1718,7 +1814,7 @@
     "country_of_origin": "Various",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
-    "price": 5,
+    "price": 7,
     "ingredients": [
       "Ripe tomatoes: 4 large, chopped",
       "Cucumber: 1, peeled and chopped",
@@ -1743,7 +1839,9 @@
       "Serve the refreshing chilled tomato soup as a delightful side dish or a light appetizer."
     ],
     "imgUrl": "assets/recipes/chilled-tomato-soup.svg",
-    "description": "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days."
+    "description": "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.",
+    "servings": 4,
+    "price_per_serving": 2.0
   },
   {
     "recipe_id": 50,
@@ -1752,7 +1850,7 @@
     "country_of_origin": "Venezuela",
     "prep_time": "15 minutes",
     "cook_time": "15 minutes",
-    "price": 8,
+    "price": 9,
     "ingredients": [
       "Precooked white corn flour (such as P.A.N.): 2 cups",
       "Warm water: 2 1/2 cups",
@@ -1776,6 +1874,8 @@
       "Fill while warm: reina pepiada, grated cheese, perico, or any filling you love. Serve immediately."
     ],
     "imgUrl": "assets/arepa-venezolana.jpg",
-    "description": "Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico."
+    "description": "Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico.",
+    "servings": 4,
+    "price_per_serving": 2.0
   }
 ]
