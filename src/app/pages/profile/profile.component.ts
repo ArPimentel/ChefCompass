@@ -60,6 +60,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
+  thumbSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 400); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
     this.name = decodeURIComponent(this.route.snapshot.paramMap.get('name') || '');
@@ -179,8 +180,29 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
   get photo(): string { return this.apiProfile?.photo || this.recipes.find((r) => r.authorPhoto)?.authorPhoto || ''; }
 
-  /** Mon profil : favoris, demandes envoyées, modification du profil local. */
+  /** Mon profil : favoris, demandes envoyées, modification du profil local.
+   *  500 favoris : jamais tout le DOM d'un coup — recherche instantanée
+   *  (titre/auteur, accents ignorés) + lots de 12 puis 24, compteur réel. */
   get myFavorites(): Recipe[] { return this.allRecipes.filter((r) => this.userService.isActive(r.id)); }
+  favQuery = '';
+  favShown = 12;
+  private norm(v: string): string { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  get filteredFavorites(): Recipe[] {
+    const q = this.norm(this.favQuery).trim();
+    const list = this.myFavorites;
+    if (!q) return list;
+    return list.filter((r) => this.norm(`${r.recipeName} ${r.author || ''}`).includes(q));
+  }
+  get pagedFavorites(): Recipe[] { return this.filteredFavorites.slice(0, this.favShown); }
+  get favRemaining(): number { return Math.max(0, this.filteredFavorites.length - this.favShown); }
+  onFavQuery(value: string): void { this.favQuery = value; this.favShown = 12; }
+  showMoreFavorites(): void { this.favShown += 24; }
+  trackRecipe(_i: number, r: Recipe): string { return String(r.recipeSlug || r.id); }
+  /** Mes recettes partagées : même principe, lots de 12. */
+  sharedShown = 12;
+  get pagedDisplayRecipes(): Recipe[] { return this.displayRecipes.slice(0, this.sharedShown); }
+  get sharedRemaining(): number { return Math.max(0, this.displayRecipes.length - this.sharedShown); }
+  showMoreShared(): void { this.sharedShown += 24; }
   get sentRequests(): { name: string; recipeName: string }[] {
     return Object.entries(this.readRequests()).map(([name, r]) => ({ name, recipeName: r.recipeName || '' }));
   }

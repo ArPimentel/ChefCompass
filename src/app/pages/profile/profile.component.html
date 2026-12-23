@@ -53,10 +53,16 @@
     <p class="profile_saved" *ngIf="profileSaved">{{ '✓ Profile saved.' | tr }}</p>
     <h2>{{ 'My favourite recipes' | tr }} ({{ myFavorites.length }})</h2>
     <p *ngIf="myFavorites.length === 0">{{ 'No favourites yet — tap the star on a recipe to add it here.' | tr }}</p>
+    <label class="profile_fav-search" *ngIf="myFavorites.length > 12">
+      <span class="sr-only">{{ 'Search my favourites…' | tr }}</span>
+      <input type="search" [value]="favQuery" (input)="onFavQuery($any($event.target).value)" [placeholder]="'Search my favourites…' | tr" autocomplete="off" />
+      <button type="button" *ngIf="favQuery" (click)="onFavQuery('')" [attr.aria-label]="'Clear all filters' | tr">✕</button>
+    </label>
+    <p *ngIf="myFavorites.length > 0 && filteredFavorites.length === 0">{{ 'No recipe matches your search.' | tr }}</p>
     <ul class="profile_favorites-grid">
-      <li class="profile_favorite-card" *ngFor="let recipe of myFavorites">
+      <li class="profile_favorite-card" *ngFor="let recipe of pagedFavorites; trackBy: trackRecipe">
         <a [routerLink]="['/recipes', recipe.recipeSlug]">
-          <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
+          <img [src]="thumbSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="192" height="120" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
           <span class="profile_favorite-body">
             <strong>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</strong>
             <span>{{ 'by' | tr }} {{ recipe.author }}</span>
@@ -64,6 +70,10 @@
         </a>
       </li>
     </ul>
+    <div class="profile_list-more" *ngIf="filteredFavorites.length > 12">
+      <p class="profile_list-count">{{ pagedFavorites.length }} / {{ filteredFavorites.length }} {{ 'recipes shown' | tr }}</p>
+      <button type="button" class="profile_more-btn" *ngIf="favRemaining > 0" (click)="showMoreFavorites()">{{ 'Show more' | tr }} ({{ favRemaining }})</button>
+    </div>
 
     <h2>{{ 'Connection requests I sent' | tr }} ({{ sentRequests.length }})</h2>
     <p *ngIf="sentRequests.length === 0">{{ 'No connection request sent yet.' | tr }}</p>
@@ -101,7 +111,7 @@
   </p>
 
   </div><div class="profile_grid">
-    <article class="profile_card" *ngFor="let recipe of displayRecipes">
+    <article class="profile_card" *ngFor="let recipe of pagedDisplayRecipes; trackBy: trackRecipe">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="profile_card-body">
@@ -136,6 +146,10 @@
         <button type="button" class="profile_cancel-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
       </div>
     </article>
+  </div>
+  <div class="profile_list-more" *ngIf="displayRecipes.length > 12">
+    <p class="profile_list-count">{{ pagedDisplayRecipes.length }} / {{ displayRecipes.length }} {{ 'recipes shown' | tr }}</p>
+    <button type="button" class="profile_more-btn" *ngIf="sharedRemaining > 0" (click)="showMoreShared()">{{ 'Show more' | tr }} ({{ sharedRemaining }})</button>
   </div>
 
 <div class="guest-gate-overlay" *ngIf="showGuestGate" role="dialog" aria-modal="true">

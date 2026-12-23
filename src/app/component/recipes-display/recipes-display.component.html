@@ -32,13 +32,14 @@
           </button>
         </div>
       
-        <nav class="carousel-dots" *ngIf="recipes.appetizers.length > 1" [attr.aria-label]="'Recipes' | tr">
+        <nav class="carousel-dots" *ngIf="recipes.appetizers.length > 1 && recipes.appetizers.length <= 12" [attr.aria-label]="'Recipes' | tr">
           <button type="button" class="carousel-dot" *ngFor="let r of recipes.appetizers; let i = index"
             [class.carousel-dot--active]="activeIndex.appetizers === i"
             [attr.aria-current]="activeIndex.appetizers === i ? 'true' : null"
             [attr.aria-label]="(i + 1) + ' / ' + recipes.appetizers.length"
             (click)="goTo('appetizers', i, $event)"><span aria-hidden="true"></span></button>
         </nav>
+        <p class="carousel-counter" *ngIf="recipes.appetizers.length > 12">{{ activeIndex.appetizers + 1 }} / {{ recipes.appetizers.length }}</p>
       </div>
     </section>
 
@@ -73,13 +74,14 @@
           </button>
         </div>
       
-        <nav class="carousel-dots" *ngIf="recipes.breakfasts.length > 1" [attr.aria-label]="'Recipes' | tr">
+        <nav class="carousel-dots" *ngIf="recipes.breakfasts.length > 1 && recipes.breakfasts.length <= 12" [attr.aria-label]="'Recipes' | tr">
           <button type="button" class="carousel-dot" *ngFor="let r of recipes.breakfasts; let i = index"
             [class.carousel-dot--active]="activeIndex.breakfasts === i"
             [attr.aria-current]="activeIndex.breakfasts === i ? 'true' : null"
             [attr.aria-label]="(i + 1) + ' / ' + recipes.breakfasts.length"
             (click)="goTo('breakfasts', i, $event)"><span aria-hidden="true"></span></button>
         </nav>
+        <p class="carousel-counter" *ngIf="recipes.breakfasts.length > 12">{{ activeIndex.breakfasts + 1 }} / {{ recipes.breakfasts.length }}</p>
       </div>
     </section>
 
@@ -114,13 +116,14 @@
           </button>
         </div>
       
-        <nav class="carousel-dots" *ngIf="recipes.mainDishes.length > 1" [attr.aria-label]="'Recipes' | tr">
+        <nav class="carousel-dots" *ngIf="recipes.mainDishes.length > 1 && recipes.mainDishes.length <= 12" [attr.aria-label]="'Recipes' | tr">
           <button type="button" class="carousel-dot" *ngFor="let r of recipes.mainDishes; let i = index"
             [class.carousel-dot--active]="activeIndex.mainDishes === i"
             [attr.aria-current]="activeIndex.mainDishes === i ? 'true' : null"
             [attr.aria-label]="(i + 1) + ' / ' + recipes.mainDishes.length"
             (click)="goTo('mainDishes', i, $event)"><span aria-hidden="true"></span></button>
         </nav>
+        <p class="carousel-counter" *ngIf="recipes.mainDishes.length > 12">{{ activeIndex.mainDishes + 1 }} / {{ recipes.mainDishes.length }}</p>
       </div>
     </section>
 
@@ -155,13 +158,14 @@
           </button>
         </div>
       
-        <nav class="carousel-dots" *ngIf="recipes.sideDishes.length > 1" [attr.aria-label]="'Recipes' | tr">
+        <nav class="carousel-dots" *ngIf="recipes.sideDishes.length > 1 && recipes.sideDishes.length <= 12" [attr.aria-label]="'Recipes' | tr">
           <button type="button" class="carousel-dot" *ngFor="let r of recipes.sideDishes; let i = index"
             [class.carousel-dot--active]="activeIndex.sideDishes === i"
             [attr.aria-current]="activeIndex.sideDishes === i ? 'true' : null"
             [attr.aria-label]="(i + 1) + ' / ' + recipes.sideDishes.length"
             (click)="goTo('sideDishes', i, $event)"><span aria-hidden="true"></span></button>
         </nav>
+        <p class="carousel-counter" *ngIf="recipes.sideDishes.length > 12">{{ activeIndex.sideDishes + 1 }} / {{ recipes.sideDishes.length }}</p>
       </div>
     </section>
 
@@ -196,13 +200,14 @@
           </button>
         </div>
       
-        <nav class="carousel-dots" *ngIf="recipes.desserts.length > 1" [attr.aria-label]="'Recipes' | tr">
+        <nav class="carousel-dots" *ngIf="recipes.desserts.length > 1 && recipes.desserts.length <= 12" [attr.aria-label]="'Recipes' | tr">
           <button type="button" class="carousel-dot" *ngFor="let r of recipes.desserts; let i = index"
             [class.carousel-dot--active]="activeIndex.desserts === i"
             [attr.aria-current]="activeIndex.desserts === i ? 'true' : null"
             [attr.aria-label]="(i + 1) + ' / ' + recipes.desserts.length"
             (click)="goTo('desserts', i, $event)"><span aria-hidden="true"></span></button>
         </nav>
+        <p class="carousel-counter" *ngIf="recipes.desserts.length > 12">{{ activeIndex.desserts + 1 }} / {{ recipes.desserts.length }}</p>
       </div>
     </section>
   </div>

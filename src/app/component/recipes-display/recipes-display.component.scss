@@ -243,3 +243,9 @@
   }
   .carousel-dot--active span { width: 20px; background: #e86a2c; }
 }
+
+/* 500 recettes : compteur au lieu de 500 points, cartes hors écran
+   non rendues par le navigateur (content-visibility). */
+.carousel-counter{display:none}
+@media (max-width:900px){.carousel-counter{display:block;margin:8px 0 0;text-align:center;font-weight:800;font-size:15px;opacity:.85}}
+.infinite-scroll app-card-recipes{content-visibility:auto;contain-intrinsic-size:auto 420px}

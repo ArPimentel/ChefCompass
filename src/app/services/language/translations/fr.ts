@@ -627,7 +627,7 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "Thanks, the error was reported.": "Merci, l’erreur a été signalée.",
   "Automatic translation is not available yet. The recipe stays in its original language.": "La traduction automatique n’est pas encore disponible. La recette reste dans sa langue originale.",
   "Translation failed. The recipe stays in its original language.": "La traduction a échoué. La recette reste dans sa langue originale.",
-  "Search my recipes…": "Rechercher dans mes recettes…",
+  "Search my favourites…": "Rechercher dans mes favoris…", "Search my recipes…": "Rechercher dans mes recettes…",
   "Filter by status": "Filtrer par statut",
   "All statuses": "Tous les statuts",
   "No recipe matches your search.": "Aucune recette ne correspond à ta recherche.",
