@@ -1985,3 +1985,49 @@ body app-recipe-form section.page-banner.page-banner--ajouter{
 /* Accueil sans recherche, toutes largeurs, spécificité renforcée
    (le composant navbar la réaffichait >=901px). */
 body app-navbar header.header--home .search.search{display:none!important}
+
+/* Arturo 2026-12-24 00h27 : formulaire Ajouter pas responsive
+   (~900px, champs coupés à droite, Pays hors écran). Cause :
+   .container{width:860px!important;max-width:860px!important}
+   (le max-width:100% était écrasé par le second max-width) :
+   entre 761 et ~891px le conteneur fixe dépasse le viewport,
+   margin auto ne peut pas compenser, tout est coupé à droite.
+   Correctif : conteneur fluide min(860px, 100%-32px) marges16,
+   grilles minmax(0,1fr) jamais plus larges que la section,
+   Type de plat/Pays en 1 colonne <=640px, champs border-box
+   max-width:100%, lignes ingrédients qui wrappent sans
+   min-width forcé. Aucun débordement horizontal 320->1280. */
+body app-recipe-form .container{
+  width:min(860px,calc(100% - 32px))!important;max-width:min(860px,calc(100% - 32px))!important;
+  margin-inline:auto!important;padding:0!important;box-sizing:border-box!important;
+}
+body app-recipe-form .form-container,
+body app-recipe-form .recipe-form,
+body app-recipe-form .form-section{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+}
+body app-recipe-form .form-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body app-recipe-form .form-row--3{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
+body app-recipe-form .form-row>.form{min-width:0!important;max-width:100%!important}
+body app-recipe-form input,
+body app-recipe-form select,
+body app-recipe-form textarea,
+body app-recipe-form .country-autocomplete{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+body app-recipe-form .ingredient-row,
+body app-recipe-form .step-row{max-width:100%!important;box-sizing:border-box!important}
+body app-recipe-form .ingredient-field,
+body app-recipe-form .step-field{min-width:0!important}
+@media (max-width:640px){
+  body app-recipe-form .form-row{grid-template-columns:minmax(0,1fr)!important}
+  body app-recipe-form .form-section{padding:18px 16px 14px!important}
+  body app-recipe-form .ingredient-row{flex-wrap:wrap!important}
+  body app-recipe-form .ingredient-field{flex:1 1 100%!important}
+  body app-recipe-form .ingredient-field--qty,
+  body app-recipe-form .ingredient-field--unit{flex:1 1 0!important;min-width:0!important}
+  body app-recipe-form .photo-url-row .form_input{flex:1 1 100%!important}
+}
