@@ -1019,3 +1019,70 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
   }
   app-recipe-form .photo-drop { border-radius: 16px !important; box-sizing: border-box !important; }
 }
+
+/* ===== Mobile v2 Arturo 2026-12-23, après vérification =====
+   Langues : 3 boutons toujours visibles dans une pilule propre
+   (dépliage au tap non fiable, abandonné). Header mobile = barre
+   du bas d'origine, recherche pleine largeur + burger séparé.
+   Toutes les pages pleine largeur utile, aucune colonne étroite. */
+@media (max-width: 768px) {
+  app-navbar header {
+    display: flex !important; flex-direction: column !important;
+    grid-template-columns: none !important; grid-template-rows: none !important;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important;
+    gap: 6px !important; height: auto !important;
+  }
+  app-navbar header .chefs-compass { display: none !important; }
+  app-navbar header .nav-lang {
+    position: fixed !important; top: calc(8px + env(safe-area-inset-top)) !important;
+    right: 12px !important; left: auto !important; z-index: 3000 !important;
+    width: 138px !important; min-width: 138px !important; max-width: 138px !important;
+    height: 36px !important; margin: 0 !important;
+  }
+  app-navbar header .lang-switch {
+    width: 138px !important; min-width: 138px !important; height: 36px !important;
+    display: flex !important; flex-direction: row !important; gap: 2px !important;
+    padding: 2px !important; box-sizing: border-box !important;
+    background: rgba(255,248,238,.96) !important; border: 1.5px solid #F96B11 !important;
+    border-radius: 999px !important; transform: none !important;
+  }
+  app-navbar header .lang-switch button {
+    position: static !important; flex: 1 1 0 !important;
+    width: auto !important; min-width: 0 !important; height: 30px !important;
+    min-height: 30px !important; max-height: 30px !important;
+    opacity: 1 !important; pointer-events: auto !important; transform: none !important;
+    font-size: 13px !important; padding: 0 !important;
+  }
+  app-navbar header .search {
+    display: flex !important; width: 100% !important; max-width: 100% !important;
+    gap: 8px !important; margin: 0 !important; box-sizing: border-box !important;
+  }
+  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; position: relative !important; }
+  app-navbar header .search_module--input { width: 100% !important; max-width: 100% !important; }
+  app-navbar header .search_burger { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; }
+
+  /* Pages pleine largeur : aucun host centré étroit */
+  app-favorites, app-community, app-profile, app-all-recipes, app-about,
+  app-single-recipe, app-recipe-form, app-homepage {
+    display: block !important; width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .community { width: 100% !important; max-width: 100% !important; padding: 0 14px !important; box-sizing: border-box !important; }
+  .community_hero.page-banner { width: 100% !important; margin: 12px 0 !important; }
+  app-recipe-form .form-container, app-recipe-form .recipe-form {
+    width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box !important;
+  }
+  app-single-recipe .container, app-single-recipe .recipe {
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+  }
+  app-single-recipe .recipe { padding: 14px 14px 32px !important; }
+
+  /* Résultats de recherche : même carte pleine largeur */
+  .search-results, [class*=search-result] { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .search-results app-card-recipes .card, [class*=search-result] app-card-recipes .card {
+    width: calc(100vw - 32px) !important; max-width: 420px !important; margin: 0 auto 16px !important;
+  }
+  app-card-recipes .card_versions { max-width: calc(100% - 24px) !important; white-space: normal !important; }
+  app-card-recipes .card_fav { right: 10px !important; top: 10px !important; }
+}
