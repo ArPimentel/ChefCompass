@@ -1,11 +1,11 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
-import { DEMO_PROFILES, authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipies/recipes.service';
+import { DEMO_PROFILES, authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipes/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { ShareService } from 'src/app/services/share/share.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
-import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 
 interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
 

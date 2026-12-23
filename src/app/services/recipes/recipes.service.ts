@@ -1,3 +1,6 @@
+// Catalogue de recettes : données de référence locales, fusion avec
+// l'API quand elle répond, auteurs de démonstration étiquetés, prix
+// estimés et choix d'image (avec fallback) pour les cartes.
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject, firstValueFrom, from, map, shareReplay } from 'rxjs';

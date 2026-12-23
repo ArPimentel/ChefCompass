@@ -1,6 +1,6 @@
 import { Component, Inject, Input } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 @Component({
   selector: 'app-warning-modal',
   templateUrl: './warning-modal.component.html',

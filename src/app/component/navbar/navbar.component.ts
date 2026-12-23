@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
-import { RecipesService, storedAuthorName } from '../../services/recipies/recipes.service';
+import { RecipesService, storedAuthorName } from '../../services/recipes/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SearchService } from '../../services/search/search.service';

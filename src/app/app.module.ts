@@ -1,3 +1,6 @@
+// Module racine : déclare les écrans (pages/), les composants
+// réutilisables (component/) et branche l'intercepteur d'authentification.
+// La logique métier vit dans services/, pas ici.
 import { NgModule, RendererFactory2 } from '@angular/core';
 import { BrowserModule, ɵDomRendererFactory2 } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';

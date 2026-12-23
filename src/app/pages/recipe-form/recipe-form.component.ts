@@ -1,7 +1,7 @@
 import { AfterViewChecked, Component, ElementRef, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RecipesService } from 'src/app/services/recipies/recipes.service';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { Allergen } from '../../models/modelRecipe/Allergen.model';
 import { Diet } from '../../models/modelRecipe/Diet.model';

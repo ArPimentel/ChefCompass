@@ -2,7 +2,7 @@ import { ShareService } from 'src/app/services/share/share.service';
 import { Component, OnInit } from '@angular/core';
 import { Input } from '@angular/core';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipies/recipes.service';
+import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
