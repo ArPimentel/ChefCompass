@@ -12,7 +12,7 @@ const { normalizeLang } = require('./emails');
 const { validateRecipePayload } = require('./recipe-validation');
 const { translateTexts } = require('./translation');
 const port = process.env.PORT || 3000;
-const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
+const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
 const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set() };
@@ -26,7 +26,7 @@ const rateLimited = (key) => { const now = Date.now(); const list = (attempts.ge
 const validEmail = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
 const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
-function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass-lille.web.app'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
+function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // session persistante longue, renouvelée à l’usage
 function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }

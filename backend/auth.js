@@ -98,7 +98,7 @@ function frontendUrl(env = process.env) {
   const configured = String(env.FRONTEND_URL || '').replace(/\/$/, '');
   // Le site public canonique est Firebase ; l'ancienne démo GitHub Pages ne
   // doit plus recevoir les liens personnels des e-mails.
-  if (!configured || configured.includes('arpimentel.github.io')) return 'https://chef-compass-lille.web.app';
+  if (!configured || configured.includes('arpimentel.github.io')) return 'https://chef-compass.fr';
   return configured;
 }
 

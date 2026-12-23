@@ -1,6 +1,6 @@
 # ChefCompass — site déployé sur Firebase (note GitHub Pages)
 
-Site déployé sur Firebase : https://chef-compass-lille.web.app/ · API Render en ligne · code back-end Spring Boot séparé. Cette note concerne uniquement l'option GitHub Pages (URL envisagée : https://arpimentel.github.io/ChefCompass/).
+Site déployé sur Firebase : https://chef-compass.fr/ · API Render en ligne · code back-end Spring Boot séparé. Cette note concerne uniquement l'option GitHub Pages (URL envisagée : https://arpimentel.github.io/ChefCompass/).
 
 ## État vérifié le 2026-12-21
 

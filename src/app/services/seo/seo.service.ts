@@ -5,10 +5,10 @@ import { Recipe } from '../../models/modelRecipe/recipe.model';
 /**
  * SEO dynamique par page : titre, description, canonique, Open Graph et
  * données structurées schema.org Recipe (résultats enrichis Google).
- * Domaine canonique unique : chef-compass-lille.web.app.
+ * Domaine canonique unique : chef-compass.fr.
  * Aucune note inventée : aggregateRating n'est émis que si de vrais avis existent.
  */
-export const SITE_URL = 'https://chef-compass-lille.web.app';
+export const SITE_URL = 'https://chef-compass.fr';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {

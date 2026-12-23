@@ -7,4 +7,4 @@ Disallow: /favourites
 Disallow: /add-recipe
 Disallow: /logout
 
-Sitemap: https://chef-compass-lille.web.app/sitemap.xml
+Sitemap: https://chef-compass.fr/sitemap.xml

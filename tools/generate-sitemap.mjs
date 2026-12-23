@@ -1,9 +1,9 @@
 // Génère src/sitemap.xml depuis les recettes de référence (50) + pages publiques.
 // Usage : node tools/generate-sitemap.mjs   (à relancer quand les recettes changent)
-// Domaine canonique unique : chef-compass-lille.web.app (0 €, Firebase Spark).
+// Domaine canonique unique : chef-compass.fr (0 €, Firebase Spark).
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const BASE = 'https://chef-compass-lille.web.app';
+const BASE = 'https://chef-compass.fr';
 const recipes = JSON.parse(readFileSync(new URL('../src/assets/data/recipes.json', import.meta.url), 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 

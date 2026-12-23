@@ -12,7 +12,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: FRONTEND_URL
-        value: https://chef-compass-lille.web.app
+        value: https://chef-compass.fr
       # Neon : créer un projet gratuit, copier la connection string "pooled"
       # (avec ?sslmode=require) dans le dashboard Render. Sans elle, l'API
       # tourne en mémoire volatile (visible dans /health : persistence=memory).

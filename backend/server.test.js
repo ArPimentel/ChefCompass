@@ -17,7 +17,7 @@ assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
 const { buildEmail } = require('./emails');
 for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
   for (const lang of ['fr','en','es']) {
-    const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass-lille.web.app/?lang=' + lang });
+    const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass.fr/?lang=' + lang });
     assert.ok(mail.subject.includes('ChefCompass')); assert.ok(mail.html.includes('Chef<span')); assert.ok(mail.html.includes('&lt;Arturo&gt;'));
     assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('ChefCompass'));
   }

@@ -2,7 +2,7 @@
 
 Objectif : faire connaître ChefCompass sans dépenser 1 €, prouver la traction,
 puis seulement payer les stores. Domaine canonique unique :
-https://chef-compass-lille.web.app/ (Firebase Spark, 0 €).
+https://chef-compass.fr/ (Firebase Spark, 0 €).
 
 ## 1. Fait le 23 décembre 2026 (déployé, vérifié en ligne)
 
@@ -33,7 +33,7 @@ sur Firebase, mais chantier à part. Ne pas promettre la 1re page Google.
 ## 2. À faire par Arturo (gratuit, ~20 min, comptes à son nom)
 
 1. Google Search Console (search.google.com/search-console) : ajouter la
-   propriété préfixe d'URL `https://chef-compass-lille.web.app/`, vérifier
+   propriété préfixe d'URL `https://chef-compass.fr/`, vérifier
    par balise HTML (me donner le code, je l'ajoute) ou fichier, puis
    Sitemaps → soumettre `sitemap.xml`. Demander l'indexation de l'accueil
    et de 5 recettes phares (arepa, tiramisu, moules-frites…).

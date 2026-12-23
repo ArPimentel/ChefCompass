@@ -199,7 +199,7 @@ const COPY = {
   },
 };
 
-function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass-lille.web.app' } = {}) {
+function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr' } = {}) {
   const lang = normalizeLang(langInput);
   const copy = COPY[lang];
   const item = copy[kind] || copy.verify;
@@ -250,7 +250,7 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
         <tr><td style="padding:24px 38px 32px;text-align:center;border-top:1px solid #f1dfcf;">
           <div style="font-size:14px;font-weight:700;color:#6b4a35;">${escapeHtml(copy.footer)}</div>
           <div style="margin-top:6px;font-size:12px;line-height:1.5;color:#a1836d;">${escapeHtml(copy.noReply)}</div>
-          <div style="margin-top:12px;font-size:13px;"><a href="${escapeHtml(siteUrl)}" style="color:#c2410c;font-weight:700;text-decoration:none;">chef-compass-lille.web.app</a></div>
+          <div style="margin-top:12px;font-size:13px;"><a href="${escapeHtml(siteUrl)}" style="color:#c2410c;font-weight:700;text-decoration:none;">chef-compass.fr</a></div>
         </td></tr>
       </table>
     </td></tr>

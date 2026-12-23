@@ -6,7 +6,7 @@ temps, budget, ingrédient), gérer ses favoris, proposer une recette,
 découvrir des profils et demander un contact — avec modération des profils
 et des photos avant publication.
 
-**Site en ligne : https://chef-compass-lille.web.app/**
+**Site en ligne : https://chef-compass.fr/**
 
 ## Stack
 
