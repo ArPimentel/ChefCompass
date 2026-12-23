@@ -33,6 +33,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   recaptchaSiteKey = '';
   configLoaded = false;
   recaptchaToken = '';
+  recaptchaState: 'idle' | 'loading' | 'ready' | 'failed' | 'expired' = 'idle';
+  signupAttempted = false;
   emailNotVerified = false;
   /** État visible du mot de passe oublié : jamais un clic sans retour. */
   forgotState: 'idle' | 'sending' | 'success' | 'error' = 'idle';
@@ -120,21 +122,46 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     } finally { this.busy = false; }
   }
 
+  async retryRecaptcha(): Promise<void> {
+    this.recaptchaState = 'idle'; this.recaptchaWidgetId = null; this.recaptchaToken = '';
+    if (this.recaptchaBox) this.recaptchaBox.nativeElement.innerHTML = '';
+    await this.renderRecaptcha();
+  }
   private async renderRecaptcha(): Promise<void> {
+    if (!this.recaptchaConfigured || this.mode !== 'signup') return;
+    if (this.recaptchaWidgetId !== null) { this.recaptchaState = this.recaptchaToken ? 'ready' : 'ready'; return; }
+    this.recaptchaState = 'loading';
     try {
       await this.loadScript('https://www.google.com/recaptcha/api.js?render=explicit');
-      const grecaptcha = (window as any).grecaptcha;
-      if (!grecaptcha?.render || !this.recaptchaBox || this.recaptchaWidgetId !== null) return;
-      const render = () => {
-        if (!this.recaptchaBox || this.recaptchaWidgetId !== null) return;
-        this.recaptchaWidgetId = grecaptcha.render(this.recaptchaBox.nativeElement, {
-          sitekey: this.recaptchaSiteKey,
-          callback: (token: string) => { this.recaptchaToken = token; },
-          'expired-callback': () => { this.recaptchaToken = ''; },
-        });
-      };
-      if (grecaptcha.ready) grecaptcha.ready(render); else render();
+      // Le script peut déjà être présent mais grecaptcha pas encore prêt,
+      // et le conteneur *ngIf peut apparaître après le changement d'onglet.
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const grecaptcha = (window as any).grecaptcha;
+        if (grecaptcha?.render && this.recaptchaBox?.nativeElement) {
+          await new Promise<void>((resolve) => {
+            const render = () => {
+              try {
+                if (this.recaptchaWidgetId === null && this.recaptchaBox) {
+                  this.recaptchaWidgetId = grecaptcha.render(this.recaptchaBox.nativeElement, {
+                    sitekey: this.recaptchaSiteKey,
+                    callback: (token: string) => { this.recaptchaToken = token; this.recaptchaState = 'ready'; this.errorMessage = ''; },
+                    'expired-callback': () => { this.recaptchaToken = ''; this.recaptchaState = 'expired'; },
+                    'error-callback': () => { this.recaptchaToken = ''; this.recaptchaState = 'failed'; },
+                  });
+                }
+                this.recaptchaState = 'ready';
+              } catch { this.recaptchaState = 'failed'; }
+              resolve();
+            };
+            if (grecaptcha.ready) grecaptcha.ready(render); else render();
+          });
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      this.recaptchaState = 'failed';
     } catch {
+      this.recaptchaState = 'failed';
       this.demoMessage = this.t('recaptchaUnavailable');
     }
   }
@@ -165,6 +192,17 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       approvedSignup: { fr: 'Compte créé et profil déjà validé. Tu peux te connecter.', en: 'Account created and profile already approved. You can sign in.', es: 'Cuenta creada y perfil ya validado. Puedes iniciar sesión.' },
       recaptchaMissing: { fr: 'Aucun contrôle anti-robot n’est affiché pour l’inscription.', en: 'No anti-robot check is shown for sign-up.', es: 'No se muestra ningún control anti-robot para el registro.' },
       recaptchaRequired: { fr: 'Fais le contrôle anti-robot pour créer ton compte.', en: 'Complete the anti-robot check to create your account.', es: 'Completa el control anti-robot para crear tu cuenta.' },
+      configLoading: { fr: 'Préparation de l’inscription…', en: 'Preparing sign-up…', es: 'Preparando el registro…' },
+      signupCreating: { fr: 'Création du compte…', en: 'Creating your account…', es: 'Creando tu cuenta…' },
+      signupMissingPrefix: { fr: 'Pour créer ton compte, il manque :', en: 'To create your account, you still need:', es: 'Para crear tu cuenta, aún falta:' },
+      missingFirstName: { fr: 'ton prénom', en: 'your first name', es: 'tu nombre' },
+      missingLastName: { fr: 'ton nom', en: 'your last name', es: 'tu apellido' },
+      missingEmail: { fr: 'une adresse e-mail valide', en: 'a valid email address', es: 'un correo válido' },
+      missingPassword: { fr: 'un mot de passe qui respecte les règles', en: 'a password that meets the rules', es: 'una contraseña que cumpla las reglas' },
+      missingConfirm: { fr: 'la confirmation identique du mot de passe', en: 'the matching password confirmation', es: 'la confirmación idéntica de la contraseña' },
+      missingCaptcha: { fr: 'cocher le contrôle anti-robot ci-dessus', en: 'tick the anti-robot check above', es: 'marcar el control anti-robot de arriba' },
+      captchaLoading: { fr: 'le contrôle anti-robot est en train de se charger', en: 'the anti-robot check is loading', es: 'el control anti-robot se está cargando' },
+      captchaRetry: { fr: 'Réessayer le contrôle anti-robot', en: 'Retry the anti-robot check', es: 'Reintentar el control anti-robot' },
       recaptchaUnavailable: { fr: 'Le contrôle anti-robot n’a pas pu se charger. Aucun compte n’a été créé, réessaie dans un moment.', en: 'The anti-robot check could not load. No account was created, please try again in a moment.', es: 'El control anti-robot no pudo cargarse. No se creó ninguna cuenta, inténtalo de nuevo en un momento.' },
       checkEmail: { fr: 'Vérifie ton e-mail : clique le lien de confirmation (valable 24 h). Ensuite, ton profil attendra une validation.', en: 'Check your email and click the confirmation link (valid for 24 hours). Your profile will then wait for approval.', es: 'Revisa tu correo y haz clic en el enlace de confirmación (válido 24 horas). Después, tu perfil esperará aprobación.' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
@@ -236,11 +274,30 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       ? this.emailValid && this.password.length >= 8
       : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword && (!this.recaptchaConfigured || !!this.recaptchaToken);
   }
+  get signupMissing(): string[] {
+    if (this.mode !== 'signup') return [];
+    const missing: string[] = [];
+    if (!this.configLoaded) missing.push(this.t('configLoading'));
+    if (!this.validName(this.firstName)) missing.push(this.t('missingFirstName'));
+    if (!this.validName(this.lastName)) missing.push(this.t('missingLastName'));
+    if (!this.emailValid) missing.push(this.t('missingEmail'));
+    if (!this.passwordValid) missing.push(this.t('missingPassword'));
+    if (!this.confirmPassword || this.confirmPassword !== this.password) missing.push(this.t('missingConfirm'));
+    if (this.recaptchaConfigured && !this.recaptchaToken) {
+      missing.push(this.recaptchaState === 'loading' || this.recaptchaState === 'idle' ? this.t('captchaLoading') : this.recaptchaState === 'failed' ? this.t('recaptchaUnavailable') : this.t('missingCaptcha'));
+    }
+    return missing;
+  }
+  get signupHint(): string {
+    if (this.busy) return this.t('signupCreating');
+    const missing = this.signupMissing;
+    return missing.length ? this.t('signupMissingPrefix') + ' ' + missing.join(' · ') + '.' : '';
+  }
   mark(field: string): void { this.touched[field] = true; }
   blockPaste(event: Event): void { event.preventDefault(); event.stopPropagation(); this.pasteMessage = this.t('pasteBlocked'); }
   blockPasteInput(event: Event): void { const t = (event as InputEvent).inputType || ''; if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event); }
   switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
-    this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {};
+    this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {}; this.showPassword = false; this.showConfirm = false; this.signupAttempted = false;
     if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
     if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
   }
@@ -275,9 +332,21 @@ export class LoginModalComponent implements OnInit, OnDestroy {
 
   async onSubmit(): Promise<void> {
     ['firstName', 'lastName', 'email', 'password', 'confirm'].forEach((f) => this.mark(f));
-    if (this.mode === 'signup' && this.recaptchaConfigured && !this.recaptchaToken) {
-      this.errorMessage = this.t('recaptchaRequired');
-      return;
+    if (this.mode === 'signup') {
+      this.signupAttempted = true;
+      if (!this.formValid) {
+        // Jamais un clic sans retour : raison précise sous le bouton,
+        // affichée aussi en erreur, et focus sur le premier blocage.
+        this.errorMessage = this.signupHint;
+        const firstInvalid = !this.validName(this.firstName) ? 'firstName'
+          : !this.validName(this.lastName) ? 'lastName'
+          : !this.emailValid ? 'signupEmail'
+          : !this.passwordValid ? 'signupPassword'
+          : (!this.confirmPassword || this.confirmPassword !== this.password) ? 'confirmPassword' : '';
+        if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+        else this.recaptchaBox?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
     }
     if (!this.formValid || this.busy || (this.mode === 'forgot' && this.forgotCooldownSeconds > 0)) return;
     this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.busy = true;
@@ -310,7 +379,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
         } else {
           this.demoMessage = this.t('pendingNoEmail');
         }
-        this.mode = 'login';
+        this.mode = 'login'; this.showPassword = false; this.showConfirm = false;
         this.password = ''; this.confirmPassword = '';
         return;
       }
@@ -337,7 +406,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
           : (err?.code || '').startsWith('recaptcha') ? this.t('recaptchaFailed')
           : err?.code === 'email-already-used' ? this.t('signupExists')
           : this.t('signupInvalid');
-        if ((err?.code || '').startsWith('recaptcha')) this.recaptchaToken = '';
+        if ((err?.code || '').startsWith('recaptcha')) { this.recaptchaToken = ''; this.recaptchaState = 'expired'; const g = (window as any).grecaptcha; if (g?.reset && this.recaptchaWidgetId !== null) { try { g.reset(this.recaptchaWidgetId); } catch {} } }
       } else if (err?.code === 'email-not-verified') {
         this.emailNotVerified = true;
         this.errorMessage = this.t('emailNotVerified');

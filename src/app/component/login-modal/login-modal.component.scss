@@ -112,3 +112,7 @@
 :host-context(body.dark-mode) .forgot-status { background:#3a2c20; color:#f3d9b8; }
 :host-context(body.dark-mode) .forgot-status--success { background:#173626; color:#a9e8c3; }
 :host-context(body.dark-mode) .forgot-status--error { background:#45211e; color:#ffc4bd; }
+
+.signup-hint { margin: 10px auto 0; max-width: 320px; text-align: center; font-size: 14px; line-height: 1.45; color: var(--text-muted, #6b5a4a); }
+.modal-action--incomplete { opacity: .72; }
+.recaptcha-box { display: flex; justify-content: center; margin: 12px 0; min-height: 78px; }
