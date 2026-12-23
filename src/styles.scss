@@ -1332,3 +1332,26 @@ body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !im
 .card_share { right: 62px !important; }
 .card_fav--active { background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important; }
 .card_price { font-weight: 800; color: #b3540a; white-space: nowrap; }
+
+/* Arturo 2026-12-23 : Ajouter, fond chaud premium intégré,
+   aucun motif points/carrés blancs agressifs, pas de bloc sur bloc. */
+app-recipe-form .recipe-form, app-recipe-form form {
+  background: linear-gradient(180deg,#fff8ee,#fff3e4) !important;
+  background-image: linear-gradient(180deg,#fff8ee,#fff3e4) !important;
+  border: 1px solid rgba(214,138,69,.25) !important; border-radius: 24px !important;
+  box-shadow: 0 16px 40px rgba(60,30,5,.10) !important;
+}
+app-recipe-form input, app-recipe-form textarea, app-recipe-form select {
+  background: #fffdf9 !important; color: #3a2a20 !important;
+  border: 1.5px solid rgba(214,138,69,.4) !important; border-radius: 14px !important;
+}
+body.dark-mode app-recipe-form .recipe-form, body.dark-mode app-recipe-form form {
+  background: linear-gradient(180deg,#2b2018,#241a14) !important;
+  background-image: linear-gradient(180deg,#2b2018,#241a14) !important;
+  border-color: rgba(245,158,76,.3) !important; color: #f3e9df !important;
+}
+body.dark-mode app-recipe-form input, body.dark-mode app-recipe-form textarea,
+body.dark-mode app-recipe-form select {
+  background: #1d140f !important; color: #f3e9df !important;
+  border-color: rgba(245,158,76,.4) !important;
+}
