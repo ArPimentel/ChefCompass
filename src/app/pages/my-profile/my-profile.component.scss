@@ -13,3 +13,24 @@ button{box-sizing:border-box;min-height:50px;padding:12px 24px;border-radius:999
 .error{color:#b3261e}.status{background:#fff4e8;color:#7a4a1f;border-radius:14px;padding:12px 14px;line-height:1.45}.status--ok{background:#e8f7ee;color:#1c6b3a}.success{color:#1c6b3a;font-weight:600}
 .my-profile button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){:host{padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))}.my-profile{padding:20px 18px;border-radius:20px}.login-button,.save-button,.logout-button{width:min(100%,300px)}}
+
+.my-recipes{display:flex;flex-direction:column;gap:12px}
+.my-recipes h2,.danger-zone h2{margin:8px 0 0;font-size:1.3rem}
+.my-recipe{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1.5px solid rgba(180,120,70,.35);border-radius:18px}
+.my-recipe__img{width:84px;height:64px;object-fit:cover;border-radius:12px;flex:0 0 auto}
+.my-recipe__body{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.my-recipe__body strong{overflow-wrap:break-word}
+.my-recipe__status{font-size:.92rem;opacity:.85}
+.my-recipe__actions,.my-recipe__confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.my-recipe__confirm p{flex-basis:100%}
+.my-recipe__edit{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid rgba(180,120,70,.65);color:inherit;font-weight:800;text-decoration:none}
+.my-recipe__delete{background:#b3261e;color:#fff;border:0}
+.danger-zone{display:flex;flex-direction:column;gap:14px;padding:18px;border:1.5px solid #b3261e;border-radius:18px}
+.danger-zone h2{color:#b3261e;margin-top:0}
+.danger-open,.danger-delete{align-self:center;width:min(100%,320px);background:#b3261e;color:#fff;border:0}
+.danger-cancel{align-self:center;width:min(100%,320px);background:transparent;border:1.5px solid rgba(180,120,70,.65);color:inherit}
+.danger-choice{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.danger-choice legend{font-weight:800;margin-bottom:8px}
+.danger-radio{flex-direction:row;align-items:center;gap:10px;font-weight:600}
+.danger-radio input{width:22px;height:22px;min-height:22px;flex:0 0 auto}
+.danger-note{font-size:.94rem;opacity:.88}

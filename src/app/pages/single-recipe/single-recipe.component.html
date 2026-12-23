@@ -34,7 +34,7 @@
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
-        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>
         <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
       </div>
@@ -161,7 +161,7 @@
       <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
-        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName }}</strong></p>
+        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>
         <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
       </div>

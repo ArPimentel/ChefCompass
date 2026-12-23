@@ -155,6 +155,10 @@ export class ApiService {
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }
+  /** Suppression définitive du compte : mot de passe + confirmation + choix recettes. */
+  deleteAccount(body: { password?: string; confirmation: string; recipes: 'delete' | 'anonymize'; lang: string }) {
+    return this.request('/account', { method: 'DELETE', body: JSON.stringify(body) });
+  }
 
   // ---- Recettes -------------------------------------------------------
   recipes() { return this.request('/recipes', {}, 12000); }

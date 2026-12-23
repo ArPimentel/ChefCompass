@@ -183,6 +183,67 @@ const server = require('./server');
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false); assert.strictEqual(r.data.user.id, googleUserId);
       r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 401); // compte Google sans mot de passe
+
+      // --- Mes recettes + suppression de compte complète ---
+      const makeApprovedUser = async (email) => {
+        let x = await call('/auth/register', 'POST', { email, password: 'motdepasse1', firstName: 'Del', recaptchaToken: 'good-captcha' });
+        assert.strictEqual(x.status, 201);
+        const mail = capturedEmails.filter((e) => e.to && e.to.includes(email)).at(-1);
+        x = await call('/auth/verify-email?token=' + mail.text.match(/verify-email-token=([a-f0-9]+)/)[1]);
+        assert.strictEqual(x.status, 200);
+        x = await call('/auth/login', 'POST', { email, password: 'motdepasse1' }); assert.strictEqual(x.status, 200);
+        const t = x.data.token; const id = x.data.user.id;
+        x = await call('/admin/moderation/profiles/' + id + '/approve', 'POST', {}, null, 'test-admin-token');
+        assert.strictEqual(x.data.moderationStatus, 'approved');
+        return { token: t, id };
+      };
+      const delUser = await makeApprovedUser('delete-me@example.com');
+      const otherUser = await makeApprovedUser('other@example.com');
+      r = await call('/profile', 'GET', null, delUser.token); assert.strictEqual(r.data.hasPassword, true);
+      r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'recette-a-anonymiser' }, delUser.token);
+      assert.strictEqual(r.status, 201); const delRecipeId = r.data.id;
+      r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token');
+      const delImg = r.data.images.find((x) => x.recipeId === delRecipeId); assert.ok(delImg);
+      r = await call('/admin/moderation/images/' + delImg.id + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.status, 'approved');
+      r = await call('/recipes/mine', 'GET', null, delUser.token); assert.ok(r.data.some((x) => x.id === delRecipeId));
+      r = await call('/recipes/mine', 'GET', null, otherUser.token); assert.ok(!r.data.some((x) => x.id === delRecipeId));
+      // Propriétaire seulement : l'autre ne peut ni modifier ni supprimer
+      r = await call('/recipes/' + delRecipeId, 'PUT', { recipe_name: 'piratee' }, otherUser.token); assert.strictEqual(r.status, 403);
+      r = await call('/recipes/' + delRecipeId, 'DELETE', null, otherUser.token); assert.strictEqual(r.status, 403);
+      r = await call('/recipes/' + delRecipeId, 'PUT', { recipe_name: 'recette-modifiee' }, delUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.recipe_name, 'recette-modifiee');
+      r = await call('/favorites', 'POST', { recipeId: delRecipeId }, delUser.token); assert.ok(r.data.includes(delRecipeId));
+      r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
+      r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 4, comment: 'Bien' }, delUser.token); assert.strictEqual(r.status, 201);
+      // Confirmations obligatoires : mot, choix recettes, mot de passe
+      r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'NON', recipes: 'anonymize' }, delUser.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'confirmation-required');
+      r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'SUPPRIMER' }, delUser.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'recipes-choice-required');
+      r = await call('/account', 'DELETE', { password: 'mauvais', confirmation: 'SUPPRIMER', recipes: 'anonymize' }, delUser.token);
+      assert.strictEqual(r.status, 401); assert.strictEqual(r.data.error, 'invalid-password');
+      r = await call('/auth/session', 'GET', null, delUser.token); assert.strictEqual(r.status, 200); // rien supprimé
+      // Anonymiser : compte gone, recette gardée sans nom ni lien
+      r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'SUPPRIMER', recipes: 'anonymize', lang: 'es' }, delUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountDeleted, true);
+      assert.strictEqual(r.data.deleted.anonymizedRecipes, 1); assert.strictEqual(r.data.deleted.recipes, 0);
+      assert.strictEqual(r.data.deleted.conversations, 1); assert.strictEqual(r.data.deleted.reviews, 1); assert.strictEqual(r.data.deleted.favorites, 1);
+      assert.strictEqual(r.data.confirmationEmailSent, true);
+      const deletionMail = capturedEmails.filter((e) => e.to && e.to.includes('delete-me@example.com')).at(-1);
+      assert.ok(deletionMail.subject.includes('eliminada'));
+      r = await call('/auth/session', 'GET', null, delUser.token); assert.strictEqual(r.status, 401);
+      r = await call('/auth/login', 'POST', { email: 'delete-me@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 401);
+      r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === delUser.id));
+      r = await call('/recipes'); const anon = r.data.find((x) => x.id === delRecipeId);
+      assert.ok(anon); assert.strictEqual(anon.ownerId, null); assert.strictEqual(anon.author, 'Former member'); assert.ok(!anon.authorPhoto);
+      r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.from === delUser.id || c.to === delUser.id));
+      // Supprimer aussi les recettes
+      r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'recette-a-supprimer' }, otherUser.token);
+      assert.strictEqual(r.status, 201); const goneRecipeId = r.data.id;
+      r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'DELETE', recipes: 'delete', lang: 'en' }, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted.recipes, 1);
+      r = await call('/recipes'); assert.ok(!r.data.some((x) => x.id === goneRecipeId));
+      r = await call('/auth/login', 'POST', { email: 'other@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 401);
     } finally {
       for (const key of ['RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL']) delete process.env[key];
       stub.close();

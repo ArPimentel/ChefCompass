@@ -211,6 +211,39 @@ function createStore(state, env = process.env) {
         [a, b]);
     },
 
+    // Suppression de compte : efface toutes les lignes liées à l'utilisateur.
+    // Les recettes anonymisées sont réécrites par l'appelant (saveRecipe).
+    async deleteAccountData(userId, deletedRecipeIds = []) {
+      if (store.mode !== 'postgres' || !store.pool) return false;
+      const ids = deletedRecipeIds.map(String);
+      const queries = [
+        ['DELETE FROM cc_favorites WHERE user_id = $1', [userId]],
+        ['DELETE FROM cc_reviews WHERE user_id = $1', [userId]],
+        ['DELETE FROM cc_conversations WHERE from_id = $1 OR to_id = $1', [userId]],
+        ['DELETE FROM cc_moderation_queue WHERE owner_id = $1', [userId]],
+      ];
+      if (ids.length) {
+        queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
+        queries.push(['DELETE FROM cc_reviews WHERE recipe_id = ANY($1::text[])', [ids]]);
+        queries.push(['DELETE FROM cc_moderation_queue WHERE data->>\'recipeId\' = ANY($1::text[])', [ids]]);
+        queries.push(['DELETE FROM cc_recipes WHERE id = ANY($1::text[])', [ids]]);
+      }
+      queries.push(['DELETE FROM cc_users WHERE id = $1', [userId]]);
+      let client;
+      try {
+        client = await store.pool.connect();
+        await client.query('BEGIN');
+        for (const [sql, params] of queries) await client.query(sql, params);
+        await client.query('COMMIT');
+        return true;
+      } catch (error) {
+        if (client) { try { await client.query('ROLLBACK'); } catch { /* rien à annuler */ } }
+        store.lastError = sanitizeError(error, env.DATABASE_URL);
+        console.warn('[db] suppression compte échouée:', store.lastError);
+        return false;
+      } finally { if (client) client.release(); }
+    },
+
     saveModerationItem(item) {
       return run('moderation-item',
         `INSERT INTO cc_moderation_queue (id, kind, owner_id, status, data, updated_at)

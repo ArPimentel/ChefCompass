@@ -105,6 +105,17 @@ export class AuthUserService {
     } catch { /* stockage indisponible */ }
   }
 
+  /** Compte supprimé côté serveur : on efface toute trace locale de session. */
+  onAccountDeleted(): void {
+    this.tokenService.clearToken();
+    this.api.clearSession();
+    this.userFirstName = '';
+    this.sessionState = 'guest';
+    try { ['userEmail','userFirstName','userPassword','chefcompass-connect-requests'].forEach((k) => localStorage.removeItem(k)); } catch {}
+    this.loginSuccessEvent.emit('');
+    this.sessionEndedEvent.emit();
+  }
+
   isLoggedIn(): boolean { return this.sessionState === 'valid' && !!this.tokenService.getToken() && !!this.api.currentUser?.id; }
   get isCheckingSession(): boolean { return this.sessionState === 'checking'; }
 

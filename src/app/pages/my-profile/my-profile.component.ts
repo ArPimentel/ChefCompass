@@ -3,6 +3,8 @@ import { LoginModalService } from 'src/app/services/login-modal/login-modal.serv
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Router } from '@angular/router';
+import { LanguageService } from 'src/app/services/language/language.service';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -34,8 +36,24 @@ export class MyProfileComponent implements OnInit {
   loading = true;
   saving = false;
   needsLogin = false;
+  hasPassword = true;
+  // Mes recettes (propriétaire seulement : cette page exige ta session)
+  myRecipes: any[] = [];
+  recipesLoading = false;
+  recipesError = '';
+  recipeMessage = '';
+  confirmDeleteRecipeId: string | null = null;
+  deletingRecipeId: string | null = null;
+  // Zone danger : suppression définitive du compte
+  dangerOpen = false;
+  deletePassword = '';
+  deleteConfirmation = '';
+  recipesChoice: 'delete' | 'anonymize' = 'delete';
+  deletingAccount = false;
+  deleteError = '';
+  pasteMessage = '';
 
-  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router) {}
+  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService) {}
 
   async ngOnInit(): Promise<void> {
     if (!this.api.hasToken) {
@@ -61,7 +79,9 @@ export class MyProfileComponent implements OnInit {
         photo: profile.photo ?? null, bio: profile.bio || '',
         specialties: profile.specialties || [],
       });
+      this.hasPassword = profile.hasPassword !== false;
       if (profile.photoPending) this.message = 'Photo pending moderation, current photo stays visible';
+      await this.loadMyRecipes();
     } catch (e) {
       const err = e as ApiError;
       if (err?.status === 401) {
@@ -162,5 +182,90 @@ export class MyProfileComponent implements OnInit {
     } finally {
       this.saving = false;
     }
+  }
+
+  // ---- Mes recettes : Modifier / Supprimer, propriétaire seulement ----
+  async loadMyRecipes(): Promise<void> {
+    this.recipesLoading = true; this.recipesError = '';
+    try {
+      const list = await this.api.myRecipes();
+      this.myRecipes = Array.isArray(list) ? list : [];
+    } catch {
+      this.myRecipes = [];
+      this.recipesError = 'Your recipes could not be loaded. Please try again.';
+    } finally { this.recipesLoading = false; }
+  }
+  recipeTitle(recipe: any): string { return recipe.recipe_name || recipe.recipeName || recipe.name || ''; }
+  recipeImage(recipe: any): string { return recipe.picture || recipe.imgUrl || recipe.imageUrl || ''; }
+  recipeStatus(recipe: any): string {
+    return recipe.moderationStatus === 'approved' ? 'Published'
+      : recipe.moderationStatus === 'rejected' ? 'Refused after checking'
+      : 'Waiting for photo approval';
+  }
+  askDeleteRecipe(recipe: any): void { this.confirmDeleteRecipeId = String(recipe.id); this.recipeMessage = ''; }
+  cancelDeleteRecipe(): void { this.confirmDeleteRecipeId = null; }
+  async deleteRecipe(recipe: any): Promise<void> {
+    if (this.deletingRecipeId) return;
+    this.deletingRecipeId = String(recipe.id); this.recipesError = '';
+    try {
+      await this.api.deleteRecipe(String(recipe.id));
+      this.myRecipes = this.myRecipes.filter((r) => String(r.id) !== String(recipe.id));
+      this.confirmDeleteRecipeId = null;
+      this.recipeMessage = 'Recipe deleted.';
+      this.recipesService.refreshAll();
+    } catch (e) {
+      const err = e as ApiError;
+      this.recipesError = err?.status === 403
+        ? 'You can only delete your own recipes. Nothing was deleted.'
+        : 'The recipe was not deleted. Please try again.';
+    } finally { this.deletingRecipeId = null; }
+  }
+
+  // ---- Zone danger : suppression définitive du compte ----
+  get confirmWord(): string {
+    return this.language.lang === 'es' ? 'ELIMINAR' : this.language.lang === 'en' ? 'DELETE' : 'SUPPRIMER';
+  }
+  get canDeleteAccount(): boolean {
+    return !this.deletingAccount
+      && this.deleteConfirmation.trim().toUpperCase() === this.confirmWord
+      && (!this.hasPassword || this.deletePassword.length > 0);
+  }
+  blockPaste(event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+    this.pasteMessage = 'For your security, type your password manually, without copy-paste.';
+  }
+  blockPasteInput(event: Event): void {
+    const t = (event as InputEvent).inputType || '';
+    if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event);
+  }
+  cancelDeleteAccount(): void {
+    this.dangerOpen = false; this.deletePassword = ''; this.deleteConfirmation = ''; this.deleteError = ''; this.pasteMessage = '';
+  }
+  async deleteAccount(): Promise<void> {
+    if (!this.canDeleteAccount) {
+      this.deleteError = this.hasPassword && !this.deletePassword
+        ? 'Enter your password to confirm.'
+        : 'Type the confirmation word exactly to continue.';
+      return;
+    }
+    this.deletingAccount = true; this.deleteError = '';
+    try {
+      await this.api.deleteAccount({
+        password: this.hasPassword ? this.deletePassword : undefined,
+        confirmation: this.deleteConfirmation.trim().toUpperCase(),
+        recipes: this.recipesChoice,
+        lang: this.language.lang,
+      });
+      this.auth.onAccountDeleted();
+      try { sessionStorage.setItem('chefcompass-flash', 'Your account has been deleted.'); } catch {}
+      this.router.navigate(['/']);
+    } catch (e) {
+      const err = e as ApiError;
+      this.deleteError = err?.code === 'invalid-password'
+        ? 'Wrong password. Nothing was deleted.'
+        : err?.status === 400
+          ? 'Type the confirmation word exactly to continue.'
+          : 'Your account was not deleted. Please try again.';
+    } finally { this.deletingAccount = false; }
   }
 }

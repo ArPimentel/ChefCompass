@@ -15,7 +15,7 @@
       <p class="card_information--author">
         <img *ngIf="recipe.authorPhoto" class="card_author-photo" [src]="recipe.authorPhoto" [alt]="authorName" />
         <span *ngIf="!recipe.authorPhoto" class="card_author-avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
-        <span>{{ 'by' | tr }} {{ authorName }}<span *ngIf="isDemoAuthor" class="card_demo-badge">{{ 'Example profile' | tr }}</span></span>
+        <span>{{ 'by' | tr }} {{ authorName | tr }}<span *ngIf="isDemoAuthor" class="card_demo-badge">{{ 'Example profile' | tr }}</span></span>
         <span class="card_price" [attr.title]="'Approximate cost' | tr">≈ {{ recipe.price }} € · {{ recipe.pricePerServing }} €/{{ 'serving' | tr }}</span>
       </p>
       <p class="card_information--description">{{ recipe.description | tr }}</p>

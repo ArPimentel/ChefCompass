@@ -42,6 +42,57 @@
       {{ (saving ? 'Saving…' : 'Save profile') | tr }}
     </button>
     <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+
+    <section class="my-recipes" aria-labelledby="my-recipes-title">
+      <h2 id="my-recipes-title">{{ 'My recipes' | tr }}</h2>
+      <p *ngIf="recipesLoading">{{ 'Loading…' | tr }}</p>
+      <p class="error" *ngIf="recipesError" role="alert">{{ recipesError | tr }}</p>
+      <button type="button" *ngIf="recipesError" (click)="loadMyRecipes()">{{ 'Try again' | tr }}</button>
+      <p class="success" *ngIf="recipeMessage" role="status">{{ recipeMessage | tr }}</p>
+      <p *ngIf="!recipesLoading && !recipesError && !myRecipes.length">{{ 'You have not published any recipe yet.' | tr }}</p>
+      <article class="my-recipe" *ngFor="let recipe of myRecipes">
+        <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" />
+        <div class="my-recipe__body">
+          <strong>{{ recipeTitle(recipe) | tr }}</strong>
+          <span class="my-recipe__status">{{ recipeStatus(recipe) | tr }}</span>
+          <div class="my-recipe__actions" *ngIf="confirmDeleteRecipeId !== '' + recipe.id">
+            <a class="my-recipe__edit" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit' | tr }}</a>
+            <button type="button" class="my-recipe__delete" (click)="askDeleteRecipe(recipe)">{{ '🗑 Delete' | tr }}</button>
+          </div>
+          <div class="my-recipe__confirm" *ngIf="confirmDeleteRecipeId === '' + recipe.id" role="alert">
+            <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
+            <button type="button" class="my-recipe__delete" [disabled]="deletingRecipeId === '' + recipe.id" (click)="deleteRecipe(recipe)">{{ (deletingRecipeId === '' + recipe.id ? 'Deleting…' : 'Yes, delete my recipe') | tr }}</button>
+            <button type="button" (click)="cancelDeleteRecipe()">{{ 'Keep my recipe' | tr }}</button>
+          </div>
+        </div>
+      </article>
+    </section>
     <button type="button" class="logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
+
+    <section class="danger-zone" aria-labelledby="danger-zone-title">
+      <h2 id="danger-zone-title">{{ 'Danger zone' | tr }}</h2>
+      <button type="button" class="danger-open" *ngIf="!dangerOpen" (click)="dangerOpen = true">{{ 'Delete my account' | tr }}</button>
+      <ng-container *ngIf="dangerOpen">
+        <p>{{ 'Deleting your account is permanent: your profile, sign-in, favourites, connection requests and reviews are erased. It cannot be undone.' | tr }}</p>
+        <fieldset class="danger-choice">
+          <legend>{{ 'What should happen to your recipes?' | tr }}</legend>
+          <label class="danger-radio"><input type="radio" name="recipesChoice" value="delete" [(ngModel)]="recipesChoice" /> {{ 'Delete my recipes too' | tr }}</label>
+          <label class="danger-radio"><input type="radio" name="recipesChoice" value="anonymize" [(ngModel)]="recipesChoice" /> {{ 'Keep my recipes without my name' | tr }}</label>
+          <p class="danger-note">{{ 'Kept recipes stay visible signed as a former member, with no link to you.' | tr }}</p>
+        </fieldset>
+        <label *ngIf="hasPassword">{{ 'Password' | tr }}
+          <input type="password" [(ngModel)]="deletePassword" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+            (paste)="blockPaste($event)" (drop)="blockPaste($event)" (beforeinput)="blockPasteInput($event)" (contextmenu)="$event.stopPropagation()" />
+        </label>
+        <p class="danger-note" *ngIf="!hasPassword">{{ 'Your account signs in with Google, so there is no password to enter.' | tr }}</p>
+        <p class="error" *ngIf="pasteMessage" role="alert">{{ pasteMessage | tr }}</p>
+        <label>{{ 'Type the confirmation word to confirm:' | tr }} <strong>{{ confirmWord }}</strong>
+          <input [(ngModel)]="deleteConfirmation" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" [attr.placeholder]="confirmWord" />
+        </label>
+        <p class="error" *ngIf="deleteError" role="alert">{{ deleteError | tr }}</p>
+        <button type="button" class="danger-delete" [disabled]="!canDeleteAccount" (click)="deleteAccount()">{{ (deletingAccount ? 'Deleting…' : 'Delete my account forever') | tr }}</button>
+        <button type="button" class="danger-cancel" (click)="cancelDeleteAccount()">{{ 'Cancel' | tr }}</button>
+      </ng-container>
+    </section>
   </ng-container>
 </main>

@@ -144,4 +144,23 @@ async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchIm
     return res.ok;
   } catch { return false; }
 }
-module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, verificationLink, sendPasswordResetEmail };
+// Confirmation de suppression de compte, envoyée après effacement réel.
+// Langue choisie par l'utilisateur dans l'interface (fr par défaut).
+async function sendAccountDeletedEmail(email, lang = 'fr', env = process.env, fetchImpl = fetch) {
+  if (!env.RESEND_API_KEY || !email) return false;
+  const texts = {
+    fr: ['ChefCompass — ton compte a été supprimé', 'Ton compte ChefCompass et tes données personnelles ont été supprimés, comme tu l\'as demandé.\n\nSi tu n\'es pas à l\'origine de cette suppression, écris-nous vite. Tu peux recréer un compte quand tu veux.'],
+    en: ['ChefCompass — your account has been deleted', 'Your ChefCompass account and personal data have been deleted, as you requested.\n\nIf you did not ask for this deletion, contact us quickly. You can create a new account any time.'],
+    es: ['ChefCompass — tu cuenta ha sido eliminada', 'Tu cuenta de ChefCompass y tus datos personales han sido eliminados, como pediste.\n\nSi no pediste esta eliminación, escríbenos pronto. Puedes crear una cuenta nueva cuando quieras.'],
+  };
+  const [subject, text] = texts[lang] || texts.fr;
+  try {
+    const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'ChefCompass <onboarding@resend.dev>', to: [email], subject, text,
+        html: '<p>' + text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>' }),
+    }, fetchImpl);
+    return res.ok;
+  } catch { return false; }
+}
+module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, verificationLink, sendPasswordResetEmail, sendAccountDeletedEmail };

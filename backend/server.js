@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { validateImageDataUrl, classifyFoodImage, notifyAdmin } = require('./moderation');
 const { createStore } = require('./db');
-const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendPasswordResetEmail } = require('./auth');
+const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendPasswordResetEmail, sendAccountDeletedEmail } = require('./auth');
 const { validateRecipePayload } = require('./recipe-validation');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
@@ -92,7 +92,7 @@ const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.no
 const server = http.createServer(async (req, res) => { currentReq = req; try { await ready;
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
-  const b = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await body(req) : {};
+  const b = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await body(req) : {};
   if (url.pathname === '/health') return send(res, 200, { ok: true, recipes: recipes.length, persistence: store.mode, databaseConfigured: Boolean(process.env.DATABASE_URL), persistenceError: Boolean(store.lastError) });
   if (url.pathname === '/auth/config' && req.method === 'GET') return send(res, 200, { ...getAuthConfig(), persistence: store.mode });
   if (url.pathname === '/auth/register' && req.method === 'POST') {
@@ -158,6 +158,41 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   const authResult = authState(req); const user = authResult.user;
   if (!user) return send(res, 401, { error: authResult.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(user)) return send(res, 403, { error: 'email-not-verified', accountStatus: 'pending_email_verification', emailVerificationRequired: true });
+// Suppression de compte complète (RGPD / stores) : mot de passe (sauf compte
+  // Google sans mot de passe) + mot de confirmation tapé, choix explicite pour
+  // les recettes : 'delete' les efface, 'anonymize' les garde signées
+  // « Former member » sans aucun lien avec la personne. Sessions, favoris,
+  // demandes/conversations, avis et file de modération sont effacés.
+  if ((url.pathname === '/account' || url.pathname === '/profile') && req.method === 'DELETE') {
+    if (rateLimited('delete-account:' + user.id + ':' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
+    const confirmation = String(b.confirmation || '').trim().toUpperCase();
+    if (!['SUPPRIMER', 'DELETE', 'ELIMINAR'].includes(confirmation)) return send(res, 400, { error: 'confirmation-required', fields: ['confirmation'] });
+    const recipesChoice = b.recipes === 'anonymize' ? 'anonymize' : b.recipes === 'delete' ? 'delete' : null;
+    if (!recipesChoice) return send(res, 400, { error: 'recipes-choice-required', fields: ['recipes'] });
+    if (user.passwordHash && !verifyPassword(b.password || '', user.passwordHash)) return send(res, 401, { error: 'invalid-password', fields: ['password'] });
+    const email = user.email; const lang = ['fr', 'en', 'es'].includes(b.lang) ? b.lang : 'fr';
+    const owned = recipes.filter((r) => r.ownerId === user.id);
+    const deletedRecipeIds = recipesChoice === 'delete' ? owned.map((r) => String(r.id)) : [];
+    const anonymized = recipesChoice === 'anonymize' ? owned : [];
+    for (const r of anonymized) { r.ownerId = null; r.author = 'Former member'; delete r.authorPhoto; delete r.authorId; r.anonymized = true; }
+    if (deletedRecipeIds.length) for (let i = recipes.length - 1; i >= 0; i--) if (deletedRecipeIds.includes(String(recipes[i].id))) recipes.splice(i, 1);
+    let removedReviews = 0;
+    for (let i = reviews.length - 1; i >= 0; i--) if (reviews[i].userId === user.id || deletedRecipeIds.includes(String(reviews[i].recipeId))) { reviews.splice(i, 1); removedReviews++; }
+    let removedConversations = 0;
+    for (let i = conversations.length - 1; i >= 0; i--) if (conversations[i].from === user.id || conversations[i].to === user.id) { conversations.splice(i, 1); removedConversations++; }
+    for (let i = moderationQueue.length - 1; i >= 0; i--) if (moderationQueue[i].ownerId === user.id || deletedRecipeIds.includes(String(moderationQueue[i].recipeId))) moderationQueue.splice(i, 1);
+    const removedFavorites = (favorites.get(user.id) || []).length;
+    favorites.delete(user.id);
+    const affectedFavorites = [];
+    if (deletedRecipeIds.length) for (const [uid, list] of favorites) { const kept = list.filter((id) => !deletedRecipeIds.includes(String(id))); if (kept.length !== list.length) { favorites.set(uid, kept); affectedFavorites.push(uid); } }
+    users.delete(user.email); // sessions comprises : plus aucun jeton valable
+    await store.deleteAccountData(user.id, deletedRecipeIds);
+    for (const r of anonymized) await store.saveRecipe(r);
+    for (const uid of affectedFavorites) await store.saveFavorites(uid, favorites.get(uid));
+    const cfg = getAuthConfig();
+    const confirmationEmailSent = cfg.emailConfigured ? await sendAccountDeletedEmail(email, lang) : false;
+    return send(res, 200, { ok: true, accountDeleted: true, recipesChoice, deleted: { recipes: deletedRecipeIds.length, anonymizedRecipes: anonymized.length, reviews: removedReviews, conversations: removedConversations, favorites: removedFavorites }, confirmationEmailSent, emailConfigured: cfg.emailConfigured });
+  }
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
   if (url.pathname === '/moderation/image' && req.method === 'POST') { const v = validateImageDataUrl(b.image); if (!v.ok) return send(res, 400, v); const c = await classifyFoodImage(b.image); if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'image', recipeId: b.recipeId || null, ownerId: user.id, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'image-pending', queueId: item.id, ownerId: user.id, reason: c.reason }); return send(res, 202, { ...c, queueId: item.id, image: v }); } return send(res, c.status === 'approved' ? 200 : 422, { ...c, image: v }); }
   if (url.pathname === '/recipes' && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const validation = validateRecipePayload(b); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); const r = { id: token().slice(0, 12), ...b, ownerId: user.id }; const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
@@ -167,7 +202,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const reviewMatch = url.pathname.match(/^\/recipes\/([^/]+)\/reviews$/);
   if (reviewMatch && req.method === 'GET') return send(res, 200, reviews.filter((r) => r.recipeId === reviewMatch[1]));
   if (reviewMatch && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const rating = Number(b.rating); if (!(rating >= 1 && rating <= 5)) return send(res, 400, { error: 'invalid-rating' }); const r = { id: token().slice(0, 12), recipeId: reviewMatch[1], userId: user.id, rating, comment: String(b.comment || '').slice(0, 1000) }; reviews.push(r); await store.saveReview(r); return send(res, 201, r); }
-  if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, verified: user.verified === true, emailVerificationRequired: user.emailVerificationRequired === true, photo: user.photo || null, bio: user.bio || '', specialties: user.specialties || [], photoPending: moderationQueue.some((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending') });
+  if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, verified: user.verified === true, hasPassword: Boolean(user.passwordHash), emailVerificationRequired: user.emailVerificationRequired === true, photo: user.photo || null, bio: user.bio || '', specialties: user.specialties || [], photoPending: moderationQueue.some((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending') });
   if (url.pathname === '/conversations' && req.method === 'GET') return send(res, 200, conversations.filter((c) => c.from === user.id || c.to === user.id));
   if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const c = { id: token().slice(0, 12), from: user.id, to: b.userId, status: 'pending' }; conversations.push(c); await store.saveConversation(c); return send(res, 201, c); }
   const recipeMatch = url.pathname.match(/^\/recipes\/([^/]+)$/);

@@ -31,6 +31,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   stepLineError = '';
   authorKnown = false;
   editing: Recipe | null = null;
+  editingApiId: string | null = null; // recette serveur (Mes recettes), PUT /recipes/:id
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
   get ingredients(): FormArray { return this.recipeForm.get('ingredients') as FormArray; }
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
@@ -58,13 +59,21 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       this.countries = country; this.allergensData = allergen; this.dietsData = diet; this.categories = categories;
       if (this.editing) this.prefillAllergensDiets(this.editing);
     });
-    // Mode Modifier : seulement une de tes recettes locales, préremplie.
-    const editId = Number(this.route.snapshot.queryParamMap.get('edit'));
+    // Mode Modifier : ta recette locale, ou ta recette serveur (Mes recettes).
+    // Jamais celle de quelqu'un d'autre : /recipes/mine ne renvoie que les tiennes.
+    const editParam = this.route.snapshot.queryParamMap.get('edit') || '';
+    const editId = Number(editParam);
     if (editId && this.recipeService.isLocalRecipe(editId)) {
       this.recipeService.getAllRecipes().subscribe((all) => {
         const found = all.find((r) => r.id === editId);
         if (found && !this.editing) { this.editing = found; this.prefill(found); }
       });
+    } else if (editParam && this.api.enabled && this.api.hasToken) {
+      this.api.myRecipes().then((list) => {
+        const found = (Array.isArray(list) ? list : []).find((r: any) => String(r.id) === editParam);
+        if (found && !this.editing) { this.editingApiId = editParam; this.editing = this.fromApiRecipe(found); this.prefill(this.editing); }
+        else if (!found) this.photoError = 'This recipe is not yours, so it cannot be edited here.';
+      }).catch(() => { this.photoError = 'Your recipe could not be loaded. Please try again.'; });
     }
   }
   ngAfterViewChecked(): void {
@@ -75,6 +84,27 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   private resize(el: HTMLTextAreaElement): void {
     el.style.height = 'auto';
     el.style.height = Math.max(48, el.scrollHeight) + 'px';
+  }
+  private fromApiRecipe(r: any): Recipe {
+    const splitIngredient = (line: any) => {
+      const text = String(line?.ingredient?.ingredientName ? line.ingredient.ingredientName + ': ' + (line.quantity || '') : line || '');
+      const at = text.indexOf(':');
+      return at > 0
+        ? { ingredient: { id: 0, ingredientName: text.slice(0, at).trim() }, quantity: text.slice(at + 1).trim() }
+        : { ingredient: { id: 0, ingredientName: text.trim() }, quantity: '' };
+    };
+    const names = (list: any, key: string) => (Array.isArray(list) ? list : []).map((x: any) => typeof x === 'string' ? { id: 0, [key]: x } : x);
+    return {
+      id: r.id, recipeName: r.recipe_name || r.recipeName || '', recipeSlug: r.recipeSlug || r.recipe_name || r.recipeName || '',
+      category: { id: 0, categoryName: r.recipe_type || r.category?.categoryName || r.category || '' },
+      country: { id: 0, countryName: r.country_of_origin || r.country?.countryName || r.country || '' },
+      prepTime: parseInt(r.prep_time ?? r.prepTime, 10) || 0, cookTime: parseInt(r.cook_time ?? r.cookTime, 10) || 0,
+      servings: r.servings || 4, price: r.price || r.budget || '',
+      imageUrl: r.picture || r.imgUrl || r.imageUrl || '', description: r.description || '', author: r.author || '',
+      allergens: names(r.allergens, 'allergenName'), diets: names(r.diet || r.diets, 'dietName'),
+      steps: (Array.isArray(r.steps) ? r.steps : []).map((x: any, i: number) => ({ id: i, stepDescription: String(x?.stepDescription || x || '') })),
+      ingredientRecipes: (Array.isArray(r.ingredients) ? r.ingredients : r.ingredientRecipes || []).map(splitIngredient),
+    } as any;
   }
   private prefill(r: Recipe): void {
     this.recipeForm.patchValue({
@@ -270,6 +300,34 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         steps: (v.steps || []).filter((x: string) => x.trim()).map((x: string, i: number) => ({ id: i, stepDescription: x.trim() })),
         ingredientRecipes: (v.ingredients || []).filter((x: any) => x.ingredient.trim()).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient.trim() }, quantity: x.quantity || '' })),
       } as any;
+    // Modifier ta recette serveur : PUT réel, aucun repli local trompeur.
+    if (this.editingApiId) {
+      try {
+        const updated = await this.api.updateRecipe(this.editingApiId, {
+          recipe_name: name, recipeName: name, recipeSlug: name,
+          recipe_type: v.categories || 'MainDishes', country_of_origin: v.country || '',
+          prep_time: Number(v.prepTime) || 0, cook_time: Number(v.cookTime) || 0,
+          price: v.budget || '', budget: v.budget || '', servings: Number(v.servings) || 4,
+          description: v.description || '', author,
+          imgUrl: v.picture || '', picture: v.picture || '',
+          allergens: recipeData.allergens.map((a: any) => a.allergenName),
+          diet: recipeData.diets.map((d: any) => d.dietName),
+          ingredients: recipeData.ingredientRecipes.map((i: any) => i.ingredient.ingredientName + ': ' + i.quantity),
+          steps: recipeData.steps.map((step: any) => step.stepDescription),
+        });
+        this.recipeService.refreshAll();
+        this.successMessage = updated?.moderationStatus === 'pending'
+          ? `✓ "${name}" is updated and waiting for photo approval before publishing again.`
+          : `✓ "${name}" is updated. Opening your recipes…`;
+        setTimeout(() => this.router.navigate(['/mon-profil']), 1600);
+      } catch (e) {
+        const err = e as ApiError;
+        this.photoError = err?.status === 403
+          ? 'You can only edit your own recipes. Nothing was saved.'
+          : 'Your changes were not saved. Please try again.';
+      }
+      return;
+    }
     // Connecté (nouvelle recette) : envoi API réel. La recette n'est
     // publique qu'après modération de la photo ; on l'annonce tel quel.
     if (!this.editing && this.api.enabled && this.api.hasToken) {
