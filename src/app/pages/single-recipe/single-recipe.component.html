@@ -65,7 +65,7 @@
           <p>{{ recipe.description | tr }}</p>
         </section>
       </section>
-      <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="'Recipe Image' | tr" class="recipe_information--img" />
+      <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="'Recipe Image' | tr" class="recipe_information--img" />
     </article>
 
     <article class="recipe_details">

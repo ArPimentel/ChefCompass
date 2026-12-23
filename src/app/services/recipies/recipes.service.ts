@@ -147,7 +147,7 @@ export function recipeDifficulty(recipe: Recipe): RecipeDifficulty {
  *  URLs restent intactes ; le fallback logo couvre les liens cassés. */
 export function optimizedRecipeImage(url: string | undefined, width = 800): string {
   const value = (url || '').trim();
-  if (!value) return 'assets/chefcompass-logo.svg';
+  if (!value) return '/assets/recipe-fallback.svg';
   try {
     const parsed = new URL(value);
     if (parsed.hostname === 'images.pexels.com') {
@@ -157,9 +157,9 @@ export function optimizedRecipeImage(url: string | undefined, width = 800): stri
       return parsed.toString();
     }
   } catch { /* URL locale/data : inchangée */ }
-  return value;
+  return value.startsWith('assets/') ? '/' + value : value;
 }
-export const RECIPE_IMAGE_FALLBACK = 'assets/chefcompass-logo.svg';
+export const RECIPE_IMAGE_FALLBACK = '/assets/recipe-fallback.svg';
 export function recipeImageFallback(event: Event): void {
   const img = event.target as HTMLImageElement;
   if (img && !img.src.endsWith(RECIPE_IMAGE_FALLBACK)) {

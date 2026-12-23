@@ -1,7 +1,7 @@
 <article class="card" [appCardBounce]="0">
   <a class="card_link" routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
-      <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
+      <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
       <span class="card_time">⏱ {{ converter.calculateTotalTime(recipe) | tr }}</span>
       <span class="card_versions" *ngIf="versions.length > 1">
         <span class="card_versions--avatars" aria-hidden="true">

@@ -1,5 +1,6 @@
 const assert = require('assert');
 process.env.ADMIN_TOKEN = 'test-admin-token';
+process.env.ADMIN_EMAIL='boss@example.com';
 const server = require('./server');
 (async () => {
   await new Promise((r) => server.listen(0, r));
@@ -41,6 +42,17 @@ const server = require('./server');
     r = await call('/conversations/share-recipe', 'POST', { userId: 'friend-1', recipeId }, token); assert.strictEqual(r.status, 201);
     r = await call('/friends/friend-1', 'DELETE', null, token); assert.strictEqual(r.status, 200);
     r = await call('/recipes/' + recipeId, 'DELETE', null, token); assert.strictEqual(r.status, 200);
+
+    // Rôles : aucun auto-admin, premier admin env, modérateur contenu seulement
+    r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1', role: 'admin' }); assert.strictEqual(r.data.role, 'user'); assert.strictEqual(r.data.moderationStatus, 'pending');
+    r = await call('/auth/register', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); assert.strictEqual(r.data.role, 'admin'); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin');
+    r = await call('/admin/users', 'GET', null, bossToken); assert.strictEqual(r.status, 200); const testUser = r.data.find((u) => u.email === 'test@example.com');
+    r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'moderator' }, bossToken); assert.strictEqual(r.data.role, 'moderator');
+    r = await call('/admin/moderation/queue', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'moderator'); assert.strictEqual(r.data.profiles.length, 0);
+    r = await call('/admin/users', 'GET', null, token); assert.strictEqual(r.status, 403);
+    r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'admin' }, token); assert.strictEqual(r.status, 403);
+    r = await call('/recipes'); assert.strictEqual(r.status, 200); // invité lecture
     r = await call('/unknown', 'GET', null, token); assert.strictEqual(r.status, 404);
     console.log('backend tests OK');
   } finally { server.close(); }

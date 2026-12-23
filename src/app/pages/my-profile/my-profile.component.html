@@ -1,0 +1,7 @@
+<main class="my-profile"><h1>{{'Complete my profile'|tr}}</h1>
+<img *ngIf="currentPhoto" [src]="currentPhoto" alt="" class="photo">
+<label>{{'Profile photo'|tr}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)"></label>
+<label>{{'Bio'|tr}}<textarea [(ngModel)]="bio" maxlength="500" rows="4"></textarea></label>
+<label>{{'Specialties'|tr}}<input [(ngModel)]="specialties" placeholder="Pâtisserie, cuisine italienne"></label>
+<button (click)="save()">{{'Save profile'|tr}}</button>
+<p *ngIf="message">{{message|tr}}</p><p class="error" *ngIf="error">{{error}}</p></main>

@@ -29,6 +29,8 @@ import { WarningModalComponent } from './component/warning-modal/warning-modal.c
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { CommunityComponent } from './pages/community/community.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { AdminComponent } from './pages/admin/admin.component';
+import { MyProfileComponent } from './pages/my-profile/my-profile.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
@@ -57,7 +59,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     WarningModalComponent,
     NotfoundComponent,
     CommunityComponent,
-    ProfileComponent,
+    ProfileComponent, AdminComponent, MyProfileComponent,
     LogoAndGreetingComponent,
     TranslatePipe,
     LanguageSwitcherComponent,
