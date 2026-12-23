@@ -244,8 +244,9 @@
   .carousel-dot--active span { width: 20px; background: #e86a2c; }
 }
 
-/* 500 recettes : compteur au lieu de 500 points, cartes hors écran
-   non rendues par le navigateur (content-visibility). */
+/* Compteur uniforme toutes catégories (entrées, plats, desserts…) :
+   même indicateur partout, lisible de 2 à 500 recettes, pas de points
+   seulement sous certaines catégories. Cartes hors écran non rendues. */
 .carousel-counter{display:none}
-@media (max-width:900px){.carousel-counter{display:block;margin:8px 0 0;text-align:center;font-weight:800;font-size:15px;opacity:.85}}
+@media (max-width:900px){.carousel-counter{display:block;width:fit-content;margin:10px auto 4px;padding:4px 14px;border-radius:999px;background:rgba(154,52,18,.12);text-align:center;font-weight:800;font-size:14px;letter-spacing:.04em}}
 .infinite-scroll app-card-recipes{content-visibility:auto;contain-intrinsic-size:auto 420px}
