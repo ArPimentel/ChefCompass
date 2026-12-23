@@ -1,13 +1,8 @@
 @use '../../style/_mixin' as *;
 @use '../../style/_variables' as *;
 
-:host { display: block; position: relative; }
-:host::before {
-  content: ""; position: fixed; inset: 0; height: 125%;
-  background-image: url("^assets/backgroundPage/background.png");
-  background-repeat: no-repeat; background-size: cover; z-index: -1;
-}
-.container { background: rgba(255,255,255,.56); backdrop-filter: blur(11px); }
+:host { display: block; position: relative; background: #fff8f1; }
+.container { background: transparent; }
 .recipe {
   margin: 0 auto; position: relative; z-index: 1;
   max-width: 1100px; padding: 4vh 20px 6vh; box-sizing: border-box;

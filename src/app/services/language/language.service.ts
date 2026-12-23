@@ -11,6 +11,9 @@ const KEY = 'chefcompass-lang';
 
 import { FR, FR_API, DESCRIPTIONS_FR } from './translations/fr';
 import { ES, ES_API, DESCRIPTIONS_ES } from './translations/es';
+import { RECIPE_STEPS_FR } from './translations/recipe-steps-fr';
+import { RECIPE_STEPS_ES } from './translations/recipe-steps-es';
+import { RECIPE_TITLES_FR, RECIPE_TITLES_ES, INGREDIENTS_FR, INGREDIENTS_ES } from './translations/recipe-names-ingredients';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -41,7 +44,9 @@ export class LanguageService {
     if (text == null) return '';
     const s = String(text);
     if (this.lang === 'en') return s;
-    const dict = this.lang === 'es' ? { ...ES, ...ES_API } : { ...FR, ...FR_API };
+    const dict = this.lang === 'es'
+      ? { ...ES, ...ES_API, ...RECIPE_TITLES_ES, ...INGREDIENTS_ES, ...RECIPE_STEPS_ES }
+      : { ...FR, ...FR_API, ...RECIPE_TITLES_FR, ...INGREDIENTS_FR, ...RECIPE_STEPS_FR };
     const descriptions = this.lang === 'es' ? DESCRIPTIONS_ES : DESCRIPTIONS_FR;
     const trimmed = s.trim().replace(/\s+/g, ' ');
     if (dict[trimmed]) return dict[trimmed];
@@ -71,6 +76,22 @@ export class LanguageService {
 
   private patterns(s: string): string {
     let out = s
+      .replace(/\bTo taste\b/g, 'Au goût').replace(/\bFor serving\b/g, 'Pour servir')
+      .replace(/\bFor garnish\b/g, 'Pour décorer').replace(/\bFor drizzling\b/g, 'Pour arroser')
+      .replace(/\bFor frying\b/g, 'Pour la friture').replace(/\bFor filling\b/g, 'Pour la garniture')
+      .replace(/\bFor decorating\b/g, 'Pour décorer').replace(/\bFor dipping\b/g, 'Pour tremper')
+      .replace(/\bAs desired\b/g, 'Selon le goût').replace(/\bA handful\b/g, 'Une poignée')
+      .replace(/\btablespoons?\b/gi, 'c. à soupe').replace(/\bteaspoons?\b/gi, 'c. à café')
+      .replace(/\bcups?\b/gi, 'tasse(s)').replace(/\bgrams?\b/gi, 'g').replace(/\bgr\b/gi, 'g')
+      .replace(/, minced\b/g, ', haché').replace(/, finely chopped\b/g, ', finement haché')
+      .replace(/, chopped\b/g, ', haché').replace(/, diced\b/g, ', en dés')
+      .replace(/, crumbled\b/g, ', émietté').replace(/, grated\b/g, ', râpé')
+      .replace(/\(softened\)/g, '(ramolli)').replace(/\(melted\)/g, '(fondu)')
+      .replace(/\(cooked and seasoned\)/g, '(cuit et assaisonné)')
+      .replace(/\(store-bought or homemade\)/g, '(du commerce ou maison)')
+      .replace(/, store-bought or homemade\b/g, ', du commerce ou maison')
+      .replace(/\(beaten, for egg wash\)/g, '(battu, pour dorer)')
+      .replace(/\bsmall head\b/g, 'petite tête').replace(/\b1-inch piece\b/g, 'morceau de 2,5 cm')
       .replace(/(\d+)\s*minutes?\b/gi, '$1 min')
       .replace(/(\d+)\s*hours?\b/gi, '$1 h')
       .replace(/\(no cooking required\)/gi, '(sans cuisson)')
@@ -133,6 +154,22 @@ export class LanguageService {
 
   private patternsEs(s: string): string {
     let out = s
+      .replace(/\bTo taste\b/g, 'Al gusto').replace(/\bFor serving\b/g, 'Para servir')
+      .replace(/\bFor garnish\b/g, 'Para decorar').replace(/\bFor drizzling\b/g, 'Para rociar')
+      .replace(/\bFor frying\b/g, 'Para freír').replace(/\bFor filling\b/g, 'Para el relleno')
+      .replace(/\bFor decorating\b/g, 'Para decorar').replace(/\bFor dipping\b/g, 'Para mojar')
+      .replace(/\bAs desired\b/g, 'Al gusto').replace(/\bA handful\b/g, 'Un puñado')
+      .replace(/\btablespoons?\b/gi, 'cucharadas').replace(/\bteaspoons?\b/gi, 'cucharaditas')
+      .replace(/\bcups?\b/gi, 'taza(s)').replace(/\bgrams?\b/gi, 'g').replace(/\bgr\b/gi, 'g')
+      .replace(/, minced\b/g, ', picado').replace(/, finely chopped\b/g, ', finamente picado')
+      .replace(/, chopped\b/g, ', picado').replace(/, diced\b/g, ', en dados')
+      .replace(/, crumbled\b/g, ', desmenuzado').replace(/, grated\b/g, ', rallado')
+      .replace(/\(softened\)/g, '(ablandado)').replace(/\(melted\)/g, '(derretido)')
+      .replace(/\(cooked and seasoned\)/g, '(cocido y sazonado)')
+      .replace(/\(store-bought or homemade\)/g, '(comprado o casero)')
+      .replace(/, store-bought or homemade\b/g, ', comprado o casero')
+      .replace(/\(beaten, for egg wash\)/g, '(batido, para pincelar)')
+      .replace(/\bsmall head\b/g, 'cabeza pequeña').replace(/\b1-inch piece\b/g, 'trozo de 2,5 cm')
       .replace(/(\d+)\s*minutes?\b/gi, '$1 min')
       .replace(/(\d+)\s*hours?\b/gi, '$1 h')
       .replace(/\(no cooking required\)/gi, '(sin cocción)')

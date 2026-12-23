@@ -11,13 +11,15 @@ import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { DeleteRecipeService } from '../../services/delete/delete-recipe.service';
 import { LanguageService } from '../../services/language/language.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
+import { AuthUserService } from '../../services/auth-user/auth-user.service';
+import { LoginModalService } from '../../services/login-modal/login-modal.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
   isUserCreateRecipe = false; confirmDelete = false;
   private confirmOverlay: OverlayScrollHandle | null = null; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
@@ -54,7 +56,17 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; }
   getStarType(i: number): any { return this.tempRating >= i ? this.faStarSolid : this.tempRating >= i - 0.5 ? this.faStarHalf : this.faStar; }
   getStarTypeForComment(i: number, score: number): any { return score >= i ? this.faStarSolid : score >= i - 0.5 ? this.faStarHalf : this.faStar; }
+  get commenterName(): string {
+    const u = this.auth.currentUser;
+    return [u?.firstName, u?.lastName].filter(Boolean).join(' ').trim() || this.auth.getUserFirstName() || 'You';
+  }
+  get commenterInitials(): string { return authorInitials(this.commenterName); }
+  get commenterColor(): string { return authorColor(this.commenterName); }
+  openLogin(mode: 'login' | 'signup', event: Event): void {
+    this.loginModal.open({ mode }, event.currentTarget as HTMLElement);
+  }
   addComment(recipeId: number, comment: string): void {
+    if (!this.auth.isLoggedIn()) return;
     if (comment.trim().length < 5) { this.isCommentTooShort = true; return; }
     this.userService.addComment(recipeId, comment.trim(), this.rating);
     this.commentText = ''; this.rating = 0; this.tempRating = 0; this.isCommentTooShort = false;

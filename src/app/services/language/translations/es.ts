@@ -3,6 +3,10 @@
 // ici uniquement des données, aucune logique.
 
 export const ES: Record<string, string> = {
+  'Scrambled Eggs': 'Huevos revueltos',
+  'Log in to rate and comment': 'Inicia sesión para valorar y comentar',
+  'You can read every recipe as a guest. To leave a rating or a comment, log in first.': 'Puedes leer todas las recetas como invitado. Para dejar una valoración o un comentario, inicia sesión primero.',
+  'Your rating and comment will be published with your name.': 'Tu valoración y tu comentario se publicarán con tu nombre.',
   "Log in to see and edit your profile.": "Inicia sesión para ver y editar tu perfil.", "Beef Stroganoff": "Stroganoff de ternera", 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that': 'Explora perfiles y recetas como invitado. Para conversar, inicia sesión y envía una solicitud de conexión que', 'must approve.': 'deberá aprobar.', 'Approximate cost': 'Coste aproximado', 'serving': 'ración', 'Demo profiles — connection requests are simulated in this browser.': 'Perfiles de demostración: las solicitudes de conexión se simulan en este navegador.', 'servings': 'raciones', 'Our Community': 'Nuestra comunidad', 'Log in to unlock conversations': 'Inicia sesión para desbloquear las conversaciones', 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.': 'Explora perfiles y recetas como invitado. Para conversar, inicia sesión y envía una solicitud de conexión que deberá ser aprobada.', 'Back': 'Volver', 'Continue without account': 'Continuar sin cuenta', 'Conversations and requests': 'Conversaciones y solicitudes', 'Demo: simulated here only — nothing has really been sent yet.': 'Demo: simulado aquí, aún no se ha enviado nada de verdad.', 'Demo: the request is simulated in this browser. Nothing is really sent yet — real sending will come with accounts and the back-end.': 'Demo: la solicitud se simula en este navegador. Aún no se envía nada de verdad; el envío real llegará con las cuentas y el back-end.', 'Done': 'Listo', 'Edit profile': 'Editar perfil', 'Log in to chat with': 'Inicia sesión para conversar con', 'My recipes': 'Mis recetas', 'No person found.': 'No se encontró a nadie.', 'Notifications': 'Notificaciones', 'Overview': 'Resumen', 'Request saved in this browser for': 'Solicitud guardada en este navegador para', 'Search a person…': 'Buscar a una persona…', 'Send the request with this recipe': 'Enviar la solicitud con esta receta', 'Settings and security': 'Ajustes y seguridad', 'Show or hide password': 'Mostrar u ocultar la contraseña', 'Your friends': 'Tus amigos',  'No recipe matches these filters': 'Ninguna receta coincide con estos filtros', 'Try removing one filter or clearing them all to see more recipes.': 'Prueba a quitar un filtro o borrarlos todos para ver más recetas.', 'Clear all filters': 'Borrar todo', 'See all recipes': 'Ver todas las recetas',
   'Please enter a real recipe title.': 'Introduce un título de receta real.',
   'No favourites yet': 'Aún no tienes favoritos',
@@ -318,7 +322,7 @@ export const ES: Record<string, string> = {
   "recipe": "receta",
   "· saved in this browser": "· guardado en este navegador",
   "— example author of the demo, not a real member yet. Real accounts will come with the back-end.": "— autor de ejemplo de la demo, aún no es un miembro real. Las cuentas reales llegarán con el back-end.",
-  "Your rating and comment will be signed by your local profile.": "Tu valoración y tu comentario irán firmados por tu perfil local.",
+  "Your rating and comment will be signed by your local profile.": "Tu valoración y tu comentario se publicarán con tu nombre.",
   "Demo profile — example comment, not a real member yet": "Perfil demo — comentario de ejemplo, aún no es un miembro real",
   "Your local profile · saved in this browser": "Tu perfil local · guardado en este navegador",
   "Rating": "Valoración",

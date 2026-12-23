@@ -3,6 +3,10 @@
 // ici uniquement des données, aucune logique.
 
 export const FR: Record<string, string> = {
+  'Scrambled Eggs': 'Œufs brouillés',
+  'Log in to rate and comment': 'Connecte-toi pour noter et commenter',
+  'You can read every recipe as a guest. To leave a rating or a comment, log in first.': 'Tu peux lire toutes les recettes en invité. Pour laisser une note ou un commentaire, connecte-toi d’abord.',
+  'Your rating and comment will be published with your name.': 'Ta note et ton commentaire seront publiés avec ton nom.',
   'Log in to see and edit your profile.': 'Connecte-toi pour voir et modifier ton profil.', 'Beef Stroganoff': 'Bœuf Stroganoff', 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that': 'Explore les profils et les recettes en invité. Pour discuter, connecte-toi, puis envoie une demande de connexion que', 'must approve.': 'devra approuver.', 'Approximate cost': 'Coût approximatif', 'serving': 'portion', 'Demo profiles — connection requests are simulated in this browser.': 'Profils de démo — les demandes de connexion sont simulées dans ce navigateur.', 'servings': 'portions', 'Our Community': 'Notre communauté', 'Continue without account': 'Continuer sans compte', 'Conversations and requests': 'Conversations et demandes', 'Edit profile': 'Modifier le profil', 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.': 'Explore les profils et les recettes en invité. Pour discuter, connecte-toi, puis envoie une demande de connexion qui devra être approuvée.', 'Log in to chat with': 'Connecte-toi pour discuter avec', 'My recipes': 'Mes recettes', 'Notifications': 'Notifications', 'Overview': "Vue d'ensemble", 'Remove step': "Supprimer l'étape", 'Settings and security': 'Paramètres et sécurité', 'Show or hide password': 'Afficher ou masquer le mot de passe',  'Log in to unlock conversations': 'Connecte-toi pour débloquer les conversations', 'Explore profiles freely. To chat, sign in and wait for the person to approve your connection request.': 'Explore les profils librement. Pour discuter, connecte-toi et attends que la personne approuve ta demande de connexion.', 'Log in': 'Se connecter', 'No favourites yet': 'Pas encore de favoris', 'Discover recipes and keep the plates you love here.': 'Découvre des recettes et garde ici les plats que tu aimes.', 'Discover recipes': 'Découvrir des recettes', 'No favorites yet': 'Pas encore de favoris', 'No recipe matches these filters': 'Aucune recette ne correspond à ces filtres', 'Try removing one filter or clearing them all to see more recipes.': 'Essaie de retirer un filtre ou de tout effacer pour voir plus de recettes.', 'Clear all filters': 'Tout effacer', 'See all recipes': 'Voir toutes les recettes',
   'Please enter a real recipe title.': 'Veuillez saisir un vrai titre de recette.',
   'The craft of great cooking, shared': 'Le savoir-faire des grandes tables, en partage',
@@ -234,7 +238,7 @@ export const FR: Record<string, string> = {
   'approves your connection request.': 'de ta demande de connexion.',
   'Online,': 'En ligne,', 'recipe': 'recette', '· saved in this browser': '· enregistré dans ce navigateur',
   '— example author of the demo, not a real member yet. Real accounts will come with the back-end.': '— auteur d’exemple de la démo, pas encore un vrai membre. Les vrais comptes arriveront avec le back-end.',
-  'Your rating and comment will be signed by your local profile.': 'Ta note et ton commentaire seront signés par ton profil local.',
+  'Your rating and comment will be signed by your local profile.': 'Ta note et ton commentaire seront publiés avec ton nom.',
   'Demo profile — example comment, not a real member yet': 'Profil démo — commentaire d’exemple, pas encore un vrai membre',
   'Your local profile · saved in this browser': 'Ton profil local · enregistré dans ce navigateur',
   'Rating': 'Note',

@@ -10,7 +10,7 @@
       <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
       <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
-    <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
+    <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h1>
     <p class="recipe_share-community">
       <button type="button" class="recipe_share-btn" (click)="share.open(recipe)">{{ 'Send this recipe to someone →' | tr }}</button>
     </p>
@@ -73,22 +73,31 @@
         <h2>{{ 'Ingredients' | tr }}</h2>
         <ul>
           <li *ngFor="let ingredient of recipe.ingredientRecipes; let i = index" [appCardBounce]="i">
-            {{ ingredient.ingredient.ingredientName }} : {{ ingredient.quantity }}
+            {{ ingredient.ingredient.ingredientName | tr }} : {{ ingredient.quantity | tr }}
           </li>
         </ul>
       </section>
       <section class="recipe_details--steps">
         <h2>{{ 'Steps' | tr }}</h2>
         <ol>
-          <li *ngFor="let step of recipe.steps">{{ step.stepDescription }}</li>
+          <li *ngFor="let step of recipe.steps">{{ step.stepDescription | tr }}</li>
         </ol>
       </section>
     </article>
     <article class="recipe_comments">
       <section class="recipe_comments--send">
+        <div class="comment_guest-gate" *ngIf="!auth.isLoggedIn() && !auth.isCheckingSession">
+          <strong>🔒 {{ 'Log in to rate and comment' | tr }}</strong>
+          <p>{{ 'You can read every recipe as a guest. To leave a rating or a comment, log in first.' | tr }}</p>
+          <div class="comment_guest-actions">
+            <button type="button" class="comment_login-btn" (click)="openLogin('login', $event)">{{ 'Login' | tr }}</button>
+            <button type="button" class="comment_signup-btn" (click)="openLogin('signup', $event)">{{ 'Create my account' | tr }}</button>
+          </div>
+        </div>
+        <ng-container *ngIf="auth.isLoggedIn()">
         <div class="comment_identity">
-          <span class="comment_avatar" [style.background]="userService.localProfileColor" aria-hidden="true">{{ userService.localProfileInitials }}</span>
-          <span><strong>{{ userService.localProfileName | tr }}</strong><br /><small>{{ 'Your rating and comment will be signed by your local profile.' | tr }}</small></span>
+          <span class="comment_avatar" [style.background]="commenterColor" aria-hidden="true">{{ commenterInitials }}</span>
+          <span><strong>{{ commenterName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>
         </div>
         <div class="recipe_comments--ratings" role="radiogroup" [attr.aria-label]="'Your rating' | tr">
           <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]; let i = index" role="radio" [attr.aria-checked]="rating === i + 1" [attr.aria-label]="((i + 1) + ' / 5')" (mousemove)="setTempRating(i + 1, $event)" (mouseleave)="resetTempRating()" (click)="setRating(i + 1, $event)" class="recipe_comments--star-btn"><fa-icon [icon]="getStarType(i + 1)" class="recipe_comments--star" aria-hidden="true"></fa-icon></button>
@@ -104,9 +113,10 @@
             (input)="isCommentTooShort = false"
           ></textarea>
           <br />
-          <button type="button" (click)="addComment(recipe.id, commentText)">{{ 'Post my comment' | tr }}</button>
+          <button type="button" class="comment_submit-btn" (click)="addComment(recipe.id, commentText)">{{ 'Post my comment' | tr }}</button>
           <div *ngIf="isCommentTooShort" id="comment-error" role="alert" class="error-message">{{ 'Your comment must be at least 5 characters long.' | tr }}</div>
         </div>
+        </ng-container>
       </section>
       <section class="recipe_comments--msg" *ngIf="userService.getCommentsByRecipeId(recipe.id).length > 0">
         <div class="comment_card" *ngFor="let comment of userService.getCommentsByRecipeId(recipe.id)">

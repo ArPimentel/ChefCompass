@@ -808,3 +808,54 @@ app-community .guest-gate__btn{width:min(100%,320px)!important;max-width:320px!i
   app-community .people_list,app-community .community_grid,app-community .community_share{margin-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
   app-community .people_item{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Arturo 17h13 détail recette : fond uni, marges 16, commentaire
+   aligné, étoiles transparentes, ligne header/recherche supprimée.
+   L'image ne vit que dans la bannière du haut. */
+app-navbar header{height:auto!important;min-height:0!important;max-height:none!important;border-bottom:none!important;box-shadow:0 1px 0 rgba(214,138,69,.18)!important;padding-bottom:12px!important;box-sizing:border-box!important}
+app-navbar header::after,app-navbar header .search::before,app-navbar header .search::after{content:none!important;display:none!important;background:none!important;border:none!important}
+app-navbar header .search{border-bottom:none!important;box-shadow:none!important;min-width:0!important}
+app-single-recipe{display:block;background:#fff8f1!important;color:#3b2a20}
+body.dark-mode app-single-recipe{background:#211914!important;color:#f3e9df}
+app-single-recipe::before{content:none!important;display:none!important;background:none!important}
+app-single-recipe .container{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+app-single-recipe .page-banner--detail{margin:12px 16px 0!important;width:calc(100% - 32px)!important;max-width:1068px!important;margin-inline:auto!important;border-radius:20px!important;box-sizing:border-box!important}
+@media(min-width:1100px){app-single-recipe .page-banner--detail{width:calc(100% - 32px)!important}}
+app-single-recipe .recipe{width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:20px 16px calc(112px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+app-single-recipe .recipe_information,app-single-recipe .recipe_details{gap:16px!important}
+app-single-recipe .recipe_information--card,app-single-recipe .recipe_details--ingredients,app-single-recipe .recipe_details--steps,app-single-recipe .recipe_author,app-single-recipe .recipe_versions{background:#fff!important;border:1px solid rgba(214,138,69,.28)!important;box-shadow:none!important;box-sizing:border-box!important}
+body.dark-mode app-single-recipe .recipe_information--card,body.dark-mode app-single-recipe .recipe_details--ingredients,body.dark-mode app-single-recipe .recipe_details--steps,body.dark-mode app-single-recipe .recipe_author,body.dark-mode app-single-recipe .recipe_versions{background:#2b2018!important;border-color:rgba(245,158,76,.28)!important;color:#f3e9df!important}
+app-single-recipe .recipe_comments{display:flex!important;flex-direction:column!important;gap:16px!important;width:100%!important;max-width:560px!important;margin:24px auto 0!important;box-sizing:border-box!important}
+app-single-recipe .recipe_comments--send,app-single-recipe .recipe_comments--msg{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:16px!important;box-sizing:border-box!important;background:#fff!important;border:1px solid rgba(214,138,69,.28)!important;border-radius:18px!important}
+body.dark-mode app-single-recipe .recipe_comments--send,body.dark-mode app-single-recipe .recipe_comments--msg{background:#2b2018!important;border-color:rgba(245,158,76,.28)!important;color:#f3e9df!important}
+app-single-recipe .comment_identity{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 12px!important;text-align:left!important}
+app-single-recipe .comment_identity strong{display:block;line-height:1.25}
+app-single-recipe .comment_identity small{display:block;margin-top:2px;line-height:1.4;opacity:.82}
+app-single-recipe .recipe_comments--ratings{display:flex!important;align-items:center!important;gap:4px!important;margin:0 0 12px!important;color:#e86a2c!important}
+app-single-recipe .recipe_comments--star-btn{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;padding:0!important;margin:0!important;border:none!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#e86a2c!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+app-single-recipe .recipe_comments--star-btn:hover,app-single-recipe .recipe_comments--star-btn:focus-visible{background:rgba(249,107,17,.12)!important}
+app-single-recipe .recipe_comments--star{font-size:24px!important;line-height:1!important}
+app-single-recipe .recipe_comments--send--flex{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:100%!important;box-sizing:border-box!important}
+app-single-recipe .recipe_comments--send--flex label{margin:0!important;text-align:left!important;font-weight:700}
+app-single-recipe .recipe_comments textarea{width:100%!important;max-width:100%!important;min-height:112px!important;margin:0!important;padding:12px!important;box-sizing:border-box!important;border:1.5px solid rgba(214,138,69,.45)!important;border-radius:14px!important;background:#fffdf9!important;color:#3b2a20!important;resize:vertical!important}
+body.dark-mode app-single-recipe .recipe_comments textarea{background:#211914!important;color:#f3e9df!important;border-color:rgba(245,158,76,.4)!important}
+app-single-recipe .comment_submit-btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;padding:12px 20px!important;box-sizing:border-box!important;align-self:flex-start!important;border:none!important;border-radius:999px!important;background:linear-gradient(135deg,#c2410c,#9a3412)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
+app-single-recipe .comment_guest-gate{text-align:left}
+app-single-recipe .comment_guest-gate strong{display:block;font-size:1.05rem;line-height:1.35}
+app-single-recipe .comment_guest-gate p{margin:8px 0 14px;line-height:1.5}
+app-single-recipe .comment_guest-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+app-single-recipe .comment_login-btn,app-single-recipe .comment_signup-btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;padding:12px 20px!important;box-sizing:border-box!important;border-radius:999px!important;font-weight:800!important;cursor:pointer!important}
+app-single-recipe .comment_login-btn{border:none!important;background:linear-gradient(135deg,#c2410c,#9a3412)!important;color:#fff!important}
+app-single-recipe .comment_signup-btn{background:transparent!important;color:#9a3412!important;border:2px solid rgba(194,65,12,.55)!important}
+body.dark-mode app-single-recipe .comment_signup-btn{color:#ffb37a!important;border-color:rgba(255,179,122,.55)!important}
+app-single-recipe .recipe_comments--msg{max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+app-single-recipe .comment_card{width:100%!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;background:#fffdf9!important;border:1px solid rgba(214,138,69,.25)!important;border-radius:16px!important}
+body.dark-mode app-single-recipe .comment_card{background:#241a14!important;border-color:rgba(245,158,76,.25)!important}
+app-single-recipe .comment_head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+app-single-recipe .comment_card p{margin:10px 0 8px!important;padding:0!important;border:none!important;background:transparent!important;line-height:1.55!important}
+app-single-recipe .recipe_comments--msg .recipe_comments--ratings{margin:0!important;gap:2px!important;font-size:18px!important}
+@media(max-width:768px){
+  app-single-recipe .recipe_information,app-single-recipe .recipe_details{grid-template-columns:minmax(0,1fr)!important}
+  app-single-recipe .recipe_information--card,app-single-recipe .recipe_details--ingredients,app-single-recipe .recipe_details--steps{padding:16px!important}
+  app-single-recipe .title{margin-inline:48px!important}
+}
