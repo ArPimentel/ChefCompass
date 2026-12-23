@@ -6,19 +6,19 @@ import { ConverterRecipesService } from 'src/app/services/converter/converter-re
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { BsModalService } from 'ngx-bootstrap/modal'; import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
+import { ApiError, ApiService } from 'src/app/services/api/api.service';
 
 interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
 /**
- * Page profil d'un créateur (démo honnête, sans back-end) :
- * - ses recettes, ajoutables librement à ses favoris, sans connexion ;
- * - « Connect » envoie une demande simulée, étiquetée démo, stockée dans
- *   ce navigateur (état envoyé / en attente, annulable) ;
- * - les 8 auteurs des 49 recettes sont des profils d'exemple étiquetés
- *   « Demo profile », pas de vrais membres ;
- * - la conversation privée et l'envoi de recettes n'existent qu'après
- *   approbation de l'autre personne : approbation réelle et messagerie
- *   viendront avec le back-end et les comptes. Aucun faux utilisateur.
+ * Page profil d'un créateur, branchée API :
+ * - profil approuvé réel (GET /community/profiles) : bio, spécialités,
+ *   photo, et « Connect » envoie une vraie demande
+ *   (POST /conversations/requests), annulable via DELETE /friends/:id ;
+ * - profil d'exemple démo étiqueté : demande simulée locale, jamais un
+ *   faux envoi ; API injoignable = fallback démo étiqueté ;
+ * - mon profil connecté : statut pending/approved réel, édition via
+ *   /mon-profil (API) ; sans compte, profil local démo de ce navigateur.
  */
 @Component({
   selector: 'app-profile',
@@ -37,13 +37,19 @@ export class ProfileComponent implements OnInit {
   editingProfile = false;
   editName = ''; editSpecialty = ''; editPhoto = '';
   profileSaved = false;
+  /** Profil approuvé réel résolu via l'API, si ce nom y correspond. */
+  apiProfile: any = null;
+  apiState: 'loading' | 'api' | 'demo' = 'loading';
+  conversation: any = null;
+  contactError = '';
+  contactBusy = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private recipesService: RecipesService,
     public userService: UsersService,
-    public converter: ConverterRecipesService, private modalService: BsModalService
+    public converter: ConverterRecipesService, private modalService: BsModalService, private api: ApiService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
@@ -56,24 +62,75 @@ export class ProfileComponent implements OnInit {
       this.recipes = all.filter((r) => recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
       this.isLoading = false;
     });
+    void this.loadApiProfile();
+    void this.loadRealSentRequests();
   }
 
+  async loadApiProfile(): Promise<void> {
+    try {
+      const profiles = await this.api.communityProfiles();
+      this.apiState = 'api';
+      this.apiProfile = (Array.isArray(profiles) ? profiles : []).find((profile: any) =>
+        [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase()) || null;
+      if (this.apiProfile) {
+        this.recipes = this.allRecipes.filter((r) =>
+          String(r.ownerId || '') === String(this.apiProfile.id) || recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
+      }
+    } catch {
+      this.apiState = 'demo';
+      this.apiProfile = null;
+    }
+    await this.loadConversation();
+  }
+  async loadConversation(): Promise<void> {
+    this.conversation = null;
+    if (!this.api.hasToken || !this.apiProfile) return;
+    try {
+      const list = await this.api.conversations();
+      const myId = this.api.currentUser?.id || '';
+      this.conversation = (Array.isArray(list) ? list : []).find((c: any) =>
+        (c.from === myId && String(c.to) === String(this.apiProfile.id)) ||
+        (c.to === myId && String(c.from) === String(this.apiProfile.id))) || null;
+    } catch { this.conversation = null; }
+  }
+  get isRealProfile(): boolean { return !!this.apiProfile; }
+  get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
+  get realBio(): string { return this.apiProfile?.bio || ''; }
+  get myStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
   get initials(): string { return authorInitials(this.name); }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
-  get specialty(): string { return demoProfile(this.name)?.specialty || ''; }
+  get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
   get online(): boolean { return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
+    if (this.apiProfile && this.api.currentUser?.id) {
+      return String(this.apiProfile.id) === String(this.api.currentUser.id);
+    }
     const mine = storedAuthorName();
     return this.name === 'You' || (!!mine && mine.toLowerCase() === this.name.toLowerCase());
   }
-  get photo(): string { return this.recipes.find((r) => r.authorPhoto)?.authorPhoto || ''; }
+  get photo(): string { return this.apiProfile?.photo || this.recipes.find((r) => r.authorPhoto)?.authorPhoto || ''; }
 
   /** Mon profil : favoris, demandes envoyées, modification du profil local. */
   get myFavorites(): Recipe[] { return this.allRecipes.filter((r) => this.userService.isActive(r.id)); }
   get sentRequests(): { name: string; recipeName: string }[] {
     return Object.entries(this.readRequests()).map(([name, r]) => ({ name, recipeName: r.recipeName || '' }));
+  }
+  /** Demandes réelles envoyées (API), pour mon profil connecté. */
+  realSentRequests: { name: string; status: string }[] = [];
+  async loadRealSentRequests(): Promise<void> {
+    if (!this.api.hasToken) { this.realSentRequests = []; return; }
+    try {
+      const [list, profiles] = await Promise.all([this.api.conversations(), this.api.communityProfiles()]);
+      const myId = this.api.currentUser?.id || '';
+      const nameById = new Map<string, string>((Array.isArray(profiles) ? profiles : []).map((profile: any) => [
+        String(profile.id), [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim(),
+      ]));
+      this.realSentRequests = (Array.isArray(list) ? list : [])
+        .filter((c: any) => c.from === myId)
+        .map((c: any) => ({ name: nameById.get(String(c.to)) || 'Approved member', status: c.status || 'pending' }));
+    } catch { this.realSentRequests = []; }
   }
   cancelSentRequest(name: string): void {
     const all = this.readRequests(); delete all[name];
@@ -129,14 +186,42 @@ export class ProfileComponent implements OnInit {
     try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
   }
 
-  sendConnectRequest(): void { if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
+  async sendConnectRequest(): Promise<void> {
+    this.contactError = '';
+    if (this.isRealProfile) {
+      if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
+      if (this.contactBusy) return;
+      this.contactBusy = true;
+      try {
+        this.conversation = await this.api.requestConversation(String(this.apiProfile.id));
+      } catch (e) {
+        const err = e as ApiError;
+        this.contactError = err?.status === 403
+          ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
+          : 'The API did not answer: nothing was sent. Try again.';
+      } finally { this.contactBusy = false; }
+      return;
+    }
+    if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
     this.request = { status: 'pending', date: new Date().toISOString() };
     const all = this.readRequests();
     all[this.name] = this.request;
     try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }
   }
 
-  cancelConnectRequest(): void {
+  async cancelConnectRequest(): Promise<void> {
+    this.contactError = '';
+    if (this.isRealProfile) {
+      if (this.contactBusy) return;
+      this.contactBusy = true;
+      try {
+        await this.api.deleteFriend(String(this.apiProfile.id));
+        this.conversation = null;
+      } catch {
+        this.contactError = 'The API did not answer: the request was not cancelled. Try again.';
+      } finally { this.contactBusy = false; }
+      return;
+    }
     this.request = null;
     const all = this.readRequests();
     delete all[this.name];
@@ -148,4 +233,4 @@ export class ProfileComponent implements OnInit {
     this.showGuestGate = false;
     this.modalService.show(LoginModalComponent, { initialState: { mode } });
   }
-  get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !localStorage.getItem('chefcompass-account-email'); }}
+  get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !this.api.hasToken; }}

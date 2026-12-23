@@ -11,6 +11,7 @@ import { Recipes } from 'src/app/models/modelRecipe/recipes.model';
 })
 export class FavoritesComponent implements OnInit, OnDestroy {
   favoriteRecipes!: Recipes;
+  syncState: 'local' | 'syncing' | 'synced' | 'error' = 'local';
   get hasFavorites(): boolean {
     const r: any = this.favoriteRecipes;
     if (!r) return false;
@@ -22,6 +23,8 @@ export class FavoritesComponent implements OnInit, OnDestroy {
   constructor(private recipesService: RecipesService, private userService: UsersService) {}
 
   ngOnInit(): void {
+    this.userService.favoriteSync$.subscribe((state) => { this.syncState = state; });
+    void this.userService.syncFavoritesFromApi();
     this.loadFavoriteRecipes();
     this.favoriteUpdateSubscription = this.userService.favoriteUpdate$.subscribe(() => {
       this.loadFavoriteRecipes();

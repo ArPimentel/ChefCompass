@@ -79,8 +79,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   private updateUserFirstName(): void {
-    const userCredentials = this.authUserService.getUserCredentials();
-    this.userFirstName = userCredentials.userFirstName;
+    this.userFirstName = this.authUserService.getUserFirstName();
   }
 
   ngOnDestroy(): void {
@@ -98,7 +97,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    this.authUserService.logout(); localStorage.removeItem('chefcompass-account-email'); window.location.reload();
+    this.authUserService.logout();
+    window.location.reload();
   }
 
   private pathOf(url: string): string {
@@ -122,7 +122,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  get myProfileName(): string { return storedAuthorName(); }
+  get myProfileName(): string {
+    const user = this.authUserService.currentUser;
+    const realName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
+    return realName || storedAuthorName();
+  }
 
   /** Recherche recettes uniquement là où elle sert : page Recettes
    *  (et détail recette). Pas sur Accueil animation/hero, Ajouter,

@@ -4,14 +4,27 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ApiService } from './services/api/api.service';
+import { RecipesService } from './services/recipies/recipes.service';
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
   flashMessage = '';
+  recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  constructor(private modalService: BsModalService, private router: Router, private api: ApiService) {}
+  constructor(private modalService: BsModalService, private router: Router, private api: ApiService, private recipesService: RecipesService) {}
   ngOnInit(): void {
-    if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : démo locale continue */ });
+    if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
+    // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email
+    try {
+      const token = new URLSearchParams(window.location.search).get('verify-email-token');
+      if (token) {
+        window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+        this.api.verifyEmail(token)
+          .then(() => { this.flashMessage = 'E-mail confirmé ✅ Tu peux te connecter.'; setTimeout(() => (this.flashMessage = ''), 6000); })
+          .catch(() => { this.flashMessage = 'Lien de confirmation invalide ou expiré. Demande un nouvel e-mail.'; setTimeout(() => (this.flashMessage = ''), 6000); });
+      }
+    } catch { /* URL illisible */ }
+    this.recipesService.source$.subscribe((source) => { this.recipesSource = source; });
     this.updateNavbarPosition();
     this.initImmersive();
     // Mémorise d'où l'on vient avant Ajouter une recette, pour qu'Annuler

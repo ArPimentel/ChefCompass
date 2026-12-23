@@ -1,10 +1,94 @@
-import { Component } from '@angular/core';
-import { environment } from '../../../environments/environment';
-@Component({selector:'app-admin',templateUrl:'./admin.component.html',styleUrls:['./admin.component.scss']})
-export class AdminComponent{
- token=sessionStorage.getItem('chefcompass-admin-token')||''; queue:any=null; users:any[]=[]; error=''; loading=false;
- private async req(path:string,method='GET',body?:any){const session=localStorage.getItem('chefcompass-token');const r=await fetch(environment.apiBaseUrl.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session}:{}),...(this.token?{'X-Admin-Token':this.token}:{})},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error('api-'+r.status);return r.json();}
- async load(){this.loading=true;this.error='';try{sessionStorage.setItem('chefcompass-admin-token',this.token);this.queue=await this.req('/admin/moderation/queue');if(this.queue.role==='admin')this.users=await this.req('/admin/users');}catch(e:any){this.error='Accès refusé : connecte-toi avec un compte admin/modérateur validé, ou saisis le token admin.';}finally{this.loading=false;}}
- async act(path:string){await this.req(path,'POST',{});await this.load();}
- async setRole(id:string,role:string){await this.req('/admin/users/'+id+'/role','PATCH',{role});await this.load();}
+import { Component, OnInit } from '@angular/core';
+import { ApiError, ApiService } from 'src/app/services/api/api.service';
+
+/**
+ * Modération API : file (profils en attente pour l'admin, images pour
+ * admin/modérateur) et rôles (admin seulement).
+ * Accès : session admin/modérateur approuvée, ou token admin saisi ici
+ * (gardé en sessionStorage seulement, jamais affiché ni journalisé).
+ * Toute action ne se dit réussie qu'après réponse API + rechargement.
+ */
+@Component({
+  selector: 'app-admin',
+  templateUrl: './admin.component.html',
+  styleUrls: ['./admin.component.scss'],
+})
+export class AdminComponent implements OnInit {
+  token = '';
+  queue: any = null;
+  users: any[] = [];
+  error = '';
+  message = '';
+  loading = false;
+  busyId = '';
+
+  constructor(private api: ApiService) {
+    try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
+  }
+
+  ngOnInit(): void {
+    if (this.api.hasToken || this.token) void this.load();
+  }
+
+  get role(): string { return this.queue?.role || ''; }
+  get isAdmin(): boolean { return this.role === 'admin'; }
+  get profiles(): any[] { return this.queue?.profiles || []; }
+  get images(): any[] { return this.queue?.images || []; }
+
+  async load(): Promise<void> {
+    this.loading = true;
+    this.error = '';
+    try {
+      try {
+        if (this.token) sessionStorage.setItem('chefcompass-admin-token', this.token);
+        else sessionStorage.removeItem('chefcompass-admin-token');
+      } catch { /* stockage indisponible */ }
+      this.queue = await this.api.adminQueue(this.token || undefined);
+      this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
+    } catch (e) {
+      const err = e as ApiError;
+      this.queue = null;
+      this.users = [];
+      this.error = err?.unreachable
+        ? 'API unreachable: the moderation queue could not be loaded. Nothing was changed.'
+        : 'Access refused: sign in with an approved admin/moderator account, or enter the admin token.';
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async run(id: string, action: () => Promise<any>, successKey: string): Promise<void> {
+    if (this.busyId) return;
+    this.busyId = id;
+    this.error = '';
+    this.message = '';
+    try {
+      await action();
+      this.message = successKey;
+      await this.load();
+    } catch (e) {
+      const err = e as ApiError;
+      this.error = err?.unreachable
+        ? 'API unreachable: the action was not applied. Try again.'
+        : 'The API refused this action. Nothing was changed.';
+    } finally {
+      this.busyId = '';
+    }
+  }
+
+  approveProfile(id: string): Promise<void> {
+    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve', this.token || undefined), 'Profile approved.');
+  }
+  rejectProfile(id: string): Promise<void> {
+    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'reject', this.token || undefined), 'Profile rejected.');
+  }
+  approveImage(id: string): Promise<void> {
+    return this.run('image-' + id, () => this.api.adminImageAction(id, 'approve', this.token || undefined), 'Image approved.');
+  }
+  rejectImage(id: string): Promise<void> {
+    return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject', this.token || undefined), 'Image rejected.');
+  }
+  setRole(id: string, role: string): Promise<void> {
+    return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');
+  }
 }

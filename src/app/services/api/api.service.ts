@@ -1,41 +1,197 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
-// Branchement réel prêt : useBackend=false => aucun appel, fallback démo honnête côté écrans.
+/** Erreur API typée : statut HTTP (0 = réseau/timeout) + corps renvoyé. */
+export class ApiError extends Error {
+  constructor(public status: number, public body: any, message?: string) {
+    super(message || 'api-' + status);
+    this.name = 'ApiError';
+  }
+  get code(): string { return (this.body && this.body.error) || ''; }
+  /** API injoignable (réseau, timeout, backend désactivé) : fallback démo. */
+  get unreachable(): boolean { return this.status === 0; }
+}
+
+export interface SessionUser {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  moderationStatus?: string;
+  photo?: string | null;
+  bio?: string;
+  specialties?: string[];
+}
+
+export interface AuthConfig {
+  googleClientId: string;
+  recaptchaSiteKey: string;
+  /** true si la config vient de l'API, false si environment seulement. */
+  fromApi: boolean;
+}
+
+const TOKEN_KEY = 'chefcompass-token';
+const USER_KEY = 'chefcompass-user';
+
+/**
+ * Client API ChefCompass (backend/server.js, lecture seule côté front).
+ * useBackend=false ou API injoignable => ApiError status 0, et chaque
+ * écran bascule sur son fallback démo étiqueté, jamais un faux succès.
+ */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   readonly enabled = !!(environment as any).useBackend && !!environment.apiBaseUrl;
-  private async request(path: string, options: RequestInit = {}): Promise<any> {
-    if (!this.enabled) throw new Error('backend-disabled');
-    const token = localStorage.getItem('chefcompass-token');
-    const res = await fetch(environment.apiBaseUrl.replace(/\/$/, '') + path, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) } });
-    if (!res.ok) throw new Error('api-' + res.status);
-    return res.status === 204 ? null : res.json();
+  private configPromise: Promise<AuthConfig> | null = null;
+
+  private async request(path: string, options: RequestInit = {}, timeoutMs = 20000): Promise<any> {
+    if (!this.enabled) throw new ApiError(0, { error: 'backend-disabled' });
+    const token = this.token;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    let res: Response;
+    try {
+      res = await fetch(environment.apiBaseUrl.replace(/\/$/, '') + path, {
+        ...options,
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(options.headers || {}),
+        },
+      });
+    } catch {
+      throw new ApiError(0, { error: 'network-unreachable' });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    const body = res.status === 204 ? null : await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(res.status, body || { error: 'api-' + res.status });
+    return body;
   }
-  register(body: any) { return this.request('/auth/register', { method: 'POST', body: JSON.stringify(body) }); }
-  login(body: any) { return this.request('/auth/login', { method: 'POST', body: JSON.stringify(body) }); }
-  google(idToken: string) { return this.request('/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) }); }
-  resendVerification(email: string) { return this.request('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) }); }
-  health() { return this.request('/health'); }
-  recipes() { return this.request('/recipes'); }
-  createRecipe(body: any) { return this.request('/recipes', { method: 'POST', body: JSON.stringify(body) }); }
-  updateRecipe(id: string, body: any) { return this.request('/recipes/' + id, { method: 'PUT', body: JSON.stringify(body) }); }
-  deleteRecipe(id: string) { return this.request('/recipes/' + id, { method: 'DELETE' }); }
-  favorites() { return this.request('/favorites'); }
-  addFavorite(id: string) { return this.request('/favorites', { method: 'POST', body: JSON.stringify({ recipeId: id }) }); }
-  removeFavorite(id: string) { return this.request('/favorites/' + id, { method: 'DELETE' }); }
-  reviews(recipeId: string) { return this.request('/recipes/' + recipeId + '/reviews'); }
-  addReview(recipeId: string, body: any) { return this.request('/recipes/' + recipeId + '/reviews', { method: 'POST', body: JSON.stringify(body) }); }
+
+  private post(path: string, body: any, headers?: Record<string, string>) {
+    return this.request(path, { method: 'POST', body: JSON.stringify(body ?? {}), headers });
+  }
+
+  // ---- Session -------------------------------------------------------
+  get token(): string {
+    try { return localStorage.getItem(TOKEN_KEY) || localStorage.getItem('authToken') || ''; } catch { return ''; }
+  }
+  get hasToken(): boolean { return !!this.token; }
+  get currentUser(): SessionUser | null {
+    try {
+      const raw = localStorage.getItem(USER_KEY);
+      return raw ? (JSON.parse(raw) as SessionUser) : null;
+    } catch { return null; }
+  }
+  saveSession(token: string, user: SessionUser): void {
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.removeItem('authToken');
+      if (user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        if (user.email) localStorage.setItem('chefcompass-account-email', user.email.trim().toLowerCase());
+        const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+        if (name) localStorage.setItem('chefcompass-chat-name', name);
+      }
+    } catch { /* stockage indisponible : session en mémoire seulement */ }
+  }
+  updateSessionUser(patch: Partial<SessionUser>): SessionUser | null {
+    const user = { ...(this.currentUser || ({} as SessionUser)), ...patch } as SessionUser;
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+      if (name) localStorage.setItem('chefcompass-chat-name', name);
+    } catch { /* idem */ }
+    return user;
+  }
+  clearSession(): void {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem('authToken');
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem('chefcompass-account-email');
+    } catch { /* stockage indisponible */ }
+  }
+
+  // ---- Config publique (Google / reCAPTCHA) --------------------------
+  /**
+   * GET /auth/config si le backend l'expose un jour, sinon environment.
+   * Le backend actuel ne l'expose pas : l'appel échoue et on retombe
+   * honnêtement sur les clés publiques de environment (vides = rien
+   * n'est affiché). Résultat mis en cache pour la session.
+   */
+  authConfig(): Promise<AuthConfig> {
+    if (!this.configPromise) {
+      const fromEnv: AuthConfig = {
+        googleClientId: (environment as any).googleClientId || '',
+        recaptchaSiteKey: (environment as any).recaptchaSiteKey || '',
+        fromApi: false,
+      };
+      this.configPromise = this.request('/auth/config', {}, 6000)
+        .then((cfg: any) => ({
+          googleClientId: cfg?.googleClientId || cfg?.google_client_id || fromEnv.googleClientId,
+          recaptchaSiteKey: cfg?.recaptchaSiteKey || cfg?.recaptcha_site_key || cfg?.recaptchaKey || fromEnv.recaptchaSiteKey,
+          fromApi: true,
+        }))
+        .catch(() => fromEnv);
+    }
+    return this.configPromise;
+  }
+
+  // ---- Compte ---------------------------------------------------------
+  register(body: any) { return this.post('/auth/register', body); }
+  login(body: any) { return this.post('/auth/login', body); }
+  google(idToken: string) { return this.post('/auth/google', { idToken }); }
+  resendVerification(email: string) { return this.post('/auth/resend-verification', { email }); }
+  verifyEmail(token: string) { return this.post('/auth/verify-email', { token }); }
+  health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }
-  conversations() { return this.request('/conversations'); }
-  requestConversation(userId: string) { return this.request('/conversations/requests', { method: 'POST', body: JSON.stringify({ userId }) }); }
-  deleteReview(id: string) { return this.request('/reviews/' + id, { method: 'DELETE' }); }
-  friends() { return this.request('/friends'); }
-  deleteFriend(userId: string) { return this.request('/friends/' + userId, { method: 'DELETE' }); }
-  shareRecipe(userId: string, recipeId: string) { return this.request('/conversations/share-recipe', { method: 'POST', body: JSON.stringify({ userId, recipeId }) }); }
-  communityProfiles() { return this.request('/community/profiles'); }
-  moderationImage(image: string, recipeId?: string) { return this.request('/moderation/image', { method: 'POST', body: JSON.stringify({ image, recipeId }) }); }
+
+  // ---- Recettes -------------------------------------------------------
+  recipes() { return this.request('/recipes', {}, 12000); }
   myRecipes() { return this.request('/recipes/mine'); }
-  get hasToken(): boolean { try { return !!localStorage.getItem('chefcompass-token'); } catch { return false; } }
+  createRecipe(body: any) { return this.post('/recipes', body); }
+  updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
+  deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  reviews(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/reviews'); }
+  addReview(recipeId: string, body: any) { return this.post('/recipes/' + encodeURIComponent(recipeId) + '/reviews', body); }
+  deleteReview(id: string) { return this.request('/reviews/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  moderationImage(image: string, recipeId?: string) { return this.post('/moderation/image', { image, recipeId }); }
+
+  // ---- Favoris --------------------------------------------------------
+  favorites() { return this.request('/favorites'); }
+  addFavorite(id: string) { return this.post('/favorites', { recipeId: id }); }
+  removeFavorite(id: string) { return this.request('/favorites/' + encodeURIComponent(id), { method: 'DELETE' }); }
+
+  // ---- Communauté / conversations ------------------------------------
+  communityProfiles() { return this.request('/community/profiles', {}, 12000); }
+  conversations() { return this.request('/conversations'); }
+  requestConversation(userId: string) { return this.post('/conversations/requests', { userId }); }
+  shareRecipe(userId: string, recipeId: string) { return this.post('/conversations/share-recipe', { userId, recipeId }); }
+  approveConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/approve', {}); }
+  rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
+  friends() { return this.request('/friends'); }
+  /** Retire aussi toute demande/conversation avec cette personne. */
+  deleteFriend(userId: string) { return this.request('/friends/' + encodeURIComponent(userId), { method: 'DELETE' }); }
+
+  // ---- Admin / modération --------------------------------------------
+  private adminHeaders(adminToken?: string): Record<string, string> | undefined {
+    return adminToken ? { 'X-Admin-Token': adminToken } : undefined;
+  }
+  adminQueue(adminToken?: string) { return this.request('/admin/moderation/queue', { headers: this.adminHeaders(adminToken) }); }
+  adminUsers(adminToken?: string) { return this.request('/admin/users', { headers: this.adminHeaders(adminToken) }); }
+  adminProfileAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
+    return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  }
+  adminImageAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
+    return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  }
+  adminSetRole(id: string, role: string, adminToken?: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '/role', {
+      method: 'PATCH', body: JSON.stringify({ role }), headers: this.adminHeaders(adminToken),
+    });
+  }
 }

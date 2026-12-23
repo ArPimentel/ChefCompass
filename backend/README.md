@@ -1,40 +1,124 @@
-# Backend ChefCompass (prêt, non hébergé)
+# Backend ChefCompass (Node, 0 € strict)
 
-Hébergement en dernier, décision Arturo. Aucun hébergement ni paiement engagé.
+Code prêt pour Render gratuit + Neon PostgreSQL gratuit. Aucun secret dans le
+repo : tout passe par les variables d'environnement (dashboard Render).
 
-## Endpoints prévus
-- POST /auth/register, POST /auth/login, POST /auth/google, GET /auth/verify-email?token=, POST /auth/resend-verification
-- GET/POST/PUT/DELETE /recipes (propriétaire seulement pour modifier/supprimer)
-- GET/POST/DELETE /favorites (fusion favoris invité à la connexion)
-- GET/POST /recipes/:id/reviews (notes réelles, remplace notes démo)
-- GET/PUT /profile, POST /conversations/requests, GET /conversations
+## Persistance (Neon PostgreSQL)
+- `DATABASE_URL` présente et joignable : driver `pg`, schéma créé de façon
+  idempotente au démarrage (`CREATE TABLE IF NOT EXISTS`, voir `db.js`),
+  état chargé depuis la base, chaque mutation persistée : utilisateurs
+  (profils pending, rôles, hash mot de passe/session/confirmation), recettes,
+  favoris, avis, conversations, file de modération.
+- `DATABASE_URL` absente, driver manquant ou base injoignable : fallback
+  mémoire honnête, le serveur démarre quand même. Visible dans `GET /health`
+  (`persistence: "postgres" | "memory"`, `databaseConfigured`,
+  `persistenceError`) et `GET /auth/config`.
+- Aucune donnée existante n'est migrée : la base démarre vide. Les 50 recettes
+  de référence (seed `src/assets/data/recipes.json`) restent en mémoire ;
+  seule une modification admin (override) ou suppression (tombstone) est
+  persistée.
+- Écriture base en échec : la requête réussit avec la donnée en mémoire,
+  erreur journalisée sans l'URL de connexion, `persistenceError: true` dans
+  `/health`.
+
+Tables : `cc_users`, `cc_recipes`, `cc_favorites`, `cc_reviews`,
+`cc_conversations`, `cc_moderation_queue`, `cc_deleted_seed_recipes`
+(colonnes clés + payload `data JSONB` pour garder l'API existante).
+
+## Auth : e-mail, Google, reCAPTCHA (configurables, jamais simulés)
+`GET /auth/config` (public, sans secret) annonce ce qui est réellement
+configuré : `emailConfigured`, `emailVerificationRequired`,
+`googleConfigured`, `googleClientId` (public), `recaptchaConfigured`,
+`recaptchaSiteKey` (publique), `imageModerationConfigured`,
+`databaseConfigured`, `persistence`.
+
+- **E-mail de confirmation** : `RESEND_API_KEY` (+ `MAIL_FROM`). Token brut
+  envoyé par e-mail seulement, hash stocké, expiration 24 h, usage unique,
+  renvoi = nouveau token (`POST /auth/resend-verification`).
+  `GET /auth/verify-email?token=` ou `POST /auth/verify-email {token}`.
+  Lien : `EMAIL_VERIFICATION_URL` si défini, sinon `PUBLIC_API_URL`, sinon
+  `FRONTEND_URL/?verify-email-token=…` (le front appelle alors l'API).
+  Sans clé : aucun envoi, `emailVerificationRequired: false` à l'inscription,
+  connexion non bloquée. Avec clé : inscription `emailVerificationRequired:
+  true`, connexion refusée `403 email-not-verified` tant que non confirmé
+  (seuls les comptes créés pendant que l'e-mail était configuré sont bloqués).
+  ⚠️ Resend gratuit sans domaine vérifié : l'expéditeur
+  `onboarding@resend.dev` n'envoie qu'au propriétaire du compte Resend.
+  Pour envoyer à tout le monde : vérifier un domaine (gratuit) et définir
+  `MAIL_FROM`.
+- **Google** : `POST /auth/google {idToken}` vérifié côté serveur via
+  l'endpoint `tokeninfo` de Google (audience `GOOGLE_CLIENT_ID`, émetteur,
+  expiration, e-mail vérifié). Sans `GOOGLE_CLIENT_ID` : `501
+  google-not-configured`. Nouveau compte Google = profil `pending` comme une
+  inscription classique (sauf `ADMIN_EMAIL`), e-mail déjà vérifié, pas de mot
+  de passe. Aucun secret Google requis pour ce flux.
+- **reCAPTCHA** (création de compte) : si `RECAPTCHA_SECRET` présent,
+  `POST /auth/register` exige `recaptchaToken` et le vérifie via `siteverify`
+  (fail-closed). Sans secret : aucun contrôle, `recaptchaConfigured: false`.
+  Le front lit `recaptchaSiteKey` dans `/auth/config`.
+- Sessions : token aléatoire renvoyé au client, seul son hash est stocké.
+
+## Endpoints
+- `GET /health`, `GET /auth/config`
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/google`,
+  `GET|POST /auth/verify-email`, `POST /auth/resend-verification`
+- `GET /recipes`, `GET /recipes/mine`, `POST /recipes`, `PUT|DELETE /recipes/:id`
+- `GET|POST /favorites`, `DELETE /favorites/:id`
+- `GET|POST /recipes/:id/reviews`, `DELETE /reviews/:id`
+- `GET|PUT /profile`, `GET /community/profiles`
+- `POST /conversations/requests`, `POST /conversations/share-recipe`,
+  `GET /conversations`, `POST /conversations/:id/approve|reject`,
+  `GET /friends`, `DELETE /friends/:id`
+- Admin/modération : voir ci-dessous.
 
 ## Rôles
-- guest : lecture recettes/profils, favoris locaux
+- guest : lecture recettes/profils approuvés, favoris locaux côté front
 - user : recettes propres, favoris compte, avis, demandes conversation
-- admin : modération
+- moderator : modération images seulement
+- admin : profils, rôles, images (`ADMIN_EMAIL` = premier admin approuvé,
+  ou header `X-Admin-Token` = `ADMIN_TOKEN`)
 
-## Variables environnement (jamais commiter de secret)
-PORT, DATABASE_URL, JWT_SECRET, FRONTEND_URL, SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
-
-## E-mail confirmation
-Token aléatoire hashé en base, expiration 24 h, renvoi limité, envoi SMTP/Resend côté serveur uniquement. Le front n’affiche « vérifie ton e-mail » que si l’API répond OK.
-
-## Google OAuth
-Créer dans Google Cloud un client OAuth Web, origines autorisées = URL front, redirection API. Vérifier le token côté serveur, jamais côté front seul. Renseigner GOOGLE_CLIENT_ID côté back et googleClientId côté front.
-
-## Seed référence
-Importer src/assets/data/recipes.json comme recettes de référence, goût Salé/Doux/Épicé/Frais classé, notes démo remplacées par vrais avis dès le back actif.
-
-## Docker / CI
-Dockerfile backend + workflow CI build/test à ajouter au moment du choix d’hébergement ; front GitHub Pages inchangé tant que useBackend=false.
-
-## Étapes hébergement (dernier)
-1. Choisir hébergeur API + base PostgreSQL. 2. Définir variables ci-dessus. 3. Déployer backend, tester /health. 4. Front : apiBaseUrl = URL API, useBackend=true, googleClientId renseigné. 5. Build Pages, tester auth/recettes/favoris/avis. 6. Seulement ensuite annoncer comptes réels.
+## Variables d'environnement (jamais commiter de secret)
+`PORT`, `FRONTEND_URL`, `DATABASE_URL` (Neon poolée, `?sslmode=require`),
+`ADMIN_TOKEN`, `ADMIN_EMAIL`, `RESEND_API_KEY`, `MAIL_FROM`,
+`EMAIL_VERIFICATION_URL` (optionnel), `PUBLIC_API_URL` (optionnel),
+`GOOGLE_CLIENT_ID`, `RECAPTCHA_SECRET`, `RECAPTCHA_SITE_KEY`,
+`MODERATION_WEBHOOK_URL`, `IMAGE_MODERATION_URL`, `IMAGE_MODERATION_API_KEY`,
+`IMAGE_MODERATION_THRESHOLD`.
 
 ## Modération (validation admin + photos)
-- Inscription : profil `pending`, invisible dans `GET /community/profiles`, actions communauté (recette, avis, conversation) refusées 403 `profile-pending-approval` jusqu'à validation.
-- Admin : `GET /admin/moderation/queue`, `POST /admin/moderation/profiles/:id/approve|reject`, `POST /admin/moderation/images/:id/approve|reject`, header `X-Admin-Token` = variable `ADMIN_TOKEN` (absente = 503, jamais ouvert).
-- Notification admin à chaque profil/image en attente : webhook `MODERATION_WEBHOOK_URL` et/ou e-mail Resend (`RESEND_API_KEY` + `ADMIN_EMAIL`) si configurés ; sinon journal serveur seulement, réponse `adminNotified:false` honnête.
-- Photos : JPG/PNG/WebP réels (magic bytes), 5 Mo max, 200–6000 px, contrôlés front et back. Recette publiée seulement si image `approved`.
-- IA plats : provider HTTP `IMAGE_MODERATION_URL` (+ `IMAGE_MODERATION_API_KEY`) recevant `{image, task:'food-or-not'}` et répondant `{food, score, labels}` ; seuil `IMAGE_MODERATION_THRESHOLD` (défaut 0.7). Sans provider ou doute : `pending` manuel, jamais publication automatique. Aucun service payant requis par le code (0 € : brancher un provider gratuit/auto-hébergé ou modérer à la main).
+- Inscription : profil `pending`, invisible dans `GET /community/profiles`,
+  actions communauté (recette, avis, conversation) refusées `403
+  profile-pending-approval` jusqu'à validation.
+- Admin : `GET /admin/moderation/queue`,
+  `POST /admin/moderation/profiles/:id/approve|reject`,
+  `POST /admin/moderation/images/:id/approve|reject`,
+  `GET /admin/users`, `PATCH /admin/users/:id/role`.
+- Notification admin à chaque profil/image en attente : webhook
+  `MODERATION_WEBHOOK_URL` et/ou e-mail Resend (`RESEND_API_KEY` +
+  `ADMIN_EMAIL`) si configurés ; sinon journal serveur seulement, réponse
+  `adminNotified: false` honnête.
+- Photos : JPG/PNG/WebP réels (magic bytes), 5 Mo max, 200–6000 px, contrôlés
+  front et back. Recette publiée seulement si image `approved`.
+- IA plats : provider HTTP `IMAGE_MODERATION_URL` (+ `IMAGE_MODERATION_API_KEY`)
+  recevant `{image, task: 'food-or-not'}` et répondant `{food, score, labels}` ;
+  seuil `IMAGE_MODERATION_THRESHOLD` (défaut 0.7). Sans provider ou doute :
+  `pending` manuel, jamais publication automatique. Aucun service payant
+  requis par le code (0 € : provider gratuit/auto-hébergé ou modération
+  manuelle).
+
+## Tests
+`npm test` (dans `backend/`) : API complète en mémoire, config honnête sans
+service, fallback si `DATABASE_URL` injoignable, et flux configurés contre un
+stub local (Resend + reCAPTCHA + Google tokeninfo). Aucun vrai service ni
+secret utilisé par les tests.
+
+## Branchement (étapes restantes, hors code)
+1. Neon : projet gratuit, copier la connection string poolée.
+2. Render : service depuis `render.yaml`, renseigner les variables
+   `sync: false` dans le dashboard (dont `DATABASE_URL`).
+3. Resend : clé API ; domaine vérifié + `MAIL_FROM` pour envoyer à tous.
+4. Google Cloud : client OAuth Web → `GOOGLE_CLIENT_ID` (origines = URL front).
+5. reCAPTCHA : paire de clés → `RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET`.
+6. Vérifier `GET /health` (`persistence: "postgres"`) et `GET /auth/config`,
+   puis brancher le front sur ces endpoints.

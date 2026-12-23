@@ -6,21 +6,33 @@
     <span *ngIf="!(isOwnProfile ? ownPhoto : photo)" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
     <div class="profile_identity">
       <h1>{{ name }}</h1>
-      <p *ngIf="isDemoProfile"><span class="profile_demo-badge">{{ 'Demo profile' | tr }}</span> {{ specialty | tr }} {{ '— example author of the demo, not a real member yet. Real accounts will come with the back-end.' | tr }}</p>
-      <p *ngIf="!isDemoProfile && !isOwnProfile">{{ 'Recipe creator' | tr }}</p>
+      <p *ngIf="isRealProfile"><span class="profile_demo-badge">{{ 'Approved profile' | tr }}</span><span *ngIf="specialty"> {{ specialty | tr }}</span></p>
+      <p *ngIf="isRealProfile && realBio">{{ realBio }}</p>
+      <p *ngIf="!isRealProfile && isDemoProfile"><span class="profile_demo-badge">{{ 'Demo profile' | tr }}</span> {{ specialty | tr }} {{ '— example author of the demo, not a real member.' | tr }}</p>
+      <p *ngIf="!isRealProfile && !isDemoProfile && !isOwnProfile">{{ 'Recipe creator' | tr }}</p>
       <p *ngIf="isOwnProfile">{{ 'This is you — recipes shared from this browser' | tr }}<span *ngIf="ownSpecialty"> · {{ ownSpecialty }}</span></p>
-      <p *ngIf="isOwnProfile" class="profile_demo-note">{{ 'Demo: this is your local profile in this browser, not a real account yet. Real accounts will come with the back-end.' | tr }}</p>
-      <p class="profile_presence"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }}<span *ngIf="isDemoProfile"> {{ '— demo presence example, no real member is connected yet; real status will come with accounts and the back-end.' | tr }}</span></p>
+      <p *ngIf="isOwnProfile && myStatus === 'pending'" class="profile_demo-note">{{ 'Your profile is awaiting administrator approval: it is not visible in the community yet.' | tr }} <a routerLink="/mon-profil">{{ 'Complete my profile' | tr }}</a></p>
+      <p *ngIf="isOwnProfile && myStatus === 'approved'" class="profile_demo-note">{{ 'Approved profile — visible in the community.' | tr }} <a routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a></p>
+      <p *ngIf="isOwnProfile && !myStatus" class="profile_demo-note">{{ 'Demo: this is your local profile in this browser, not a real account yet.' | tr }}</p>
+      <p class="profile_presence" *ngIf="isDemoProfile && !isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }} {{ '— demo presence example.' | tr }}</p>
       <p class="profile_count">{{ recipes.length }} {{ 'recipe' | tr }}{{ recipes.length === 1 ? '' : 's' }}</p>
     </div>
   </section>
 
   <nav class="account-dashboard" *ngIf="isOwnProfile" aria-label="Mon compte"><a routerLink="/profile">{{ 'Overview' | tr }}</a><a routerLink="/add-recipe">{{ 'My recipes' | tr }}</a><a routerLink="/favourites">{{ 'Favourites' | tr }}</a><a routerLink="/community">{{ 'Conversations and requests' | tr }}</a><a routerLink="/profile">{{ 'Edit profile' | tr }}</a><a routerLink="/profile">{{ 'Settings and security' | tr }}</a><a routerLink="/community">{{ 'Notifications' | tr }}</a></nav>   <div class="demo-social" *ngIf="isDemoProfile"><span class="profile_demo-badge">{{ 'Demo profile' | tr }}</span></div>   <section class="profile_connect" *ngIf="!isOwnProfile">     <div class="guest-gate" *ngIf="isGuest">       <strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
-    <button type="button" class="profile_connect-btn" *ngIf="!request" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
-    <div class="profile_request" *ngIf="request">
+    <p class="profile_demo-note" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
+    <button type="button" class="profile_connect-btn" *ngIf="isRealProfile && !conversation" [disabled]="contactBusy" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
+    <div class="profile_request" *ngIf="isRealProfile && conversation">
+      <p *ngIf="conversation.status === 'approved'"><strong>{{ 'Request approved by' | tr }} {{ name }}.</strong></p>
+      <p *ngIf="conversation.status !== 'approved'"><strong>{{ 'Request sent — waiting for' | tr }} {{ name }} {{ 'to approve.' | tr }}</strong></p>
+      <p>{{ 'Real request through the API. Private messaging is not available yet in the API.' | tr }}</p>
+      <button type="button" class="profile_cancel-btn" [disabled]="contactBusy" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
+    </div>
+    <button type="button" class="profile_connect-btn" *ngIf="!isRealProfile && !request" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
+    <div class="profile_request" *ngIf="!isRealProfile && request">
       <p><strong>{{ 'Request sent — waiting for' | tr }} {{ name }} {{ 'to approve.' | tr }}</strong></p>
       <p *ngIf="name">{{ 'Recipe attached:' | tr }} <strong>{{ name }}</strong> {{ '— it will be sent in your conversation if' | tr }} {{ name }} {{ 'approves; if they refuse, nothing is sent.' | tr }}</p>
-      <p>{{ 'Demo: this request is simulated and saved only in this browser. Real approval and private conversation will come with the back-end and user accounts.' | tr }}</p>
+      <p>{{ 'Demo: this request is simulated and saved only in this browser. Nothing has really been sent.' | tr }}</p>
       <button type="button" class="profile_cancel-btn" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
     </div>
     <p class="profile_lock">
@@ -29,11 +41,12 @@
     <button type="button" class="profile_message-btn" disabled [attr.title]="'Available after connection approval' | tr">
       {{ 'Message' | tr }} {{ name }}
     </button>
-    <p *ngIf="request"><a [routerLink]="['/community']" [queryParams]="{ with: name }">{{ 'Open the conversation preview (demo)' | tr }}</a></p>
+    <p *ngIf="request || conversation"><a [routerLink]="['/community']" [queryParams]="{ with: name }">{{ 'Open the conversation' | tr }}</a></p>
   </section>
 
   <section class="profile_mine" *ngIf="isOwnProfile">
-    <button type="button" class="profile_connect-btn" *ngIf="!editingProfile" (click)="startEditProfile()">{{ 'Edit my profile' | tr }}</button>
+    <a class="profile_connect-btn" *ngIf="myStatus" routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a>
+    <button type="button" class="profile_connect-btn" *ngIf="!myStatus && !editingProfile" (click)="startEditProfile()">{{ 'Edit my profile' | tr }}</button>
     <p class="profile_saved" *ngIf="profileSaved">{{ '✓ Profile saved in this browser.' | tr }}</p>
     <form class="profile_edit" *ngIf="editingProfile" (ngSubmit)="saveProfile()">
       <label>{{ 'My name' | tr }}<input type="text" [(ngModel)]="editName" name="editName" maxlength="30" required /></label>
@@ -65,6 +78,16 @@
         <button type="button" class="profile_cancel-btn profile_cancel-btn--small" (click)="cancelSentRequest(req.name)">{{ 'Cancel request' | tr }}</button>
       </li>
     </ul>
+
+    <ng-container *ngIf="realSentRequests.length">
+      <h2>{{ 'Real requests sent through the API' | tr }} ({{ realSentRequests.length }})</h2>
+      <ul class="profile_mini-list">
+        <li *ngFor="let req of realSentRequests">
+          <a [routerLink]="['/profile', req.name]">{{ req.name }}</a>
+          <span> · {{ (req.status === 'approved' ? 'approved' : 'waiting for approval') | tr }}</span>
+        </li>
+      </ul>
+    </ng-container>
 
     <h2>{{ 'My shared recipes' | tr }} ({{ recipes.length }})</h2>
   </section>

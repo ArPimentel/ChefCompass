@@ -6,7 +6,11 @@
       community is cooking.' | tr }}
     </p><p class="community-premium">{{ 'The craft of great cooking, shared' | tr }} — {{ 'For passionate cooks who love technique, seasonality and generous plates.' | tr }}</p>
     <a class="community_cta" routerLink="/add-recipe">{{ 'Share your recipe' | tr }}</a>
-    <p class="community_demo">{{ 'Demo profiles — connection requests are simulated in this browser.' | tr }}</p>
+    <p class="community_demo" *ngIf="apiProfilesState === 'api' && apiProfiles.length">{{ 'Approved profiles from the API are shown first. Demo profiles stay labelled and their requests are simulated in this browser.' | tr }}</p>
+    <p class="community_demo" *ngIf="apiProfilesState === 'api' && !apiProfiles.length">{{ 'No approved profile yet on the API. Demo profiles below are labelled examples; their requests are simulated in this browser.' | tr }}</p>
+    <p class="community_demo" *ngIf="apiProfilesState === 'demo'">{{ 'API unreachable — demo fallback: demo profiles, connection requests simulated in this browser.' | tr }}</p>
+    <p class="community_demo" *ngIf="apiProfilesState === 'loading'">{{ 'Loading approved profiles…' | tr }}</p>
+    <p class="community_demo" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
     <ul class="community_stats" *ngIf="!isLoading">
       <li><strong>{{ recipes.length }}</strong> {{ 'shared recipes' | tr }}</li>
       <li><strong>{{ countryCount }}</strong> {{ 'countries' | tr }}</li>
@@ -42,13 +46,13 @@
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
                 <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-                <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+                <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
               </span>
-              <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ (person.online ? 'Online' : 'Offline') | tr }}{{ (person.isDemo ? ' · Demo profile' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
+              <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small><ng-container *ngIf="person.isDemo">{{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo">{{ 'Approved profile' | tr }}</ng-container>{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
-          <p class="share_demo">{{ 'Demo: these are example profiles and sending is simulated in this browser. Real sending will come with accounts and the back-end.' | tr }}</p>
+          <p class="share_demo">{{ 'Approved profiles receive a real request through the API. Demo profiles are labelled examples: sending to them is simulated in this browser.' | tr }}</p>
         </ng-container>
 
         <ng-container *ngIf="recipientName && !shareSent">
@@ -63,18 +67,31 @@
             {{ (recipientRequested ? 'Attach this recipe to my request to ' + recipientName : 'Send connection request to ' + recipientName + ' with this recipe') | tr }}
           </button>
           <button type="button" class="share_back-btn" (click)="backToRecipientChoice()">{{ '← Choose someone else' | tr }}</button>
-          <p class="share_demo">{{ 'Demo: simulated in this browser only — nothing has really been sent to' | tr }} {{ recipientName }} {{ 'yet. Real approval and conversation will come with accounts and the back-end.' | tr }}</p>
+          <p class="share_demo" *ngIf="recipientProfile?.isDemo">{{ 'Demo: simulated in this browser only — nothing has really been sent to' | tr }} {{ recipientName }} {{ 'yet.' | tr }}</p>
+          <p class="share_demo" *ngIf="recipientProfile && !recipientProfile.isDemo">{{ 'Real request through the API: it is sent only if the API confirms it.' | tr }}</p>
         </ng-container>
 
         <ng-container *ngIf="recipientName && shareSent">
           <div class="share_done" role="status">
             <p><strong>{{ '✓ Request sent to' | tr }} {{ recipientName }} {{ '— waiting for approval.' | tr }}</strong></p>
             <p>{{ 'The recipe' | tr }} <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) }}</strong> {{ 'is attached. If' | tr }} {{ recipientName }} {{ 'approves, the conversation opens and the recipe goes into the thread. If they refuse, nothing is sent.' | tr }}</p>
-            <p class="share_demo">{{ 'Demo: saved only in this browser, you can cancel it below. Real sending will come with accounts and the back-end.' | tr }}</p>
+            <p class="share_demo" *ngIf="recipientProfile?.isDemo">{{ 'Demo: saved only in this browser, you can cancel it below.' | tr }}</p>
+            <p class="share_demo" *ngIf="recipientProfile && !recipientProfile.isDemo">{{ 'Sent through the API and waiting for approval. You can cancel it below.' | tr }}</p>
           </div>
           <button type="button" class="share_back-btn" (click)="cancelRequest(recipientName)">{{ 'Cancel this request' | tr }}</button>
           <button type="button" class="share_back-btn" (click)="backToRecipientChoice()">{{ 'Send to someone else' | tr }}</button>
         </ng-container>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!withName && !pendingRecipe && incomingRequests.length">
+      <h2 class="people_title">{{ 'Requests waiting for your approval' | tr }}</h2>
+      <div class="people_list">
+        <div class="people_item" *ngFor="let req of incomingRequests">
+          <span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span>
+          <button type="button" class="share_send-btn" [disabled]="contactBusy" (click)="decideIncoming(req.id, true)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="share_back-btn" [disabled]="contactBusy" (click)="decideIncoming(req.id, false)">{{ 'Refuse' | tr }}</button>
+        </div>
       </div>
     </ng-container>
 
@@ -84,9 +101,9 @@
         <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
           <span class="people_avatar-wrap">
             <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-            <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+            <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
           </span>
-          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }} · {{ (person.online ? 'Online' : 'Offline') | tr }}{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.isDemo ? ' · Demo profile' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
+          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }}<ng-container *ngIf="person.isDemo"> · {{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo"> · {{ 'Approved profile' | tr }}</ng-container>{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
           <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -97,7 +114,8 @@
         <span class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
         <div>
           <strong>{{ withName }}</strong>
-          <small><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· demo presence' | tr }}</small>
+          <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· demo presence' | tr }}</small>
+          <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Approved profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
           <small><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
@@ -111,9 +129,14 @@
           <p><a [routerLink]="['/profile', withName]">{{ 'Go to' | tr }} {{ withName }}{{ '\'s profile to connect' | tr }}</a></p>
         </div>
         <ng-container *ngIf="!withIsOwn && withRequested">
-          <div class="chat_bubble chat_bubble--system">
+          <div class="chat_bubble chat_bubble--system" *ngIf="withStatus === 'approved'">
+            <p><strong>{{ 'Request approved by' | tr }} {{ withName }}.</strong></p>
+            <p>{{ 'Private messaging is not available yet in the API: no message can be sent here for now.' | tr }}</p>
+          </div>
+          <div class="chat_bubble chat_bubble--system" *ngIf="withStatus !== 'approved'">
             <p><strong>{{ 'Connection request sent — waiting for' | tr }} {{ withName }} {{ 'to approve.' | tr }}</strong></p>
-            <p>{{ 'Demo preview: this request is simulated in this browser. The real approval and private conversation will come with the back-end and user accounts. Nothing has been sent to' | tr }} {{ withName }} {{ 'yet.' | tr }}</p>
+            <p *ngIf="!withIsReal">{{ 'Demo preview: this request is simulated in this browser. Nothing has been sent to' | tr }} {{ withName }} {{ 'yet.' | tr }}</p>
+            <p *ngIf="withIsReal">{{ 'Real request sent through the API. The conversation opens after approval; private messaging is not available yet in the API.' | tr }}</p>
           </div>
           <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
@@ -145,9 +168,9 @@
     <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
         <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-        <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+        <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
       </span>
-      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }} · {{ (person.online ? 'Online' : 'Offline') | tr }}{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.isDemo ? ' · Demo profile' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
+      <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }}<ng-container *ngIf="person.isDemo"> · {{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo"> · {{ 'Approved profile' | tr }}</ng-container>{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
       <span aria-hidden="true">→</span>
     </a>
   </div>

@@ -9,6 +9,7 @@ import { Country } from '../../models/modelRecipe/Country.model';
 import { Category } from '../../models/modelRecipe/Category.model';
 import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
 import { LanguageService } from 'src/app/services/language/language.service';
+import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryQuantityValidator, culinaryStepValidator } from './Validators/culinary.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
@@ -33,7 +34,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
 
-  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService) {
+  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService, private api: ApiService) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3), realText(3), culinaryTitleValidator]],
       author: ['', [Validators.required, Validators.minLength(2), realText(2)]],
@@ -208,6 +209,42 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         steps: (v.steps || []).filter((x: string) => x.trim()).map((x: string, i: number) => ({ id: i, stepDescription: x.trim() })),
         ingredientRecipes: (v.ingredients || []).filter((x: any) => x.ingredient.trim()).map((x: any, i: number) => ({ ingredient: { id: i, ingredientName: x.ingredient.trim() }, quantity: x.quantity || '' })),
       } as any;
+    // Connecté (nouvelle recette) : envoi API réel. La recette n'est
+    // publique qu'après modération de la photo ; on l'annonce tel quel.
+    if (!this.editing && this.api.enabled && this.api.hasToken) {
+      try {
+        const created = await this.api.createRecipe({
+          recipe_name: name, recipeName: name, recipeSlug: name,
+          recipe_type: v.categories || 'MainDishes',
+          country_of_origin: v.country || '',
+          prep_time: Number(v.prepTime) || 0, cook_time: Number(v.cookTime) || 0,
+          price: Number(v.budget) || 0, servings: 4,
+          description: v.description || '', author,
+          imgUrl: v.picture || '', picture: v.picture || '',
+          allergens: recipeData.allergens.map((a: any) => a.allergenName),
+          diet: recipeData.diets.map((d: any) => d.dietName),
+          ingredients: recipeData.ingredientRecipes.map((i: any) => i.ingredient.ingredientName + ': ' + i.quantity),
+          steps: recipeData.steps.map((step: any) => step.stepDescription),
+        });
+        this.recipeService.refreshAll();
+        this.successMessage = created?.moderationStatus === 'approved'
+          ? `✓ "${name}" is published through the API. Opening the community…`
+          : `✓ "${name}" was sent to the API and is awaiting photo moderation before publishing.`;
+        setTimeout(() => this.router.navigate(['/community']), 1800);
+        return;
+      } catch (e) {
+        const err = e as ApiError;
+        if (err?.status === 403) {
+          this.photoError = 'Your profile is awaiting administrator approval: publishing unlocks after approval. Nothing was published.';
+          return;
+        }
+        if (!err?.unreachable) {
+          this.photoError = 'The API refused this recipe. Nothing was published; check the photo and try again.';
+          return;
+        }
+        // API injoignable : fallback local étiqueté démo ci-dessous.
+      }
+    }
     try {
       if (this.editing) this.recipeService.updateLocalRecipe(recipeData);
       else this.recipeService.addLocalRecipe(recipeData);
@@ -217,7 +254,9 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     }
     this.successMessage = this.editing
       ? `✓ "${name}" is updated in this browser. Opening your recipe…`
-      : `✓ "${name}" is saved in this browser. Opening your recipe…`;
+      : this.api.hasToken
+        ? `✓ "${name}" is saved in this browser only (demo fallback, API unreachable). Opening your recipe…`
+        : `✓ "${name}" is saved in this browser. Opening your recipe…`;
     const slug = this.editing ? this.editing.recipeSlug : name;
     setTimeout(() => this.router.navigate(['/recipes', slug]), 1400);
   }

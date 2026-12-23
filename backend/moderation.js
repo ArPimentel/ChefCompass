@@ -82,18 +82,21 @@ async function classifyFoodImage(imageDataUrl) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(url, {
-      method: 'POST', signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', ...(process.env.IMAGE_MODERATION_API_KEY ? { Authorization: 'Bearer ' + process.env.IMAGE_MODERATION_API_KEY } : {}) },
-      body: JSON.stringify({ image: imageDataUrl, task: 'food-or-not' }),
-    });
-    clearTimeout(timer);
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST', signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', ...(process.env.IMAGE_MODERATION_API_KEY ? { Authorization: 'Bearer ' + process.env.IMAGE_MODERATION_API_KEY } : {}) },
+        body: JSON.stringify({ image: imageDataUrl, task: 'food-or-not' }),
+      });
+    } finally { clearTimeout(timer); }
     if (!res.ok) return { status: 'pending', reason: 'ai-provider-error' };
     const data = await res.json().catch(() => ({}));
     const score = Number(data.score);
-    if (data.food === true && score >= threshold) return { status: 'approved', reason: 'ai-food', score, labels: data.labels || [] };
-    if (data.food === false && score >= threshold) return { status: 'rejected', reason: 'ai-not-food', score, labels: data.labels || [] };
-    return { status: 'pending', reason: 'ai-uncertain', score: Number.isFinite(score) ? score : null, labels: data.labels || [] };
+    const labels = Array.isArray(data.labels) ? data.labels.map((x) => String(x).slice(0, 60)).slice(0, 10) : [];
+    if (data.food === true && score >= threshold) return { status: 'approved', reason: 'ai-food', score, labels };
+    if (data.food === false && score >= threshold) return { status: 'rejected', reason: 'ai-not-food', score, labels };
+    return { status: 'pending', reason: 'ai-uncertain', score: Number.isFinite(score) ? score : null, labels };
   } catch {
     return { status: 'pending', reason: 'ai-provider-unreachable' };
   }
@@ -110,11 +113,11 @@ async function notifyAdmin(event) {
   }
   if (process.env.RESEND_API_KEY && process.env.ADMIN_EMAIL) {
     try {
-      const res = await fetch('https://api.resend.com/emails', {
+      const res = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.RESEND_API_KEY },
         body: JSON.stringify({
-          from: process.env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
+          from: process.env.MAIL_FROM || process.env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
           to: [process.env.ADMIN_EMAIL],
           subject: '[ChefCompass] Modération : ' + event.type,
           text: JSON.stringify(event, null, 2),

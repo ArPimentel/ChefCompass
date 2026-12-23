@@ -1,6 +1,8 @@
 <div class="wrapper">
   <div class="demo-banner">
-    <span class="demo-banner-text">{{ 'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'api'">{{ 'Recipes loaded from the ChefCompass API (approved only). Demo profiles stay labelled; comments stay in your browser.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'API unreachable — demo fallback: recipes are local demo data; favourites, comments & added recipes stay in your browser.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
   </div>
   <section class="pages">
     <ng-container *ngIf="isNavbarAbove">

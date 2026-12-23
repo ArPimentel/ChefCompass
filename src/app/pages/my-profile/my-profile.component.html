@@ -1,7 +1,44 @@
-<main class="my-profile"><h1>{{'Complete my profile'|tr}}</h1>
-<img *ngIf="currentPhoto" [src]="currentPhoto" alt="" class="photo">
-<label>{{'Profile photo'|tr}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)"></label>
-<label>{{'Bio'|tr}}<textarea [(ngModel)]="bio" maxlength="500" rows="4"></textarea></label>
-<label>{{'Specialties'|tr}}<input [(ngModel)]="specialties" placeholder="Pâtisserie, cuisine italienne"></label>
-<button (click)="save()">{{'Save profile'|tr}}</button>
-<p *ngIf="message">{{message|tr}}</p><p class="error" *ngIf="error">{{error}}</p></main>
+<main class="my-profile">
+  <h1>{{ 'Complete my profile' | tr }}</h1>
+
+  <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
+  <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
+  <button type="button" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
+  <button type="button" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
+
+  <ng-container *ngIf="!loading && !needsLogin">
+    <p class="status" *ngIf="status === 'pending'">
+      {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
+    </p>
+    <p class="status status--ok" *ngIf="status === 'approved'">
+      {{ 'Approved profile — visible in the community.' | tr }}
+    </p>
+    <p class="status" *ngIf="status === 'rejected'">
+      {{ 'Your profile was rejected by the administrator.' | tr }}
+    </p>
+    <p *ngIf="email">{{ email }}<span *ngIf="role"> · {{ role }}</span></p>
+
+    <img *ngIf="photo || currentPhoto" [src]="photo || currentPhoto" alt="" class="photo" />
+    <p *ngIf="photoPending">{{ 'Photo pending moderation, current photo stays visible' | tr }}</p>
+
+    <label>{{ 'First name' | tr }}
+      <input [(ngModel)]="firstName" maxlength="60" autocomplete="given-name" />
+    </label>
+    <label>{{ 'Last name' | tr }}
+      <input [(ngModel)]="lastName" maxlength="60" autocomplete="family-name" />
+    </label>
+    <label>{{ 'Profile photo' | tr }}
+      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" />
+    </label>
+    <label>{{ 'Bio' | tr }}
+      <textarea [(ngModel)]="bio" maxlength="500" rows="4"></textarea>
+    </label>
+    <label>{{ 'Specialties' | tr }}
+      <input [(ngModel)]="specialties" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" />
+    </label>
+    <button type="button" (click)="save()" [disabled]="saving">
+      {{ (saving ? 'Saving…' : 'Save profile') | tr }}
+    </button>
+    <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+  </ng-container>
+</main>

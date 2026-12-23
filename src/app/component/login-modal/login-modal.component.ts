@@ -1,8 +1,9 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LanguageService } from 'src/app/services/language/language.service';
-import { environment } from 'src/environments/environment'; import { UsersService } from 'src/app/services/users/users.service';
+import { UsersService } from 'src/app/services/users/users.service';
+import { ApiError, ApiService } from 'src/app/services/api/api.service';
 
 @Component({
   selector: 'app-login-modal',
@@ -23,10 +24,93 @@ export class LoginModalComponent implements OnInit {
   errorMessage = '';
   demoMessage = '';
   touched: Record<string, boolean> = {};
+  busy = false;
+  /** Config publique réelle : vide = bouton/widget non affichés. */
+  googleClientId = '';
+  recaptchaSiteKey = '';
+  configLoaded = false;
+  recaptchaToken = '';
+  emailNotVerified = false;
+  private recaptchaWidgetId: number | null = null;
+  @ViewChild('googleButton') googleButton?: ElementRef<HTMLDivElement>;
+  @ViewChild('recaptchaBox') recaptchaBox?: ElementRef<HTMLDivElement>;
 
-  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService, private users: UsersService) {}
+  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService, private users: UsersService, private api: ApiService) {}
 
-  ngOnInit(): void { this.isLoggedIn = this.authUserService.isLoggedIn(); }
+  ngOnInit(): void {
+    this.isLoggedIn = this.authUserService.isLoggedIn();
+    void this.loadAuthConfig();
+  }
+
+  /** Google/reCAPTCHA seulement si une clé publique est configurée
+   *  (GET /auth/config ou environment). Sinon, rien n'est affiché. */
+  private async loadAuthConfig(): Promise<void> {
+    const config = await this.api.authConfig();
+    this.googleClientId = config.googleClientId;
+    this.recaptchaSiteKey = config.recaptchaSiteKey;
+    this.configLoaded = true;
+    if (this.googleClientId) setTimeout(() => void this.renderGoogleButton(), 0);
+    if (this.recaptchaSiteKey && this.mode === 'signup') setTimeout(() => void this.renderRecaptcha(), 0);
+  }
+  get googleConfigured(): boolean { return !!this.googleClientId; }
+  get recaptchaConfigured(): boolean { return !!this.recaptchaSiteKey; }
+
+  private loadScript(src: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+      const script = document.createElement('script');
+      script.src = src; script.async = true; script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('script-load-failed'));
+      document.head.appendChild(script);
+    });
+  }
+
+  private async renderGoogleButton(): Promise<void> {
+    try {
+      await this.loadScript('https://accounts.google.com/gsi/client');
+      const google = (window as any).google;
+      if (!google?.accounts?.id || !this.googleButton) return;
+      google.accounts.id.initialize({
+        client_id: this.googleClientId,
+        callback: (response: any) => void this.onGoogleCredential(response?.credential),
+      });
+      google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', width: 320 });
+    } catch {
+      this.demoMessage = this.t('googleUnavailable');
+    }
+  }
+
+  private async onGoogleCredential(idToken: string): Promise<void> {
+    if (!idToken || this.busy) return;
+    this.busy = true; this.errorMessage = ''; this.demoMessage = '';
+    try {
+      const response = await this.api.google(idToken);
+      await this.afterLogin(response);
+    } catch (e) {
+      const err = e as ApiError;
+      this.demoMessage = err?.status === 501 ? this.t('googleNotVerified') : this.t('apiUnreachableLogin');
+    } finally { this.busy = false; }
+  }
+
+  private async renderRecaptcha(): Promise<void> {
+    try {
+      await this.loadScript('https://www.google.com/recaptcha/api.js?render=explicit');
+      const grecaptcha = (window as any).grecaptcha;
+      if (!grecaptcha?.render || !this.recaptchaBox || this.recaptchaWidgetId !== null) return;
+      const render = () => {
+        if (!this.recaptchaBox || this.recaptchaWidgetId !== null) return;
+        this.recaptchaWidgetId = grecaptcha.render(this.recaptchaBox.nativeElement, {
+          sitekey: this.recaptchaSiteKey,
+          callback: (token: string) => { this.recaptchaToken = token; },
+          'expired-callback': () => { this.recaptchaToken = ''; },
+        });
+      };
+      if (grecaptcha.ready) grecaptcha.ready(render); else render();
+    } catch {
+      this.demoMessage = this.t('recaptchaUnavailable');
+    }
+  }
 
   @HostListener('document:keydown.escape')
   onEscape(): void { this.bsModalRef.hide(); }
@@ -44,11 +128,28 @@ export class LoginModalComponent implements OnInit {
       confirmLabel: { fr: 'Confirmer le mot de passe', en: 'Confirm password', es: 'Confirmar la contraseña' },
       or: { fr: 'ou', en: 'or', es: 'o' },
       google: { fr: 'Continuer avec Google', en: 'Continue with Google', es: 'Continuar con Google' },
-      googleSoon: { fr: 'Connexion Google bientôt disponible : le client ID Google Cloud et la vérification du token côté serveur ne sont pas encore branchés. Aucune connexion Google n’a été effectuée.', en: 'Google sign-in coming soon: the Google Cloud client ID and server-side token verification are not connected yet. No Google sign-in was performed.', es: 'Acceso con Google próximamente: el client ID de Google Cloud y la verificación del token en el servidor aún no están conectados. No se realizó ningún acceso con Google.' },
-      demoSignup: { fr: 'Démo : formulaire valide, mais aucun compte n’a été créé et aucun e-mail de confirmation n’a été envoyé, car cet écran reste en mode démo local (API Render en ligne). Quand l’API répondra, cet écran demandera de vérifier ton e-mail.', en: 'Demo: the form is valid, but no account was created and no confirmation email was sent, because this screen stays in local demo mode (Render API online). When the API responds, this screen will ask you to check your email.', es: 'Demo: el formulario es válido, pero no se creó ninguna cuenta ni se envió ningún correo de confirmación, porque el back/API aún no está desplegado. Cuando la API responda, esta pantalla te pedirá revisar tu correo.' },
+      googleUnavailable: { fr: 'Connexion Google indisponible pour le moment : le script Google n’a pas pu se charger. Aucune connexion Google n’a été effectuée.', en: 'Google sign-in is unavailable right now: the Google script could not load. No Google sign-in was performed.', es: 'Acceso con Google no disponible por ahora: el script de Google no pudo cargarse. No se realizó ningún acceso con Google.' },
+      googleNotVerified: { fr: 'Google a répondu, mais la vérification du token côté serveur n’est pas encore activée : aucune session ChefCompass n’a été créée. Utilise l’e-mail et le mot de passe.', en: 'Google responded, but server-side token verification is not enabled yet: no ChefCompass session was created. Use email and password.', es: 'Google respondió, pero la verificación del token en el servidor aún no está activada: no se creó ninguna sesión ChefCompass. Usa el correo y la contraseña.' },
+      apiUnreachableSignup: { fr: 'API injoignable : aucun compte n’a été créé et aucun e-mail n’a été envoyé. Réessaie quand la connexion revient — rien n’est simulé.', en: 'API unreachable: no account was created and no email was sent. Try again when the connection is back — nothing is simulated.', es: 'API no disponible: no se creó ninguna cuenta ni se envió ningún correo. Inténtalo cuando vuelva la conexión; nada se simula.' },
+      signupExists: { fr: 'Inscription refusée par l’API : cet e-mail est peut-être déjà utilisé, ou les informations sont invalides. Aucun nouveau compte n’a été créé.', en: 'Sign-up refused by the API: this email may already be used, or the details are invalid. No new account was created.', es: 'Registro rechazado por la API: este correo ya puede estar usado o los datos no son válidos. No se creó ninguna cuenta nueva.' },
+      pendingNoEmail: { fr: 'Compte créé et en attente de validation par l’administrateur. Aucun e-mail de confirmation n’a été envoyé (envoi e-mail non configuré côté serveur). Ton profil ne sera visible dans la communauté qu’après validation.', en: 'Account created and awaiting administrator approval. No confirmation email was sent (email sending is not configured on the server). Your profile will only appear in the community after approval.', es: 'Cuenta creada y en espera de validación del administrador. No se envió ningún correo de confirmación (el envío de correo no está configurado en el servidor). Tu perfil solo será visible en la comunidad tras la validación.' },
+      approvedSignup: { fr: 'Compte créé et profil déjà validé. Tu peux te connecter.', en: 'Account created and profile already approved. You can sign in.', es: 'Cuenta creada y perfil ya validado. Puedes iniciar sesión.' },
+      recaptchaMissing: { fr: 'reCAPTCHA n’est pas configuré pour ChefCompass (aucune clé publique) : aucun contrôle anti-robot n’est affiché ni effectué à l’inscription.', en: 'reCAPTCHA is not configured for ChefCompass (no public key): no anti-bot check is shown or performed at sign-up.', es: 'reCAPTCHA no está configurado para ChefCompass (sin clave pública): no se muestra ni se realiza ningún control anti-robot en el registro.' },
+      recaptchaRequired: { fr: 'Coche le contrôle reCAPTCHA pour créer ton compte.', en: 'Complete the reCAPTCHA check to create your account.', es: 'Completa el control reCAPTCHA para crear tu cuenta.' },
+      recaptchaUnavailable: { fr: 'Le widget reCAPTCHA n’a pas pu se charger : inscription bloquée tant qu’il ne répond pas, aucun compte créé.', en: 'The reCAPTCHA widget could not load: sign-up is blocked until it responds, no account created.', es: 'El widget reCAPTCHA no pudo cargarse: el registro queda bloqueado hasta que responda, sin crear ninguna cuenta.' },
       checkEmail: { fr: 'Vérifie ton e-mail : nous venons d’envoyer un lien de confirmation.', en: 'Check your email: we just sent a confirmation link.', es: 'Revisa tu correo: acabamos de enviar un enlace de confirmación.' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
-      demoLogin: { fr: 'Démo : l’API Render est en ligne, mais cet écran de connexion reste en mode démo local. Aucun compte démo n’est présenté comme réel.', en: 'Demo: the Render API is online, but this sign-in screen stays in local demo mode. No demo account is presented as real.', es: 'Demo: el acceso real requiere el back/API, aún no desplegado. Ninguna cuenta demo se presenta como real.' },
+      apiUnreachableLogin: { fr: 'API injoignable : tu n’es pas connecté. Tes favoris locaux restent dans ce navigateur, rien n’est simulé.', en: 'API unreachable: you are not signed in. Your local favourites stay in this browser, nothing is simulated.', es: 'API no disponible: no has iniciado sesión. Tus favoritos locales se quedan en este navegador, nada se simula.' },
+      invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Aucune session n’a été ouverte.', en: 'Incorrect email or password. No session was opened.', es: 'Correo o contraseña incorrectos. No se abrió ninguna sesión.' },
+      rejectedLogin: { fr: 'Ton profil a été refusé par l’administrateur : connexion impossible.', en: 'Your profile was rejected by the administrator: sign-in is not possible.', es: 'Tu perfil fue rechazado por el administrador: no es posible iniciar sesión.' },
+      pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de conversation sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and conversation requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de conversación están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
+      approvedLogin: { fr: 'Connecté avec un profil validé. Bienvenue !', en: 'Signed in with an approved profile. Welcome!', es: 'Sesión iniciada con un perfil validado. ¡Bienvenido!' },
+      working: { fr: 'Connexion à l’API…', en: 'Contacting the API…', es: 'Contactando la API…' },
+      emailNotVerified: { fr: 'Ton e-mail n’est pas encore vérifié : clique le lien reçu par e-mail, ou demande un nouvel envoi ci-dessous. Aucune session n’a été ouverte.', en: 'Your email is not verified yet: click the link received by email, or request a new one below. No session was opened.', es: 'Tu correo aún no está verificado: haz clic en el enlace recibido por correo o pide uno nuevo abajo. No se abrió ninguna sesión.' },
+      resendVerification: { fr: 'Renvoyer l’e-mail de vérification', en: 'Resend the verification email', es: 'Reenviar el correo de verificación' },
+      verificationResent: { fr: 'E-mail de vérification renvoyé : vérifie ta boîte mail.', en: 'Verification email resent: check your inbox.', es: 'Correo de verificación reenviado: revisa tu bandeja de entrada.' },
+      verificationNotSent: { fr: 'Aucun e-mail n’a été envoyé (envoi e-mail non configuré côté serveur, ou API injoignable).', en: 'No email was sent (email sending not configured on the server, or API unreachable).', es: 'No se envió ningún correo (envío de correo no configurado en el servidor o API no disponible).' },
+      recaptchaFailed: { fr: 'Contrôle reCAPTCHA refusé par le serveur : aucun compte n’a été créé. Réessaie le contrôle.', en: 'reCAPTCHA check refused by the server: no account was created. Try the check again.', es: 'Control reCAPTCHA rechazado por el servidor: no se creó ninguna cuenta. Repite el control.' },
       ruleLength: { fr: '8 caractères minimum', en: 'At least 8 characters', es: 'Mínimo 8 caracteres' },
       ruleUpper: { fr: 'Une majuscule', en: 'One uppercase letter', es: 'Una mayúscula' },
       ruleLower: { fr: 'Une minuscule', en: 'One lowercase letter', es: 'Una minúscula' },
@@ -86,37 +187,91 @@ export class LoginModalComponent implements OnInit {
   get formValid(): boolean {
     return this.mode === 'login'
       ? this.emailValid && this.password.length >= 8
-      : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword;
+      : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword && (!this.recaptchaConfigured || !!this.recaptchaToken);
   }
   mark(field: string): void { this.touched[field] = true; }
-  switchMode(mode: 'login' | 'signup'): void { this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.touched = {}; }
-
-  onGoogle(): void {
-    if (!environment.googleClientId) { this.demoMessage = this.t('googleSoon'); return; }
-    // Client ID configure : le flux Google Identity Services sera branche ici,
-    // le token devra etre verifie par le back avant toute session.
-    this.demoMessage = this.t('googleSoon');
+  switchMode(mode: 'login' | 'signup'): void {
+    this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.touched = {};
+    if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
   }
 
-  onSubmit(): void {
-    ['firstName','lastName','email','password','confirm'].forEach(f => this.mark(f));
-    if (!this.formValid) return;
-    this.errorMessage = ''; this.demoMessage = '';
-    if (this.mode === 'signup') {
-      if (!environment.apiBaseUrl) { this.created = false; const added = this.users.mergeGuestFavoritesIntoAccount(this.email); this.demoMessage = this.t('demoSignup') + ' ' + added + ' favori(s) invité fusionné(s) dans ton compte, sans doublons.'; return; }
-      fetch(environment.apiBaseUrl + '/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: this.firstName.trim(), lastName: this.lastName.trim(), email: this.email.trim(), password: this.password }) })
-        .then(r => { if (!r.ok) throw new Error('register'); this.created = true; this.demoMessage = this.t('pendingApproval'); })
-        .catch(() => { this.demoMessage = this.t('demoSignup'); });
+  /** Après une vraie réponse API avec jeton : session + favoris sync. */
+  private async afterLogin(response: any): Promise<void> {
+    const user = await this.authUserService.onLoginSuccess(response);
+    this.isLoggedIn = this.authUserService.isLoggedIn();
+    if (!user) { this.errorMessage = this.t('invalidLogin'); return; }
+    this.users.mergeGuestFavoritesIntoAccount(user.email || this.email);
+    await this.users.syncFavoritesFromApi();
+    if (user.moderationStatus === 'pending') {
+      // Session ouverte mais profil non validé : on le dit et on laisse
+      // l'écran ouvert pour que le message soit lu.
+      this.demoMessage = this.t('pendingLogin');
       return;
     }
-    if (!environment.apiBaseUrl) { const added = this.users.mergeGuestFavoritesIntoAccount(this.email); this.demoMessage = this.t('demoLogin') + ' ' + added + ' favori(s) invité fusionné(s) dans ton compte, sans doublons.'; return; }
-    this.authUserService.login(this.email.trim(), this.password).subscribe(
-      (response: any) => {
-        const authToken = response?.authToken;
-        if (authToken) { this.authUserService.onLoginSuccess(response); this.bsModalRef.hide(); }
-        else { this.errorMessage = 'Invalid credentials.'; }
-      },
-      () => { this.demoMessage = this.t('demoLogin'); }
-    );
+    this.demoMessage = this.t('approvedLogin');
+    setTimeout(() => this.bsModalRef.hide(), 600);
+  }
+
+  async resendVerification(): Promise<void> {
+    if (!this.emailValid || this.busy) return;
+    this.busy = true;
+    try {
+      const response = await this.api.resendVerification(this.email.trim());
+      this.demoMessage = response?.verificationEmailSent ? this.t('verificationResent') : this.t('verificationNotSent');
+    } catch {
+      this.demoMessage = this.t('verificationNotSent');
+    } finally { this.busy = false; }
+  }
+
+  async onSubmit(): Promise<void> {
+    ['firstName', 'lastName', 'email', 'password', 'confirm'].forEach((f) => this.mark(f));
+    if (this.mode === 'signup' && this.recaptchaConfigured && !this.recaptchaToken) {
+      this.errorMessage = this.t('recaptchaRequired');
+      return;
+    }
+    if (!this.formValid || this.busy) return;
+    this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.busy = true;
+    try {
+      if (this.mode === 'signup') {
+        const response = await this.api.register({
+          firstName: this.firstName.trim(), lastName: this.lastName.trim(),
+          email: this.email.trim(), password: this.password,
+          ...(this.recaptchaToken ? { recaptchaToken: this.recaptchaToken } : {}),
+        });
+        this.created = true;
+        if (response?.moderationStatus === 'approved') {
+          this.demoMessage = this.t('approvedSignup');
+        } else if (response?.verificationEmailSent) {
+          this.demoMessage = this.t('pendingApproval') + ' ' + this.t('checkEmail');
+        } else {
+          this.demoMessage = this.t('pendingNoEmail');
+        }
+        this.mode = 'login';
+        this.password = ''; this.confirmPassword = '';
+        return;
+      }
+      const response = await this.api.login({ email: this.email.trim(), password: this.password });
+      await this.afterLogin(response);
+    } catch (e) {
+      const err = e as ApiError;
+      this.created = false;
+      if (this.mode === 'signup') {
+        this.demoMessage = err?.unreachable ? this.t('apiUnreachableSignup')
+          : (err?.code || '').startsWith('recaptcha') ? this.t('recaptchaFailed')
+          : this.t('signupExists');
+        if ((err?.code || '').startsWith('recaptcha')) this.recaptchaToken = '';
+      } else if (err?.code === 'email-not-verified') {
+        this.emailNotVerified = true;
+        this.errorMessage = this.t('emailNotVerified');
+      } else if (err?.code === 'profile-rejected' || err?.status === 403) {
+        this.errorMessage = this.t('rejectedLogin');
+      } else if (err?.status === 401) {
+        this.errorMessage = this.t('invalidLogin');
+      } else {
+        this.demoMessage = this.t('apiUnreachableLogin');
+      }
+    } finally {
+      this.busy = false;
+    }
   }
 }

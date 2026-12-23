@@ -1,38 +1,52 @@
-# Render (choix gratuit à confirmer par Arturo, aucun compte créé)
-# Alternative Railway : même backend, startCommand identique, variables ci-dessous.
+# Render gratuit + Neon PostgreSQL gratuit (0 € strict, feu vert Arturo).
+# Aucun secret dans ce fichier : les variables sync:false se renseignent
+# dans le dashboard Render (DATABASE_URL = chaîne de connexion poolée Neon).
 services:
   - type: web
     name: chefcompass-api
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm install
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: FRONTEND_URL
-        value: https://arpimentel.github.io/ChefCompass
+        value: https://chef-compass-lille.web.app
+      # Neon : créer un projet gratuit, copier la connection string "pooled"
+      # (avec ?sslmode=require) dans le dashboard Render. Sans elle, l'API
+      # tourne en mémoire volatile (visible dans /health : persistence=memory).
       - key: DATABASE_URL
-        sync: false
-      - key: JWT_SECRET
-        generateValue: true
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: GOOGLE_CLIENT_ID
         sync: false
       - key: ADMIN_TOKEN
         sync: false
       - key: ADMIN_EMAIL
         sync: false
-      - key: MODERATION_WEBHOOK_URL
-        sync: false
+      # E-mail de confirmation + notification admin (Resend gratuit).
+      # MAIL_FROM : expéditeur d'un domaine vérifié Resend pour envoyer à
+      # tout le monde ; sans domaine, onboarding@resend.dev n'envoie qu'au
+      # propriétaire du compte Resend.
       - key: RESEND_API_KEY
         sync: false
+      - key: MAIL_FROM
+        sync: false
+      # Optionnel : route front de confirmation (sinon lien ?verify-email-token=)
+      - key: EMAIL_VERIFICATION_URL
+        sync: false
+      # Google OAuth (client Web Google Cloud, ID public, pas de secret requis)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      # reCAPTCHA création de compte (clés Google reCAPTCHA, gratuites)
+      - key: RECAPTCHA_SECRET
+        sync: false
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: MODERATION_WEBHOOK_URL
+        sync: false
+      # IA photo plats : provider HTTP gratuit/auto-hébergé, sinon pending manuel
       - key: IMAGE_MODERATION_URL
         sync: false
       - key: IMAGE_MODERATION_API_KEY
+        sync: false
+      - key: IMAGE_MODERATION_THRESHOLD
         sync: false

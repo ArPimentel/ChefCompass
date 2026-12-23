@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Subject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Subject, firstValueFrom } from 'rxjs';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
 import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, authorColor, isDemoProfileName } from '../recipies/recipes.service';
@@ -15,20 +15,26 @@ export interface DemoComment {
 }
 
 /**
- * Démo publique : favoris et commentaires sont stockés localement dans le
- * navigateur (localStorage), sans compte ni back-end. Ils ne sont pas
- * partagés entre utilisateurs.
+ * Favoris : stockés localement et, si un jeton de session existe,
+ * synchronisés avec l'API (GET/POST/DELETE /favorites). Sans jeton ou
+ * API injoignable, ils restent locaux et l'état de sync le dit
+ * honnêtement (favoriteSync$), jamais un faux « synchronisé ».
+ * Commentaires : locaux dans ce navigateur (pas encore d'écran avis API).
  */
 @Injectable({ providedIn: 'root' })
 export class UsersService {
   favoriteRecipes: Recipe[] = [];
   favoriteUpdate$ = new Subject<void>();
+  /** État réel de la synchronisation des favoris avec l'API. */
+  readonly favoriteSync$ = new BehaviorSubject<'local' | 'syncing' | 'synced' | 'error'>('local');
 
   private favoriteIds: number[] = this.readFavorites();
   private comments: DemoComment[] = this.read<DemoComment[]>('chefcompass-comments', []);
   private createdRecipeIds: number[] = this.read<number[]>('chefcompass-created', []);
 
-  constructor(private recipesService: RecipesService, private api: ApiService) {}
+  constructor(private recipesService: RecipesService, private api: ApiService) {
+    if (this.api.enabled && this.api.hasToken) void this.syncFavoritesFromApi();
+  }
 
   private read<T>(key: string, fallback: T): T {
     try {
@@ -52,17 +58,58 @@ export class UsersService {
   }
 
   addFavorite(recipeId: number): void {
-    if (this.isActive(recipeId)) {
-      this.favoriteIds = this.favoriteIds.filter((id) => id !== recipeId);
-    } else {
-      this.favoriteIds = [...this.favoriteIds, recipeId];
-    }
+    const adding = !this.isActive(recipeId);
+    this.favoriteIds = adding
+      ? [...this.favoriteIds, recipeId]
+      : this.favoriteIds.filter((id) => id !== recipeId);
     this.write(this.favoritesKey(), this.favoriteIds);
     if (this.api.enabled && this.api.hasToken) {
-      const call = this.isActive(recipeId) ? this.api.addFavorite(String(recipeId)) : this.api.removeFavorite(String(recipeId));
-      call.catch(() => { /* hors ligne : le local reste la référence démo */ });
+      this.favoriteSync$.next('syncing');
+      const apiId = this.recipesService.apiIdFor(recipeId);
+      const call = adding ? this.api.addFavorite(apiId) : this.api.removeFavorite(apiId);
+      call
+        .then(() => this.favoriteSync$.next('synced'))
+        .catch(() => this.favoriteSync$.next('error'));
+    } else {
+      this.favoriteSync$.next('local');
     }
     this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
+  }
+
+  /**
+   * Fusionne les favoris API et locaux (union, sans doublon), renvoie
+   * à l'API ceux qui n'y sont pas encore. Retourne true seulement si
+   * l'API a répondu ; en cas d'échec, le local reste la référence et
+   * l'état passe à 'error'.
+   */
+  async syncFavoritesFromApi(): Promise<boolean> {
+    if (!this.api.enabled || !this.api.hasToken) {
+      this.favoriteSync$.next('local');
+      return false;
+    }
+    this.favoriteSync$.next('syncing');
+    try {
+      const remote: any[] = await this.api.favorites();
+      const all = await firstValueFrom(this.recipesService.getAllRecipes());
+      const numericByApiId = new Map<string, number>();
+      for (const r of all) numericByApiId.set(r.apiId || String(r.id), r.id);
+      const remoteNumeric = (Array.isArray(remote) ? remote : [])
+        .map((id) => numericByApiId.get(String(id)))
+        .filter((id): id is number => typeof id === 'number');
+      const merged = Array.from(new Set([...this.favoriteIds, ...remoteNumeric]));
+      const remoteSet = new Set((Array.isArray(remote) ? remote : []).map(String));
+      const localOnly = merged.filter((id) => !remoteSet.has(this.recipesService.apiIdFor(id)));
+      for (const id of localOnly) await this.api.addFavorite(this.recipesService.apiIdFor(id));
+      this.favoriteIds = merged;
+      this.write(this.favoritesKey(), this.favoriteIds);
+      await this.loadFavoriteRecipes();
+      this.favoriteUpdate$.next();
+      this.favoriteSync$.next('synced');
+      return true;
+    } catch {
+      this.favoriteSync$.next('error');
+      return false;
+    }
   }
 
   async loadFavoriteRecipes(): Promise<void> {

@@ -1,6 +1,24 @@
 const assert = require('assert');
 process.env.ADMIN_TOKEN = 'test-admin-token';
 process.env.ADMIN_EMAIL='boss@example.com';
+// Environnement déterministe : aucun service externe configuré au départ,
+// surtout pas de vraie DATABASE_URL pendant les tests.
+for (const key of ['DATABASE_URL','RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','IMAGE_MODERATION_URL','FRONTEND_URL','PUBLIC_API_URL','EMAIL_VERIFICATION_URL','MODERATION_WEBHOOK_URL']) delete process.env[key];
+const { getAuthConfig } = require('./auth');
+const { createStore, SCHEMA_SQL, sanitizeError } = require('./db');
+assert.deepStrictEqual(
+  (({ emailConfigured, emailVerificationRequired, googleConfigured, recaptchaConfigured, databaseConfigured }) =>
+    ({ emailConfigured, emailVerificationRequired, googleConfigured, recaptchaConfigured, databaseConfigured }))(getAuthConfig({})),
+  { emailConfigured: false, emailVerificationRequired: false, googleConfigured: false, recaptchaConfigured: false, databaseConfigured: false });
+const configured = getAuthConfig({ RESEND_API_KEY: 'fake-resend-secret', GOOGLE_CLIENT_ID: 'public-client-id', RECAPTCHA_SECRET: 'fake-recaptcha-secret', RECAPTCHA_SITE_KEY: 'public-site-key', DATABASE_URL: 'postgres://fake' });
+assert.strictEqual(configured.emailVerificationRequired, true);
+assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
+assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
+assert.ok(!JSON.stringify(configured).includes('fake-recaptcha-secret'));
+for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_moderation_queue']) {
+  assert.ok(SCHEMA_SQL.includes('CREATE TABLE IF NOT EXISTS ' + table), table);
+}
+assert.ok(!sanitizeError(new Error('boom postgres://u:p@host/db'), 'postgres://u:p@host/db').includes('u:p'));
 const server = require('./server');
 (async () => {
   await new Promise((r) => server.listen(0, r));
@@ -11,8 +29,18 @@ const server = require('./server');
   };
   try {
     let r = await call('/health'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.recipes, 50);
+    assert.strictEqual(r.data.persistence, 'memory'); assert.strictEqual(r.data.databaseConfigured, false);
+    r = await call('/auth/config'); assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.data.emailConfigured, false); assert.strictEqual(r.data.emailVerificationRequired, false);
+    assert.strictEqual(r.data.googleConfigured, false); assert.strictEqual(r.data.googleClientId, null);
+    assert.strictEqual(r.data.recaptchaConfigured, false); assert.strictEqual(r.data.persistence, 'memory');
+    r = await call('/auth/google', 'POST', { idToken: 'whatever' }); assert.strictEqual(r.status, 501); assert.strictEqual(r.data.googleConfigured, false);
+    // DATABASE_URL injoignable : fallback mémoire, pas de crash, pas de fuite d'URL
+    const deadStore = createStore({ users: new Map(), recipes: [], favorites: new Map(), reviews: [], conversations: [], moderationQueue: [], deletedSeedIds: new Set() }, { DATABASE_URL: 'postgres://test:test@127.0.0.1:1/test' });
+    await deadStore.init(); assert.strictEqual(deadStore.mode, 'memory'); assert.ok(deadStore.lastError); assert.ok(!deadStore.lastError.includes('test:test'));
     r = await call('/auth/register', 'POST', { email: 'bad', password: 'short' }); assert.strictEqual(r.status, 400);
     r = await call('/auth/register', 'POST', { email: 'test@example.com', password: 'motdepasse1', firstName: 'Test' }); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); assert.strictEqual(r.data.adminNotified, false); // aucun canal configuré : pas de faux envoi
+    assert.strictEqual(r.data.emailVerificationRequired, false); assert.strictEqual(r.data.verificationEmailSent, false); assert.strictEqual(r.data.recaptchaConfigured, false);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pending invisible communauté
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'wrong-password' }); assert.strictEqual(r.status, 401);
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
@@ -54,6 +82,77 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'admin' }, token); assert.strictEqual(r.status, 403);
     r = await call('/recipes'); assert.strictEqual(r.status, 200); // invité lecture
     r = await call('/unknown', 'GET', null, token); assert.strictEqual(r.status, 404);
+
+    // --- Services configurés : stub local Resend + reCAPTCHA + Google tokeninfo ---
+    const http = require('http');
+    const capturedEmails = [];
+    const stub = http.createServer((req, res) => {
+      let d = ''; req.on('data', (c) => { d += c; }); req.on('end', () => {
+        res.setHeader('Content-Type', 'application/json');
+        if (req.url === '/resend') { capturedEmails.push(JSON.parse(d)); return res.end(JSON.stringify({ id: 'stub-email' })); }
+        if (req.url === '/recaptcha') { const params = new URLSearchParams(d); return res.end(JSON.stringify({ success: params.get('response') === 'good-captcha' })); }
+        if (req.url.startsWith('/tokeninfo')) {
+          const idToken = new URL(req.url, 'http://stub').searchParams.get('id_token');
+          if (idToken === 'good-google') return res.end(JSON.stringify({ aud: 'test-client-id', iss: 'https://accounts.google.com', exp: String(Math.floor(Date.now() / 1000) + 3600), email: 'GoogleUser@Example.com', email_verified: 'true', given_name: 'Goo', family_name: 'User', sub: 'google-sub-1' }));
+          return res.end(JSON.stringify({ aud: 'someone-else', iss: 'https://accounts.google.com', exp: '9999999999', email: 'x@example.com', email_verified: 'true' }));
+        }
+        res.statusCode = 404; return res.end('{}');
+      });
+    });
+    await new Promise((resolve) => stub.listen(0, resolve));
+    const stubBase = 'http://127.0.0.1:' + stub.address().port;
+    Object.assign(process.env, {
+      RESEND_API_KEY: 'test-resend-key', RESEND_API_URL: stubBase + '/resend', MAIL_FROM: 'ChefCompass <test@example.com>',
+      RECAPTCHA_SECRET: 'test-recaptcha-secret', RECAPTCHA_SITE_KEY: 'test-site-key', RECAPTCHA_VERIFY_URL: stubBase + '/recaptcha',
+      GOOGLE_CLIENT_ID: 'test-client-id', GOOGLE_TOKENINFO_URL: stubBase + '/tokeninfo',
+    });
+    try {
+      r = await call('/auth/config');
+      assert.strictEqual(r.data.emailConfigured, true); assert.strictEqual(r.data.emailVerificationRequired, true);
+      assert.strictEqual(r.data.googleConfigured, true); assert.strictEqual(r.data.googleClientId, 'test-client-id');
+      assert.strictEqual(r.data.recaptchaConfigured, true); assert.strictEqual(r.data.recaptchaSiteKey, 'test-site-key');
+      assert.ok(!JSON.stringify(r.data).includes('test-resend-key'));
+      assert.ok(!JSON.stringify(r.data).includes('test-recaptcha-secret'));
+      // reCAPTCHA configuré : fail-closed sans token valide
+      r = await call('/auth/register', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'recaptcha-required');
+      r = await call('/auth/register', 'POST', { email: 'newuser@example.com', password: 'motdepasse1', recaptchaToken: 'bad-captcha' });
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'recaptcha-failed');
+      r = await call('/auth/register', 'POST', { email: 'NewUser@Example.com', password: 'motdepasse1', firstName: 'New', recaptchaToken: 'good-captcha' });
+      assert.strictEqual(r.status, 201); assert.strictEqual(r.data.emailVerificationRequired, true); assert.strictEqual(r.data.verificationEmailSent, true);
+      const verificationEmails = () => capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com'));
+      assert.strictEqual(verificationEmails().length, 1);
+      const tokenFrom = (email) => email.text.match(/verify-email-token=([a-f0-9]+)/)[1];
+      const firstToken = tokenFrom(verificationEmails()[0]);
+      // Connexion bloquée tant que l'e-mail n'est pas confirmé
+      r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified');
+      // Renvoi : nouveau token, l'ancien est invalidé
+      r = await call('/auth/resend-verification', 'POST', { email: 'newuser@example.com' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verificationEmailSent, true);
+      assert.strictEqual(verificationEmails().length, 2);
+      const secondToken = tokenFrom(verificationEmails()[1]);
+      assert.notStrictEqual(firstToken, secondToken);
+      r = await call('/auth/verify-email?token=' + firstToken); assert.strictEqual(r.status, 400);
+      r = await call('/auth/verify-email?token=' + secondToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
+      r = await call('/auth/verify-email?token=' + secondToken); assert.strictEqual(r.status, 400); // usage unique
+      r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
+      // Google : audience invalide refusée, token valide crée un profil pending
+      r = await call('/auth/google', 'POST', { idToken: 'bad-google' }); assert.strictEqual(r.status, 401);
+      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 201); assert.strictEqual(r.data.isNewUser, true);
+      assert.strictEqual(r.data.user.email, 'googleuser@example.com'); assert.strictEqual(r.data.user.moderationStatus, 'pending');
+      assert.strictEqual(r.data.user.verified, true);
+      const googleUserId = r.data.user.id;
+      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false); assert.strictEqual(r.data.user.id, googleUserId);
+      r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 401); // compte Google sans mot de passe
+    } finally {
+      for (const key of ['RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL']) delete process.env[key];
+      stub.close();
+    }
     console.log('backend tests OK');
   } finally { server.close(); }
 })().catch((e) => { console.error(e); server.close(); process.exit(1); });

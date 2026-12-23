@@ -16,14 +16,14 @@
       <h3 *ngIf="friends.length">{{ 'Your friends' | tr }}</h3>
       <button type="button" class="sheet_person" *ngFor="let p of friends" (click)="choose(p)">
         <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
-        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ 'Demo profile' | tr }}</small></span>
-        <span class="sheet_dot" [class.on]="p.online"></span>
+        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Demo profile' : 'Approved profile') | tr }}</small></span>
+        <span *ngIf="p.isDemo" class="sheet_dot" [class.on]="p.online"></span>
       </button>
       <h3>{{ 'Community' | tr }}</h3>
       <button type="button" class="sheet_person" *ngFor="let p of others" (click)="choose(p)">
         <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
-        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ 'Demo profile' | tr }}</small></span>
-        <span class="sheet_dot" [class.on]="p.online"></span>
+        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Demo profile' : 'Approved profile') | tr }}</small></span>
+        <span *ngIf="p.isDemo" class="sheet_dot" [class.on]="p.online"></span>
       </button>
       <p class="sheet_empty" *ngIf="!people.length">{{ 'No person found.' | tr }}</p>
     </ng-container>
@@ -31,17 +31,20 @@
     <ng-container *ngIf="chosen && !sent">
       <div class="sheet_confirm">
         <span class="sheet_avatar sheet_avatar--big" [style.background]="chosen.color">{{ chosen.initials }}</span>
-        <p><strong>{{ chosen.name }}</strong><br /><small>{{ chosen.specialty | tr }} · {{ 'Demo profile' | tr }}</small></p>
-        <p class="sheet_note">{{ 'Demo: the request is simulated in this browser. Nothing is really sent yet — real sending will come with accounts and the back-end.' | tr }}</p>
-        <button type="button" class="sheet_send" (click)="send()">{{ 'Send the request with this recipe' | tr }}</button>
+        <p><strong>{{ chosen.name }}</strong><br /><small>{{ chosen.specialty | tr }} · {{ (chosen.isDemo ? 'Demo profile' : 'Approved profile') | tr }}</small></p>
+        <p class="sheet_note" *ngIf="chosen.isDemo">{{ 'Demo: the request is simulated in this browser. Nothing is really sent.' | tr }}</p>
+        <p class="sheet_note" *ngIf="!chosen.isDemo">{{ 'Real request through the API: it is sent only if the API confirms it.' | tr }}</p>
+        <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
+        <button type="button" class="sheet_send" [disabled]="busy" (click)="send()">{{ 'Send the request with this recipe' | tr }}</button>
         <button type="button" class="sheet_ghost" (click)="back()">{{ 'Choose someone else' | tr }}</button>
       </div>
     </ng-container>
 
     <ng-container *ngIf="chosen && sent">
       <div class="sheet_confirm" role="status">
-        <p class="sheet_done">✓ {{ 'Request saved in this browser for' | tr }} <strong>{{ chosen.name }}</strong>.</p>
-        <p class="sheet_note">{{ 'Demo: simulated here only — nothing has really been sent yet.' | tr }}</p>
+        <p class="sheet_done" *ngIf="chosen.isDemo">✓ {{ 'Request saved in this browser for' | tr }} <strong>{{ chosen.name }}</strong>.</p>
+        <p class="sheet_done" *ngIf="!chosen.isDemo">✓ {{ 'Request sent through the API to' | tr }} <strong>{{ chosen.name }}</strong> — {{ 'waiting for approval.' | tr }}</p>
+        <p class="sheet_note" *ngIf="chosen.isDemo">{{ 'Demo: simulated here only — nothing has really been sent.' | tr }}</p>
         <button type="button" class="sheet_send" (click)="close()">{{ 'Done' | tr }}</button>
       </div>
     </ng-container>

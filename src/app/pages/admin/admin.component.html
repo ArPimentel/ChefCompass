@@ -1,6 +1,61 @@
-<main class="admin"><h1>Modération ChefCompass</h1><p>Admin : profils, photos, rôles. Modérateur : photos/contenu seulement.</p>
-<label>Token admin (si pas connecté admin)<input type="password" [(ngModel)]="token" autocomplete="off"></label>
-<button (click)="load()" [disabled]="loading">Charger la file</button><p class="error" *ngIf="error">{{error}}</p>
-<ng-container *ngIf="queue"><h2>Profils en attente</h2><div *ngFor="let u of queue.profiles" class="row"><span>{{u.firstName}} {{u.lastName}} — {{u.email}}</span><button (click)="act('/admin/moderation/profiles/'+u.id+'/approve')">Valider</button><button (click)="act('/admin/moderation/profiles/'+u.id+'/reject')">Refuser</button></div>
-<h2>Photos en attente</h2><div *ngFor="let i of queue.images" class="row"><span>{{i.recipeId}} — {{i.reason}}</span><button (click)="act('/admin/moderation/images/'+i.id+'/approve')">Valider</button><button (click)="act('/admin/moderation/images/'+i.id+'/reject')">Refuser</button></div>
-<ng-container *ngIf="queue.role==='admin'"><h2>Rôles</h2><div *ngFor="let u of users" class="row"><span>{{u.email}} — {{u.role}} / {{u.moderationStatus}}</span><select #r [value]="u.role"><option value="user">Utilisateur</option><option value="moderator">Modérateur</option><option value="admin">Admin</option></select><button (click)="setRole(u.id,r.value)">Appliquer</button></div></ng-container></ng-container></main>
+<main class="admin">
+  <h1>{{ 'ChefCompass moderation' | tr }}</h1>
+  <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
+
+  <label class="admin_token">
+    {{ 'Admin token (if not signed in as admin)' | tr }}
+    <input type="password" [(ngModel)]="token" autocomplete="off" />
+  </label>
+  <button type="button" (click)="load()" [disabled]="loading">
+    {{ (loading ? 'Loading…' : 'Load the queue') | tr }}
+  </button>
+  <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
+  <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+
+  <ng-container *ngIf="queue">
+    <p>{{ 'Your role:' | tr }} <strong>{{ (isAdmin ? 'Admin' : 'Moderator') | tr }}</strong></p>
+
+    <ng-container *ngIf="isAdmin">
+      <h2>{{ 'Profiles awaiting approval' | tr }} ({{ profiles.length }})</h2>
+      <p *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
+      <div *ngFor="let u of profiles" class="row">
+        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" />
+        <span>
+          <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
+          <small *ngIf="u.bio"><br />{{ u.bio }}</small>
+          <small *ngIf="u.specialties?.length"><br />{{ u.specialties.join(', ') }}</small>
+        </span>
+        <button type="button" [disabled]="busyId === 'profile-' + u.id" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
+        <button type="button" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+      </div>
+    </ng-container>
+
+    <h2>{{ 'Photos awaiting moderation' | tr }} ({{ images.length }})</h2>
+    <p *ngIf="!images.length">{{ 'No photo awaiting moderation.' | tr }}</p>
+    <div *ngFor="let i of images" class="row">
+      <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" />
+      <span>
+        <strong>{{ (i.kind === 'profile-photo' ? 'Profile photo' : 'Recipe photo') | tr }}</strong>
+        <small><br />{{ i.recipeId || i.ownerId }} — {{ i.reason }}</small>
+      </span>
+      <button type="button" [disabled]="busyId === 'image-' + i.id" (click)="approveImage(i.id)">{{ 'Approve' | tr }}</button>
+      <button type="button" [disabled]="busyId === 'image-' + i.id" (click)="rejectImage(i.id)">{{ 'Refuse' | tr }}</button>
+    </div>
+
+    <ng-container *ngIf="isAdmin">
+      <h2>{{ 'Roles' | tr }}</h2>
+      <div *ngFor="let u of users" class="row">
+        <span>
+          <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
+          <small><br />{{ u.role }} / {{ u.moderationStatus }}</small>
+        </span>
+        <select #r [value]="u.role" [attr.aria-label]="'Role' | tr">
+          <option value="user">{{ 'User' | tr }}</option>
+          <option value="moderator">{{ 'Moderator' | tr }}</option>
+          <option value="admin">{{ 'Admin' | tr }}</option>
+        </select>
+        <button type="button" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
+      </div>
+    </ng-container>
+  </ng-container>
+</main>

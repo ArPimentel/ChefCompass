@@ -4,8 +4,10 @@ import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { DEMO_PROFILES, authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipies/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { ShareService } from 'src/app/services/share/share.service';
+import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { RecipesService } from 'src/app/services/recipies/recipes.service';
 
-interface Person { name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; }
+interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
 
 @Component({
   selector: 'app-share-sheet',
@@ -17,14 +19,19 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   query = '';
   chosen: Person | null = null;
   sent = false;
+  apiProfiles: any[] = [];
+  conversationsList: any[] = [];
+  sendError = '';
+  busy = false;
   private sub?: Subscription;
 
-  constructor(private share: ShareService, public converter: ConverterRecipesService) {}
+  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService) {}
 
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
-      this.recipe = r; this.chosen = null; this.sent = false; this.query = '';
+      this.recipe = r; this.chosen = null; this.sent = false; this.query = ''; this.sendError = '';
       document.body.style.overflow = r ? 'hidden' : '';
+      if (r) void this.loadPeople();
     });
   }
   ngOnDestroy(): void { this.sub?.unsubscribe(); document.body.style.overflow = ''; }
@@ -35,23 +42,76 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   onImageError(e: Event): void { recipeImageFallback(e); }
   get author(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
 
+  private async loadPeople(): Promise<void> {
+    try {
+      const profiles = await this.api.communityProfiles();
+      this.apiProfiles = Array.isArray(profiles) ? profiles : [];
+    } catch { this.apiProfiles = []; }
+    if (this.api.hasToken) {
+      try {
+        const list = await this.api.conversations();
+        this.conversationsList = Array.isArray(list) ? list : [];
+      } catch { this.conversationsList = []; }
+    }
+  }
   private requests(): Record<string, unknown> {
     try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
   }
-  /** Amis d'abord : demandes déjà envoyées, puis profils démo étiquetés. */
+  /** Approuvés réels d'abord (amis = conversation approuvée), puis démo étiquetés. */
   get people(): Person[] {
     const req = this.requests(); const mine = (storedAuthorName() || '').toLowerCase();
-    return DEMO_PROFILES
-      .filter(p => p.name.toLowerCase() !== mine)
-      .map(p => ({ name: p.name, specialty: p.specialty, color: p.color || authorColor(p.name), online: !!p.online, isFriend: !!req[p.name], initials: authorInitials(p.name) }))
-      .filter(p => !this.query || p.name.toLowerCase().includes(this.query.toLowerCase()))
-      .sort((a, b) => Number(b.isFriend) - Number(a.isFriend) || Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
+    const myId = this.api.currentUser?.id || '';
+    const real: Person[] = this.apiProfiles
+      .filter((profile) => String(profile.id) !== myId)
+      .map((profile) => {
+        const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
+        const conversation = this.conversationsList.find((c) =>
+          (c.from === myId && String(c.to) === String(profile.id)) ||
+          (c.to === myId && String(c.from) === String(profile.id)));
+        return {
+          id: String(profile.id), name,
+          specialty: (profile.specialties || []).join(', ') || 'Approved profile',
+          color: authorColor(name), online: false,
+          isFriend: conversation?.status === 'approved',
+          initials: authorInitials(name), isDemo: false, photo: profile.photo || '',
+        };
+      });
+    const realNames = new Set(real.map((person) => person.name.toLowerCase()));
+    const demo: Person[] = DEMO_PROFILES
+      .filter((profile) => profile.name.toLowerCase() !== mine && !realNames.has(profile.name.toLowerCase()))
+      .map((profile) => ({
+        id: '', name: profile.name, specialty: profile.specialty,
+        color: profile.color || authorColor(profile.name), online: !!profile.online,
+        isFriend: !!req[profile.name], initials: authorInitials(profile.name),
+        isDemo: true, photo: '',
+      }));
+    return [...real, ...demo]
+      .filter((person) => !this.query || person.name.toLowerCase().includes(this.query.toLowerCase()))
+      .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(b.isFriend) - Number(a.isFriend) || a.name.localeCompare(b.name));
   }
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
   get others(): Person[] { return this.people.filter(p => !p.isFriend); }
   choose(p: Person): void { this.chosen = p; this.sent = false; }
-  send(): void {
-    if (!this.chosen || !this.recipe) return;
+  async send(): Promise<void> {
+    if (!this.chosen || !this.recipe || this.busy) return;
+    this.sendError = '';
+    if (this.chosen.id && !this.chosen.isDemo) {
+      if (!this.api.hasToken) {
+        this.sendError = 'Log in with an approved profile to send a real request. Nothing was sent.';
+        return;
+      }
+      this.busy = true;
+      try {
+        await this.api.shareRecipe(this.chosen.id, this.recipesService.apiIdFor(this.recipe.id));
+        this.sent = true;
+      } catch (e) {
+        const err = e as ApiError;
+        this.sendError = err?.status === 403
+          ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
+          : 'The API did not answer: nothing was sent. Try again.';
+      } finally { this.busy = false; }
+      return;
+    }
     const all = this.requests() as Record<string, unknown>;
     all[this.chosen.name] = { status: 'pending', date: new Date().toISOString(), recipeSlug: this.recipe.recipeSlug, recipeName: this.converter.getFormattedRecipeName(this.recipe.recipeName) };
     try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }

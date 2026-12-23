@@ -6,8 +6,11 @@
       <button type="button" role="tab" [class.active]="mode === 'signup'" (click)="switchMode('signup')">{{ 'Create account' | tr }}</button>
     </div>
 
-    <button type="button" class="google-btn" (click)="onGoogle()"><span class="g-logo" aria-hidden="true">G</span>{{ t('google') }}</button>
-    <div class="auth-divider"><span>{{ t('or') }}</span></div>
+    <!-- Bouton Google seulement si un client ID est configuré (API /auth/config ou environment). -->
+    <ng-container *ngIf="googleConfigured">
+      <div #googleButton class="google-button" [attr.aria-label]="t('google')"></div>
+      <div class="auth-divider"><span>{{ t('or') }}</span></div>
+    </ng-container>
 
     <ng-container *ngIf="mode === 'login'">
       <h2>{{ 'Login' | tr }}</h2>
@@ -22,8 +25,9 @@
           <span class="password-field"><input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" (blur)="mark('password')" required autocomplete="current-password" [attr.aria-invalid]="!!loginPasswordError" /><button type="button" class="password-eye" (click)="showPassword = !showPassword" [attr.aria-label]="'Show or hide password' | tr">{{ showPassword ? '🙈' : '👁' }}</button></span>
           <div *ngIf="loginPasswordError" class="field-error">{{ loginPasswordError }}</div>
         </div>
-        <div *ngIf="errorMessage" class="error-message">{{ errorMessage | tr }}</div>
-        <button type="submit" class="modal-action" [disabled]="!formValid">{{ 'Login' | tr }}</button>
+        <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+        <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
+        <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
         <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
         <a href="#" class="modal-continue" (click)="bsModalRef.hide(); $event.preventDefault()">{{ 'Continuer sans se connecter' | tr }}</a>
       </form>
@@ -58,11 +62,15 @@
           <span class="password-field"><input [type]="showConfirm ? 'text' : 'password'" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" (blur)="mark('confirm')" required autocomplete="new-password" maxlength="72" [attr.aria-invalid]="!!confirmError" /><button type="button" class="password-eye" (click)="showConfirm = !showConfirm" [attr.aria-label]="'Show or hide password' | tr">{{ showConfirm ? '🙈' : '👁' }}</button></span>
           <div *ngIf="confirmError" class="field-error">{{ confirmError }}</div>
         </div>
-        <button type="submit" class="modal-action" [disabled]="!formValid">{{ 'Create my account' | tr }}</button>
+        <!-- reCAPTCHA : widget seulement si une clé publique est configurée, sinon mention honnête. -->
+        <div *ngIf="recaptchaConfigured" #recaptchaBox class="recaptcha-box"></div>
+        <p *ngIf="configLoaded && !recaptchaConfigured" class="demo-note">{{ t('recaptchaMissing') }}</p>
+        <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Create my account' | tr) }}</button>
         <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('login')">{{ 'Already have an account? Login' | tr }}</button>
       </form>
     </ng-container>
 
     <div *ngIf="demoMessage" class="demo-note" role="status">{{ demoMessage }}</div>
+    <button *ngIf="isLoggedIn" type="button" class="modal-action modal-action--ghost" (click)="bsModalRef.hide()">{{ 'Continue' | tr }}</button>
   </div>
 </div>

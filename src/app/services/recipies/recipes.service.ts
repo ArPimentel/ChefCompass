@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, map, shareReplay } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, firstValueFrom, from, map, shareReplay } from 'rxjs';
+import { ApiService } from '../api/api.service';
 import { Recipe } from '../../models/modelRecipe/recipe.model';
 import { Recipes } from '../../models/modelRecipe/recipes.model';
 
 /**
- * Démo publique (GitHub Pages) : les recettes viennent du fichier local
- * assets/data/recipes.json, sans back-end. Recherche et filtres sont
- * appliqués côté client.
+ * Recettes : API ChefCompass d'abord (GET /recipes, approuvées seulement).
+ * Si l'API est injoignable ou vide, fallback honnête sur le fichier local
+ * assets/data/recipes.json, étiqueté démo dans l'interface (source$).
+ * Recherche et filtres restent appliqués côté client.
  */
 const CATEGORY_ALIASES: Record<string, string> = {
   dessert: 'Desserts',
@@ -202,6 +204,13 @@ export function migrateSeedCopies(local: Recipe[], seed: Recipe[]): Recipe[] {
   });
 }
 
+/** Id numérique stable (négatif) pour un id API non numérique. */
+function stableNumericId(value: string): number {
+  let h = 0;
+  for (let i = 0; i < value.length; i++) h = (Math.imul(h, 31) + value.charCodeAt(i)) | 0;
+  return -Math.abs(h || 1);
+}
+
 function parseMinutes(value: unknown): number {
   if (typeof value === 'number') return value;
   const text = String(value || '').toLowerCase();
@@ -238,7 +247,11 @@ export class RecipesService {
 
   private allRecipes$: Observable<Recipe[]>;
 
-  constructor(private http: HttpClient) {
+  /** Provenance réelle des recettes affichées, pour l'étiquette honnête. */
+  readonly source$ = new BehaviorSubject<'loading' | 'api' | 'demo'>('loading');
+  get source(): 'loading' | 'api' | 'demo' { return this.source$.value; }
+
+  constructor(private http: HttpClient, private api: ApiService) {
     this.allRecipes$ = this.fetchAllRecipes();
     this.loadRecipes();
   }
@@ -250,46 +263,111 @@ export class RecipesService {
    * dans un navigateur qui avait l'ancienne version sans photo.
    */
   private fetchAllRecipes(): Observable<Recipe[]> {
-    return this.http.get<any[]>(this.recipesUrl).pipe(
-      map((raw) => {
-        const seed = this.withDemoVersions(raw.map((r) => this.toRecipe(r)));
-        return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
-      }),
-      shareReplay(1)
-    );
+    return from(this.loadAllRecipes()).pipe(shareReplay(1));
   }
 
-  private toRecipe(raw: any): Recipe {
-    const categoryName = normalizeCategory(raw.recipe_type);
-    return {
-      id: raw.recipe_id,
-      recipeName: raw.recipe_name,
-      recipeSlug: raw.recipe_name,
-      category: { id: 0, categoryName },
-      country: { id: 0, countryName: raw.country_of_origin },
-      prepTime: parseMinutes(raw.prep_time),
-      cookTime: parseMinutes(raw.cook_time),
-      price: raw.price,
-      servings: raw.servings || 4,
-      pricePerServing: raw.price_per_serving ?? Math.round((raw.price || 0) / (raw.servings || 4) * 2) / 2,
-      imageUrl: raw.imgUrl,
-      description: raw.description,
-      // Vrais doublons des données : même plat, autre auteur d'exemple,
-      // pour montrer les versions (tiramisu, œufs brouillés).
-      author: raw.recipe_id === 28 ? 'Emma L.'
-        : raw.recipe_id === 38 || raw.recipe_id === 50 ? 'Diego L.'
-        : demoAuthorFor(raw.country_of_origin, categoryName, raw.recipe_id),
-      dishKey: dishKeyForName(raw.recipe_name),
-      allergens: (raw.allergens || []).map((a: string, i: number) => ({ id: i, allergenName: a })),
-      diets: (raw.diet || []).map((d: string, i: number) => ({ id: i, dietName: d })),
-      steps: (raw.steps || []).map((s: string, i: number) => ({ id: i, stepDescription: s })),
-      ingredientRecipes: (raw.ingredients || []).map((ing: string, i: number) => {
+  private async loadAllRecipes(): Promise<Recipe[]> {
+    if (this.api.enabled) {
+      try {
+        const [recipesResult, profilesResult] = await Promise.allSettled([
+          this.api.recipes(),
+          this.api.communityProfiles(),
+        ]);
+        if (recipesResult.status === 'fulfilled' && Array.isArray(recipesResult.value) && recipesResult.value.length) {
+          const authorByOwner = new Map<string, string>();
+          if (profilesResult.status === 'fulfilled' && Array.isArray(profilesResult.value)) {
+            for (const profile of profilesResult.value) {
+              const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim();
+              if (profile.id && name) authorByOwner.set(String(profile.id), name);
+            }
+          }
+          const seed = recipesResult.value.map((r: any) => this.toRecipe(r, 'api', authorByOwner));
+          this.rememberApiIds(seed);
+          this.source$.next('api');
+          return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
+        }
+      } catch { /* fallback démo ci-dessous, étiqueté */ }
+    }
+    const raw = await firstValueFrom(this.http.get<any[]>(this.recipesUrl));
+    const seed = this.withDemoVersions(raw.map((r) => this.toRecipe(r, 'demo')));
+    this.source$.next('demo');
+    return uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]);
+  }
+
+  /** Correspondance id numérique front -> id API, pour les favoris sync. */
+  private rememberApiIds(recipes: Recipe[]): void {
+    try {
+      const map: Record<string, string> = JSON.parse(localStorage.getItem('chefcompass-recipe-api-ids') || '{}');
+      for (const r of recipes) if (r.apiId) map[String(r.id)] = r.apiId;
+      localStorage.setItem('chefcompass-recipe-api-ids', JSON.stringify(map));
+    } catch { /* stockage indisponible */ }
+  }
+  apiIdFor(recipeId: number): string {
+    try {
+      const map = JSON.parse(localStorage.getItem('chefcompass-recipe-api-ids') || '{}');
+      return map[String(recipeId)] || String(recipeId);
+    } catch { return String(recipeId); }
+  }
+
+  /**
+   * Normalise une recette API ou du seed local. L'API renvoie le format
+   * du seed (recipe_id, recipe_name, imgUrl...) plus id/ownerId/
+   * moderationStatus ; les recettes créées via le formulaire gardent le
+   * même format. Les formes camelCase sont aussi acceptées.
+   */
+  private toRecipe(raw: any, source: 'api' | 'demo' = 'demo', authorByOwner?: Map<string, string>): Recipe {
+    const apiId = raw.id != null ? String(raw.id) : (raw.recipe_id != null ? String(raw.recipe_id) : undefined);
+    const numericId = raw.recipe_id != null ? Number(raw.recipe_id)
+      : (apiId && /^\d+$/.test(apiId) ? Number(apiId) : stableNumericId(apiId || raw.recipe_name || raw.recipeName || 'recipe'));
+    const name = raw.recipe_name || raw.recipeName || raw.title || 'recipe';
+    const categoryName = normalizeCategory(raw.recipe_type || raw.category?.categoryName || raw.category || 'MainDishes');
+    const countryName = raw.country_of_origin || raw.country?.countryName || raw.country || '';
+    const ownerId = raw.ownerId ?? null;
+    const servings = raw.servings || 4;
+    const price = Number(raw.price) || 0;
+    const ingredientList = (raw.ingredients || raw.ingredientRecipes || []).map((ing: any, i: number) => {
+      if (typeof ing === 'string') {
         const sep = ing.indexOf(':');
         return {
           ingredient: { id: i, ingredientName: sep > 0 ? ing.slice(0, sep).trim() : ing },
           quantity: sep > 0 ? ing.slice(sep + 1).trim() : '',
         };
-      }),
+      }
+      return {
+        ingredient: { id: i, ingredientName: ing.ingredient?.ingredientName || ing.name || ing.ingredientName || '' },
+        quantity: ing.quantity || '',
+      };
+    });
+    return {
+      id: numericId,
+      apiId,
+      ownerId,
+      moderationStatus: raw.moderationStatus,
+      source,
+      recipeName: name,
+      recipeSlug: raw.recipeSlug || name,
+      category: { id: 0, categoryName },
+      country: { id: 0, countryName },
+      prepTime: parseMinutes(raw.prep_time ?? raw.prepTime),
+      cookTime: parseMinutes(raw.cook_time ?? raw.cookTime),
+      price,
+      servings,
+      pricePerServing: raw.price_per_serving ?? raw.pricePerServing ?? Math.round(price / servings * 2) / 2,
+      imageUrl: raw.imgUrl || raw.imageUrl || raw.picture || raw.image || '',
+      description: raw.description || '',
+      // Recette de référence : auteur d'exemple étiqueté démo (comme avant).
+      // Recette d'un membre approuvé : son vrai nom si le profil est public,
+      // sinon une mention générique, jamais un nom inventé.
+      author: (raw.author || '').trim() || (ownerId
+        ? (authorByOwner?.get(String(ownerId)) || 'Approved member')
+        : numericId === 28 ? 'Emma L.'
+        : numericId === 38 || numericId === 50 ? 'Diego L.'
+        : demoAuthorFor(countryName, categoryName, numericId)),
+      dishKey: raw.dishKey || dishKeyForName(name),
+      allergens: (raw.allergens || []).map((a: any, i: number) => ({ id: i, allergenName: typeof a === 'string' ? a : a.allergenName || '' })),
+      diets: (raw.diet || raw.diets || []).map((d: any, i: number) => ({ id: i, dietName: typeof d === 'string' ? d : d.dietName || '' })),
+      steps: (raw.steps || []).map((step: any, i: number) => ({ id: i, stepDescription: typeof step === 'string' ? step : step.stepDescription || '' })),
+      ingredientRecipes: ingredientList,
     } as Recipe;
   }
 
@@ -401,7 +479,8 @@ export class RecipesService {
   isLocalRecipe(id: number): boolean {
     return this.localRecipes().some((r) => r.id === id);
   }
-  private refreshAll(): void {
+  /** Recharge les recettes (API ou fallback) après une création. */
+  refreshAll(): void {
     this.allRecipes$ = this.fetchAllRecipes();
     this.loadRecipes();
   }

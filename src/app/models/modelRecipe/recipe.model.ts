@@ -36,4 +36,12 @@ export interface Recipe {
    * et ne compte jamais comme recette créée par l'utilisateur.
    */
   demoSeed?: boolean;
+  /** Identifiant API d'origine (chaîne) quand la recette vient du backend. */
+  apiId?: string;
+  /** Propriétaire API, null pour les recettes de référence. */
+  ownerId?: string | null;
+  /** Statut de modération API (approved/pending/rejected), si connu. */
+  moderationStatus?: string;
+  /** Provenance affichée honnêtement : api, demo (fallback local) ou local. */
+  source?: 'api' | 'demo' | 'local';
 }
