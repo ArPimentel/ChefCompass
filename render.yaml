@@ -22,6 +22,10 @@ services:
         sync: false
       - key: ADMIN_EMAIL
         sync: false
+      # Boîte qui reçoit les e-mails admin/modération (prioritaire sur
+      # ADMIN_EMAIL pour l'envoi seulement ; le rôle admin reste ADMIN_EMAIL).
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
       # E-mail de confirmation + notification admin (Resend gratuit).
       # MAIL_FROM : expéditeur d'un domaine vérifié Resend pour envoyer à
       # tout le monde ; sans domaine, onboarding@resend.dev n'envoie qu'au

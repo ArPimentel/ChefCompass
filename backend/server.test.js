@@ -3,7 +3,7 @@ process.env.ADMIN_TOKEN = 'test-admin-token';
 process.env.ADMIN_EMAIL='boss@example.com';
 // Environnement déterministe : aucun service externe configuré au départ,
 // surtout pas de vraie DATABASE_URL pendant les tests.
-for (const key of ['DATABASE_URL','RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','IMAGE_MODERATION_URL','FRONTEND_URL','PUBLIC_API_URL','EMAIL_VERIFICATION_URL','MODERATION_WEBHOOK_URL']) delete process.env[key];
+for (const key of ['DATABASE_URL','RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','IMAGE_MODERATION_URL','FRONTEND_URL','PUBLIC_API_URL','EMAIL_VERIFICATION_URL','MODERATION_WEBHOOK_URL','ADMIN_NOTIFICATION_EMAIL']) delete process.env[key];
 const { getAuthConfig } = require('./auth');
 const { createStore, SCHEMA_SQL, sanitizeError } = require('./db');
 assert.deepStrictEqual(
@@ -32,6 +32,13 @@ for (const type of ['profile-pending-approval','profile-photo-pending','image-pe
   }
 }
 assert.ok(buildAdminEmail({ type: 'profile-pending-approval', firstName: 'Arturo', lastName: 'PIMENTEL', email: 'play@example.com', createdAt: '2026-12-23T20:14:30.917Z' }).text.includes('play@example.com'));
+// Destinataire notifications admin : boîte dédiée prioritaire, repli ADMIN_EMAIL,
+// sans toucher l'attribution du rôle admin (ADMIN_EMAIL seul, testée plus bas).
+const { adminNotificationEmail } = require('./moderation');
+assert.strictEqual(adminNotificationEmail({ ADMIN_EMAIL: 'Boss@Example.com', ADMIN_NOTIFICATION_EMAIL: ' ChefCompass6@Gmail.com ' }), 'chefcompass6@gmail.com');
+assert.strictEqual(adminNotificationEmail({ ADMIN_EMAIL: 'Boss@Example.com' }), 'boss@example.com');
+assert.strictEqual(adminNotificationEmail({ ADMIN_NOTIFICATION_EMAIL: 'chefcompass6@gmail.com' }), 'chefcompass6@gmail.com');
+assert.strictEqual(adminNotificationEmail({}), '');
 assert.ok(!JSON.stringify(configured).includes('fake-recaptcha-secret'));
 for (const table of ['cc_users','cc_recipes','cc_favorites','cc_reviews','cc_conversations','cc_messages','cc_moderation_queue','cc_notifications','cc_recipe_translations']) {
   assert.ok(SCHEMA_SQL.includes('CREATE TABLE IF NOT EXISTS ' + table), table);

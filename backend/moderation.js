@@ -4,7 +4,9 @@
 //   (IMAGE_MODERATION_URL / IMAGE_MODERATION_API_KEY). Sans provider configuré,
 //   l'image part en file de modération manuelle (pending), jamais publiée automatiquement.
 // - Notification admin : webhook (MODERATION_WEBHOOK_URL) et/ou e-mail Resend
-//   (RESEND_API_KEY + ADMIN_EMAIL) si configurés ; sinon journal serveur honnête.
+//   (RESEND_API_KEY + ADMIN_NOTIFICATION_EMAIL, repli ADMIN_EMAIL) si
+//   configurés ; sinon journal serveur honnête. ADMIN_NOTIFICATION_EMAIL ne
+//   sert qu'au destinataire : le rôle admin reste lié à ADMIN_EMAIL seul.
 const { buildAdminEmail } = require('./emails');
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIN_DIM = 200;
@@ -103,6 +105,12 @@ async function classifyFoodImage(imageDataUrl) {
   }
 }
 
+// Destinataire des e-mails admin/modération : boîte dédiée prioritaire,
+// repli sur ADMIN_EMAIL. Ne change jamais qui obtient le rôle admin.
+function adminNotificationEmail(env = process.env) {
+  return String(env.ADMIN_NOTIFICATION_EMAIL || env.ADMIN_EMAIL || '').trim().toLowerCase();
+}
+
 // Notification admin honnête : webhook et/ou Resend si configurés, sinon journal.
 async function notifyAdmin(event) {
   const channels = [];
@@ -112,7 +120,8 @@ async function notifyAdmin(event) {
       if (res.ok) channels.push('webhook');
     } catch { /* journal ci-dessous */ }
   }
-  if (process.env.RESEND_API_KEY && process.env.ADMIN_EMAIL) {
+  const notificationEmail = adminNotificationEmail();
+  if (process.env.RESEND_API_KEY && notificationEmail) {
     try {
       // E-mail admin lisible par un humain : modèle premium, français simple,
       // aucun JSON ni détail technique (le webhook garde son format).
@@ -124,7 +133,7 @@ async function notifyAdmin(event) {
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.RESEND_API_KEY },
         body: JSON.stringify({
           from: process.env.MAIL_FROM || process.env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
-          to: [process.env.ADMIN_EMAIL],
+          to: [notificationEmail],
           subject: message.subject,
           text: message.text,
           html: message.html,
@@ -140,4 +149,4 @@ async function notifyAdmin(event) {
   return { sent: true, channel: channels.join('+') };
 }
 
-module.exports = { validateImageDataUrl, classifyFoodImage, notifyAdmin, MAX_IMAGE_BYTES, MIN_DIM, MAX_DIM };
+module.exports = { validateImageDataUrl, classifyFoodImage, notifyAdmin, adminNotificationEmail, MAX_IMAGE_BYTES, MIN_DIM, MAX_DIM };
