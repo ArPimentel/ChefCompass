@@ -72,7 +72,7 @@
     <p *ngIf="sentRequests.length === 0">{{ 'No connection request sent yet.' | tr }}</p>
     <ul class="profile_mini-list">
       <li *ngFor="let req of sentRequests">
-        <a [routerLink]="['/profile', req.name]">{{ req.name }}</a>
+        <a [routerLink]="['/community']" [queryParams]="{with: req.name}">{{ req.name }}</a>
         <span *ngIf="req.recipeName"> · {{ 'Recipe attached:' | tr }} {{ req.recipeName }}</span>
         <span> · {{ 'waiting for approval' | tr }}</span>
         <button type="button" class="profile_cancel-btn profile_cancel-btn--small" (click)="cancelSentRequest(req.name)">{{ 'Cancel request' | tr }}</button>
@@ -83,7 +83,7 @@
       <h2>{{ 'Real requests sent through the API' | tr }} ({{ realSentRequests.length }})</h2>
       <ul class="profile_mini-list">
         <li *ngFor="let req of realSentRequests">
-          <a [routerLink]="['/profile', req.name]">{{ req.name }}</a>
+          <a [routerLink]="['/community']" [queryParams]="{with: req.name}">{{ req.name }}</a>
           <span> · {{ (req.status === 'approved' ? 'approved' : 'waiting for approval') | tr }}</span>
         </li>
       </ul>

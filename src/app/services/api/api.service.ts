@@ -149,6 +149,8 @@ export class ApiService {
   google(idToken: string) { return this.post('/auth/google', { idToken }); }
   resendVerification(email: string) { return this.post('/auth/resend-verification', { email }); }
   verifyEmail(token: string) { return this.post('/auth/verify-email', { token }); }
+  forgotPassword(email: string) { return this.post('/auth/forgot-password', { email }); }
+  resetPassword(token: string, password: string) { return this.post('/auth/reset-password', { token, password }); }
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }

@@ -26,6 +26,7 @@
   </nav>
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
+    <ng-container *ngIf="!withName && sentRequests.length"><h2 class="people_title">{{ 'Conversations and requests' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let person of sentRequests" (click)="openConversation(person.name)"><span class="people_text"><strong>{{ person.name }}</strong><small>{{ (person.requestStatus === 'approved' ? 'Request approved' : 'Request sent — waiting for approval') | tr }}<ng-container *ngIf="person.attachedRecipe"> · {{ person.attachedRecipe }}</ng-container><ng-container *ngIf="person.isDemo"> · {{ 'Demo profile' | tr }}</ng-container></small></span><span aria-hidden="true">→</span></button></div></ng-container>
     <!-- Parcours d'envoi d'une recette : choisir le destinataire d'abord -->
     <ng-container *ngIf="pendingRecipe && !withName">
       <div class="share_flow">
@@ -41,8 +42,8 @@
 
         <ng-container *ngIf="!recipientName">
           <p class="chat_choose"><strong>{{ 'Step 1 — Choose the person' | tr }}</strong> {{ 'who will receive this recipe. Nothing is sent until you choose someone and confirm.' | tr }}</p>
-          <input class="recipient-search" type="search" [(ngModel)]="recipientFilter" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" /><div class="people_list">
-            <button type="button" class="people_item" *ngFor="let person of recipientChoices" [disabled]="person.isOwn" (click)="chooseRecipient(person.name)"
+          <input class="recipient-search" type="search" [(ngModel)]="recipientFilter" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" /><p class="share_demo" *ngIf="recipientSearchIsSelf">{{ 'You are not in this list: you cannot send a recipe to yourself.' | tr }}</p><div class="people_list">
+            <button type="button" class="people_item" *ngFor="let person of recipientChoices" (click)="chooseRecipient(person.name)"
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
                 <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
@@ -95,20 +96,6 @@
       </div>
     </ng-container>
 
-    <ng-container *ngIf="!withName && !pendingRecipe">
-      <p class="chat_choose">{{ 'A conversation is addressed to a person from the community. Here are all the profiles — the dot shows presence:' | tr }} <span class="presence_dot presence_dot--online" aria-hidden="true"></span> {{ 'Online,' | tr }} <span class="presence_dot presence_dot--offline" aria-hidden="true"></span> {{ 'Offline (demo example, no real member is connected yet). Open a profile, send a connection request, and once they approve, you can talk and send recipes.' | tr }}</p>
-      <div class="people_list">
-        <a class="people_item" *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
-          <span class="people_avatar-wrap">
-            <span class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-            <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
-          </span>
-          <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.specialty | tr }}</small><small>{{ person.count }} {{ 'recipe' | tr }}{{ person.count === 1 ? '' : 's' }}<ng-container *ngIf="person.isDemo"> · {{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Demo profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo"> · {{ 'Approved profile' | tr }}</ng-container>{{ (person.isOwn ? ' · you' : '') | tr }}{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-    </ng-container>
-
     <ng-container *ngIf="withName">
       <header class="chat_with">
         <span class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
@@ -149,8 +136,8 @@
               <a [routerLink]="['/profile', authorOf(pendingRecipe)]">{{ 'View the author\'s profile' | tr }}</a>
             </p>
             <p>{{ 'If' | tr }} {{ withName }} {{ 'approves, this recipe will be sent in your conversation. If' | tr }} {{ withName }} {{ 'refuses, nothing is sent.' | tr }}</p>
-            <button type="button" class="share_back-btn" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
-          </div>
+            </div>
+          <button type="button" class="share_back-btn" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
         </ng-container>
       </div>
 

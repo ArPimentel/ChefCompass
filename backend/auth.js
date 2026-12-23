@@ -129,4 +129,19 @@ async function sendVerificationEmail(user, rawToken, env = process.env, fetchImp
   }
 }
 
-module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, verificationLink };
+async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
+  if (!env.RESEND_API_KEY) return false;
+  const front = (env.FRONTEND_URL || 'https://chef-compass-lille.web.app').replace(/\/$/, '');
+  const link = front + '/?reset-password-token=' + encodeURIComponent(rawToken);
+  try {
+    const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'ChefCompass <onboarding@resend.dev>', to: [user.email],
+        subject: 'ChefCompass — réinitialise ton mot de passe',
+        text: 'Ouvre ce lien pour choisir un nouveau mot de passe (valable 1 h, usage unique) :\n' + link + '\n\nSi tu n\'as rien demandé, ignore ce message.',
+        html: '<p>Ouvre ce lien pour choisir un nouveau mot de passe (valable 1 h, usage unique) :</p><p><a href="' + link + '">Réinitialiser mon mot de passe</a></p><p>Si tu n\'as rien demandé, ignore ce message.</p>' }),
+    }, fetchImpl);
+    return res.ok;
+  } catch { return false; }
+}
+module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, verificationLink, sendPasswordResetEmail };

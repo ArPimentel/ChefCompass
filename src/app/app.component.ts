@@ -16,6 +16,8 @@ export class AppComponent implements OnInit {
     if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
     // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email
     try {
+      const resetToken = new URLSearchParams(window.location.search).get('reset-password-token');
+      if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.modalService.show(LoginModalComponent, { initialState: { mode: 'reset', resetToken } }); }
       const token = new URLSearchParams(window.location.search).get('verify-email-token');
       if (token) {
         window.history.replaceState({}, '', window.location.pathname + window.location.hash);

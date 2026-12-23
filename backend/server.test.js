@@ -145,6 +145,17 @@ const server = require('./server');
       r = await call('/auth/verify-email?token=' + secondToken); assert.strictEqual(r.status, 400); // usage unique
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
+      // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées
+      const sessionBeforeReset = r.data.token;
+      r = await call('/auth/forgot-password', 'POST', { email: 'inconnu@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.ok, true);
+      r = await call('/auth/forgot-password', 'POST', { email: 'newuser@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.resetEmailSent, true);
+      const resetEmail = capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com')).at(-1);
+      const resetToken = resetEmail.text.match(/reset-password-token=([a-f0-9]+)/)[1];
+      r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);
+      r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'autremotdepasse3' }); assert.strictEqual(r.status, 400); // usage unique
+      r = await call('/auth/session', 'GET', null, sessionBeforeReset); assert.strictEqual(r.status, 401); // sessions révoquées
+      r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 401);
+      r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);
       // Google : audience invalide refusée, token valide crée un profil pending
       r = await call('/auth/google', 'POST', { idToken: 'bad-google' }); assert.strictEqual(r.status, 401);
       r = await call('/auth/google', 'POST', { idToken: 'good-google' });

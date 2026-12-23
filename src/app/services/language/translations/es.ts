@@ -335,7 +335,7 @@ export const ES: Record<string, string> = { 'You can explore profiles and recipe
   'Send this recipe to someone': 'Enviar esta receta a alguien',
   'Create an account or log in to send your connection request. Your request is saved and you will come back to this profile after logging in. Chat opens only after': 'Crea una cuenta o inicia sesión para enviar tu solicitud de conexión. Tu solicitud se guarda y volverás a este perfil tras iniciar sesión. El chat se abre solo después de que',
   'approves.': 'la apruebe.',
-  "This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
+  "You are not in this list: you cannot send a recipe to yourself.":"No estás en esta lista: no puedes enviarte una receta a ti mismo.","Request approved":"Solicitud aprobada","Request sent — waiting for approval":"Solicitud enviada — esperando aprobación","This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
 };
 
 export const ES_API: Record<string, string> = {
@@ -428,7 +428,7 @@ export const ES_API: Record<string, string> = {
   "Continue": "Continuar",
   "Your profile is awaiting administrator approval: publishing unlocks after approval. Nothing was published.": "Tu perfil está en espera de validación del administrador: la publicación se desbloquea tras la validación. No se publicó nada.",
   "The API refused this recipe. Nothing was published; check the photo and try again.": "La API rechazó esta receta. No se publicó nada; revisa la foto e inténtalo de nuevo.",
-  "This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
+  "You are not in this list: you cannot send a recipe to yourself.":"No estás en esta lista: no puedes enviarte una receta a ti mismo.","Request approved":"Solicitud aprobada","Request sent — waiting for approval":"Solicitud enviada — esperando aprobación","This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
 };
 
 export const DESCRIPTIONS_ES: Record<string, string> = {
@@ -482,5 +482,5 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
   "A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals.": "Pan de maíz clásico con harina de maíz amarilla, harina de trigo, leche y mantequilla, húmedo y sabroso.",
   "Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes.": "Tiras finas de tocineta horneadas hasta quedar crujientes, un acompañamiento sabroso o ingrediente versátil.",
   "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.": "Sopa fría y refrescante de tomates maduros, pepino, pimiento rojo y un toque de ajo, sabores de verano.",
-  "This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
+  "You are not in this list: you cannot send a recipe to yourself.":"No estás en esta lista: no puedes enviarte una receta a ti mismo.","Request approved":"Solicitud aprobada","Request sent — waiting for approval":"Solicitud enviada — esperando aprobación","This is your real approved account":"Esta es tu cuenta real aprobada","Search a person":"Buscar una persona","You — you cannot send a recipe to yourself":"Tú — no puedes enviarte una receta a ti mismo","Choose a photo":"Elegir una foto","No photo selected":"Ninguna foto elegida",
 };

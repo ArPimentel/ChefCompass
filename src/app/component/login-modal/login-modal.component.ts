@@ -12,7 +12,8 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 })
 export class LoginModalComponent implements OnInit {
   isLoggedIn = false;
-  mode: 'login' | 'signup' = 'login';
+  mode: 'login' | 'signup' | 'forgot' | 'reset' = 'login';
+  resetToken = '';
   firstName = '';
   lastName = '';
   created = false;
@@ -150,6 +151,16 @@ export class LoginModalComponent implements OnInit {
       verificationResent: { fr: 'E-mail de vérification renvoyé : vérifie ta boîte mail.', en: 'Verification email resent: check your inbox.', es: 'Correo de verificación reenviado: revisa tu bandeja de entrada.' },
       verificationNotSent: { fr: 'Aucun e-mail n’a été envoyé (envoi e-mail non configuré côté serveur, ou API injoignable).', en: 'No email was sent (email sending not configured on the server, or API unreachable).', es: 'No se envió ningún correo (envío de correo no configurado en el servidor o API no disponible).' },
       recaptchaFailed: { fr: 'Contrôle reCAPTCHA refusé par le serveur : aucun compte n’a été créé. Réessaie le contrôle.', en: 'reCAPTCHA check refused by the server: no account was created. Try the check again.', es: 'Control reCAPTCHA rechazado por el servidor: no se creó ninguna cuenta. Repite el control.' },
+      forgot: { fr: 'Mot de passe oublié ?', en: 'Forgot your password?', es: '¿Olvidaste tu contraseña?' },
+      forgotTitle: { fr: 'Mot de passe oublié', en: 'Forgot password', es: 'Contraseña olvidada' },
+      sendReset: { fr: 'Envoyer le lien de réinitialisation', en: 'Send the reset link', es: 'Enviar el enlace de restablecimiento' },
+      resetSent: { fr: 'Si un compte existe avec cet e-mail, un lien de réinitialisation vient d’être envoyé (valable 1 h).', en: 'If an account exists with this email, a reset link has just been sent (valid 1 hour).', es: 'Si existe una cuenta con este correo, se acaba de enviar un enlace de restablecimiento (válido 1 h).' },
+      resetNoEmail: { fr: 'Si un compte existe, la demande est enregistrée, mais l’envoi e-mail n’est pas configuré : contacte l’administrateur pour réinitialiser ton mot de passe.', en: 'If an account exists, the request is recorded, but email sending is not configured: contact the administrator to reset your password.', es: 'Si existe una cuenta, la solicitud quedó registrada, pero el envío de correo no está configurado: contacta al administrador para restablecer tu contraseña.' },
+      resetTitle: { fr: 'Nouveau mot de passe', en: 'New password', es: 'Nueva contraseña' },
+      resetSave: { fr: 'Enregistrer le nouveau mot de passe', en: 'Save the new password', es: 'Guardar la nueva contraseña' },
+      resetDone: { fr: 'Mot de passe modifié. Toutes les anciennes sessions sont fermées : connecte-toi avec le nouveau.', en: 'Password changed. All old sessions are closed: sign in with the new one.', es: 'Contraseña cambiada. Todas las sesiones anteriores están cerradas: inicia sesión con la nueva.' },
+      resetInvalid: { fr: 'Lien invalide ou expiré (1 h, usage unique). Demande un nouveau lien.', en: 'Invalid or expired link (1 hour, single use). Request a new link.', es: 'Enlace inválido o caducado (1 h, un solo uso). Pide un enlace nuevo.' },
+      backLogin: { fr: 'Retour à la connexion', en: 'Back to sign in', es: 'Volver a iniciar sesión' },
       ruleLength: { fr: '8 caractères minimum', en: 'At least 8 characters', es: 'Mínimo 8 caracteres' },
       ruleUpper: { fr: 'Une majuscule', en: 'One uppercase letter', es: 'Una mayúscula' },
       ruleLower: { fr: 'Une minuscule', en: 'One lowercase letter', es: 'Una minúscula' },
@@ -185,12 +196,14 @@ export class LoginModalComponent implements OnInit {
   get loginPasswordError(): string { return this.mode === 'login' && this.touched['password'] && this.password.length < 8 ? this.t('loginPassword') : ''; }
   get confirmError(): string { return !this.touched['confirm'] ? '' : (!this.confirmPassword ? this.t('required') : (this.confirmPassword !== this.password ? this.t('confirm') : '')); }
   get formValid(): boolean {
+    if (this.mode === 'forgot') return this.emailValid;
+    if (this.mode === 'reset') return !!this.resetToken && this.passwordValid && this.confirmPassword === this.password;
     return this.mode === 'login'
       ? this.emailValid && this.password.length >= 8
       : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword && (!this.recaptchaConfigured || !!this.recaptchaToken);
   }
   mark(field: string): void { this.touched[field] = true; }
-  switchMode(mode: 'login' | 'signup'): void {
+  switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
     this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.touched = {};
     if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
   }
@@ -232,6 +245,16 @@ export class LoginModalComponent implements OnInit {
     if (!this.formValid || this.busy) return;
     this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.busy = true;
     try {
+      if (this.mode === 'forgot') {
+        const response = await this.api.forgotPassword(this.email.trim());
+        this.demoMessage = response?.emailConfigured ? this.t('resetSent') : this.t('resetNoEmail');
+        return;
+      }
+      if (this.mode === 'reset') {
+        await this.api.resetPassword(this.resetToken, this.password);
+        this.demoMessage = this.t('resetDone'); this.mode = 'login'; this.password = ''; this.confirmPassword = '';
+        return;
+      }
       if (this.mode === 'signup') {
         const response = await this.api.register({
           firstName: this.firstName.trim(), lastName: this.lastName.trim(),
@@ -255,7 +278,9 @@ export class LoginModalComponent implements OnInit {
     } catch (e) {
       const err = e as ApiError;
       this.created = false;
-      if (this.mode === 'signup') {
+      if (this.mode === 'reset') {
+        this.errorMessage = this.t('resetInvalid');
+      } else if (this.mode === 'signup') {
         this.demoMessage = err?.unreachable ? this.t('apiUnreachableSignup')
           : (err?.code || '').startsWith('recaptcha') ? this.t('recaptchaFailed')
           : this.t('signupExists');

@@ -230,7 +230,8 @@ export class CommunityComponent implements OnInit {
   get recipientRequested(): boolean { return !!this.recipientName && this.hasConnectRequest(this.recipientName); }
   get recipientProfile() { return this.profiles.find((p) => p.name === this.recipientName) || null; }
   /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
-  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !q || p.name.toLowerCase().includes(q)); }
+  get recipientSearchIsSelf() { const q=this.recipientFilter.trim().toLowerCase(); return !!q && this.profiles.some(p=>p.isOwn && p.name.toLowerCase().includes(q)); }
+  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !p.isOwn && (!q || p.name.toLowerCase().includes(q))); }
 
   chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;     }
   backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;     }
@@ -355,4 +356,5 @@ export class CommunityComponent implements OnInit {
     this.commentErrors[recipe.id] = '';
     this.openComments[recipe.id] = true;
   }
-  openLogin(): void { this.modalService.show(LoginModalComponent); }  get isGuest(): boolean { return !this.api.hasToken; }}
+  openLogin(): void { this.modalService.show(LoginModalComponent); }  get isGuest(): boolean { return !(this.api.hasToken && !!this.api.currentUser?.id); }
+  get sentRequests() { return this.profiles.filter((p) => p.requested && !p.isOwn); }}

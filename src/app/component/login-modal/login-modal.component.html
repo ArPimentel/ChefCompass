@@ -28,11 +28,13 @@
         <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
         <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
         <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
-        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
+        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('forgot')">{{ t('forgot') }}</button><button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
         <a href="#" class="modal-continue" (click)="bsModalRef.hide(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>
       </form>
     </ng-container>
 
+    <ng-container *ngIf="mode === 'forgot'"><h2>{{ t('forgotTitle') }}</h2><form (ngSubmit)="onSubmit()" novalidate><div class="form-group"><label for="forgotEmail">{{ 'Email' | tr }}</label><input type="email" id="forgotEmail" name="forgotEmail" [(ngModel)]="email" (blur)="mark('email')" required autocomplete="email" /><div *ngIf="emailError" class="field-error">{{ emailError }}</div></div><div *ngIf="demoMessage" class="demo-message">{{ demoMessage }}</div><button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ t('sendReset') }}</button><button type="button" class="modal-action modal-action--ghost" (click)="switchMode('login')">{{ t('backLogin') }}</button></form></ng-container>
+    <ng-container *ngIf="mode === 'reset'"><h2>{{ t('resetTitle') }}</h2><form (ngSubmit)="onSubmit()" novalidate><div class="form-group"><label for="newPassword">{{ 'Password' | tr }}</label><input type="password" id="newPassword" name="newPassword" [(ngModel)]="password" (blur)="mark('password')" required autocomplete="new-password" /><div *ngIf="passwordError" class="field-error">{{ passwordError }}</div></div><div class="form-group"><label for="confirmNewPassword">{{ t('confirmLabel') }}</label><input type="password" id="confirmNewPassword" name="confirmNewPassword" [(ngModel)]="confirmPassword" (blur)="mark('confirm')" required autocomplete="new-password" /><div *ngIf="confirmError" class="field-error">{{ confirmError }}</div></div><div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div><button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ t('resetSave') }}</button></form></ng-container>
     <ng-container *ngIf="mode === 'signup'">
       <h2>{{ 'Create account' | tr }}</h2>
       <form (ngSubmit)="onSubmit()" novalidate>
