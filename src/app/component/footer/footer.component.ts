@@ -14,7 +14,8 @@ export class FooterComponent implements OnInit {
     faInstagram = faInstagram;
     dark = false;
     ngOnInit(): void {
-      this.dark = localStorage.getItem('chefcompass-dark') === '1';
+      const saved = localStorage.getItem('chefcompass-dark');
+      this.dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === '1';
       this.apply();
     }
     toggleDark(): void {

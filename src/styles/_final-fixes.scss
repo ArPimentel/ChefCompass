@@ -969,3 +969,33 @@ app-login-modal .recaptcha-box:empty::before{
   color:#7a3b12;font-weight:700;text-align:center;line-height:1.4;
 }
 body.dark-mode app-login-modal .recaptcha-box:empty::before{color:#ffd9b8}
+
+/* Audit contraste global WCAG AA : tokens forcés clair/sombre,
+   aucun texte en opacity, bannières entières sous le header. */
+body:not(.dark-mode){background:#fff8f1!important;color:#33261d!important}
+body:not(.dark-mode) :where(h1,h2,h3,h4,h5,h6,.page-title){color:#33261d;opacity:1!important}
+body:not(.dark-mode) :where(p,li,small,figcaption,td,th,dt,dd,summary){color:#4a382a;opacity:1!important}
+body.dark-mode{background:#17120f!important;color:#f3e9df!important}
+body.dark-mode :where(h1,h2,h3,h4,h5,h6,.page-title){color:#f7ead9!important;opacity:1!important}
+body.dark-mode :where(p,li,small,figcaption,td,th,dt,dd,summary){color:#f3e9df;opacity:1!important}
+body .page-banner__veil{background:rgba(24,16,12,.82)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body .page-banner__veil :where(h1,h2,p){color:#fff!important;opacity:1!important}
+body .page-banner__eyebrow{color:#ffcf9e!important;opacity:1!important}
+app-favorites{display:block;background:#fff8f1;color:#33261d;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body.dark-mode app-favorites{background:#17120f;color:#f3e9df}
+app-favorites .page-banner--favoris{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:190px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto 20px!important;padding:20px!important;border-radius:20px!important;box-sizing:border-box!important;overflow:hidden!important}
+app-favorites .page-banner__veil{width:100%!important;max-width:620px!important;padding:16px!important;border-radius:16px!important;box-sizing:border-box!important}
+app-favorites .page-banner__veil h2{font-size:clamp(1.55rem,6vw,2.6rem)!important;line-height:1.12!important;overflow-wrap:break-word!important}
+app-favorites .page-title,app-favorites .favorites-sync{margin-inline:16px!important;opacity:1!important}
+app-favorites .favorites-sync{color:#594336!important}
+body.dark-mode app-favorites .favorites-sync{color:#e8d5bf!important}
+app-favorites .favorites-empty{margin-inline:16px!important}
+app-favorites .favorites-empty__cta{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;box-sizing:border-box!important;background:#c6530a!important;color:#fff!important;opacity:1!important}
+/* Arepa : titre pleine largeur, jamais lettre seule à la ligne. */
+app-single-recipe .title{width:100%!important;max-width:100%!important;margin:0 0 14px!important;padding:0!important;box-sizing:border-box!important;font-size:clamp(1.7rem,7vw,2.8rem)!important;line-height:1.12!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;text-wrap:balance}
+app-single-recipe .recipe_fav{top:16px!important;right:16px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+app-single-recipe .recipe_share-btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;box-sizing:border-box!important;background:#c6530a!important;color:#fff!important;opacity:1!important}
+app-navbar .search_module--input{color:#33261d!important;-webkit-text-fill-color:#33261d!important;caret-color:#c2410c!important;opacity:1!important}
+app-navbar .search_module--input::placeholder{color:#6b5545!important;-webkit-text-fill-color:#6b5545!important;opacity:1!important}
+body.dark-mode app-navbar .search_module--input{color:#fff7ec!important;-webkit-text-fill-color:#fff7ec!important}
+body.dark-mode app-navbar .search_module--input::placeholder{color:#d8c3ae!important;-webkit-text-fill-color:#d8c3ae!important}
