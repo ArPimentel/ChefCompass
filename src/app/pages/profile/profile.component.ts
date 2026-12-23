@@ -1,12 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, demoProfile, authorColor, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
-import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { BsModalService } from 'ngx-bootstrap/modal'; import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
+import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 
 interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
@@ -25,7 +26,7 @@ interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string;
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   name = '';
   recipes: Recipe[] = [];
   isLoading = true;
@@ -43,13 +44,17 @@ export class ProfileComponent implements OnInit {
   conversation: any = null;
   contactError = '';
   contactBusy = false;
+  private guestGateOverlay: OverlayScrollHandle | null = null;
+  private guestGateOpener: HTMLElement | null = null;
+  private confirmOverlay: OverlayScrollHandle | null = null;
+  private editOverlay: OverlayScrollHandle | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private recipesService: RecipesService,
     public userService: UsersService,
-    public converter: ConverterRecipesService, private modalService: BsModalService, private api: ApiService
+    public converter: ConverterRecipesService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
@@ -158,18 +163,25 @@ export class ProfileComponent implements OnInit {
   get ownSpecialty(): string { return this.isLoggedIn ? (this.api.currentUser?.specialties || []).join(', ') : this.localProfile().specialty || ''; }
   get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.photo) : this.localProfile().photo || this.photo; }
   startEditProfile(): void {
+    this.editOverlay = this.overlayScroll.acquire();
     const lp = this.localProfile();
     this.editName = lp.name || this.name; this.editSpecialty = lp.specialty || ''; this.editPhoto = lp.photo || '';
     this.editingProfile = true; this.profileSaved = false;
   }
-  onProfilePhoto(event: Event): void {
-    this.editPhotoName = (event.target as HTMLInputElement).files?.[0]?.name || '';
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file || !file.type.startsWith('image/')) return;
+  profilePhotoError = '';
+  /** Caméra ou galerie : JPG/PNG/WebP, 5 Mo max, compression 400 px. */
+  onProfilePhotoFile(file: File): void {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      this.profilePhotoError = 'Photo refused: JPG, PNG or WebP, 5 MB maximum.';
+      return;
+    }
+    this.editPhotoName = file.name;
+    this.profilePhotoError = '';
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        if (img.width < 200 || img.height < 200) { this.profilePhotoError = 'Photo refused: too small, 200×200 pixels minimum.'; return; }
         const canvas = document.createElement('canvas');
         const scale = Math.min(1, 400 / Math.max(img.width, img.height));
         canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
@@ -189,14 +201,26 @@ export class ProfileComponent implements OnInit {
     } catch { /* stockage plein : profil non enregistré */ return; }
     this.recipesService.updateLocalAuthor(name, this.editPhoto);
     this.editingProfile = false; this.profileSaved = true;
+    this.editOverlay?.release(name.toLowerCase() === this.name.toLowerCase()); this.editOverlay = null;
     if (name.toLowerCase() !== this.name.toLowerCase()) this.router.navigate(['/profile', name]);
     else this.name = name;
   }
   /** Modifier/supprimer : seulement tes recettes locales, jamais celles des exemples. */
   isMine(recipe: Recipe): boolean { return this.isOwnProfile && this.recipesService.isLocalRecipe(recipe.id); }
+  askDelete(recipe: Recipe): void {
+    this.confirmOverlay = this.overlayScroll.acquire();
+    this.confirmDeleteId = recipe.id;
+  }
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.confirmOverlay?.release(true);
+    this.confirmOverlay = null;
+  }
   deleteMine(recipe: Recipe): void {
     if (this.recipesService.deleteLocalRecipe(recipe.id)) this.userService.forgetRecipe(recipe.id);
     this.confirmDeleteId = null;
+    this.confirmOverlay?.release(false);
+    this.confirmOverlay = null;
   }
 
   private readRequests(): Record<string, ConnectRequest> {
@@ -206,7 +230,7 @@ export class ProfileComponent implements OnInit {
   async sendConnectRequest(): Promise<void> {
     this.contactError = '';
     if (this.isRealProfile) {
-      if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
+      if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.openGuestGate(); return; }
       if (this.contactBusy) return;
       this.contactBusy = true;
       try {
@@ -219,7 +243,7 @@ export class ProfileComponent implements OnInit {
       } finally { this.contactBusy = false; }
       return;
     }
-    if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.showGuestGate = true; return; }
+    if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.openGuestGate(); return; }
     this.request = { status: 'pending', date: new Date().toISOString() };
     const all = this.readRequests();
     all[this.name] = this.request;
@@ -245,9 +269,33 @@ export class ProfileComponent implements OnInit {
     try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }
   }
 
+  private openGuestGate(): void {
+    this.guestGateOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.guestGateOverlay = this.overlayScroll.acquire({ lockPage: true, opener: this.guestGateOpener });
+    this.showGuestGate = true;
+  }
+  closeGuestGate(): void {
+    this.showGuestGate = false;
+    this.guestGateOverlay?.release(true);
+    this.guestGateOverlay = null;
+  }
+  cancelEditProfile(): void {
+    this.editingProfile = false;
+    this.editOverlay?.release(true);
+    this.editOverlay = null;
+  }
+  ngOnDestroy(): void {
+    this.guestGateOverlay?.release(false);
+    this.confirmOverlay?.release(false);
+    this.editOverlay?.release(false);
+  }
   openLogin(mode: 'login' | 'signup'): void {
     localStorage.setItem('chefcompass-pending-chat', this.name);
+    // Ouvrir login avant de fermer guest-gate : la capture scroll/focus
+    // d'origine est conservée dans la pile partagée, sans saut intermédiaire.
+    this.loginModal.open({ mode }, this.guestGateOpener);
     this.showGuestGate = false;
-    this.modalService.show(LoginModalComponent, { initialState: { mode } });
+    this.guestGateOverlay?.release(false);
+    this.guestGateOverlay = null;
   }
   get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !this.api.hasToken; }}

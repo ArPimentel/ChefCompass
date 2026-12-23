@@ -1,12 +1,26 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { OverlayScrollHandle, OverlayScrollService } from '../overlay-scroll/overlay-scroll.service';
 
-/** Arturo 2026-12-23 : partage immédiat en bottom sheet sur la page
-    actuelle, sans navigation Communauté ni scroll. */
+/** Partage immédiat en bottom sheet, sans navigation ni saut de scroll. */
 @Injectable({ providedIn: 'root' })
 export class ShareService {
   readonly recipe$ = new BehaviorSubject<Recipe | null>(null);
-  open(recipe: Recipe): void { this.recipe$.next(recipe); }
-  close(): void { this.recipe$.next(null); }
+  private overlayHandle: OverlayScrollHandle | null = null;
+
+  constructor(private overlayScroll: OverlayScrollService) {}
+
+  open(recipe: Recipe): void {
+    if (!this.overlayHandle) {
+      this.overlayHandle = this.overlayScroll.acquire({ lockPage: true });
+    }
+    this.recipe$.next(recipe);
+  }
+
+  close(): void {
+    this.recipe$.next(null);
+    this.overlayHandle?.release(true);
+    this.overlayHandle = null;
+  }
 }

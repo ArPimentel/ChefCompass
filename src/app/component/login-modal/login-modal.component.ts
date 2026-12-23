@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LanguageService } from 'src/app/services/language/language.service';
@@ -10,7 +10,7 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
   templateUrl: './login-modal.component.html',
   styleUrls: ['./login-modal.component.scss'],
 })
-export class LoginModalComponent implements OnInit {
+export class LoginModalComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   mode: 'login' | 'signup' | 'forgot' | 'reset' = 'login';
   resetToken = '';
@@ -32,6 +32,11 @@ export class LoginModalComponent implements OnInit {
   configLoaded = false;
   recaptchaToken = '';
   emailNotVerified = false;
+  /** État visible du mot de passe oublié : jamais un clic sans retour. */
+  forgotState: 'idle' | 'sending' | 'success' | 'error' = 'idle';
+  forgotMessage = '';
+  forgotCooldownSeconds = 0;
+  private forgotCooldownTimer: ReturnType<typeof setInterval> | null = null;
   private recaptchaWidgetId: number | null = null;
   @ViewChild('googleButton') googleButton?: ElementRef<HTMLDivElement>;
   @ViewChild('recaptchaBox') recaptchaBox?: ElementRef<HTMLDivElement>;
@@ -41,6 +46,25 @@ export class LoginModalComponent implements OnInit {
   ngOnInit(): void {
     this.isLoggedIn = this.authUserService.isLoggedIn();
     void this.loadAuthConfig();
+  }
+  ngOnDestroy(): void {
+    if (this.forgotCooldownTimer) clearInterval(this.forgotCooldownTimer);
+  }
+  get forgotButtonLabel(): string {
+    if (this.forgotState === 'sending') return this.t('resetSending');
+    if (this.forgotCooldownSeconds > 0) return this.t('resetResendIn').replace('{seconds}', String(this.forgotCooldownSeconds));
+    return this.forgotState === 'success' ? this.t('resetResend') : this.t('sendReset');
+  }
+  private startForgotCooldown(): void {
+    this.forgotCooldownSeconds = 60;
+    if (this.forgotCooldownTimer) clearInterval(this.forgotCooldownTimer);
+    this.forgotCooldownTimer = setInterval(() => {
+      this.forgotCooldownSeconds = Math.max(0, this.forgotCooldownSeconds - 1);
+      if (this.forgotCooldownSeconds === 0 && this.forgotCooldownTimer) {
+        clearInterval(this.forgotCooldownTimer);
+        this.forgotCooldownTimer = null;
+      }
+    }, 1000);
   }
 
   /** Google/reCAPTCHA seulement si une clé publique est configurée
@@ -154,7 +178,12 @@ export class LoginModalComponent implements OnInit {
       forgot: { fr: 'Mot de passe oublié ?', en: 'Forgot your password?', es: '¿Olvidaste tu contraseña?' },
       forgotTitle: { fr: 'Mot de passe oublié', en: 'Forgot password', es: 'Contraseña olvidada' },
       sendReset: { fr: 'Envoyer le lien de réinitialisation', en: 'Send the reset link', es: 'Enviar el enlace de restablecimiento' },
-      resetSent: { fr: 'Si un compte existe avec cet e-mail, un lien de réinitialisation vient d’être envoyé (valable 1 h).', en: 'If an account exists with this email, a reset link has just been sent (valid 1 hour).', es: 'Si existe una cuenta con este correo, se acaba de enviar un enlace de restablecimiento (válido 1 h).' },
+      resetSending: { fr: 'Envoi en cours…', en: 'Sending…', es: 'Enviando…' },
+      resetSent: { fr: 'Demande reçue. Si un compte existe avec cet e-mail, un lien de réinitialisation vient d’être envoyé (valable 1 h). Vérifie aussi tes spams / courriers indésirables.', en: 'Request received. If an account exists with this email, a reset link has just been sent (valid 1 hour). Also check your spam / junk folder.', es: 'Solicitud recibida. Si existe una cuenta con este correo, se acaba de enviar un enlace de restablecimiento (válido 1 h). Revisa también tu carpeta de spam / correo no deseado.' },
+      resetResend: { fr: 'Renvoyer le lien', en: 'Resend the link', es: 'Reenviar el enlace' },
+      resetResendIn: { fr: 'Renvoyer dans {seconds} s', en: 'Resend in {seconds}s', es: 'Reenviar en {seconds} s' },
+      resetNetworkError: { fr: 'Envoi impossible : le serveur ne répond pas. Vérifie ta connexion, puis réessaie. Aucun lien n’a été confirmé.', en: 'Could not send: the server is not responding. Check your connection, then try again. No link was confirmed.', es: 'No se pudo enviar: el servidor no responde. Revisa tu conexión e inténtalo de nuevo. No se confirmó ningún enlace.' },
+      resetRateLimited: { fr: 'Trop de demandes. Attends 60 secondes avant de renvoyer le lien.', en: 'Too many requests. Wait 60 seconds before resending the link.', es: 'Demasiadas solicitudes. Espera 60 segundos antes de reenviar el enlace.' },
       resetNoEmail: { fr: 'Si un compte existe, la demande est enregistrée, mais l’envoi e-mail n’est pas configuré : contacte l’administrateur pour réinitialiser ton mot de passe.', en: 'If an account exists, the request is recorded, but email sending is not configured: contact the administrator to reset your password.', es: 'Si existe una cuenta, la solicitud quedó registrada, pero el envío de correo no está configurado: contacta al administrador para restablecer tu contraseña.' },
       resetTitle: { fr: 'Nouveau mot de passe', en: 'New password', es: 'Nueva contraseña' },
       resetSave: { fr: 'Enregistrer le nouveau mot de passe', en: 'Save the new password', es: 'Guardar la nueva contraseña' },
@@ -205,6 +234,7 @@ export class LoginModalComponent implements OnInit {
   mark(field: string): void { this.touched[field] = true; }
   switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
     this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.touched = {};
+    if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
     if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
   }
 
@@ -242,12 +272,16 @@ export class LoginModalComponent implements OnInit {
       this.errorMessage = this.t('recaptchaRequired');
       return;
     }
-    if (!this.formValid || this.busy) return;
+    if (!this.formValid || this.busy || (this.mode === 'forgot' && this.forgotCooldownSeconds > 0)) return;
     this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.busy = true;
     try {
       if (this.mode === 'forgot') {
+        this.forgotState = 'sending';
+        this.forgotMessage = this.t('resetSending');
         const response = await this.api.forgotPassword(this.email.trim());
-        this.demoMessage = response?.emailConfigured ? this.t('resetSent') : this.t('resetNoEmail');
+        this.forgotState = 'success';
+        this.forgotMessage = response?.emailConfigured ? this.t('resetSent') : this.t('resetNoEmail');
+        this.startForgotCooldown();
         return;
       }
       if (this.mode === 'reset') {
@@ -278,7 +312,15 @@ export class LoginModalComponent implements OnInit {
     } catch (e) {
       const err = e as ApiError;
       this.created = false;
-      if (this.mode === 'reset') {
+      if (this.mode === 'forgot') {
+        this.forgotState = 'error';
+        if (err?.status === 429) {
+          this.forgotMessage = this.t('resetRateLimited');
+          this.startForgotCooldown();
+        } else {
+          this.forgotMessage = this.t('resetNetworkError');
+        }
+      } else if (this.mode === 'reset') {
         this.errorMessage = this.t('resetInvalid');
       } else if (this.mode === 'signup') {
         this.demoMessage = err?.unreachable ? this.t('apiUnreachableSignup')

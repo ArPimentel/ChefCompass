@@ -30,11 +30,10 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
       this.recipe = r; this.chosen = null; this.sent = false; this.query = ''; this.sendError = '';
-      document.body.style.overflow = r ? 'hidden' : '';
       if (r) void this.loadPeople();
     });
   }
-  ngOnDestroy(): void { this.sub?.unsubscribe(); document.body.style.overflow = ''; }
+  ngOnDestroy(): void { this.sub?.unsubscribe(); }
   @HostListener('document:keydown.escape') onEsc(): void { this.close(); }
   close(): void { this.share.close(); }
   back(): void { this.chosen = null; this.sent = false; }

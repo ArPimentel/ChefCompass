@@ -63,12 +63,19 @@ const server = require('./server');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
     const dishImage = 'data:image/png;base64,' + pngHeader.toString('base64');
     r = await call('/moderation/image', 'POST', { image: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') }, token); assert.strictEqual(r.status, 400);
-    r = await call('/recipes', 'POST', { recipe_name: 'test-dish', picture: dishImage }, token); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); const createdRecipeId = r.data.id; // IA absente : jamais publié auto
+    const validRecipe = { recipe_name: 'test-dish', description: 'Une recette de test complète et réaliste.', prep_time: 15, cook_time: 20, servings: 4, ingredients: ['Farine: 200 g', 'Sel: une pincée'], steps: ['Mélanger la farine puis cuire doucement.'], picture: dishImage };
+    // Mêmes limites réalistes que le formulaire : chaque borne refuse.
+    for (const bad of [{ prep_time: 481 }, { cook_time: 1441 }, { servings: 0 }, { servings: 51 }, { recipe_name: 'x'.repeat(81) }, { description: 'trop court' }, { ingredients: ['Farine: 999 kg'] }, { ingredients: ['Farine:'] }, { steps: ['court'] }]) {
+      r = await call('/recipes', 'POST', { ...validRecipe, ...bad }, token);
+      assert.strictEqual(r.status, 400, JSON.stringify(bad)); assert.strictEqual(r.data.error, 'invalid-recipe');
+    }
+    r = await call('/recipes', 'POST', validRecipe, token); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); const createdRecipeId = r.data.id; // IA absente : jamais publié auto
     r = await call('/recipes'); assert.ok(!r.data.some((x) => x.recipe_name === 'test-dish'));
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); const imgItem = r.data.images.find((x) => x.recipeId); assert.ok(imgItem);
     r = await call('/admin/moderation/images/' + imgItem.id + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.status, 'approved');
     r = await call('/recipes'); assert.ok(r.data.some((x) => x.recipe_name === 'test-dish'));
     const recipeId = createdRecipeId;
+    r = await call('/recipes/' + recipeId, 'PUT', { servings: 99 }, token); assert.strictEqual(r.status, 400); assert.deepStrictEqual(r.data.fields, ['servings']);
     r = await call('/recipes/' + recipeId, 'PUT', { recipe_name: 'test-dish-2' }, token); assert.strictEqual(r.data.recipe_name, 'test-dish-2');
     r = await call('/favorites', 'POST', { recipeId }, token); assert.ok(r.data.includes(recipeId));
     r = await call('/recipes/' + recipeId + '/reviews', 'POST', { rating: 5, comment: 'Super' }, token); assert.strictEqual(r.status, 201);
@@ -147,8 +154,8 @@ const server = require('./server');
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.verified, true);
       // Mot de passe oublié : anti-énumération, token 1h usage unique, sessions révoquées
       const sessionBeforeReset = r.data.token;
-      r = await call('/auth/forgot-password', 'POST', { email: 'inconnu@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.ok, true);
-      r = await call('/auth/forgot-password', 'POST', { email: 'newuser@example.com' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.resetEmailSent, true);
+      const unknownReset = await call('/auth/forgot-password', 'POST', { email: 'inconnu@example.com' }); assert.strictEqual(unknownReset.status, 200);
+      r = await call('/auth/forgot-password', 'POST', { email: 'newuser@example.com' }); assert.strictEqual(r.status, 200); assert.deepStrictEqual(r.data, unknownReset.data); // anti-énumération : réponse identique
       const resetEmail = capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com')).at(-1);
       const resetToken = resetEmail.text.match(/reset-password-token=([a-f0-9]+)/)[1];
       r = await call('/auth/reset-password', 'POST', { token: resetToken, password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);

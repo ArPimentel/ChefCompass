@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
 import { RecipesService, storedAuthorName } from '../../services/recipes/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
@@ -7,9 +7,10 @@ import { SearchService } from '../../services/search/search.service';
 import { Country } from '../../models/modelRecipe/Country.model';
 import { Allergen } from '../../models/modelRecipe/Allergen.model';
 import { Diet } from '../../models/modelRecipe/Diet.model';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { LoginModalService } from '../../services/login-modal/login-modal.service';
+import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
-import { LoginModalComponent } from '../login-modal/login-modal.component';
 import { Users } from 'src/app/models/modelRecipe/Users.model'; // Import the User interface here
 import { Subscription } from 'rxjs';
 
@@ -47,13 +48,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
   selectedMainIngredient = '';
   readonly mainIngredients = ['Chicken', 'Beef', 'Eggs', 'Chocolate', 'Potatoes', 'Spinach', 'Salmon', 'Shrimp', 'Cheese', 'Tomatoes', 'Mussels', 'Corn'];
   showNav = false;
+  private filtersOverlay: OverlayScrollHandle | null = null;
   currentPath = '/';
 
   constructor(
     private recipesService: RecipesService,
     private searchService: SearchService,
     private router: Router,
-    private modalService: BsModalService,
+    private loginModal: LoginModalService,
+    private overlayScroll: OverlayScrollService,
+    private host: ElementRef<HTMLElement>,
     public authUserService: AuthUserService
   ) {
     this.loginSuccessSubscription = new Subscription();
@@ -64,7 +68,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.currentPath = this.pathOf(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.showNav = false;
+        this.closeFilters(false);
         this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
       });
     this.searchService.getMultipleSearch().subscribe(([country, allergen, diet]) => {
@@ -84,12 +88,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.loginSuccessSubscription.unsubscribe();
+    this.closeFilters(false);
   }
 
   showLoginModal(): void {
-    this.modalService.show(LoginModalComponent, {
-      initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false,
-    });
+    this.loginModal.open();
   }
 
   onLoginSuccess(users: Users): void {
@@ -146,14 +149,24 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
 toggleNav() {
-    this.showNav = !this.showNav;
+    if (this.showNav) this.closeFilters(true);
+    else {
+      this.filtersOverlay = this.overlayScroll.acquire({
+        opener: this.host.nativeElement.querySelector('.search_burger--button') as HTMLElement | null,
+      });
+      this.showNav = true;
+    }
   }
 
-  closeFilters(): void { this.showNav = false; }
+  closeFilters(restore = true): void {
+    this.showNav = false;
+    this.filtersOverlay?.release(restore);
+    this.filtersOverlay = null;
+  }
 
   applyFilters(): void {
     this.searchRecipes();
-    this.showNav = false;
+    this.closeFilters(false);
   }
 
   clearFilters(): void {
@@ -220,13 +233,13 @@ toggleNav() {
   }
 
   @HostListener('document:keydown.escape')
-  onEscapeFilters(): void { this.showNav = false; }
+  onEscapeFilters(): void { this.closeFilters(true); }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
     if (this.showNav && !target.closest('.search_burger--nav') && !target.closest('.search') && !target.closest('app-language-switcher')) {
-      this.showNav = false;
+      this.closeFilters(false);
     }
   }
 }

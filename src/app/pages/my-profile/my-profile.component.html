@@ -29,11 +29,7 @@
     </label>
     <div class="photo-upload">
       <span class="photo-upload__label">{{ 'Profile photo' | tr }}</span>
-      <label class="photo-upload__button">
-        <input class="photo-upload__input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" />
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <span>{{ (photoFileName ? 'Change photo' : 'Choose a photo') | tr }}</span>
-      </label>
+      <app-photo-picker (fileSelected)="onPhotoFile($event)"></app-photo-picker>
       <span class="photo-upload__state">{{ photoFileName || ('No photo selected' | tr) }}</span>
     </div>
     <label>{{ 'Bio' | tr }}

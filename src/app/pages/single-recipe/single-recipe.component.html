@@ -3,12 +3,12 @@
   <div class="recipe">
     <div class="recipe_own-actions" *ngIf="isUserCreateRecipe">
       <a class="recipe_edit-btn" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit my recipe' | tr }}</a>
-      <button type="button" class="recipe_delete-btn" *ngIf="!confirmDelete" (click)="confirmDelete = true">{{ '🗑 Delete my recipe' | tr }}</button>
+      <button type="button" class="recipe_delete-btn" *ngIf="!confirmDelete" (click)="askDelete()">{{ '🗑 Delete my recipe' | tr }}</button>
     </div>
     <div class="recipe_confirm" *ngIf="isUserCreateRecipe && confirmDelete">
       <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
       <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
-      <button type="button" class="recipe_keep-btn" (click)="confirmDelete = false">{{ 'Keep my recipe' | tr }}</button>
+      <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
     <h1 class="title" appFirstWord>{{ converter.getFormattedRecipeName(recipe.recipeName) }}</h1>
     <p class="recipe_share-community">

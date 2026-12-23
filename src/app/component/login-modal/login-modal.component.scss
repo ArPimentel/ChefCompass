@@ -101,3 +101,14 @@
 .demo-note--bottom { position:sticky; bottom:0; margin:14px 0 0; box-shadow:0 -6px 18px rgba(60,30,5,.12); }
 .password-eye svg { display:block; }
 :host-context(body.dark-mode) .demo-note { background:#3a2c20; color:#f3d9b8; }
+
+/* Mot de passe oublié : retour visible immédiat (Arturo 2026-12-23). */
+.forgot-status { display:flex; align-items:flex-start; gap:10px; border-radius:14px; padding:13px 15px; margin:4px 0 12px; font-size:.94rem; line-height:1.45; font-weight:600; background:#fff4e8; color:#7a4a1f; }
+.forgot-status--success { background:#e8f7ee; color:#1c6b3a; }
+.forgot-status--error { background:#fdecec; color:#8f1d17; }
+.forgot-spinner { flex:0 0 auto; width:18px; height:18px; margin-top:1px; border-radius:50%; border:3px solid rgba(249,107,17,.25); border-top-color:#f96b11; animation:forgot-spin .8s linear infinite; }
+@keyframes forgot-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .forgot-spinner { animation:none; } }
+:host-context(body.dark-mode) .forgot-status { background:#3a2c20; color:#f3d9b8; }
+:host-context(body.dark-mode) .forgot-status--success { background:#173626; color:#a9e8c3; }
+:host-context(body.dark-mode) .forgot-status--error { background:#45211e; color:#ffc4bd; }

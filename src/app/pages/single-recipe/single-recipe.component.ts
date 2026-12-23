@@ -1,6 +1,5 @@
 import { ShareService } from 'src/app/services/share/share.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfileName, recipeVersions, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
@@ -11,14 +10,14 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 import { DeleteRecipeService } from '../../services/delete/delete-recipe.service';
 import { LanguageService } from '../../services/language/language.service';
-import { WarningModalComponent } from '../../component/warning-modal/warning-modal.component';
-import { SuccessModalComponent } from '../../component/success-modal/success-modal.component';
+import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
-  isUserCreateRecipe = false; confirmDelete = false; rating = 0; tempRating = 0; isCommentTooShort = false;
+  isUserCreateRecipe = false; confirmDelete = false;
+  private confirmOverlay: OverlayScrollHandle | null = null; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private dialog: MatDialog, public share: ShareService) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
@@ -36,7 +35,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
       });
     });
   }
-  ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); }
+  ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); this.confirmOverlay?.release(false); }
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
@@ -60,8 +59,19 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     this.userService.addComment(recipeId, comment.trim(), this.rating);
     this.commentText = ''; this.rating = 0; this.tempRating = 0; this.isCommentTooShort = false;
   }
+  askDelete(): void {
+    this.confirmOverlay = this.overlayScroll.acquire();
+    this.confirmDelete = true;
+  }
+  cancelDelete(): void {
+    this.confirmDelete = false;
+    this.confirmOverlay?.release(true);
+    this.confirmOverlay = null;
+  }
   /** Supprimer : seulement ta recette locale, après confirmation claire. */
   deleteMine(): void {
+    this.confirmOverlay?.release(false);
+    this.confirmOverlay = null;
     if (!this.recipesService.isLocalRecipe(this.recipe.id)) return;
     const name = this.authorName;
     if (this.recipesService.deleteLocalRecipe(this.recipe.id)) this.userService.forgetRecipe(this.recipe.id);

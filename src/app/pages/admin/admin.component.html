@@ -49,7 +49,7 @@
           <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
           <small><br />{{ u.role }} / {{ u.moderationStatus }}</small>
         </span>
-        <select #r [value]="u.role" [attr.aria-label]="'Role' | tr">
+        <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
           <option value="user">{{ 'User' | tr }}</option>
           <option value="moderator">{{ 'Moderator' | tr }}</option>
           <option value="admin">{{ 'Admin' | tr }}</option>

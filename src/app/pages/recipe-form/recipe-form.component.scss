@@ -260,3 +260,24 @@
 
 /* Mobile : titre sur vidéo, pas de bannière doublon */
 @media (max-width: 900px) { .page-banner { display: none !important; } }
+
+/* Lignes ingrédients/étapes : l'erreur vit sous son champ, sans
+   écraser la ligne ni le bouton de suppression des lignes ajoutées. */
+.ingredient-field { flex: 2 1 0; min-width: 0; }
+.ingredient-field--qty { flex: 1 1 0; }
+.ingredient-field .form_textarea, .ingredient-field .form_input { width: 100%; }
+.step-field { flex: 1 1 0; min-width: 0; }
+.step-field .form_textarea { width: 100%; }
+.ingredient-field .form_error, .step-field .form_error {
+  text-decoration: none; font-size: .92rem; line-height: 1.35; margin: 4px 0 0;
+}
+@media (max-width: 560px) {
+  .ingredient-row { flex-wrap: wrap; }
+  .ingredient-field { flex: 1 1 100%; }
+  .ingredient-field--qty { flex: 1 1 auto; }
+}
+/* Boutons d'ajout de ligne : même standard que les actions. */
+.form_button--add {
+  display: block; width: min(100%, 320px); max-width: 320px; min-height: 52px;
+  margin: 10px auto 0; box-sizing: border-box; text-align: center;
+}

@@ -1,5 +1,6 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy } from '@angular/core';
 import { Lang, LanguageService } from '../../services/language/language.service';
+import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 
 /* Arturo 2026-12-23 : menu langues déroulant indépendant en overlay.
    Bouton taille fixe, panneau position absolute : ouverture/fermeture
@@ -9,7 +10,7 @@ import { Lang, LanguageService } from '../../services/language/language.service'
   selector: 'app-language-switcher',
   template: `
     <div class="lang-switch notranslate" translate="no">
-      <button type="button" class="lang-trigger" (click)="open = !open"
+      <button type="button" class="lang-trigger" (click)="toggle()"
               [attr.aria-expanded]="open" aria-haspopup="listbox"
               [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
         {{ language.lang.toUpperCase() }}<span class="lang-caret" aria-hidden="true">▾</span>
@@ -64,18 +65,34 @@ import { Lang, LanguageService } from '../../services/language/language.service'
     :host-context(body.dark-mode) .lang-menu button.active { color: #fff; }
   `],
 })
-export class LanguageSwitcherComponent {
+export class LanguageSwitcherComponent implements OnDestroy {
   open = false;
+  private overlayHandle: OverlayScrollHandle | null = null;
   langs: Lang[] = ['fr', 'en', 'es'];
-  constructor(public language: LanguageService) {}
+  constructor(public language: LanguageService, private host: ElementRef<HTMLElement>, private overlayScroll: OverlayScrollService) {}
+  toggle(): void {
+    if (this.open) this.close(true);
+    else {
+      this.overlayHandle = this.overlayScroll.acquire({
+        opener: this.host.nativeElement.querySelector('.lang-trigger') as HTMLElement | null,
+      });
+      this.open = true;
+    }
+  }
   choose(lang: Lang): void {
     this.language.set(lang);
-    this.open = false;
+    this.close(true);
   }
+  private close(restore: boolean): void {
+    this.open = false;
+    this.overlayHandle?.release(restore);
+    this.overlayHandle = null;
+  }
+  ngOnDestroy(): void { this.close(false); }
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
-    if (this.open && !(event.target as HTMLElement).closest('app-language-switcher')) this.open = false;
+    if (this.open && !(event.target as HTMLElement).closest('app-language-switcher')) this.close(false);
   }
   @HostListener('document:keydown.escape')
-  onEscape(): void { this.open = false; }
+  onEscape(): void { this.close(true); }
 }

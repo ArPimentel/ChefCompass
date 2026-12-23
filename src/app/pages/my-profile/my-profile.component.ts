@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
+import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Router } from '@angular/router';
@@ -36,7 +35,7 @@ export class MyProfileComponent implements OnInit {
   saving = false;
   needsLogin = false;
 
-  constructor(private api: ApiService, private modalService: BsModalService, private auth: AuthUserService, private router: Router) {}
+  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router) {}
 
   async ngOnInit(): Promise<void> {
     if (!this.api.hasToken) {
@@ -89,19 +88,37 @@ export class MyProfileComponent implements OnInit {
     this.photoPending = !!profile.photoPending;
   }
 
-  openLogin(): void { this.modalService.show(LoginModalComponent); }
+  openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
 
-  onPhoto(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+  /** Caméra ou galerie : même validation, puis compression avant envoi. */
+  onPhotoFile(file: File): void {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
       this.error = 'Photo refused: JPG, PNG or WebP, 5 MB maximum.';
       return;
     }
-    this.photoFileName = file.name;
     const reader = new FileReader();
-    reader.onload = () => { this.photo = String(reader.result); this.error = ''; };
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        if (img.width < 200 || img.height < 200) {
+          this.error = 'Photo refused: too small, 200×200 pixels minimum.';
+          return;
+        }
+        const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { this.error = 'Unreadable photo, try another one.'; return; }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        this.photo = canvas.toDataURL('image/jpeg', 0.82);
+        this.photoFileName = file.name;
+        this.error = '';
+      };
+      img.onerror = () => { this.error = 'Unreadable photo, try another one.'; };
+      img.src = String(reader.result);
+    };
     reader.onerror = () => { this.error = 'Unreadable photo, try another one.'; };
     reader.readAsDataURL(file);
   }

@@ -13,23 +13,22 @@
 
       <section class="form-section">
         <h3 class="form-section-title"><span class="form-step">1</span> {{ 'Photo of your dish' | tr }}</h3>
-        <div class="photo-drop" [class.photo-drop--over]="dragOver" (click)="photoInput.click()"
+        <div class="photo-drop" [class.photo-drop--over]="dragOver"
              (drop)="onDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()">
           <ng-container *ngIf="!photoPreview">
             <div class="photo-drop-icon">📷</div>
-            <p class="photo-drop-text"><strong>{{ 'Tap here to choose a photo' | tr }}</strong><br />{{ 'or drag and drop it here' | tr }}</p>
+            <p class="photo-drop-text"><strong>{{ 'Take a photo or choose one from your gallery' | tr }}</strong><br />{{ 'or drag and drop it here' | tr }}</p>
             <p class="photo-drop-hint">{{ 'Optional — without a photo, we show the ChefCompass logo.' | tr }}</p>
           </ng-container>
           <img *ngIf="photoPreview" class="photo-preview" [src]="photoPreview" [alt]="'Your recipe photo' | tr" />
         </div>
-        <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+        <app-photo-picker (fileSelected)="onPhotoFile($event)"></app-photo-picker>
         <div class="photo-actions" *ngIf="photoPreview">
           <span class="photo-name">{{ photoName | tr }}</span>
-          <button type="button" class="photo-btn" (click)="photoInput.click()">{{ 'Change photo' | tr }}</button>
           <button type="button" class="photo-btn photo-btn--remove" (click)="removePhoto()">{{ 'Remove' | tr }}</button>
         </div>
         <p class="form_error" *ngIf="photoError">{{ photoError | tr }}</p>
-        <details class="photo-url">
+        <details appOverlayRestore class="photo-url">
           <summary>{{ 'Or paste a photo link instead' | tr }}</summary>
           <div class="photo-url-row">
             <input class="form_input" type="url" formControlName="pictureUrl" [attr.placeholder]="'https://example.com/my-dish.jpg' | tr" />
@@ -42,19 +41,19 @@
         <h3 class="form-section-title"><span class="form-step">2</span> {{ 'About your recipe' | tr }}</h3>
         <div class="form">
           <label for="names" class="form_label">{{ 'Recipe name *' | tr }}</label>
-          <input class="form_input" formControlName="names" type="text" id="names" [attr.placeholder]="'Example: Arepas with cheese' | tr" />
-          <p class="form_error" *ngIf="isFieldInvalid('names')">{{ 'Please give your recipe a name (at least 3 letters).' | tr }}</p>
+          <input class="form_input" formControlName="names" type="text" id="names" maxlength="80" [attr.placeholder]="'Example: Arepas with cheese' | tr" />
+          <p class="form_error" *ngIf="isFieldInvalid('names')">{{ 'Please give your recipe a name (3 to 80 characters, with a cooking word).' | tr }}</p>
         </div>
         <div class="form" *ngIf="!authorKnown">
           <label for="author" class="form_label">{{ 'Your first name — your local profile, created once *' | tr }}</label>
-          <input class="form_input" formControlName="author" type="text" id="author" [attr.placeholder]="'Example: Arturo' | tr" autocomplete="given-name" />
+          <input class="form_input" formControlName="author" type="text" id="author" maxlength="30" [attr.placeholder]="'Example: Arturo' | tr" autocomplete="given-name" />
           <p class="form_error" *ngIf="isFieldInvalid('author')">{{ 'Please add your first name so your recipe is signed.' | tr }}</p>
         </div>
         <p class="form_signed" *ngIf="authorKnown">{{ 'Signed by your profile:' | tr }} <strong>{{ recipeForm.get('author')?.value }}</strong></p>
         <div class="form-row">
           <div class="form">
             <label class="form_label" for="categories">{{ 'Type of dish *' | tr }}</label>
-            <select class="form_select" id="categories" formControlName="categories">
+            <select appOverlayRestore class="form_select" id="categories" formControlName="categories">
               <option value="" disabled>{{ 'Choose…' | tr }}</option>
               <option *ngFor="let category of categories" [value]="category.categoryName">{{ category.categoryName | tr }}</option>
             </select>
@@ -62,7 +61,7 @@
           </div>
           <div class="form">
             <label class="form_label" for="country">{{ 'Country *' | tr }}</label>
-            <select class="form_select" id="country" formControlName="country">
+            <select appOverlayRestore class="form_select" id="country" formControlName="country">
               <option value="" disabled>{{ 'Choose…' | tr }}</option>
               <option *ngFor="let country of countries" [value]="country.countryName">{{ country.countryName | tr }}</option>
             </select>
@@ -71,22 +70,29 @@
         </div>
         <div class="form">
           <label class="form_label" for="description">{{ 'Tell us about it *' | tr }}</label>
-          <textarea class="form_textarea auto-grow" id="description" formControlName="description" rows="2" (input)="autoGrow($event)"
+          <textarea class="form_textarea auto-grow" id="description" formControlName="description" rows="2" maxlength="1000" (input)="autoGrow($event)"
             [attr.placeholder]="'Example: A family recipe from Venezuela, crispy outside and soft inside. Perfect for breakfast.' | tr"></textarea>
-          <p class="form_error" *ngIf="isFieldInvalid('description')">{{ 'Please write a short description (at least 20 characters).' | tr }}</p>
+          <p class="form_error" *ngIf="isFieldInvalid('description')">{{ 'Please write a description (20 to 1000 characters).' | tr }}</p>
         </div>
         <div class="form-row form-row--3">
           <div class="form">
             <label class="form_label" for="prepTime">{{ 'Preparation (minutes)' | tr }}</label>
-            <input class="form_input" type="number" min="0" id="prepTime" formControlName="prepTime" placeholder="15" />
+            <input class="form_input" type="number" min="0" max="480" step="1" inputmode="numeric" id="prepTime" formControlName="prepTime" placeholder="15" />
+            <p class="form_error" *ngIf="isFieldInvalid('prepTime')">{{ 'Preparation: 0 to 480 minutes (8 hours maximum).' | tr }}</p>
           </div>
           <div class="form">
             <label class="form_label" for="cookTime">{{ 'Cooking (minutes)' | tr }}</label>
-            <input class="form_input" type="number" min="0" id="cookTime" formControlName="cookTime" placeholder="20" />
+            <input class="form_input" type="number" min="0" max="1440" step="1" inputmode="numeric" id="cookTime" formControlName="cookTime" placeholder="20" />
+            <p class="form_error" *ngIf="isFieldInvalid('cookTime')">{{ 'Cooking: 0 to 1440 minutes (24 hours maximum).' | tr }}</p>
+          </div>
+          <div class="form">
+            <label class="form_label" for="servings">{{ 'Servings' | tr }}</label>
+            <input class="form_input" type="number" min="1" max="50" step="1" inputmode="numeric" id="servings" formControlName="servings" placeholder="4" />
+            <p class="form_error" *ngIf="isFieldInvalid('servings')">{{ 'Servings: 1 to 50 people.' | tr }}</p>
           </div>
           <div class="form">
             <label class="form_label" for="budget">{{ 'Budget' | tr }}</label>
-            <select class="form_select" id="budget" formControlName="budget">
+            <select appOverlayRestore class="form_select" id="budget" formControlName="budget">
               <option value="">{{ 'Choose…' | tr }}</option>
               <option *ngFor="let b of budgetOptions" [value]="b">{{ b | tr }}</option>
             </select>
@@ -95,7 +101,7 @@
         <div class="form-row">
           <div class="form">
             <label class="form_label">{{ 'Allergens (optional)' | tr }}</label>
-            <select class="form_select" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
+            <select appOverlayRestore class="form_select" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
               <option value="" disabled>{{ 'Add an allergen…' | tr }}</option>
               <option *ngFor="let allergen of allergensData" [value]="allergen.id">{{ allergen.allergenName | tr }}</option>
             </select>
@@ -107,7 +113,7 @@
           </div>
           <div class="form">
             <label class="form_label">{{ 'Diets (optional)' | tr }}</label>
-            <select class="form_select" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
+            <select appOverlayRestore class="form_select" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
               <option value="" disabled>{{ 'Add a diet…' | tr }}</option>
               <option *ngFor="let diet of dietsData" [value]="diet.id">{{ diet.dietName | tr }}</option>
             </select>
@@ -124,13 +130,19 @@
         <h3 class="form-section-title"><span class="form-step">3</span> {{ 'Ingredients' | tr }}</h3>
         <p class="form-hint">{{ 'One ingredient per line. Example: Corn flour — 2 cups.' | tr }}</p>
         <div formArrayName="ingredients">
-          <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i">
-            <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
-            <input class="form_input ingredient-qty" type="text" formControlName="quantity" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
-            <button type="button" class="row-remove" *ngIf="ingredients.length > 1" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
+          <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i" [attr.data-ingredient-index]="i">
+            <div class="ingredient-field">
+              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" maxlength="60" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
+              <p class="form_error" *ngIf="group.get('ingredient')?.invalid && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write a real ingredient (60 characters maximum).' | tr }}</p>
+            </div>
+            <div class="ingredient-field ingredient-field--qty">
+              <input class="form_input ingredient-qty" type="text" formControlName="quantity" data-field="quantity" maxlength="40" [attr.placeholder]="'Quantity, e.g. 2 cups' | tr" />
+              <p class="form_error" *ngIf="group.get('quantity')?.invalid && (group.get('quantity')?.touched || isFormSubmitted)">{{ 'Plausible quantity, e.g. 200 g, 1/2 cup or a pinch.' | tr }}</p>
+            </div>
+            <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>
         </div>
-        <p class="form_error" *ngIf="(isFormSubmitted || ingredients.touched) && ingredients.invalid">{{ 'Please add at least one ingredient with a real name and a plausible quantity (for example 200 g or a pinch).' | tr }}</p>
+        <p class="form_error" role="alert" *ngIf="ingredientLineError">{{ ingredientLineError | tr }}</p>
         <button class="form_button--add" type="button" (click)="addIngredient()">{{ '＋ Add an ingredient' | tr }}</button>
       </section>
 
@@ -138,14 +150,17 @@
         <h3 class="form-section-title"><span class="form-step">4</span> {{ 'Steps' | tr }}</h3>
         <p class="form-hint">{{ 'One step at a time, in order. Example: Mix the flour with warm water.' | tr }}</p>
         <div formArrayName="steps">
-          <div class="step-row" *ngFor="let step of steps.controls; let i = index">
+          <div class="step-row" *ngFor="let step of steps.controls; let i = index" [attr.data-step-index]="i">
             <span class="step-number">{{ i + 1 }}</span>
-            <textarea class="form_textarea auto-grow step-input" [formControlName]="i" rows="1" (input)="autoGrow($event)"
-              [attr.placeholder]="'What do you do in this step?' | tr"></textarea>
-            <button type="button" class="row-remove" *ngIf="steps.length > 1" (click)="removeStep(i)" [attr.aria-label]="'Remove step' | tr">✕</button>
+            <div class="step-field">
+              <textarea class="form_textarea auto-grow step-input" [formControlName]="i" rows="1" maxlength="500" (input)="autoGrow($event)"
+                [attr.placeholder]="'What do you do in this step?' | tr"></textarea>
+              <p class="form_error" *ngIf="step.invalid && (step.touched || isFormSubmitted)">{{ 'Write a real cooking step (10 to 500 characters).' | tr }}</p>
+            </div>
+            <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeStep(i)" [attr.aria-label]="'Remove step' | tr">✕</button>
           </div>
         </div>
-        <p class="form_error" *ngIf="(isFormSubmitted || steps.touched) && steps.invalid">{{ 'Please write at least one real step, in full words (at least 10 characters).' | tr }}</p>
+        <p class="form_error" role="alert" *ngIf="stepLineError">{{ stepLineError | tr }}</p>
         <button class="form_button--add" type="button" (click)="addStep()">{{ '＋ Add a step' | tr }}</button>
       </section>
 

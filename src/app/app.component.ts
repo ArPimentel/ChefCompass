@@ -1,6 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { LoginModalComponent } from './component/login-modal/login-modal.component';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { LoginModalService } from './services/login-modal/login-modal.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ApiService } from './services/api/api.service';
@@ -11,13 +10,13 @@ export class AppComponent implements OnInit {
   flashMessage = '';
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  constructor(private modalService: BsModalService, private router: Router, private api: ApiService, private recipesService: RecipesService) {}
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService) {}
   ngOnInit(): void {
     if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
     // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email
     try {
       const resetToken = new URLSearchParams(window.location.search).get('reset-password-token');
-      if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.modalService.show(LoginModalComponent, { initialState: { mode: 'reset', resetToken } }); }
+      if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'reset', resetToken }); }
       const token = new URLSearchParams(window.location.search).get('verify-email-token');
       if (token) {
         window.history.replaceState({}, '', window.location.pathname + window.location.hash);
@@ -76,6 +75,6 @@ export class AppComponent implements OnInit {
   }
 
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
-  showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false }); }
+  showLoginModal(): void { this.loginModal.open(); }
   updateNavbarPosition(): void { this.isNavbarAbove = true; } // Arturo 2026-12-23 : header haut toujours, nav basse fixe séparée
 }

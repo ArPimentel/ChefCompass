@@ -10,12 +10,12 @@ import { Category } from '../../models/modelRecipe/Category.model';
 import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
-import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryQuantityValidator, culinaryStepValidator } from './Validators/culinary.validators';
+import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryStepValidator } from './Validators/culinary.validators';
+import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator } from './Validators/recipe-limits.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
 function realText(min:number){return(c:any)=>{const v=String(c.value||"").trim();if(!v)return null;const letters=(v.match(/\p{L}/gu)||[]).length;const digits=(v.match(/[0-9]/g)||[]).length;if(letters<min)return{realText:true};if(digits&&letters<digits*2)return{realText:true};const compact=v.toLowerCase().replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{realText:true};if(/(.)\1{3,}/u.test(compact))return{realText:true};const words=v.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);for(const w of words){const plain=w.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(plain.length>=7&&!/[aeiouy]/.test(plain))return{realText:true};if(plain.length>=8&&(plain.match(/[aeiouy]/g)||[]).length/plain.length<0.18)return{realText:true};}return null;};}
-function plausibleQuantity(c:any){const v=String(c.value||"").trim().toLowerCase();if(!v)return null;if(/[0-9]\p{L}[0-9]/u.test(v))return{quantity:true};const compact=v.replace(/[^\p{L}]/gu,"");if(/(..)\1\1/u.test(compact))return{quantity:true};const nums=v.match(/[0-9]+(?:[.,][0-9]+)?(?:\s*\/\s*[0-9]+)?/g);if(nums){for(const n of nums){let x:number;if(n.includes("/")){const parts=n.split("/");x=Number(parts[0])/Number(parts[1]);}else{x=Number(n.replace(",","."));}if(!(x>0)||x>10000)return{quantity:true};}const rest=v.replace(/[0-9.,\/\s-]/g,"");if(rest&&realText(1)({value:rest}))return{quantity:true};return null;}return realText(2)({value:v})?{quantity:true}:null;}
 @Component({selector: 'app-recipe-form', templateUrl: './recipe-form.component.html', styleUrls: ['./recipe-form.component.scss']})
 export class RecipeFormComponent implements OnInit, AfterViewChecked {
   isFormSubmitted = false;
@@ -27,6 +27,8 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   photoError = '';
   dragOver = false;
   successMessage = '';
+  ingredientLineError = '';
+  stepLineError = '';
   authorKnown = false;
   editing: Recipe | null = null;
   get steps(): FormArray { return this.recipeForm.get('steps') as FormArray; }
@@ -36,14 +38,14 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
 
   constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService, private api: ApiService) {
     this.recipeForm = this.formBuilder.group({
-      names: ['', [Validators.required, Validators.minLength(3), realText(3), culinaryTitleValidator]],
-      author: ['', [Validators.required, Validators.minLength(2), realText(2)]],
+      names: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.titleMin), Validators.maxLength(RECIPE_LIMITS.titleMax), realText(3), culinaryTitleValidator]],
+      author: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.authorMin), Validators.maxLength(RECIPE_LIMITS.authorMax), realText(2)]],
       categories: ['', Validators.required], country: ['', Validators.required],
-      prepTime: ['', [Validators.min(0), Validators.max(1440)]], cookTime: ['', [Validators.min(0), Validators.max(1440)]], budget: [''],
+      prepTime: ['', [integerBetween(0, RECIPE_LIMITS.prepMinutesMax)]], cookTime: ['', [integerBetween(0, RECIPE_LIMITS.cookMinutesMax)]], servings: [4, [Validators.required, integerBetween(RECIPE_LIMITS.servingsMin, RECIPE_LIMITS.servingsMax)]], budget: [''],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
-      description: ['', [Validators.required, Validators.minLength(20), realText(15)]],
+      description: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.descriptionMin), Validators.maxLength(RECIPE_LIMITS.descriptionMax), realText(15)]],
       ingredients: this.formBuilder.array([this.ingredientGroup()], minArrayLength(1)),
-      steps: this.formBuilder.array([this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)])], minArrayLength(1)),
+      steps: this.formBuilder.array([this.stepControl()], minArrayLength(1)),
       picture: [''],
       pictureUrl: [''],
     });
@@ -78,18 +80,16 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     this.recipeForm.patchValue({
       names: r.recipeName, author: r.author || '', categories: r.category?.categoryName || '',
       country: r.country?.countryName || '', prepTime: r.prepTime || '', cookTime: r.cookTime || '',
-      budget: r.price || '', description: r.description || '',
+      budget: r.price || '', servings: (r as any).servings || 4, description: r.description || '',
       picture: r.imageUrl && !r.imageUrl.includes('chefcompass-logo') ? r.imageUrl : '',
     });
     if (r.imageUrl && !r.imageUrl.includes('chefcompass-logo')) this.photoPreview = r.imageUrl;
     while (this.ingredients.length) this.ingredients.removeAt(0);
-    (r.ingredientRecipes || []).forEach((i) => this.ingredients.push(this.formBuilder.group({
-      ingredient: [i.ingredient.ingredientName, Validators.required], quantity: [i.quantity || '', [Validators.required, plausibleQuantity]],
-    })));
+    (r.ingredientRecipes || []).forEach((i) => this.ingredients.push(this.ingredientGroup(i.ingredient.ingredientName, i.quantity || '')));
     if (!this.ingredients.length) this.ingredients.push(this.ingredientGroup());
     while (this.steps.length) this.steps.removeAt(0);
-    (r.steps || []).forEach((st) => this.steps.push(this.formBuilder.control(st.stepDescription, [Validators.required, Validators.minLength(10), realText(8)])));
-    if (!this.steps.length) this.steps.push(this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)]));
+    (r.steps || []).forEach((st) => this.steps.push(this.stepControl(st.stepDescription)));
+    if (!this.steps.length) this.steps.push(this.stepControl());
     this.prefillAllergensDiets(r);
   }
   private prefillAllergensDiets(r: Recipe): void {
@@ -104,13 +104,63 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
       if (found) this.diets.push(this.formBuilder.control(found.id));
     });
   }
-  private ingredientGroup(): FormGroup {
-    return this.formBuilder.group({ ingredient: ['', [Validators.required, realText(2)]], quantity: ['', [Validators.required, plausibleQuantity]] });
+  private ingredientGroup(name = '', quantity = ''): FormGroup {
+    return this.formBuilder.group({
+      ingredient: [name, [Validators.required, Validators.maxLength(RECIPE_LIMITS.ingredientMax), realText(2), culinaryIngredientValidator]],
+      quantity: [quantity, [Validators.required, plausibleQuantityValidator]],
+    });
   }
-  addIngredient(): void { this.ingredients.push(this.ingredientGroup()); }
-  removeIngredient(index: number): void { if (this.ingredients.length > 1) this.ingredients.removeAt(index); }
-  addStep(): void { this.steps.push(this.formBuilder.control('', [Validators.required, Validators.minLength(10), realText(8)])); }
-  removeStep(index: number): void { if (this.steps.length > 1) this.steps.removeAt(index); }
+  private stepControl(value = '') {
+    return this.formBuilder.control(value, [Validators.required, Validators.minLength(RECIPE_LIMITS.stepMin), Validators.maxLength(RECIPE_LIMITS.stepMax), realText(8), culinaryStepValidator]);
+  }
+  /**
+   * Une nouvelle ligne ne s'ajoute que si toutes les lignes présentes
+   * sont complètes : sinon on montre le message sous la section et on
+   * place le focus sur le premier champ vide, sans créer de ligne vide.
+   */
+  addIngredient(): void {
+    const incomplete = this.ingredients.controls.findIndex((row) => row.invalid);
+    if (incomplete >= 0) {
+      this.ingredientLineError = 'Complete this ingredient and its quantity before adding another one.';
+      this.ingredients.at(incomplete).markAllAsTouched();
+      const field = this.ingredients.at(incomplete).get('ingredient')?.invalid ? 'ingredient' : 'quantity';
+      this.focusField(`[data-ingredient-index="${incomplete}"] [data-field="${field}"]`);
+      return;
+    }
+    if (this.ingredients.length >= RECIPE_LIMITS.ingredientsMax) {
+      this.ingredientLineError = 'Maximum 50 ingredients.';
+      return;
+    }
+    this.ingredientLineError = '';
+    this.ingredients.push(this.ingredientGroup());
+    this.focusField(`[data-ingredient-index="${this.ingredients.length - 1}"] [data-field="ingredient"]`);
+  }
+  removeIngredient(index: number): void {
+    // La première ligne reste toujours : seules les lignes ajoutées se suppriment.
+    if (index > 0) this.ingredients.removeAt(index);
+  }
+  addStep(): void {
+    const incomplete = this.steps.controls.findIndex((step) => step.invalid);
+    if (incomplete >= 0) {
+      this.stepLineError = 'Write this step before adding another one.';
+      this.steps.at(incomplete).markAsTouched();
+      this.focusField(`[data-step-index="${incomplete}"] textarea`);
+      return;
+    }
+    if (this.steps.length >= RECIPE_LIMITS.stepsMax) {
+      this.stepLineError = 'Maximum 50 steps.';
+      return;
+    }
+    this.stepLineError = '';
+    this.steps.push(this.stepControl());
+    this.focusField(`[data-step-index="${this.steps.length - 1}"] textarea`);
+  }
+  removeStep(index: number): void {
+    if (index > 0) this.steps.removeAt(index);
+  }
+  private focusField(selector: string): void {
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: false }), 0);
+  }
   addAllergen(id: number): void { if (id && !this.allergens.value.includes(id)) this.allergens.push(this.formBuilder.control(id)); }
   removeAllergen(index: number): void { this.allergens.removeAt(index); }
   addDiet(id: number): void { if (id && !this.diets.value.includes(id)) this.diets.push(this.formBuilder.control(id)); }
@@ -118,11 +168,8 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   allergenName(id: number): string { return this.allergensData.find((a) => a.id === id)?.allergenName || ''; }
   dietName(id: number): string { return this.dietsData.find((d) => d.id === id)?.dietName || ''; }
 
-  onPhotoSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) this.readPhoto(input.files[0]);
-    input.value = '';
-  }
+  /** Fichier venu de l'appareil photo ou de la galerie (app-photo-picker). */
+  onPhotoFile(file: File): void { this.readPhoto(file); }
   onDrop(event: DragEvent): void {
     event.preventDefault(); this.dragOver = false;
     const file = event.dataTransfer?.files?.[0];
@@ -181,13 +228,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
 
   async onSubmit(): Promise<void> {
     this.isFormSubmitted = true;
-    // Nettoie les lignes vides avant validation.
-    for (let i = this.ingredients.length - 1; i > 0; i--) {
-      if (!String(this.ingredients.at(i).value.ingredient || '').trim()) this.ingredients.removeAt(i);
-    }
-    for (let i = this.steps.length - 1; i > 0; i--) {
-      if (!String(this.steps.at(i).value || '').trim()) this.steps.removeAt(i);
-    }
+    // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
     if (this.recipeForm.invalid) {
       this.recipeForm.markAllAsTouched();
       setTimeout(() => document.querySelector('.form_error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
@@ -202,7 +243,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         recipeSlug: this.editing ? this.editing.recipeSlug : name,
         category: { id: 0, categoryName: v.categories || 'MainDishes' },
         country: { id: 0, countryName: v.country || '' },
-        prepTime: Number(v.prepTime) || 0, cookTime: Number(v.cookTime) || 0,
+        prepTime: Number(v.prepTime) || 0, cookTime: Number(v.cookTime) || 0, servings: Number(v.servings) || 4,
         price: v.budget || '', imageUrl: v.picture || DEFAULT_RECIPE_IMAGE, description: v.description || '', author,
         allergens: (v.allergens || []).map((id: number) => ({ id, allergenName: this.allergenName(id) })),
         diets: (v.diets || []).map((id: number) => ({ id, dietName: this.dietName(id) })),
@@ -218,7 +259,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
           recipe_type: v.categories || 'MainDishes',
           country_of_origin: v.country || '',
           prep_time: Number(v.prepTime) || 0, cook_time: Number(v.cookTime) || 0,
-          price: Number(v.budget) || 0, servings: 4,
+          price: Number(v.budget) || 0, servings: Number(v.servings) || 4,
           description: v.description || '', author,
           imgUrl: v.picture || '', picture: v.picture || '',
           allergens: recipeData.allergens.map((a: any) => a.allergenName),

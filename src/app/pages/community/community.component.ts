@@ -4,7 +4,8 @@ import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorC
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
-import { LanguageService } from '../../services/language/language.service'; import { BsModalService } from 'ngx-bootstrap/modal'; import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
+import { LanguageService } from '../../services/language/language.service'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
+import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 
 /**
@@ -32,6 +33,7 @@ export class CommunityComponent implements OnInit {
   commentDrafts: Record<number, string> = {};
   commentErrors: Record<number, string> = {};
   openComments: Record<number, boolean> = {};
+  private commentOverlays: Record<number, OverlayScrollHandle> = {};
   tab: 'chat' | 'recipes' = 'recipes';
   pendingRecipe: Recipe | null = null;
   /** Destinataire choisi explicitement pour la recette à partager. */
@@ -52,7 +54,7 @@ export class CommunityComponent implements OnInit {
     public userService: UsersService,
     public converter: ConverterRecipesService,
     private route: ActivatedRoute,
-    public language: LanguageService, private modalService: BsModalService, private api: ApiService
+    public language: LanguageService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
@@ -342,7 +344,14 @@ export class CommunityComponent implements OnInit {
   }
 
   toggleComments(recipe: Recipe): void {
-    this.openComments[recipe.id] = !this.openComments[recipe.id];
+    if (this.openComments[recipe.id]) {
+      this.openComments[recipe.id] = false;
+      this.commentOverlays[recipe.id]?.release(true);
+      delete this.commentOverlays[recipe.id];
+    } else {
+      this.commentOverlays[recipe.id] = this.overlayScroll.acquire();
+      this.openComments[recipe.id] = true;
+    }
   }
 
   addComment(recipe: Recipe): void {
@@ -356,5 +365,5 @@ export class CommunityComponent implements OnInit {
     this.commentErrors[recipe.id] = '';
     this.openComments[recipe.id] = true;
   }
-  openLogin(): void { this.modalService.show(LoginModalComponent); }  get isGuest(): boolean { return !(this.api.hasToken && !!this.api.currentUser?.id); }
+  openLogin(): void { this.loginModal.open(); }  get isGuest(): boolean { return !(this.api.hasToken && !!this.api.currentUser?.id); }
   get sentRequests() { return this.profiles.filter((p) => p.requested && !p.isOwn); }}
