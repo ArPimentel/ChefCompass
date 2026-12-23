@@ -1550,5 +1550,9 @@ html { scrollbar-gutter: stable; }
   }
   /* Tap recette sans délai ni surbrillance, image non sélectionnable. */
   app-recipesdisplay app-card-recipes .card_link{-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important}
+  /* Swipe tactile directement sur la photo (Arturo 2026-12-23) :
+     pan-y = scroll vertical de page libre, l'horizontal est
+     géré en Pointer Events (une carte, photo suit le doigt). */
+  app-recipesdisplay app-card-recipes .card--carousel-nav .card_img{touch-action:pan-y!important}
   app-recipesdisplay app-card-recipes .card_img--img{-webkit-touch-callout:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}
 }

@@ -47,9 +47,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
   /** Swipe/flèches/points : le point actif suit la carte visible. */
   onCarouselScroll(category: CategoryKey, event: Event): void {
     const scroller = event.currentTarget as HTMLElement;
-    const card = scroller.querySelector('app-card-recipes') as HTMLElement | null;
-    if (!card) return;
-    const step = card.getBoundingClientRect().width + 16;
+    const step = this.carouselStep(scroller);
     const count = this.recipes?.[category]?.length || 1;
     const index = Math.max(0, Math.min(count - 1, Math.round(scroller.scrollLeft / step)));
     if (this.activeIndex[category] !== index) this.activeIndex[category] = index;
@@ -59,13 +57,23 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     if (container) { this.activeIndex[category] = index; this.scrollCarousel(container, 0, index); }
   }
 
+  /** Pas réel entre deux cartes (largeur + gap mesuré). */
+  private carouselStep(scroller: HTMLElement): number {
+    const cards = scroller.querySelectorAll('app-card-recipes');
+    if (cards.length > 1) {
+      const step = (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft;
+      if (step > 0) return step;
+    }
+    const card = cards[0] as HTMLElement | undefined;
+    return card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth;
+  }
+
   /** Fait défiler un carrousel d'une carte. Retourne faux si le
    *  rail est introuvable (repli translate historique de move()). */
   private scrollCarousel(container: HTMLElement, direction: number, targetIndex?: number): boolean {
     const scroller = container.querySelector(':scope > .infinite-scroll') as HTMLElement | null;
     if (!scroller) return false;
-    const card = scroller.querySelector('app-card-recipes') as HTMLElement | null;
-    const step = card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth;
+    const step = this.carouselStep(scroller);
     const from = scroller.scrollLeft;
     const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
     const to = Math.max(0, Math.min(max, (targetIndex ?? (Math.round(from / step) + direction)) * step));
@@ -114,6 +122,11 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     return { direction, container, img };
   }
   private readonly onImageClick = (e: MouseEvent): void => {
+    // Après un swipe tactile sur la photo, le clic synthétique ne
+    // doit surtout pas ouvrir la recette.
+    if (Date.now() < this.suppressClickUntil) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return;
+    }
     if (!this.desktopMouse() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     // Glisser-déplacer : pas un clic de navigation ni d'ouverture.
     if (this.pointerDownAt && Math.hypot(e.clientX - this.pointerDownAt.x, e.clientY - this.pointerDownAt.y) > 6) {
@@ -139,6 +152,82 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
       .forEach((el) => el.removeAttribute('data-cc-zone'));
   };
 
+
+  /* Mobile/tablette (Arturo 2026-12-23, correction) : swipe
+     tactile DIRECTEMENT sur la photo de la carte, pas seulement
+     le défilement natif du rail. Glisser vers la gauche =
+     recette suivante, vers la droite = précédente, exactement
+     une carte, la photo suit le doigt. Tap sans déplacement =
+     ouverture recette normale. Scroll vertical libre :
+     touch-action pan-y sur la photo (voir _final-fixes.scss),
+     le navigateur prend la main en vertical (pointercancel),
+     l'horizontal nous est livré en Pointer Events. */
+  private suppressClickUntil = 0;
+  private touchSwipe: {
+    pointerId: number; startX: number; startY: number; startTime: number;
+    container: HTMLElement; scroller: HTMLElement;
+    startScroll: number; startIndex: number; step: number; count: number;
+    dragging: boolean; previousSnap: string;
+  } | null = null;
+  private readonly onTouchPointerDown = (e: PointerEvent): void => {
+    if (e.pointerType === 'mouse' || window.innerWidth > 900) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button')) return; // étoile, partage
+    if (target.closest('.favourites-layout')) return; // grille, pas carrousel
+    const img = target.closest('.card--carousel-nav .card_img') as HTMLElement | null;
+    if (!img) return;
+    const container = img.closest('.allrecipes_container') as HTMLElement | null;
+    const scroller = container?.querySelector(':scope > .infinite-scroll') as HTMLElement | null;
+    if (!container || !scroller) return;
+    const step = this.carouselStep(scroller);
+    this.touchSwipe = {
+      pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+      startTime: performance.now(), container, scroller,
+      startScroll: scroller.scrollLeft,
+      startIndex: Math.round(scroller.scrollLeft / step), step,
+      count: scroller.querySelectorAll('app-card-recipes').length,
+      dragging: false, previousSnap: scroller.style.scrollSnapType,
+    };
+  };
+  private readonly onTouchPointerMove = (e: PointerEvent): void => {
+    const swipe = this.touchSwipe;
+    if (!swipe || e.pointerId !== swipe.pointerId) return;
+    const dx = e.clientX - swipe.startX;
+    const dy = e.clientY - swipe.startY;
+    if (!swipe.dragging) {
+      // Vertical dominant : on abandonne, la page défile librement.
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { this.touchSwipe = null; return; }
+      if (Math.abs(dx) <= 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      swipe.dragging = true;
+      swipe.scroller.style.scrollSnapType = 'none';
+      try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* capture optionnelle */ }
+    }
+    e.preventDefault();
+    // La photo suit le doigt, bornée aux extrémités du rail.
+    const max = Math.max(0, swipe.scroller.scrollWidth - swipe.scroller.clientWidth);
+    swipe.scroller.scrollLeft = Math.max(0, Math.min(max, swipe.startScroll - dx));
+  };
+  private endTouchSwipe(e: PointerEvent, cancelled: boolean): void {
+    const swipe = this.touchSwipe;
+    if (!swipe || e.pointerId !== swipe.pointerId) return;
+    this.touchSwipe = null;
+    if (!swipe.dragging) return; // tap simple : clic recette normal
+    swipe.scroller.style.scrollSnapType = swipe.previousSnap;
+    const dx = e.clientX - swipe.startX;
+    const dt = Math.max(1, performance.now() - swipe.startTime);
+    const velocity = dx / dt; // px/ms, négatif = vers la gauche
+    let direction = 0;
+    if (!cancelled && (dx <= -40 || (dx <= -18 && velocity <= -0.35))) direction = 1;
+    else if (!cancelled && (dx >= 40 || (dx >= 18 && velocity >= 0.35))) direction = -1;
+    // Exactement une carte, jamais plus, retour au départ sinon.
+    const target = Math.max(0, Math.min(swipe.count - 1, swipe.startIndex + direction));
+    this.suppressClickUntil = Date.now() + 600;
+    e.preventDefault();
+    this.scrollCarousel(swipe.container, 0, target);
+  }
+  private readonly onTouchPointerUp = (e: PointerEvent): void => this.endTouchSwipe(e, false);
+  private readonly onTouchPointerCancel = (e: PointerEvent): void => this.endTouchSwipe(e, true);
+
   /* Pas de dérive automatique : elle déplaçait la carte entre
      pointerdown et click, rendant le clic recette impossible. */
   ngAfterViewInit(): void {
@@ -146,6 +235,10 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     el.addEventListener('click', this.onImageClick, true);
     el.addEventListener('pointerdown', this.onPointerDown, true);
     el.addEventListener('mousemove', this.onImageMove);
+    el.addEventListener('pointerdown', this.onTouchPointerDown, true);
+    el.addEventListener('pointermove', this.onTouchPointerMove, { passive: false });
+    el.addEventListener('pointerup', this.onTouchPointerUp, true);
+    el.addEventListener('pointercancel', this.onTouchPointerCancel, true);
     el.addEventListener('mouseleave', this.onImageLeave);
   }
   ngOnDestroy(): void {
@@ -153,6 +246,10 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     el.removeEventListener('click', this.onImageClick, true);
     el.removeEventListener('pointerdown', this.onPointerDown, true);
     el.removeEventListener('mousemove', this.onImageMove);
+    el.removeEventListener('pointerdown', this.onTouchPointerDown, true);
+    el.removeEventListener('pointermove', this.onTouchPointerMove);
+    el.removeEventListener('pointerup', this.onTouchPointerUp, true);
+    el.removeEventListener('pointercancel', this.onTouchPointerCancel, true);
     el.removeEventListener('mouseleave', this.onImageLeave);
   }
 }
