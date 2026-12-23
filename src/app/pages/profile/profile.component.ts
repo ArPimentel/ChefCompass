@@ -8,6 +8,7 @@ import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
+import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 
 interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
@@ -54,7 +55,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private router: Router,
     private recipesService: RecipesService,
     public userService: UsersService,
-    public converter: ConverterRecipesService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService
+    public converter: ConverterRecipesService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService, private auth: AuthUserService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
@@ -75,7 +76,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
     try {
       if (this.api.hasToken) {
         try {
-          await this.api.session();
+          const state = await this.auth.validateSessionOnLoad();
+          if (state !== 'valid') throw new ApiError(401, { error: 'session-ended' });
           const me = await this.api.profile();
           this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
@@ -116,8 +118,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
   get realBio(): string { return this.apiProfile?.bio || ''; }
   get myStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
-  get isLoggedIn(): boolean { return this.api.hasToken && !!this.api.currentUser?.id; }
-  logout(): void { this.api.logout().catch(() => undefined); this.api.clearSession(); this.router.navigate(['/']); }
+  get isLoggedIn(): boolean { return this.auth.isLoggedIn(); }
+  get isCheckingSession(): boolean { return this.auth.isCheckingSession; }
+  logout(): void { this.auth.logout(); this.router.navigate(['/']); }
   get initials(): string { return authorInitials(this.name); }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
@@ -125,9 +128,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get online(): boolean { return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
-    if (this.apiProfile && this.api.currentUser?.id) {
-      return String(this.apiProfile.id) === String(this.api.currentUser.id);
-    }
+    // Source de vérité : session serveur validée uniquement. Un nom/photo
+    // restés dans le navigateur ne créent jamais un « Mon profil » fantôme.
+    if (!this.isLoggedIn || !this.api.currentUser?.id) return false;
+    if (this.apiProfile) return String(this.apiProfile.id) === String(this.api.currentUser.id);
+    const realName = [this.api.currentUser.firstName, this.api.currentUser.lastName].filter(Boolean).join(' ').trim();
+    return !!realName && realName.toLowerCase() === this.name.toLowerCase();
+  }
+  get isGuestOwnName(): boolean {
+    if (this.isLoggedIn || this.isCheckingSession) return false;
     const mine = storedAuthorName();
     return this.name === 'You' || (!!mine && mine.toLowerCase() === this.name.toLowerCase());
   }
@@ -160,8 +169,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private localProfile(): { name: string; specialty: string; photo: string } {
     try { return JSON.parse(localStorage.getItem('chefcompass-local-profile') || '{}'); } catch { return { name: '', specialty: '', photo: '' }; }
   }
-  get ownSpecialty(): string { return this.isLoggedIn ? (this.api.currentUser?.specialties || []).join(', ') : this.localProfile().specialty || ''; }
-  get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.photo) : this.localProfile().photo || this.photo; }
+  get ownSpecialty(): string { return this.isLoggedIn ? (this.api.currentUser?.specialties || []).join(', ') : ''; }
+  get ownPhoto(): string { return this.isLoggedIn ? (this.api.currentUser?.photo || this.photo) : this.photo; }
   startEditProfile(): void {
     this.editOverlay = this.overlayScroll.acquire();
     const lp = this.localProfile();
@@ -298,4 +307,4 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.guestGateOverlay?.release(false);
     this.guestGateOverlay = null;
   }
-  get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !this.api.hasToken; }}
+  get ownRecipes(): Recipe[] { return this.recipes; }  get isGuest(): boolean { return !this.isLoggedIn && !this.isCheckingSession; }}

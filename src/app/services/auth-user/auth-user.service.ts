@@ -15,10 +15,13 @@ export class AuthUserService {
   loginSuccessEvent: EventEmitter<string> = new EventEmitter<string>();
   sessionEndedEvent: EventEmitter<void> = new EventEmitter<void>();
   private userFirstName = '';
+  /** Source de vérité UI : checking tant que le serveur n'a pas tranché. */
+  sessionState: 'checking' | 'guest' | 'valid' = 'guest';
 
   constructor(private api: ApiService, private tokenService: TokenService) {
     const user = this.api.currentUser;
     this.userFirstName = user?.firstName || '';
+    this.sessionState = this.api.hasToken ? 'checking' : 'guest';
   }
 
   getUserFirstName(): string {
@@ -51,6 +54,7 @@ export class AuthUserService {
     };
     this.tokenService.setToken(token);
     this.api.saveSession(token, user);
+    this.sessionState = 'valid';
     try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
     this.setLoggedInUserFirstName(user.firstName || '');
     try {
@@ -76,11 +80,12 @@ export class AuthUserService {
 
   /** Au chargement : le serveur tranche. 401 = compte fantôme local nettoyé. */
   async validateSessionOnLoad(): Promise<'guest'|'valid'|'ended'> {
-    if (!this.api.hasToken) return 'guest';
-    try { const r = await this.api.session(); if (r?.user) this.api.updateSessionUser(r.user); return 'valid'; }
+    if (!this.api.hasToken) { this.sessionState = 'guest'; return 'guest'; }
+    this.sessionState = 'checking';
+    try { const r = await this.api.session(); if (r?.user) this.api.updateSessionUser(r.user); this.sessionState = 'valid'; return 'valid'; }
     catch (e:any) {
-      if (e?.status !== 401) return 'valid'; // réseau/veille : ne pas détruire une vraie session
-      this.tokenService.clearToken(); this.api.clearSession(); this.userFirstName = '';
+      if (e?.status !== 401) { this.sessionState = 'valid'; return 'valid'; } // réseau/veille : ne pas détruire une vraie session
+      this.tokenService.clearToken(); this.api.clearSession(); this.userFirstName = ''; this.sessionState = 'guest';
       try { ['chefcompass-local-profile','chefcompass-connect-requests','chefcompass-chat-name','userEmail','userFirstName','userPassword'].forEach(k=>localStorage.removeItem(k)); } catch {}
       this.loginSuccessEvent.emit(''); this.sessionEndedEvent.emit();
       return 'ended';
@@ -92,6 +97,7 @@ export class AuthUserService {
     this.tokenService.clearToken();
     this.api.clearSession();
     this.userFirstName = '';
+    this.sessionState = 'guest';
     try {
       localStorage.removeItem('userEmail');
       localStorage.removeItem('userFirstName');
@@ -99,7 +105,8 @@ export class AuthUserService {
     } catch { /* stockage indisponible */ }
   }
 
-  isLoggedIn(): boolean { return !!this.tokenService.getToken() && !!this.api.currentUser?.id; }
+  isLoggedIn(): boolean { return this.sessionState === 'valid' && !!this.tokenService.getToken() && !!this.api.currentUser?.id; }
+  get isCheckingSession(): boolean { return this.sessionState === 'checking'; }
 
   saveUserCredentials(email: string, _password: string, userFirstName: string): void {
     try {

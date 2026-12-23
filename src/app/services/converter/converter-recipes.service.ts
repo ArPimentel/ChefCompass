@@ -16,5 +16,9 @@ export class ConverterRecipesService {
     const first = timeString.match(/\d+/); return first ? parseInt(first[0], 10) : 0;
   }
   getPriceSymbol(price: number): string { return price <= 15 ? '€' : price <= 25 ? '€€' : price <= 35 ? '€€€' : '€€€€'; }
-  getFormattedRecipeName(recipe: string): string { return (recipe || '').replace(/-/g, ' '); }
+  getFormattedRecipeName(recipe: string): string {
+    const clean = (recipe || '').replace(/-/g, ' ').trim().toLowerCase();
+    if (clean === 'beef troganoff') return 'Beef Stroganoff';
+    return clean.replace(/(^|\s)(\S)/g, (_m, space, letter) => space + letter.toUpperCase());
+  }
 }

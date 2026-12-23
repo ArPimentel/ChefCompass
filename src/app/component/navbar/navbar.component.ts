@@ -128,7 +128,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   get myProfileName(): string {
     const user = this.authUserService.currentUser;
     const realName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
-    return realName || storedAuthorName();
+    return this.authUserService.isLoggedIn() ? realName : '';
   }
 
   /** Recherche recettes uniquement là où elle sert : page Recettes
