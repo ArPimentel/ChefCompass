@@ -1103,3 +1103,34 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
     width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box !important;
   }
 }
+
+/* Mobile v4 Arturo 2026-12-23 : langues simples, jamais par-dessus recherche.
+   Rangée 1 : logo+nom | pilule FR EN ES. Rangée 2 : recherche + burger. */
+@media (max-width: 900px) {
+  app-navbar header {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important; gap: 8px 10px !important;
+    padding: 10px 14px !important; height: auto !important;
+  }
+  app-navbar header .chefs-compass {
+    display: flex !important; grid-column: 1 !important; grid-row: 1 !important;
+    align-items: center !important; gap: 8px !important; min-width: 0 !important;
+  }
+  app-navbar header .nav-logo { width: 36px !important; height: 36px !important; }
+  app-navbar header .brand-name { font-size: 1.05rem !important; white-space: nowrap !important; }
+  app-navbar header .brand-text .slogan { display: none !important; }
+  app-navbar header .nav-lang {
+    position: static !important; grid-column: 2 !important; grid-row: 1 !important;
+    width: 138px !important; min-width: 138px !important; max-width: 138px !important;
+    height: 36px !important; margin: 0 !important; transform: none !important;
+  }
+  app-navbar header .search {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    display: flex !important; width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; gap: 8px !important;
+  }
+  app-navbar header .lang-switch { position: static !important; }
+  app-navbar header .lang-switch button { position: static !important; }
+}
