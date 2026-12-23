@@ -1,0 +1,40 @@
+<div class="bell-wrap">
+  <button type="button" class="bell-btn" (click)="toggle()"
+    [attr.aria-label]="('Notifications' | tr) + (unreadCount ? ' (' + unreadCount + ' ' + ('unread' | tr) + ')' : '')"
+    [attr.aria-expanded]="open" aria-haspopup="true">
+    <lucide-icon name="bell" class="bell-icon" aria-hidden="true"></lucide-icon>
+    <span class="bell-badge" *ngIf="loggedIn && unreadCount > 0" aria-hidden="true">{{ badge }}</span>
+  </button>
+
+  <section class="bell-panel" *ngIf="open" role="dialog" [attr.aria-label]="'Notifications' | tr">
+    <div class="bell-head">
+      <strong>{{ 'Notifications' | tr }}</strong>
+      <button type="button" class="bell-close" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>
+    </div>
+
+    <ng-container *ngIf="!loggedIn">
+      <p class="bell-empty">{{ 'Log in to see your notifications: connection requests, recipe and account updates.' | tr }}</p>
+      <button type="button" class="bell-login" (click)="openLogin()">{{ 'Login' | tr }}</button>
+    </ng-container>
+
+    <ng-container *ngIf="loggedIn">
+      <p class="bell-empty" *ngIf="loading">{{ 'Loading…' | tr }}</p>
+      <p class="bell-empty" *ngIf="!loading && !notifications.length">
+        {{ 'No notification yet. Connection requests and updates about your recipes and account will appear here.' | tr }}
+      </p>
+      <ul class="bell-list" *ngIf="notifications.length">
+        <li *ngFor="let n of notifications">
+          <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
+            <span class="bell-dot" *ngIf="!n.read" aria-hidden="true"></span>
+            <span class="bell-text">{{ text(n) }}</span>
+            <span class="bell-date">{{ date(n) }}</span>
+            <span class="bell-state">{{ (n.read ? 'Read' : 'Unread') | tr }}</span>
+          </button>
+        </li>
+      </ul>
+      <button type="button" class="bell-all" *ngIf="unreadCount > 0" (click)="markAllRead()">
+        {{ 'Mark all as read' | tr }}
+      </button>
+    </ng-container>
+  </section>
+</div>

@@ -8,7 +8,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
-import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Home } from 'lucide-angular';
+import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Home, Bell } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -43,6 +43,7 @@ import { OverlayRestoreDirective } from './directives/overlay-restore.directive'
 import { ShareSheetComponent } from './component/share-sheet/share-sheet.component';
 import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
 import { PhotoPickerComponent } from './component/photo-picker/photo-picker.component';
+import { NotificationsBellComponent } from './component/notifications-bell/notifications-bell.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
@@ -72,6 +73,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     OverlayRestoreDirective,
     ShareSheetComponent,
     PhotoPickerComponent,
+    NotificationsBellComponent,
   ],
   imports: [
     BrowserModule,
@@ -82,7 +84,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     FormsModule,
     ReactiveFormsModule,
     MatDialogModule,
-    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Home }),
+    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Home, Bell }),
     CommonModule,
     MatButtonModule,
     MatInputModule,

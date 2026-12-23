@@ -67,6 +67,43 @@
         </div>
       </article>
     </section>
+    <section class="my-requests" id="demandes" aria-labelledby="my-requests-title">
+      <h2 id="my-requests-title">{{ 'Connection requests' | tr }}</h2>
+      <p *ngIf="requestsLoading">{{ 'Loading…' | tr }}</p>
+      <p class="error" *ngIf="requestsError" role="alert">{{ requestsError | tr }}</p>
+      <button type="button" *ngIf="requestsError" (click)="loadRequests()">{{ 'Try again' | tr }}</button>
+      <p class="success" *ngIf="requestMessage" role="status">{{ requestMessage | tr }}</p>
+
+      <h3>{{ 'Requests received' | tr }}</h3>
+      <p *ngIf="!requestsLoading && !receivedRequests.length">{{ 'No request received yet. When a member asks to connect with you, it will appear here and in the bell.' | tr }}</p>
+      <article class="my-request" *ngFor="let r of receivedRequests">
+        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" />
+        <div class="my-request__body">
+          <strong>{{ r.otherName || ('A member' | tr) }}</strong>
+          <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>
+          <span class="my-request__state" [class.my-request__state--ok]="r.status === 'approved'">{{ requestState(r) | tr }}</span>
+          <div class="my-request__actions" *ngIf="r.status === 'pending'">
+            <button type="button" class="my-request__accept" [disabled]="actingRequestId === '' + r.id" (click)="approveRequest(r)">{{ 'Accept' | tr }}</button>
+            <button type="button" class="my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="rejectRequest(r)">{{ 'Decline' | tr }}</button>
+          </div>
+        </div>
+      </article>
+
+      <h3>{{ 'Requests sent' | tr }}</h3>
+      <p *ngIf="!requestsLoading && !sentRequests.length">{{ 'You have not sent any connection request yet. Find members in Community.' | tr }}</p>
+      <article class="my-request" *ngFor="let r of sentRequests">
+        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" />
+        <div class="my-request__body">
+          <strong>{{ r.otherName || ('A member' | tr) }}</strong>
+          <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>
+          <span class="my-request__state" [class.my-request__state--ok]="r.status === 'approved'">{{ requestState(r) | tr }}</span>
+          <div class="my-request__actions" *ngIf="r.status === 'pending'">
+            <button type="button" class="my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="cancelRequest(r)">{{ 'Cancel my request' | tr }}</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
     <button type="button" class="logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
 
     <section class="danger-zone" aria-labelledby="danger-zone-title">

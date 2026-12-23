@@ -214,6 +214,34 @@ const server = require('./server');
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.recipe_name, 'recette-modifiee');
       r = await call('/favorites', 'POST', { recipeId: delRecipeId }, delUser.token); assert.ok(r.data.includes(delRecipeId));
       r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
+      const notifConvId = r.data.id;
+      // Notifications : compte vérifié, profil/recette approuvés, demande reçue
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'account-verified'));
+      assert.ok(r.data.notifications.some((n) => n.type === 'profile-approved'));
+      assert.ok(r.data.notifications.some((n) => n.type === 'recipe-approved'));
+      assert.ok(r.data.unreadCount >= 3);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      const received = r.data.notifications.find((n) => n.type === 'request-received');
+      assert.ok(received); assert.strictEqual(received.read, false);
+      r = await call('/notifications/' + received.id + '/read', 'POST', {}, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.notification.read, true);
+      r = await call('/conversations/' + notifConvId + '/approve', 'POST', {}, otherUser.token); assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'request-approved'));
+      r = await call('/notifications/read-all', 'POST', {}, delUser.token);
+      assert.strictEqual(r.data.unreadCount, 0);
+      r = await call('/notifications', 'GET', null, delUser.token); assert.strictEqual(r.data.unreadCount, 0);
+      r = await call('/notifications'); assert.strictEqual(r.status, 401);
+      // Annulation : notification à l'autre, puis nouvelle demande possible
+      r = await call('/conversations/' + notifConvId, 'DELETE', null, otherUser.token); assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'request-cancelled'));
+      r = await call('/conversations', 'GET', null, delUser.token); assert.ok(!r.data.some((c) => c.id === notifConvId));
+      r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
+      r = await call('/conversations', 'GET', null, otherUser.token);
+      const enrichedReq = r.data.find((c) => c.direction === 'received' && c.status === 'pending');
+      assert.ok(enrichedReq); assert.ok(enrichedReq.otherName);
       r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 4, comment: 'Bien' }, delUser.token); assert.strictEqual(r.status, 201);
       // Confirmations obligatoires : mot, choix recettes, mot de passe
       r = await call('/account', 'DELETE', { password: 'motdepasse1', confirmation: 'NON', recipes: 'anonymize' }, delUser.token);

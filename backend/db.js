@@ -62,6 +62,16 @@ CREATE TABLE IF NOT EXISTS cc_moderation_queue (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cc_moderation_queue_status_idx ON cc_moderation_queue (status);
+CREATE TABLE IF NOT EXISTS cc_notifications (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT false,
+  data JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cc_notifications_user_idx ON cc_notifications (user_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS cc_deleted_seed_recipes (
   id TEXT PRIMARY KEY,
   deleted_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -205,6 +215,10 @@ function createStore(state, env = process.env) {
          JSON.stringify(conversation)]);
     },
 
+    deleteConversation(id) {
+      return run('conversation-delete-one', 'DELETE FROM cc_conversations WHERE id = $1', [id]);
+    },
+
     deleteConversationsBetween(a, b) {
       return run('conversation-delete',
         'DELETE FROM cc_conversations WHERE (from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)',
@@ -221,6 +235,7 @@ function createStore(state, env = process.env) {
         ['DELETE FROM cc_reviews WHERE user_id = $1', [userId]],
         ['DELETE FROM cc_conversations WHERE from_id = $1 OR to_id = $1', [userId]],
         ['DELETE FROM cc_moderation_queue WHERE owner_id = $1', [userId]],
+        ['DELETE FROM cc_notifications WHERE user_id = $1', [userId]],
       ];
       if (ids.length) {
         queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
@@ -242,6 +257,16 @@ function createStore(state, env = process.env) {
         console.warn('[db] suppression compte échouée:', store.lastError);
         return false;
       } finally { if (client) client.release(); }
+    },
+
+    saveNotification(notification) {
+      return run('notification',
+        `INSERT INTO cc_notifications (id, user_id, type, is_read, data, updated_at)
+         VALUES ($1, $2, $3, $4, $5::jsonb, now())
+         ON CONFLICT (id) DO UPDATE SET is_read = EXCLUDED.is_read,
+           data = EXCLUDED.data, updated_at = now()`,
+        [notification.id, notification.userId, notification.type,
+         notification.read === true, JSON.stringify(notification)]);
     },
 
     saveModerationItem(item) {
@@ -298,6 +323,8 @@ function createStore(state, env = process.env) {
     for (const row of conversations.rows) if (row.data) state.conversations.push(row.data);
     const queue = await store.pool.query('SELECT data FROM cc_moderation_queue ORDER BY created_at');
     for (const row of queue.rows) if (row.data) state.moderationQueue.push(row.data);
+    const notifications = await store.pool.query('SELECT data FROM cc_notifications ORDER BY created_at');
+    for (const row of notifications.rows) if (row.data && Array.isArray(state.notifications)) state.notifications.push(row.data);
   }
 
   return store;

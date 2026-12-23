@@ -184,6 +184,10 @@ export class ApiService {
   approveConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/approve', {}); }
   rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
   friends() { return this.request('/friends'); }
+  cancelConversation(id: string) { return this.request('/conversations/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  notifications() { return this.request('/notifications'); }
+  markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
+  markAllNotificationsRead() { return this.post('/notifications/read-all', {}); }
   /** Retire aussi toute demande/conversation avec cette personne. */
   deleteFriend(userId: string) { return this.request('/friends/' + encodeURIComponent(userId), { method: 'DELETE' }); }
 
