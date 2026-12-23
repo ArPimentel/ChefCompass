@@ -4,14 +4,14 @@
     <section *ngIf="recipes.appetizers.length > 0">
       <h2 class="allrecipes--title">{{ 'appetizers' | tr }}</h2>
       <div class="allrecipes_container">
-        <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueAppetizers + 'px)'">
+        <div class="infinite-scroll" (scroll)="onCarouselScroll('appetizers', $event)" [style.transform]="'translateX(' + translateValueAppetizers + 'px)'">
           <div
             class="allrecipes_container--card"
             [style.transform]="'translateX(' + translateValueAppetizersReverse + 'px)'"
           >
             <app-card-recipes
               *ngFor="let recipe of recipes.appetizers; let i = index; trackBy: trackRecipe"
-              [recipe]="recipe"
+              [recipe]="recipe" [carouselNav]="recipes.appetizers.length > 1"
             ></app-card-recipes>
           </div>
         </div>
@@ -31,20 +31,28 @@
             <span class="carousel-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+      
+        <nav class="carousel-dots" *ngIf="recipes.appetizers.length > 1" [attr.aria-label]="'Recipes' | tr">
+          <button type="button" class="carousel-dot" *ngFor="let r of recipes.appetizers; let i = index"
+            [class.carousel-dot--active]="activeIndex.appetizers === i"
+            [attr.aria-current]="activeIndex.appetizers === i ? 'true' : null"
+            [attr.aria-label]="(i + 1) + ' / ' + recipes.appetizers.length"
+            (click)="goTo('appetizers', i, $event)"><span aria-hidden="true"></span></button>
+        </nav>
       </div>
     </section>
 
     <section *ngIf="recipes.breakfasts.length > 0">
       <h2 class="allrecipes--title">{{ 'breakfasts' | tr }}</h2>
       <div class="allrecipes_container">
-        <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueBreakfasts + 'px)'">
+        <div class="infinite-scroll" (scroll)="onCarouselScroll('breakfasts', $event)" [style.transform]="'translateX(' + translateValueBreakfasts + 'px)'">
           <div
             class="allrecipes_container--card"
             [style.transform]="'translateX(' + translateValueBreakfastsReverse + 'px)'"
           >
             <app-card-recipes
               *ngFor="let recipe of recipes.breakfasts; let i = index; trackBy: trackRecipe"
-              [recipe]="recipe"
+              [recipe]="recipe" [carouselNav]="recipes.breakfasts.length > 1"
             ></app-card-recipes>
           </div>
         </div>
@@ -64,20 +72,28 @@
             <span class="carousel-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+      
+        <nav class="carousel-dots" *ngIf="recipes.breakfasts.length > 1" [attr.aria-label]="'Recipes' | tr">
+          <button type="button" class="carousel-dot" *ngFor="let r of recipes.breakfasts; let i = index"
+            [class.carousel-dot--active]="activeIndex.breakfasts === i"
+            [attr.aria-current]="activeIndex.breakfasts === i ? 'true' : null"
+            [attr.aria-label]="(i + 1) + ' / ' + recipes.breakfasts.length"
+            (click)="goTo('breakfasts', i, $event)"><span aria-hidden="true"></span></button>
+        </nav>
       </div>
     </section>
 
     <section *ngIf="recipes.mainDishes.length > 0">
       <h2 class="allrecipes--title">{{ 'mainDishes' | tr }}</h2>
       <div class="allrecipes_container">
-        <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueMainDishes + 'px)'">
+        <div class="infinite-scroll" (scroll)="onCarouselScroll('mainDishes', $event)" [style.transform]="'translateX(' + translateValueMainDishes + 'px)'">
           <div
             class="allrecipes_container--card"
             [style.transform]="'translateX(' + translateValueMainDishesReverse + 'px)'"
           >
             <app-card-recipes
               *ngFor="let recipe of recipes.mainDishes; let i = index; trackBy: trackRecipe"
-              [recipe]="recipe"
+              [recipe]="recipe" [carouselNav]="recipes.mainDishes.length > 1"
             ></app-card-recipes>
           </div>
         </div>
@@ -97,20 +113,28 @@
             <span class="carousel-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+      
+        <nav class="carousel-dots" *ngIf="recipes.mainDishes.length > 1" [attr.aria-label]="'Recipes' | tr">
+          <button type="button" class="carousel-dot" *ngFor="let r of recipes.mainDishes; let i = index"
+            [class.carousel-dot--active]="activeIndex.mainDishes === i"
+            [attr.aria-current]="activeIndex.mainDishes === i ? 'true' : null"
+            [attr.aria-label]="(i + 1) + ' / ' + recipes.mainDishes.length"
+            (click)="goTo('mainDishes', i, $event)"><span aria-hidden="true"></span></button>
+        </nav>
       </div>
     </section>
 
     <section *ngIf="recipes.sideDishes.length > 0">
       <h2 class="allrecipes--title">{{ 'side dishes' | tr }}</h2>
       <div class="allrecipes_container">
-        <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueSideDishes + 'px)'">
+        <div class="infinite-scroll" (scroll)="onCarouselScroll('sideDishes', $event)" [style.transform]="'translateX(' + translateValueSideDishes + 'px)'">
           <div
             class="allrecipes_container--card infinite-scroll"
             [style.transform]="'translateX(' + translateValueSideDishesReverse + 'px)'"
           >
             <app-card-recipes
               *ngFor="let recipe of recipes.sideDishes; let i = index; trackBy: trackRecipe"
-              [recipe]="recipe"
+              [recipe]="recipe" [carouselNav]="recipes.sideDishes.length > 1"
             ></app-card-recipes>
           </div>
         </div>
@@ -130,20 +154,28 @@
             <span class="carousel-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+      
+        <nav class="carousel-dots" *ngIf="recipes.sideDishes.length > 1" [attr.aria-label]="'Recipes' | tr">
+          <button type="button" class="carousel-dot" *ngFor="let r of recipes.sideDishes; let i = index"
+            [class.carousel-dot--active]="activeIndex.sideDishes === i"
+            [attr.aria-current]="activeIndex.sideDishes === i ? 'true' : null"
+            [attr.aria-label]="(i + 1) + ' / ' + recipes.sideDishes.length"
+            (click)="goTo('sideDishes', i, $event)"><span aria-hidden="true"></span></button>
+        </nav>
       </div>
     </section>
 
     <section *ngIf="recipes.desserts.length > 0">
       <h2 class="allrecipes--title">{{ 'desserts' | tr }}</h2>
       <div class="allrecipes_container">
-        <div class="infinite-scroll" [style.transform]="'translateX(' + translateValueDesserts + 'px)'">
+        <div class="infinite-scroll" (scroll)="onCarouselScroll('desserts', $event)" [style.transform]="'translateX(' + translateValueDesserts + 'px)'">
           <div
             class="allrecipes_container--card infinite-scroll"
             [style.transform]="'translateX(' + translateValueDessertsReverse + 'px)'"
           >
             <app-card-recipes
               *ngFor="let recipe of recipes.desserts; let i = index; trackBy: trackRecipe"
-              [recipe]="recipe"
+              [recipe]="recipe" [carouselNav]="recipes.desserts.length > 1"
             ></app-card-recipes>
           </div>
         </div>
@@ -163,6 +195,14 @@
             <span class="carousel-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+      
+        <nav class="carousel-dots" *ngIf="recipes.desserts.length > 1" [attr.aria-label]="'Recipes' | tr">
+          <button type="button" class="carousel-dot" *ngFor="let r of recipes.desserts; let i = index"
+            [class.carousel-dot--active]="activeIndex.desserts === i"
+            [attr.aria-current]="activeIndex.desserts === i ? 'true' : null"
+            [attr.aria-label]="(i + 1) + ' / ' + recipes.desserts.length"
+            (click)="goTo('desserts', i, $event)"><span aria-hidden="true"></span></button>
+        </nav>
       </div>
     </section>
   </div>

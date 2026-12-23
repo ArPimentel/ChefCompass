@@ -220,3 +220,26 @@
   width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
   border: 1px solid rgba(249,107,17,.45) !important; border-radius: 50% !important;
 }
+
+/* Points de pagination : mobile/tablette seulement, le desktop
+   garde ses flèches au survol + clic zones image. */
+.carousel-dots { display: none; }
+@media (max-width: 900px) {
+  .carousel-dots {
+    display: flex; align-items: center; justify-content: center;
+    gap: 2px; margin: 0 auto 10px; padding: 0 16px;
+    max-width: 100%; box-sizing: border-box;
+  }
+  .carousel-dot {
+    flex: 0 1 22px; min-width: 0; width: 22px; height: 28px;
+    padding: 0; border: none; background: transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    span {
+      display: block; width: 7px; height: 7px; border-radius: 999px;
+      background: rgba(154, 52, 18, .35);
+      transition: width .25s ease, background .25s ease;
+    }
+  }
+  .carousel-dot--active span { width: 20px; background: #e86a2c; }
+}

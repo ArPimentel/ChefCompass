@@ -1,4 +1,4 @@
-<article class="card" [appCardBounce]="0">
+<article class="card" [class.card--carousel-nav]="carouselNav" [appCardBounce]="0">
   <a class="card_link" draggable="false" [routerLink]="['/recipes', recipe.recipeSlug]" [attr.aria-label]="converter.getFormattedRecipeName(recipe.recipeName) | tr">
     <section class="card_img">
       <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />

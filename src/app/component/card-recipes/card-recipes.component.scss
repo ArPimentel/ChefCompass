@@ -107,3 +107,37 @@
 
 .card_information--author { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; }
 .card_price { margin-left: 0 !important; white-space: nowrap !important; }
+
+/* Arturo 2026-12-23 desktop : zones image gauche/droite du
+   carrousel. Chevrons au survol de l'image, curseur chevron sur
+   les côtés, pointeur au centre (recette). Souris uniquement :
+   mobile/tablette tactile strictement inchangés. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .card--carousel-nav .card_img::before,
+  .card--carousel-nav .card_img::after {
+    position: absolute; top: 50%; z-index: 6;
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 248, 238, .92); color: #b3540a;
+    border: 1px solid rgba(249, 107, 17, .45);
+    box-shadow: 0 6px 18px rgba(60, 30, 5, .25);
+    font-size: 30px; line-height: 1; font-weight: 700;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, background .2s ease, color .2s ease;
+  }
+  .card--carousel-nav .card_img::before { content: "‹"; left: 10px; transform: translateY(-50%) translateX(-4px); }
+  .card--carousel-nav .card_img::after { content: "›"; right: 10px; transform: translateY(-50%) translateX(4px); }
+  .card--carousel-nav:hover .card_img::before,
+  .card--carousel-nav:hover .card_img::after { opacity: 1; transform: translateY(-50%); }
+  .card--carousel-nav .card_img[data-cc-zone="prev"]::before,
+  .card--carousel-nav .card_img[data-cc-zone="next"]::after {
+    background: #e86a2c; color: #fff; transform: translateY(-50%) scale(1.12);
+  }
+  .card--carousel-nav .card_img[data-cc-zone="prev"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='16' fill='rgba(20,14,10,.8)'/%3E%3Cpath d='M21 11l-7 7 7 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 18 18, pointer;
+  }
+  .card--carousel-nav .card_img[data-cc-zone="next"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='16' fill='rgba(20,14,10,.8)'/%3E%3Cpath d='M15 11l7 7-7 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 18 18, pointer;
+  }
+  .card--carousel-nav .card_img[data-cc-zone="center"] { cursor: pointer; }
+}

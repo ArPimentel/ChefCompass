@@ -14,6 +14,9 @@ import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
 })
 export class CardRecipesComponent implements OnInit {
   @Input() recipe!: Recipe;
+  /** Vrai seulement dans un carrousel de plus d'une recette :
+   *  zones gauche/droite de l'image = précédent/suivant (desktop). */
+  @Input() carouselNav = false;
   /** Versions du même plat par d'autres auteurs (badge sur la carte). */
   versions: Recipe[] = [];
   constructor(

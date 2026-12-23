@@ -1521,3 +1521,34 @@ html { scrollbar-gutter: stable; }
     text-align: center !important; line-height: 1.1 !important;
   }
 }
+
+/* Arturo 2026-12-23 carrousel : desktop flèches au survol
+   seulement (clic zones image gauche/droite, centre recette) ;
+   mobile swipe horizontal + flèches toujours visibles + points,
+   tap carte = recette, scroll vertical de page toujours libre. */
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+  app-recipesdisplay .allrecipes_container--card--buttons .carousel-btn{
+    opacity:0!important;pointer-events:none!important;
+    transition:opacity .2s ease,transform .2s ease,background .2s ease!important;
+  }
+  app-recipesdisplay .allrecipes_container:hover .allrecipes_container--card--buttons .carousel-btn,
+  app-recipesdisplay .allrecipes_container:focus-within .allrecipes_container--card--buttons .carousel-btn{
+    opacity:1!important;pointer-events:auto!important;
+  }
+}
+@media (max-width:900px){
+  /* Swipe horizontal sur le rail, vertical libre pour la page :
+     le navigateur arbitre selon la direction du geste. */
+  app-recipesdisplay .allrecipes_container>.infinite-scroll{
+    touch-action:pan-x pan-y!important;
+    overscroll-behavior-x:contain!important;
+    overscroll-behavior-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  app-recipesdisplay .allrecipes_container--card--buttons .carousel-btn{
+    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  /* Tap recette sans délai ni surbrillance, image non sélectionnable. */
+  app-recipesdisplay app-card-recipes .card_link{-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important}
+  app-recipesdisplay app-card-recipes .card_img--img{-webkit-touch-callout:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}
+}
