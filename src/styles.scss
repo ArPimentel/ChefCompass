@@ -1383,3 +1383,24 @@ app-navbar header .links_menu a.router-link-active {
 }
 body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { color: #f3d9b8 !important; }
 body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar header .nav-tab.active { color: #fff !important; }
+
+/* Arturo 2026-12-23 : Communauté mobile, cartes pleine largeur,
+   aucun panneau orange, image 16/10, texte entier, nav lisible. */
+@media (max-width: 900px) {
+  .community_recipes, .community_people, .community_grid, .community_list {
+    background: transparent !important; padding: 0 16px !important; box-sizing: border-box !important;
+  }
+  .community_card, .community_recipe, .community_profile {
+    width: 100% !important; max-width: 100% !important; margin: 0 0 16px !important;
+    box-sizing: border-box !important; overflow: hidden !important;
+  }
+  .community_card img, .community_recipe img {
+    width: 100% !important; aspect-ratio: 16/10 !important; height: auto !important;
+    object-fit: cover !important; display: block !important;
+  }
+  .community_card *, .community_recipe * { overflow-wrap: break-word; min-width: 0 !important; }
+  app-navbar header .links_menu a, app-navbar header .nav-tab {
+    font-size: 11px !important; white-space: normal !important; line-height: 1.15 !important;
+    padding: 6px 2px !important; text-align: center !important;
+  }
+}
