@@ -106,6 +106,8 @@ export class ApiService {
     } catch { /* idem */ }
     return user;
   }
+  session() { return this.request('/auth/session'); }
+  logout() { return this.post('/auth/logout', {}); }
   clearSession(): void {
     try {
       localStorage.removeItem(TOKEN_KEY);

@@ -46,6 +46,13 @@ const server = require('./server');
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.user.moderationStatus, 'pending');
     const token = r.data.token;
+    assert.strictEqual(r.data.sessionTtlDays, 7); assert.ok(Date.parse(r.data.expiresAt) > Date.now() + 6.9 * 86400000);
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sessionTtlDays, 7);
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); const secondToken = r.data.token; assert.notStrictEqual(secondToken, token);
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); // 2e connexion n'écrase pas la 1re
+    r = await call('/auth/logout', 'POST', {}, secondToken); assert.strictEqual(r.status, 200);
+    r = await call('/auth/session', 'GET', null, secondToken); assert.strictEqual(r.status, 401); assert.strictEqual(r.data.error, 'auth-required');
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200);
     r = await call('/recipes', 'POST', { recipe_name: 'blocked-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-pending-approval');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);

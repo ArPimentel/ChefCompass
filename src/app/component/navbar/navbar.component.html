@@ -106,13 +106,6 @@
 
   <nav class="links_menu">
     <ul>
-      <div *ngIf="authUserService.isLoggedIn()">
-        <button (click)="logout()">{{ 'Logout' | tr }}</button>
-        <lucide-icon class="login-icon" name="user" style="color: green"></lucide-icon>
-        <div *ngIf="authUserService.isLoggedIn()">
-          {{ 'Hello, Chef!' | tr }} {{ userFirstName }} {{ 'Welcome to Chef\'s Compass. Explore flavors and inspiration at your fingertips' | tr }}
-        </div>
-      </div>
       <ng-template #loginButton>
         <button (click)="showLoginModal()">{{ 'Login' | tr }}</button>
       </ng-template>
@@ -121,7 +114,7 @@
         <div>{{ 'Login' | tr }}</div>
       </button>
       <li *ngIf="myProfileName" class="nav-myprofile">
-        <a [routerLink]="['/profile', myProfileName]" class="nav-tab" [class.nav-tab--active]="currentPath.startsWith('/profile/')" [attr.aria-current]="currentPath.startsWith('/profile/') ? 'page' : null">
+        <a [routerLink]="['/profile', myProfileName]" class="nav-tab" [class.nav-tab--active]="currentPath === '/mon-profil' || currentPath.startsWith('/profile/')" [attr.aria-current]="currentPath === '/mon-profil' || currentPath.startsWith('/profile/') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="user"></lucide-icon>
           <div>{{ 'My profile' | tr }}</div>
         </a>

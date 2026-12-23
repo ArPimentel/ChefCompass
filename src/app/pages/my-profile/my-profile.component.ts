@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { LoginModalComponent } from 'src/app/component/login-modal/login-modal.component';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
+import { Router } from '@angular/router';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -33,7 +35,7 @@ export class MyProfileComponent implements OnInit {
   saving = false;
   needsLogin = false;
 
-  constructor(private api: ApiService, private modalService: BsModalService) {}
+  constructor(private api: ApiService, private modalService: BsModalService, private auth: AuthUserService, private router: Router) {}
 
   async ngOnInit(): Promise<void> {
     if (!this.api.hasToken) {
@@ -49,6 +51,7 @@ export class MyProfileComponent implements OnInit {
     this.loading = true;
     this.error = '';
     try {
+      await this.api.session(); // valide + prolonge la session glissante 7 jours
       const profile = await this.api.profile();
       this.applyProfile(profile);
       this.api.updateSessionUser({
@@ -63,7 +66,7 @@ export class MyProfileComponent implements OnInit {
       const err = e as ApiError;
       if (err?.status === 401) {
         this.needsLogin = true;
-        this.error = 'Your session is no longer valid: sign in again.';
+        this.error = err.code === 'session-expired' ? 'Your session has expired: sign in again.' : 'Sign in to complete your profile. Nothing is simulated here.';
         this.api.clearSession();
       } else {
         this.error = 'API unreachable: your profile could not be loaded. Try again.';
@@ -86,6 +89,7 @@ export class MyProfileComponent implements OnInit {
   }
 
   openLogin(): void { this.modalService.show(LoginModalComponent); }
+  logout(): void { this.auth.logout(); this.router.navigate(['/']); }
 
   onPhoto(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -131,7 +135,8 @@ export class MyProfileComponent implements OnInit {
         this.error = 'Photo refused by the server: JPG, PNG or WebP, 200×200 minimum, 5 MB maximum. Nothing was saved.';
       } else if (err?.status === 401) {
         this.needsLogin = true;
-        this.error = 'Your session is no longer valid: sign in again.';
+        this.error = err.code === 'session-expired' ? 'Your session has expired: sign in again.' : 'Sign in to complete your profile. Nothing is simulated here.';
+        this.api.clearSession();
       } else {
         this.error = 'API unreachable: your profile was not saved. Try again.';
       }

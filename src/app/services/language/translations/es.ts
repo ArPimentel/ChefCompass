@@ -338,6 +338,7 @@ export const ES: Record<string, string> = { 'You can explore profiles and recipe
 };
 
 export const ES_API: Record<string, string> = {
+  "Your session has expired: sign in again.": "Tu sesión ha caducado: inicia sesión de nuevo.",
   "Recipes loaded from the ChefCompass API (approved only). Demo profiles stay labelled; comments stay in your browser.": "Recetas cargadas desde la API de ChefCompass (solo aprobadas). Los perfiles demo siguen etiquetados; los comentarios se quedan en tu navegador.",
   "API unreachable — demo fallback: recipes are local demo data; favourites, comments & added recipes stay in your browser.": "API no disponible — alternativa demo: las recetas son datos locales de demostración; favoritos, comentarios y recetas añadidas se quedan en tu navegador.",
   "Loading recipes…": "Cargando recetas…",

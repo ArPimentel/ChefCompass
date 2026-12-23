@@ -567,3 +567,22 @@ main { min-height: 60vh; }
   app-profile .profile_presence{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important}
 }
 @media (max-width:1023px){app-profile .profile_presence{display:block!important}app-profile .presence_dot{display:inline-block!important;margin-right:7px!important;vertical-align:middle!important}}
+
+/* Arturo 15h27/29 Mon profil : conteneur 560 marges16, champs normaux,
+   nav mobile 6 éléments max, footer sombre lisible. */
+app-my-profile{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:24px 16px calc(112px + env(safe-area-inset-bottom,0px))!important}
+app-my-profile .my-profile{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:24px!important;box-sizing:border-box!important}
+app-my-profile label,app-my-profile input,app-my-profile textarea{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+app-my-profile input{min-height:48px!important;height:auto!important}
+app-my-profile .login-button,app-my-profile .save-button,app-my-profile .logout-button{width:min(100%,320px)!important;max-width:320px!important;min-height:50px!important;align-self:center!important}
+@media(max-width:1023px){
+  app-navbar header .links_menu ul{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  app-navbar header .links_menu li,app-navbar header .links_menu ul>button{min-width:0!important;width:auto!important}
+}
+body.dark-mode app-footer,body.dark-mode app-footer .content{background:#211914!important;color:#f3e9df!important}
+body.dark-mode app-footer p,body.dark-mode app-footer h3,body.dark-mode app-footer .about_logo,body.dark-mode app-footer .about_logo span,body.dark-mode app-footer .settings-toggle,body.dark-mode app-footer .about-link{color:#f3e9df!important;opacity:1!important}
+body.dark-mode app-footer .about_logo svg,body.dark-mode app-footer .about_logo fa-icon{color:#ffab73!important;fill:#ffab73!important}
+body.dark-mode app-footer .about_logo:hover,body.dark-mode app-footer .about_logo:hover span{color:#ffc79a!important}
+@media(max-width:560px){app-my-profile{padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))!important}app-my-profile .my-profile{padding:20px 18px!important}}
+
+@media(max-width:430px){app-navbar header .links_menu a div,app-navbar header .links_menu ul>button div{font-size:9px!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}}

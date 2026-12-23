@@ -73,6 +73,8 @@ export class AuthUserService {
   }
 
   logout(): void {
+    // Révocation serveur best-effort, nettoyage local immédiat.
+    this.api.logout().catch(() => undefined);
     this.tokenService.clearToken();
     this.api.clearSession();
     this.userFirstName = '';

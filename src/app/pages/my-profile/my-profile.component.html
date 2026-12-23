@@ -3,7 +3,7 @@
 
   <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
   <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
-  <button type="button" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
+  <button type="button" class="login-button" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
   <button type="button" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
 
   <ng-container *ngIf="!loading && !needsLogin">
@@ -36,9 +36,10 @@
     <label>{{ 'Specialties' | tr }}
       <input [(ngModel)]="specialties" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" />
     </label>
-    <button type="button" (click)="save()" [disabled]="saving">
+    <button type="button" class="save-button" (click)="save()" [disabled]="saving">
       {{ (saving ? 'Saving…' : 'Save profile') | tr }}
     </button>
     <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+    <button type="button" class="logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
   </ng-container>
 </main>

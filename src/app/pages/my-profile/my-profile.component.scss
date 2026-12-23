@@ -1,2 +1,15 @@
-.my-profile{max-width:640px;margin:24px auto;padding:20px;display:flex;flex-direction:column;gap:16px}.photo{width:140px;height:140px;object-fit:cover;border-radius:50%}label{display:flex;flex-direction:column;gap:8px}input,textarea{min-height:48px;padding:10px 14px;border-radius:14px}button{min-height:52px;border-radius:999px}.error{color:#b3261e}
-.status{background:#fff4e8;color:#7a4a1f;border-radius:14px;padding:12px 14px;line-height:1.45}.status--ok{background:#e8f7ee;color:#1c6b3a}.success{color:#1c6b3a;font-weight:600}.my-profile button{cursor:pointer}.my-profile button:disabled{opacity:.55;cursor:not-allowed}
+:host{display:block;width:100%;box-sizing:border-box;padding:24px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.my-profile{width:100%;max-width:560px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;border-radius:24px}
+.my-profile h1{margin:0;font-size:clamp(1.7rem,6vw,2.35rem);line-height:1.12;overflow-wrap:break-word}
+.my-profile p{margin:0;line-height:1.5;overflow-wrap:break-word}
+.photo{width:128px;height:128px;object-fit:cover;border-radius:50%}
+label{display:flex;flex-direction:column;gap:7px;font-weight:700;line-height:1.35}
+input,textarea{width:100%;max-width:100%;box-sizing:border-box;min-height:48px;padding:11px 14px;border:1.5px solid rgba(180,120,70,.45);border-radius:14px;font:inherit;line-height:1.4}
+textarea{min-height:104px;resize:vertical}
+input[type=file]{min-height:48px;padding:9px 12px}
+button{box-sizing:border-box;min-height:50px;padding:12px 24px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer}
+.login-button,.save-button{align-self:center;width:min(100%,320px);max-width:320px}
+.logout-button{align-self:center;width:min(100%,320px);max-width:320px;background:transparent;border:1.5px solid rgba(180,120,70,.65);color:inherit}
+.error{color:#b3261e}.status{background:#fff4e8;color:#7a4a1f;border-radius:14px;padding:12px 14px;line-height:1.45}.status--ok{background:#e8f7ee;color:#1c6b3a}.success{color:#1c6b3a;font-weight:600}
+.my-profile button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:560px){:host{padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))}.my-profile{padding:20px 18px;border-radius:20px}.login-button,.save-button,.logout-button{width:min(100%,300px)}}

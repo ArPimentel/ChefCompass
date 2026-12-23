@@ -254,6 +254,7 @@ export const FR: Record<string, string> = { 'You can explore profiles and recipe
 // Messages du branchement API (compte, communauté, admin, favoris) FR/ES.
 
 export const FR_API: Record<string, string> = {
+  'Your session has expired: sign in again.': 'Ta session a expiré : reconnecte-toi.',
   "Recipes loaded from the ChefCompass API (approved only). Demo profiles stay labelled; comments stay in your browser.": "Recettes chargées depuis l’API ChefCompass (approuvées seulement). Les profils démo restent étiquetés ; les commentaires restent dans ton navigateur.",
   "API unreachable — demo fallback: recipes are local demo data; favourites, comments & added recipes stay in your browser.": "API injoignable — fallback démo : les recettes sont des données locales de démo ; favoris, commentaires et recettes ajoutées restent dans ton navigateur.",
   "Loading recipes…": "Chargement des recettes…",

@@ -25,7 +25,25 @@ const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
 function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass-lille.web.app'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
-function auth(req) { const t = (req.headers.authorization || '').replace('Bearer ', ''); if (!t) return null; const h = hash(t); return [...users.values()].find((u) => u.sessionTokenHash === h) || null; }
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }
+function authState(req) {
+  const t = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!t) return { user: null, expired: false };
+  const h = hash(t); const now = Date.now();
+  for (const user of users.values()) {
+    const sessions = sessionsOf(user); const session = sessions.find((x) => x.tokenHash === h);
+    if (!session) continue;
+    if (!session.expiresAt || session.expiresAt <= now) { user.sessions = sessions.filter((x) => x !== session); if (user.sessionTokenHash === h) user.sessionTokenHash = null; store.saveUser(user).catch(() => {}); return { user: null, expired: true }; }
+    // Renouvellement glissant throttlé : une activité prolonge à 7 jours,
+    // sans écrire en base à chaque requête.
+    if (session.expiresAt - now < SESSION_TTL_MS - 60 * 60 * 1000) { session.expiresAt = now + SESSION_TTL_MS; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
+    user.sessions = sessions.filter((x) => x.expiresAt > now).slice(-10);
+    return { user, expired: false, session };
+  }
+  return { user: null, expired: false };
+}
+function auth(req) { return authState(req).user; }
 function isAdmin(req) { const expected = process.env.ADMIN_TOKEN; if (!expected) return null; const given = req.headers['x-admin-token'] || ''; const a = Buffer.from(String(given)), b = Buffer.from(expected); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus }; }
 async function moderateRecipeImage(recipe, image) {
@@ -59,12 +77,15 @@ async function issueVerification(user) {
   return { sent, required: cfg.emailConfigured, configured: cfg.emailConfigured };
 }
 async function startSession(user) {
-  const raw = token();
-  user.sessionTokenHash = hash(raw);
+  const raw = token(); const now = Date.now();
+  // Sessions multiples : se connecter sur un autre appareil/navigateur
+  // n'invalide plus la session mobile déjà ouverte.
+  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now }].slice(-10);
+  user.sessionTokenHash = hash(raw); // compatibilité anciennes données
   await store.saveUser(user);
   return raw;
 }
-const sessionPayload = (raw, user) => ({ token: raw, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, verified: user.verified === true } });
+const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 7, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, verified: user.verified === true } });
 const server = http.createServer(async (req, res) => { currentReq = req; try { await ready;
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
@@ -108,6 +129,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     }
     return send(res, isNewUser ? 201 : 200, { ...sessionPayload(await startSession(user), user), isNewUser, googleConfigured: true });
   }
+  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 7, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus } }); }
+  if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.moderationStatus === 'approved'));
   if (url.pathname === '/community/profiles' && req.method === 'GET') return send(res, 200, [...users.values()].filter((u) => u.moderationStatus === 'approved').map(publicProfile));
   if (url.pathname.startsWith('/admin/')) {
@@ -126,8 +149,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (imgMatch && req.method === 'POST') { const item = moderationQueue.find((x) => x.id === imgMatch[1]); if (!item) return send(res, 404, { error: 'not-found' }); item.status = imgMatch[2] === 'approve' ? 'approved' : 'rejected'; const r = recipes.find((x) => x.id === item.recipeId); if (r) { r.moderationStatus = item.status; r.moderationReason = 'admin-' + item.status; } let owner = null; if (item.kind === 'profile-photo' && item.status === 'approved') { owner = [...users.values()].find((x) => x.id === item.ownerId); if (owner) owner.photo = item.image; } await store.saveModerationItem(item); if (r) await store.saveRecipe(r); if (owner) await store.saveUser(owner); return send(res, 200, item); }
     return send(res, 404, { error: 'not-found' });
   }
-  const user = auth(req);
-  if (!user) return send(res, 401, { error: 'auth-required' });
+  const authResult = authState(req); const user = authResult.user;
+  if (!user) return send(res, 401, { error: authResult.expired ? 'session-expired' : 'auth-required' });
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
   if (url.pathname === '/moderation/image' && req.method === 'POST') { const v = validateImageDataUrl(b.image); if (!v.ok) return send(res, 400, v); const c = await classifyFoodImage(b.image); if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'image', recipeId: b.recipeId || null, ownerId: user.id, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'image-pending', queueId: item.id, ownerId: user.id, reason: c.reason }); return send(res, 202, { ...c, queueId: item.id, image: v }); } return send(res, c.status === 'approved' ? 200 : 422, { ...c, image: v }); }
   if (url.pathname === '/recipes' && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.recipe_name && !b.recipeName && !b.title) return send(res, 400, { error: 'invalid-recipe' }); const r = { id: token().slice(0, 12), ...b, ownerId: user.id }; const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
