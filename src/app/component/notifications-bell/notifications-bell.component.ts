@@ -25,6 +25,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   error = '';
   notifications: any[] = [];
   unreadCount = 0;
+  panelLeft: number | null = null;
+  panelTop: number | null = null;
   private timer: any = null;
   private subs = new Subscription();
 
@@ -63,8 +65,21 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     } catch { /* veille réseau : on garde l'état connu, pas de faux zéro */ }
   }
 
+  /** Desktop : overlay 380px ancré à la cloche, clampé dans l'écran
+   *  (jamais écrasé à droite ni hors écran, quelle que soit la grille header). */
+  private positionPanel(): void {
+    if (window.innerWidth <= 760) { this.panelLeft = null; this.panelTop = null; return; }
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const width = Math.min(380, window.innerWidth - 32);
+    this.panelLeft = Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16));
+    this.panelTop = rect.bottom + 10;
+  }
+  @HostListener('window:resize')
+  onResize(): void { if (this.open) this.positionPanel(); }
+
   async toggle(): Promise<void> {
     this.open = !this.open;
+    if (this.open) this.positionPanel();
     if (this.open && this.loggedIn) {
       this.loading = true;
       await this.refresh();

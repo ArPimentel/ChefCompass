@@ -26,6 +26,8 @@ export class MyProfileComponent implements OnInit {
   role = '';
   status = '';
   bio = '';
+  readonly bioMinLength = 30;
+  bioSaveAttempted = false;
   specialties = '';
   photo = '';
   currentPhoto = '';
@@ -128,6 +130,8 @@ export class MyProfileComponent implements OnInit {
     this.photoPending = !!profile.photoPending;
   }
 
+  get bioLength(): number { return this.bio.trim().length; }
+  get bioValid(): boolean { return this.bioLength >= this.bioMinLength; }
   get initials(): string { return [this.firstName, this.lastName].filter(Boolean).map((x) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC'; }
   openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
@@ -186,6 +190,15 @@ export class MyProfileComponent implements OnInit {
   }
   async save(): Promise<void> {
     if (this.saving || this.photoProcessing) return; // anti double tap
+    this.bioSaveAttempted = true;
+    if (!this.bioValid) {
+      // Nom/prénom seuls insuffisants : sauvegarde bloquée, message clair,
+      // focus sur la bio. Rien n'est envoyé au serveur.
+      this.error = 'Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.';
+      this.message = '';
+      document.getElementById('profile-bio')?.focus();
+      return;
+    }
     this.saving = true; // bouton désactivé + texte changé avant tout réseau
     this.error = '';
     this.message = '';
@@ -193,7 +206,7 @@ export class MyProfileComponent implements OnInit {
       const profile = await this.api.updateProfile({
         firstName: this.firstName.trim(),
         lastName: this.lastName.trim(),
-        bio: this.bio,
+        bio: this.bio.trim(),
         specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
         ...(this.photo ? { photo: this.photo } : {}),
       });
@@ -209,7 +222,10 @@ export class MyProfileComponent implements OnInit {
         : 'Profile saved';
     } catch (e) {
       const err = e as ApiError;
-      if (err?.status === 403) {
+      if (err?.code === 'bio-required') {
+        this.error = 'Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.';
+        document.getElementById('profile-bio')?.focus();
+      } else if (err?.status === 403) {
         this.error = 'Your profile is awaiting administrator approval: editing unlocks after approval. Nothing was saved.';
       } else if (err?.status === 400) {
         this.error = 'Photo refused by the server: JPG, PNG or WebP, 200×200 minimum, 5 MB maximum. Nothing was saved.';

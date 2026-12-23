@@ -153,6 +153,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get isRealProfile(): boolean { return !!this.apiProfile; }
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
   get realBio(): string { return this.apiProfile?.bio || ''; }
+  get ownBioValid(): boolean { return String(this.api.currentUser?.bio || '').trim().length >= 30; }
   get myStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
   get isLoggedIn(): boolean { return this.auth.isLoggedIn(); }
   get isCheckingSession(): boolean { return this.auth.isCheckingSession; }

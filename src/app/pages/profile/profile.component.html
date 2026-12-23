@@ -13,7 +13,8 @@
       <p *ngIf="!isRealProfile && !isDemoProfile && !isOwnProfile">{{ 'Recipe creator' | tr }}</p>
       <p *ngIf="isOwnProfile">{{ 'This is your account' | tr }}<span *ngIf="ownSpecialty"> · {{ ownSpecialty }}</span></p>
       <p *ngIf="isOwnProfile && myStatus === 'pending'" class="profile_demo-note">{{ 'Your profile is waiting for approval. It is not visible yet.' | tr }} <a routerLink="/mon-profil">{{ 'Complete my profile' | tr }}</a></p>
-      <p *ngIf="isOwnProfile && myStatus === 'approved'" class="profile_demo-note">{{ 'Your profile is visible in the community.' | tr }} <a routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a></p>
+      <p *ngIf="isOwnProfile && myStatus === 'approved' && ownBioValid" class="profile_demo-note">{{ 'Your profile is visible in the community.' | tr }} <a routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a></p>
+      <p *ngIf="isOwnProfile && myStatus === 'approved' && !ownBioValid" class="profile_demo-note">{{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }} <a routerLink="/mon-profil">{{ 'Edit my profile' | tr }}</a></p>
       <p *ngIf="isGuestOwnName" class="profile_demo-note">{{ 'Log in to see and edit your profile.' | tr }}</p>
       <p class="profile_presence" *ngIf="isDemoProfile && !isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }} {{ '— example.' | tr }}</p>
       <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>

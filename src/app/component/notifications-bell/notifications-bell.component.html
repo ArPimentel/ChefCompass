@@ -6,7 +6,7 @@
     <span class="bell-badge" *ngIf="loggedIn && unreadCount > 0" aria-hidden="true">{{ badge }}</span>
   </button>
 
-  <section class="bell-panel" *ngIf="open" role="dialog" [attr.aria-label]="'Notifications' | tr">
+  <section class="bell-panel" *ngIf="open" role="dialog" [style.left.px]="panelLeft" [style.top.px]="panelTop" [attr.aria-label]="'Notifications' | tr">
     <div class="bell-head">
       <strong>{{ 'Notifications' | tr }}</strong>
       <button type="button" class="bell-close" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>

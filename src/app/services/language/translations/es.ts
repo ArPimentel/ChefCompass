@@ -720,4 +720,8 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
   "Enter your password and type the confirmation word above, then tap Delete.": "Escribe tu contraseña y la palabra de confirmación arriba, luego toca Eliminar.",
   "Too many attempts. Wait a moment, then try again. Nothing was deleted.": "Demasiados intentos. Espera un momento y vuelve a intentarlo. No se ha eliminado nada.",
   "recipes shown": "recetas mostradas",
+  "Description (at least 30 characters)": "Descripción (mínimo 30 caracteres)",
+  "characters minimum": "caracteres mínimo",
+  "Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.": "Añade una descripción corta (mínimo 30 caracteres) para que tu perfil sea visible. El nombre y el apellido solos no bastan. No se guardó nada.",
+  "Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.": "Tu perfil permanece oculto hasta que añadas una descripción de mínimo 30 caracteres. El nombre y el apellido solos no bastan.",
 };

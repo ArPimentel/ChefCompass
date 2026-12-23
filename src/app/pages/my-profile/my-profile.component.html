@@ -11,8 +11,11 @@
     <p class="status" *ngIf="status === 'pending'">
       {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
     </p>
-    <p class="status status--ok" *ngIf="status === 'approved'">
+    <p class="status status--ok" *ngIf="status === 'approved' && bioValid">
       {{ 'Your profile is visible in the community.' | tr }}
+    </p>
+    <p class="status" *ngIf="status === 'approved' && !bioValid" role="alert">
+      {{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}
     </p>
     <p class="status" *ngIf="status === 'rejected'">
       {{ 'Your profile was rejected by the administrator.' | tr }}
@@ -36,9 +39,14 @@
       <app-photo-picker [aspect]="1" (fileSelected)="onPhotoFile($event)"></app-photo-picker>
       <span class="photo-upload__state" aria-live="polite">{{ photoProcessing ? ('Saving…' | tr) : (photoFileName || ('No photo selected' | tr)) }}</span>
     </div>
-    <label>{{ 'Bio' | tr }}
-      <textarea [(ngModel)]="bio" maxlength="500" rows="4"></textarea>
+    <label>{{ 'Description (at least 30 characters)' | tr }}
+      <textarea id="profile-bio" [(ngModel)]="bio" maxlength="500" rows="4"
+        aria-describedby="profile-bio-help" [attr.aria-invalid]="bioSaveAttempted && !bioValid ? 'true' : null"></textarea>
     </label>
+    <p id="profile-bio-help" class="bio-help" [class.bio-help--error]="bioSaveAttempted && !bioValid">
+      {{ bioLength }} / {{ bioMinLength }} {{ 'characters minimum' | tr }} —
+      {{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}
+    </p>
     <label>{{ 'Specialties' | tr }}
       <input [(ngModel)]="specialties" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" />
     </label>

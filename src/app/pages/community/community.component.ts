@@ -109,7 +109,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       const profiles = await this.api.communityProfiles();
       this.apiProfiles = Array.isArray(profiles) ? profiles : [];
       const me: any = this.api.currentUser;
-      if (me?.id && me.moderationStatus === 'approved' && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
+      if (me?.id && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
       this.apiProfilesState = 'api';
     } catch {
       this.apiProfiles = [];

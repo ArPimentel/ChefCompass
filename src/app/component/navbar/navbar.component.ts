@@ -198,6 +198,14 @@ toggleNav() {
         .filter(Boolean).length;
   }
 
+  /** X recherche : vide le texte et restaure la liste complète. */
+  clearSearch(): void {
+    if (!this.searchQuery) return;
+    this.searchQuery = '';
+    this.searchRecipes();
+    this.host.nativeElement.querySelector<HTMLInputElement>('.search_module--input')?.focus();
+  }
+
   searchRecipes(): void {
     const params = new URLSearchParams({
       countryNames: this.countriesList.join(','),

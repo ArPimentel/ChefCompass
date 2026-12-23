@@ -69,8 +69,17 @@ const server = require('./server');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);
     const pendingId = r.data.profiles[0].id;
+    // Nom/prénom seuls insuffisants : approbation et sauvegarde bloquées sans bio >= 30.
+    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
+    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required'); assert.strictEqual(r.data.minBioLength, 30);
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
+    // Profil pending vérifié peut compléter sa bio, puis approbation = visible.
+    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Cuisinier passionné, je partage mes recettes maison.' }, token); assert.strictEqual(r.status, 200);
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pas encore approuvé
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
+    r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); assert.ok(r.data[0].bio.length >= 30); // rien écrasé
     r = await call('/profile', 'PUT', { firstName: 'Arturo' }, token); assert.strictEqual(r.data.firstName, 'Arturo');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
     const dishImage = 'data:image/png;base64,' + pngHeader.toString('base64');
@@ -218,6 +227,7 @@ const server = require('./server');
         assert.strictEqual(x.status, 200);
         x = await call('/auth/login', 'POST', { email, password: 'motdepasse1' }); assert.strictEqual(x.status, 200);
         const t = x.data.token; const id = x.data.user.id;
+        x = await call('/profile', 'PUT', { bio: 'Membre de test avec une description complète.' }, t); assert.strictEqual(x.status, 200);
         x = await call('/admin/moderation/profiles/' + id + '/approve', 'POST', {}, null, 'test-admin-token');
         assert.strictEqual(x.data.moderationStatus, 'approved');
         return { token: t, id };

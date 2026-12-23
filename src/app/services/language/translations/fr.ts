@@ -636,4 +636,8 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "Too many attempts. Wait a moment, then try again. Nothing was deleted.": "Trop de tentatives. Attends un moment, puis réessaie. Rien n'a été supprimé.",
   "recipes shown": "recettes affichées",
   "Close": "Fermer",
+  "Description (at least 30 characters)": "Description (30 caractères minimum)",
+  "characters minimum": "caractères minimum",
+  "Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.": "Ajoute une courte description (30 caractères minimum) pour que ton profil soit visible. Le nom et le prénom seuls ne suffisent pas. Rien n'a été enregistré.",
+  "Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.": "Ton profil reste masqué tant que tu n'ajoutes pas une description de 30 caractères minimum. Le nom et le prénom seuls ne suffisent pas.",
 };

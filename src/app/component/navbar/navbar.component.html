@@ -19,6 +19,8 @@
         [attr.placeholder]="'Dishes, ingredients...' | tr"
         [attr.aria-label]="'Search recipes' | tr"
       />
+      <button type="button" class="search_clear" *ngIf="searchQuery" (click)="clearSearch()"
+        [attr.aria-label]="'Clear search' | tr" [attr.title]="'Clear search' | tr">✕</button>
       <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
     </div>
     <div class="search_burger" [ngStyle]="{ height: showNav ? '50px' : '26px' }">
