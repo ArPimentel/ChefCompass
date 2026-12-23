@@ -1,14 +1,14 @@
 <div class="wrapper">
+  <section class="pages">
+    <ng-container *ngIf="isNavbarAbove">
+      <app-navbar></app-navbar>
+    </ng-container>
   <div class="maintenance-banner" *ngIf="maintenanceVisible" role="status"><span>{{ 'We are improving ChefCompass. If something does not work, please reload in a few minutes.' | tr }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
   <div class="demo-banner" *ngIf="!maintenanceVisible">
     <span class="demo-banner-text" *ngIf="recipesSource === 'api'">{{ 'Recipes from ChefCompass members. Example profiles are clearly marked.' | tr }}</span>
     <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'Connection problem: you are seeing example recipes. Your favourites and comments stay on this device.' | tr }}</span>
     <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
   </div>
-  <section class="pages">
-    <ng-container *ngIf="isNavbarAbove">
-      <app-navbar></app-navbar>
-    </ng-container>
     <main>
       <p class="flash-message" *ngIf="flashMessage" role="status">{{ flashMessage | tr }}</p>
       <router-outlet></router-outlet>

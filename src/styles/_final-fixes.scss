@@ -1866,3 +1866,47 @@ app-profile .profile_favorite-confirm-actions button{
 }
 app-profile button.profile_favorite-confirm-yes{border:none!important;background:#c75008!important;color:#fff!important}
 app-profile button.profile_favorite-confirm-keep{border:2px solid #c75008!important;background:transparent!important;color:inherit!important}
+
+/* Arturo 2026-12-23 22h39 : pas de recherche/filtres sur
+   l'Accueil (hero/animation), bandeau maintenance coupé par
+   le header. Causes : règle 20h11 « recherche toujours
+   visible <=1450px » qui écrasait header--no-search partout,
+   et bandeau placé AVANT la navbar sticky/fixe dans le DOM
+   (recouvert dès le scroll / sous le header fixe desktop).
+   Correctifs : classe header--home (route /) = recherche et
+   burger filtres masqués toutes largeurs, header une seule
+   rangée <=1450px (pas de rangée vide réservée sur l'accueil) ;
+   bandeaux maintenance/démo déplacés APRÈS la navbar dans
+   app.component.html, entiers sous le header, marges 16. */
+app-navbar header.header--home .search{display:none!important}
+@media(max-width:1450px){
+  app-navbar header.header--home{
+    height:auto!important;min-height:68px!important;max-height:none!important;
+    grid-template-rows:48px!important;row-gap:0!important;
+  }
+}
+/* Bandeaux sous le header : jamais coupés/recouverts. */
+.maintenance-banner,.demo-banner{position:static!important;transform:none!important}
+.maintenance-banner{margin:12px auto!important}
+.demo-banner{margin:0!important}
+@media(max-width:1023px){
+  .demo-banner{margin-top:0!important}
+  body:has(app-navbar header:not(.header--no-search)) .demo-banner{margin-top:0!important}
+}
+/* Desktop >1450px : header fixe, le contenu (bandeau puis main)
+   démarre sous lui, sans double padding. */
+@media(min-width:1451px){
+  .wrapper{padding-top:84px!important;box-sizing:border-box!important}
+  main{padding-top:12px!important}
+}
+
+/* Arturo 2026-12-23 22h41 : bords noirs bannière Ajouter.
+   Cause : background-size contain + min-height 190px plus
+   haut que le ratio natif mobile = fond brun #241a14 visible
+   en bandes. Image PLEINE : cover sur les deux couches,
+   centrée, aucun fond visible, marges16/centrée inchangées. */
+body app-recipe-form section.page-banner.page-banner--ajouter{
+  background-size:cover,cover!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;
+}

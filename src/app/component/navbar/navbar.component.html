@@ -1,4 +1,4 @@
-<header [class.header--no-search]="!showRecipeSearch" [class.header--filters-open]="showNav">
+<header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--filters-open]="showNav">
   <div class="chefs-compass">
     <a routerLink="/" class="compass-link" aria-label="ChefCompass">
       <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="ChefCompass" />
