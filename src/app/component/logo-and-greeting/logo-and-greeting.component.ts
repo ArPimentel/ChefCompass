@@ -1,5 +1,4 @@
 import { Component, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
-import anime from 'animejs/lib/anime.es.js';
 import { Router } from '@angular/router';
 
 @Component({
@@ -29,7 +28,17 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     this.animations = [];
   }
 
-  create_animation() {
+  async create_animation() {
+    // Animations réduites demandées : aucune animation, on garde
+    // seulement la redirection douce vers Recettes.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.scheduleRedirect(500);
+      return;
+    }
+    // Chargé en différé : animejs ne pèse plus sur le bundle initial
+    // (ouverture de la modale compte plus rapide partout).
+    const anime = ((await import('animejs/lib/anime.es.js')) as any).default;
+    if (this.destroyed) return;
     const timeline2 = anime.timeline({
       direction: 'linear',
       duration: 3000,
@@ -103,7 +112,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       duration: 2600,
       fill: '#181a1b',
 
-      delay: (el, i) => {
+      delay: (el: any, i: number) => {
         return i * 110;
       },
     });
@@ -119,7 +128,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       duration: 2600,
       fill: '#e9e9e9',
 
-      delay: (el, i) => {
+      delay: (el: any, i: number) => {
         return i * 110;
       },
     });
@@ -134,7 +143,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       easing: 'easeInOutSine',
       duration: 2600,
       fill: '#181a1b',
-      delay: (el, i) => {
+      delay: (el: any, i: number) => {
         return i * 110;
       },
     });
@@ -149,22 +158,24 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       easing: 'easeInOutSine',
       duration: 3200,
       fill: '#eeeeee',
-      delay: (el, i) => {
+      delay: (el: any, i: number) => {
         return i * 260;
       },
     });
 
     this.animations.push(timeline2, svgText, svgText_s, svgText2, svgText3);
-    timeline2.finished.then(() => {
-      if (this.destroyed) { return; }
-      this.redirectTimer = setTimeout(() => {
+    timeline2.finished.then(() => this.scheduleRedirect(500));
+  }
+
+  private scheduleRedirect(delayMs: number): void {
+    if (this.destroyed) { return; }
+    this.redirectTimer = setTimeout(() => {
         // Redirection seulement si on est toujours sur l'accueil :
         // un clic Favoris/Ajouter pendant l'intro gagne toujours.
         const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
         if (!this.destroyed && path === '/') {
           this.router.navigate(['/recipes']);
         }
-      }, 500);
-    });
+      }, delayMs);
   }
 }

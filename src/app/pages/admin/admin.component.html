@@ -19,7 +19,7 @@
       <h2>{{ 'Profiles awaiting approval' | tr }} ({{ profiles.length }})</h2>
       <p *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
       <div *ngFor="let u of profiles" class="row">
-        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" />
+        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
         <span>
           <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
           <small *ngIf="u.bio"><br />{{ u.bio }}</small>
@@ -33,7 +33,7 @@
     <h2>{{ 'Photos awaiting moderation' | tr }} ({{ images.length }})</h2>
     <p *ngIf="!images.length">{{ 'No photo awaiting moderation.' | tr }}</p>
     <div *ngFor="let i of images" class="row">
-      <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" />
+      <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" loading="lazy" decoding="async" />
       <span>
         <strong>{{ (i.kind === 'profile-photo' ? 'Profile photo' : 'Recipe photo') | tr }}</strong>
         <small><br />{{ i.recipeId || i.ownerId }} — {{ i.reason }}</small>

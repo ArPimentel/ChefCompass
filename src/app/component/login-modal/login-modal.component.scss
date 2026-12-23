@@ -126,3 +126,6 @@
 .modal-tabs { margin-right: 56px; }
 .modal { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .modal, .modal .modal-content { transition: none !important; animation: none !important; } }
+
+.modal-action{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media (prefers-reduced-motion: reduce){.modal-action{transition:none!important}}

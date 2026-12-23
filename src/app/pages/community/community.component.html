@@ -1,4 +1,5 @@
 <section class="community">
+  <app-back-button></app-back-button>
   <header class="community_hero page-banner page-banner--communaute">
     <h1>{{ 'Our Community' | tr }}</h1>
     <p class="community_intro">
@@ -128,7 +129,7 @@
           <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
             <div class="chat_recipe-card">
-              <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr" />
+              <img [src]="imageSrc(pendingRecipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr" />
               <span>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}<small>{{ 'by' | tr }} {{ authorOf(pendingRecipe) }}</small></span>
             </div>
             <p class="share_actions">
@@ -178,7 +179,7 @@
   <div class="community_grid">
     <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
+        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
           <p class="community_card-meta">

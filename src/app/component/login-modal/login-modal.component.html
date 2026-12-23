@@ -52,7 +52,7 @@
     <ng-container *ngIf="mode === 'reset'"><h2>{{ t('resetTitle') }}</h2><form (ngSubmit)="onSubmit()" novalidate><div class="form-group"><label for="newPassword">{{ 'Password' | tr }}</label><input type="password" id="newPassword" name="newPassword" [(ngModel)]="password" (blur)="mark('password')" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" (paste)="blockPaste($event)" (drop)="blockPaste($event)" (beforeinput)="blockPasteInput($event)" (contextmenu)="$event.stopPropagation()" /><div *ngIf="passwordError" class="field-error">{{ passwordError }}</div></div><div class="form-group"><label for="confirmNewPassword">{{ t('confirmLabel') }}</label><input type="password" id="confirmNewPassword" name="confirmNewPassword" [(ngModel)]="confirmPassword" (blur)="mark('confirm')" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" (paste)="blockPaste($event)" (drop)="blockPaste($event)" (beforeinput)="blockPasteInput($event)" (contextmenu)="$event.stopPropagation()" /><div *ngIf="confirmError" class="field-error">{{ confirmError }}</div></div><div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div><button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ t('resetSave') }}</button></form></ng-container>
     <ng-container *ngIf="mode === 'signup'">
       <h2>{{ 'Create account' | tr }}</h2>
-      <form (ngSubmit)="onSubmit()" novalidate>
+      <form (ngSubmit)="onSubmit()" novalidate [attr.aria-busy]="busy">
         <div class="form-group">
           <label for="firstName">{{ 'First name' | tr }}</label>
           <input type="text" id="firstName" name="firstName" [(ngModel)]="firstName" (blur)="mark('firstName')" required autocomplete="given-name" maxlength="40" [attr.aria-invalid]="!!firstNameError" />
@@ -87,7 +87,7 @@
         <div *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</div>
         <!-- Bouton jamais bloqué en silence : cliquable (hors envoi) pour expliquer ce qui manque. -->
         <p *ngIf="signupHint" class="signup-hint" role="status" aria-live="polite">{{ signupHint }}</p>
-        <button type="submit" class="modal-action" [class.modal-action--incomplete]="!formValid && !busy" [disabled]="busy" [attr.aria-disabled]="!formValid || busy" [attr.aria-busy]="busy">{{ busy ? t('signupCreating') : ('Create my account' | tr) }}</button>
+        <button type="submit" class="modal-action" [class.modal-action--incomplete]="!formValid && !busy" [disabled]="busy" [attr.aria-disabled]="!formValid || busy" [attr.aria-busy]="busy"><span *ngIf="busy" class="forgot-spinner" aria-hidden="true"></span>{{ busy ? t('signupCreating') : ('Create my account' | tr) }}</button>
         <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('login')">{{ 'Already have an account? Login' | tr }}</button>
       </form>
     </ng-container>

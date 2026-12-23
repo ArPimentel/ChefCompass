@@ -3,14 +3,12 @@
 // La logique métier vit dans services/, pas ici.
 import { NgModule, RendererFactory2 } from '@angular/core';
 import { BrowserModule, ɵDomRendererFactory2 } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Home, Bell } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { AppRoutingModule } from './app-routing.module';
@@ -44,6 +42,7 @@ import { ShareSheetComponent } from './component/share-sheet/share-sheet.compone
 import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
 import { PhotoPickerComponent } from './component/photo-picker/photo-picker.component';
 import { NotificationsBellComponent } from './component/notifications-bell/notifications-bell.component';
+import { BackButtonComponent } from './component/back-button/back-button.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
@@ -74,11 +73,11 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     ShareSheetComponent,
     PhotoPickerComponent,
     NotificationsBellComponent,
+    BackButtonComponent,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
-    BrowserAnimationsModule,
     HttpClientModule,
     FontAwesomeModule,
     FormsModule,
@@ -86,7 +85,6 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     MatDialogModule,
     LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Home, Bell }),
     CommonModule,
-    MatButtonModule,
     MatInputModule,
     NoopAnimationsModule,
   ],

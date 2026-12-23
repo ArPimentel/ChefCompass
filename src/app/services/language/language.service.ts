@@ -4,7 +4,6 @@
 // retraduire la page par-dessus l'application.
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import * as countriesList from 'countries-list';
 
 export type Lang = 'fr' | 'en' | 'es';
 const KEY = 'chefcompass-lang';
@@ -18,6 +17,12 @@ import { RECIPE_TITLES_FR, RECIPE_TITLES_ES, INGREDIENTS_FR, INGREDIENTS_ES } fr
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   lang$ = new BehaviorSubject<Lang>(this.initial());
+  // Caches : le pipe tr est impur (réévalué à chaque cycle), donc t()
+  // doit être quasi gratuit — dictionnaires fusionnés une seule fois,
+  // résultats mémorisés, table des pays construite une seule fois.
+  private dictCache: Partial<Record<Lang, Record<string, string>>> = {};
+  private resultCache = new Map<string, string>();
+  private countryCodes: Map<string, string> | null = null;
   constructor() { try { document.documentElement.lang = this.lang; document.documentElement.setAttribute('translate','no'); } catch {} }
   get lang(): Lang { return this.lang$.value; }
 
@@ -36,6 +41,7 @@ export class LanguageService {
   set(lang: Lang): void {
     try { localStorage.setItem(KEY, lang); } catch {}
     document.documentElement.lang = lang;
+    this.resultCache.clear();
     this.lang$.next(lang);
   }
 
@@ -44,16 +50,21 @@ export class LanguageService {
     if (text == null) return '';
     const s = String(text);
     if (this.lang === 'en') return s;
-    const dict = this.lang === 'es'
-      ? { ...ES, ...ES_API, ...RECIPE_TITLES_ES, ...INGREDIENTS_ES, ...RECIPE_STEPS_ES }
-      : { ...FR, ...FR_API, ...RECIPE_TITLES_FR, ...INGREDIENTS_FR, ...RECIPE_STEPS_FR };
-    const descriptions = this.lang === 'es' ? DESCRIPTIONS_ES : DESCRIPTIONS_FR;
+    const cacheKey = this.lang + '\0' + s;
+    const cached = this.resultCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    if (!this.dictCache[this.lang]) {
+      this.dictCache[this.lang] = this.lang === 'es'
+        ? { ...DESCRIPTIONS_ES, ...ES, ...ES_API, ...RECIPE_TITLES_ES, ...INGREDIENTS_ES, ...RECIPE_STEPS_ES }
+        : { ...DESCRIPTIONS_FR, ...FR, ...FR_API, ...RECIPE_TITLES_FR, ...INGREDIENTS_FR, ...RECIPE_STEPS_FR };
+    }
+    const dict = this.dictCache[this.lang]!;
     const trimmed = s.trim().replace(/\s+/g, ' ');
-    if (dict[trimmed]) return dict[trimmed];
-    if (descriptions[trimmed]) return descriptions[trimmed];
-    const country = this.countryName(trimmed);
-    if (country) return country;
-    return this.lang === 'es' ? this.patternsEs(s) : this.patterns(s);
+    const result = dict[trimmed] || this.countryName(trimmed)
+      || (this.lang === 'es' ? this.patternsEs(s) : this.patterns(s));
+    if (this.resultCache.size > 4000) this.resultCache.clear();
+    this.resultCache.set(cacheKey, result);
+    return result;
   }
 
   /** Date dans la langue active (commentaires), ex. 21 déc. 2026 / Dec 21, 2026 / 21 dic 2026. */
@@ -66,11 +77,28 @@ export class LanguageService {
   }
 
   private countryName(name: string): string | null {
-    const entry = Object.entries((countriesList as any).countries || {})
-      .find(([, c]: any) => c.name === name);
-    if (!entry) return null;
+    // Table nom anglais -> code ISO construite une fois via Intl
+    // (aucune librairie pays dans le bundle).
+    if (!this.countryCodes) {
+      this.countryCodes = new Map();
+      try {
+        const en = new Intl.DisplayNames(['en'], { type: 'region' });
+        for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) {
+          const code = String.fromCharCode(a, b);
+          if (code === 'UN' || code === 'EU' || code === 'ZZ') continue;
+          try {
+            const label = en.of(code);
+            if (label && label !== code && !/unknown/i.test(label) && !this.countryCodes.has(label)) {
+              this.countryCodes.set(label, code);
+            }
+          } catch { /* code non attribué */ }
+        }
+      } catch { /* DisplayNames indisponible : pas de traduction pays */ }
+    }
+    const code = this.countryCodes.get(name);
+    if (!code) return null;
     try {
-      return new Intl.DisplayNames([this.lang], { type: 'region' }).of(entry[0]) || null;
+      return new Intl.DisplayNames([this.lang], { type: 'region' }).of(code) || null;
     } catch { return null; }
   }
 

@@ -4,6 +4,7 @@ import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login-modal',
@@ -29,9 +30,11 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   touched: Record<string, boolean> = {};
   busy = false;
   /** Config publique réelle : vide = bouton/widget non affichés. */
-  googleClientId = '';
-  recaptchaSiteKey = '';
-  configLoaded = false;
+  googleClientId = (environment as any).googleClientId || '';
+  // Clé publique connue d'avance : le formulaire est prêt tout de suite,
+  // sans attendre le réveil de l'API (Render Free peut être lent).
+  recaptchaSiteKey = (environment as any).recaptchaSiteKey || '';
+  configLoaded = !!this.recaptchaSiteKey;
   recaptchaToken = '';
   recaptchaState: 'idle' | 'loading' | 'ready' | 'failed' | 'expired' = 'idle';
   signupAttempted = false;
@@ -93,11 +96,12 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   private async loadAuthConfig(): Promise<void> {
     const config = await this.api.authConfig();
     if (this.destroyed || this.closing) return;
-    this.googleClientId = config.googleClientId;
-    this.recaptchaSiteKey = config.recaptchaSiteKey;
+    const keyChanged = config.recaptchaSiteKey && config.recaptchaSiteKey !== this.recaptchaSiteKey;
+    this.googleClientId = config.googleClientId || this.googleClientId;
+    if (keyChanged && this.recaptchaWidgetId === null) this.recaptchaSiteKey = config.recaptchaSiteKey;
     this.configLoaded = true;
     if (this.googleClientId) setTimeout(() => void this.renderGoogleButton(), 0);
-    if (this.recaptchaSiteKey && this.mode === 'signup') setTimeout(() => void this.renderRecaptcha(), 0);
+    if (this.recaptchaSiteKey && this.mode === 'signup') this.scheduleRecaptcha();
   }
   get googleConfigured(): boolean { return !!this.googleClientId; }
   get recaptchaConfigured(): boolean { return !!this.recaptchaSiteKey; }
@@ -140,6 +144,24 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     } finally { this.busy = false; }
   }
 
+  /** reCAPTCHA différé : le formulaire s'affiche et se remplit d'abord,
+   *  le script Google ne charge qu'ensuite (idle, sinon 250 ms). */
+  private recaptchaScheduled = false;
+  private scheduleRecaptcha(): void {
+    if (this.recaptchaScheduled || this.recaptchaWidgetId !== null) return;
+    this.recaptchaScheduled = true;
+    this.recaptchaState = 'loading';
+    for (const href of ['https://www.google.com', 'https://www.gstatic.com']) {
+      if (!document.querySelector('link[rel="preconnect"][href="' + href + '"]')) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect'; link.href = href;
+        document.head.appendChild(link);
+      }
+    }
+    const run = () => { this.recaptchaScheduled = false; if (!this.destroyed && !this.closing) void this.renderRecaptcha(); };
+    const idle = (window as any).requestIdleCallback as ((cb: () => void, opts?: object) => void) | undefined;
+    if (idle) idle(run, { timeout: 800 }); else setTimeout(run, 250);
+  }
   async retryRecaptcha(): Promise<void> {
     this.recaptchaState = 'idle'; this.recaptchaWidgetId = null; this.recaptchaToken = '';
     if (this.recaptchaBox) this.recaptchaBox.nativeElement.innerHTML = '';
@@ -318,7 +340,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
     this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {}; this.showPassword = false; this.showConfirm = false; this.signupAttempted = false;
     if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
-    if (mode === 'signup' && this.recaptchaConfigured) setTimeout(() => void this.renderRecaptcha(), 0);
+    if (mode === 'signup' && this.recaptchaConfigured) this.scheduleRecaptcha();
   }
 
   /** Après une vraie réponse API avec jeton : session + favoris sync. */

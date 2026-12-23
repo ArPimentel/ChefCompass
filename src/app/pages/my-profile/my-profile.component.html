@@ -1,3 +1,4 @@
+<app-back-button [narrow]="true"></app-back-button>
 <main class="my-profile">
   <h1>{{ 'Complete my profile' | tr }}</h1>
 
@@ -76,7 +77,7 @@
       </p>
       <div class="my-recipes__grid">
         <article class="my-recipe" *ngFor="let recipe of visibleMyRecipes">
-          <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" />
+          <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" decoding="async" />
           <div class="my-recipe__body">
             <strong>{{ recipeTitle(recipe) | tr }}</strong>
             <span class="my-recipe__status">{{ recipeStatus(recipe) | tr }}</span>
@@ -106,7 +107,7 @@
       <h3>{{ 'Requests received' | tr }}</h3>
       <p *ngIf="!requestsLoading && !receivedRequests.length">{{ 'No request received yet. When a member asks to connect with you, it will appear here and in the bell.' | tr }}</p>
       <article class="my-request" *ngFor="let r of receivedRequests">
-        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" />
+        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" loading="lazy" decoding="async" />
         <div class="my-request__body">
           <strong>{{ r.otherName || ('A member' | tr) }}</strong>
           <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>
@@ -121,7 +122,7 @@
       <h3>{{ 'Requests sent' | tr }}</h3>
       <p *ngIf="!requestsLoading && !sentRequests.length">{{ 'You have not sent any connection request yet. Find members in Community.' | tr }}</p>
       <article class="my-request" *ngFor="let r of sentRequests">
-        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" />
+        <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" loading="lazy" decoding="async" />
         <div class="my-request__body">
           <strong>{{ r.otherName || ('A member' | tr) }}</strong>
           <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>

@@ -7,7 +7,7 @@
     </header>
 
     <div class="sheet_recipe">
-      <img [src]="imageSrc(recipe)" (error)="onImageError($event)" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
+      <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
       <span><strong>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</strong><small>{{ 'by' | tr }} {{ author }}</small></span>
     </div>
 

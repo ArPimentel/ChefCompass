@@ -1,3 +1,4 @@
+<app-back-button></app-back-button>
 <section class="page-banner page-banner--detail"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'A plate worth remembering' | tr }}</h2><p>{{ 'Technique, balance and flavour in every detail.' | tr }}</p></div></section>
 <div class="container">
   <div class="recipe">
@@ -37,7 +38,7 @@
       <h4 class="recipe_origin--back">{{ 'Country:' | tr }} {{ recipe.country.countryName | tr }}</h4>
     </section>
     <section class="recipe_author" [attr.aria-label]="'Recipe author' | tr">
-      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
+      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" loading="lazy" decoding="async" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>
@@ -51,7 +52,7 @@
       <p class="recipe_versions--intro">{{ 'One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.' | tr }}</p>
       <div class="recipe_versions--list">
         <a class="recipe_version" *ngFor="let v of otherVersions" [routerLink]="[versionBase, v.recipeSlug]">
-          <img *ngIf="v.authorPhoto" class="recipe_version--photo" [src]="v.authorPhoto" [alt]="versionAuthor(v)" />
+          <img *ngIf="v.authorPhoto" class="recipe_version--photo" [src]="v.authorPhoto" [alt]="versionAuthor(v)" loading="lazy" decoding="async" />
           <span *ngIf="!v.authorPhoto" class="recipe_version--avatar" [style.background]="versionColor(v)" aria-hidden="true">{{ versionInitials(v) }}</span>
           <span class="recipe_version--text">
             <strong>{{ versionAuthor(v) }}</strong>
@@ -164,7 +165,7 @@
     </article>
 
     <a class="recipe_author" [attr.aria-label]="'Recipe author profile' | tr" [routerLink]="['/profile', authorName]">
-      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" />
+      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" loading="lazy" decoding="async" />
       <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
       <div class="recipe_author--text">
         <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>

@@ -1,8 +1,9 @@
+<app-back-button></app-back-button>
 <section class="page-banner page-banner--profil"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'Your kitchen, your signature' | tr }}</h2><p>{{ 'A profile for cooks who keep learning, tasting and refining.' | tr }}</p></div></section>
 <div class="profile">
   <h1 class="page-title profile_page-title" *ngIf="isOwnProfile">{{ 'My profile' | tr }}</h1>
   <section class="profile_head">
-    <img *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" />
+    <img *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" decoding="async" />
     <span *ngIf="!(isOwnProfile ? ownPhoto : photo)" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
     <div class="profile_identity">
       <h1>{{ name }}</h1>
@@ -93,7 +94,7 @@
   </div><div class="profile_grid">
     <article class="profile_card" *ngFor="let recipe of recipes">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
-        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="eager" fetchpriority="high" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
+        <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="profile_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
           <p class="profile_card-meta">
