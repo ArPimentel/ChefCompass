@@ -32,7 +32,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     // « suivant » avance, « précédent » recule, d'environ une carte.
     const btn = event?.currentTarget as HTMLElement | undefined;
     const scroller = btn?.closest('.allrecipes_container')?.querySelector('.infinite-scroll') as HTMLElement | null;
-    if (scroller) { scroller.scrollBy({ left: 375 * direction, behavior: 'smooth' }); return; } // pas 300 -> 375px (+25%)
+    if (scroller) { const card = scroller.querySelector('app-card-recipes') as HTMLElement | null; const step = card ? card.getBoundingClientRect().width + 16 : scroller.clientWidth; scroller.scrollBy({ left: step * direction, behavior: 'smooth' }); return; }
     const step = -375 * direction;
     if (category === 'desserts') this.translateValueDesserts = Math.min(0, this.translateValueDesserts + step);
     else if (category === 'mainDishes') this.translateValueMainDishes = Math.min(0, this.translateValueMainDishes + step);
@@ -47,6 +47,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
   private raf = 0; private pausedUntil = 0; private hovering = false;
   ngAfterViewInit(): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth <= 760) return; // mobile : snap manuel, pas de dérive horizontale
     if (this.host.nativeElement.closest('.favourites-layout')) return;
     const rails = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.allrecipes_container > .infinite-scroll'));
     if (!rails.length) return;

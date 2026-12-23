@@ -154,7 +154,7 @@
   <div class="community_filter">
     <input
       type="text"
-      [(ngModel)]="filter"
+      [(ngModel)]="filter" (ngModelChange)="onFilterChange()"
       [attr.placeholder]="'Filter community recipes, countries...' | tr"
       [attr.aria-label]="'Filter community recipes' | tr"
     />
@@ -166,7 +166,7 @@
   </p>
 
   <div class="community_grid">
-    <article class="community_card" *ngFor="let recipe of visibleRecipes; let i = index" [appCardBounce]="i">
+    <article class="community_card" *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
         <div class="community_card-body">
@@ -223,6 +223,10 @@
         </ng-container>
       </div>
     </article>
+  </div>
+  <div class="community_pagination">
+    <button type="button" class="community_more" *ngIf="shownCount < visibleRecipes.length" (click)="showMore()">{{ 'Show more' | tr }} ({{ visibleRecipes.length - shownCount }})</button>
+    <button type="button" class="community_top" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>
   </div>
 
   </ng-container>

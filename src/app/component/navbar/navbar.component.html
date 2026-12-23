@@ -147,13 +147,13 @@
       <li>
         <a [routerLink]="['/add-recipe']" rel="noopener" [attr.title]="'Add Recipes' | tr" class="nav-tab" [class.nav-tab--active]="isActiveTab('add-recipe')" [attr.aria-current]="isActiveTab('add-recipe') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="plus"></lucide-icon>
-          <div>{{ 'Add Recipes' | tr }}</div>
+          <div>{{ 'Add' | tr }}</div>
         </a>
       </li>
       <li>
         <a routerLink="/recipes" class="nav-tab" (click)="onNavClick($event, 'recipes')" [class.nav-tab--active]="isActiveTab('recipes')" [attr.aria-current]="isActiveTab('recipes') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="utensils"></lucide-icon>
-          <div>{{ 'All Recipes' | tr }}</div>
+          <div>{{ 'Recipes' | tr }}</div>
         </a>
       </li>
     </ul>

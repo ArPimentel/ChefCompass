@@ -25,6 +25,7 @@ import { LanguageService } from '../../services/language/language.service'; impo
 export class CommunityComponent implements OnInit {
   recipes: Recipe[] = [];
   filter = '';
+  shownCount = 8;
   isLoading = true;
   commentDrafts: Record<number, string> = {};
   commentErrors: Record<number, string> = {};
@@ -167,6 +168,11 @@ export class CommunityComponent implements OnInit {
         .includes(q)
     );
   }
+
+  get pagedRecipes(): Recipe[] { return this.visibleRecipes.slice(0, this.shownCount); }
+  showMore(): void { this.shownCount += 8; }
+  onFilterChange(): void { this.shownCount = 8; }
+  backToTop(): void { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   get localCount(): number {
     return this.recipes.filter((r) => this.isLocal(r)).length;
