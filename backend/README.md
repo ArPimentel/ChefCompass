@@ -31,3 +31,10 @@ Dockerfile backend + workflow CI build/test à ajouter au moment du choix d’h�
 
 ## Étapes hébergement (dernier)
 1. Choisir hébergeur API + base PostgreSQL. 2. Définir variables ci-dessus. 3. Déployer backend, tester /health. 4. Front : apiBaseUrl = URL API, useBackend=true, googleClientId renseigné. 5. Build Pages, tester auth/recettes/favoris/avis. 6. Seulement ensuite annoncer comptes réels.
+
+## Modération (validation admin + photos)
+- Inscription : profil `pending`, invisible dans `GET /community/profiles`, actions communauté (recette, avis, conversation) refusées 403 `profile-pending-approval` jusqu'à validation.
+- Admin : `GET /admin/moderation/queue`, `POST /admin/moderation/profiles/:id/approve|reject`, `POST /admin/moderation/images/:id/approve|reject`, header `X-Admin-Token` = variable `ADMIN_TOKEN` (absente = 503, jamais ouvert).
+- Notification admin à chaque profil/image en attente : webhook `MODERATION_WEBHOOK_URL` et/ou e-mail Resend (`RESEND_API_KEY` + `ADMIN_EMAIL`) si configurés ; sinon journal serveur seulement, réponse `adminNotified:false` honnête.
+- Photos : JPG/PNG/WebP réels (magic bytes), 5 Mo max, 200–6000 px, contrôlés front et back. Recette publiée seulement si image `approved`.
+- IA plats : provider HTTP `IMAGE_MODERATION_URL` (+ `IMAGE_MODERATION_API_KEY`) recevant `{image, task:'food-or-not'}` et répondant `{food, score, labels}` ; seuil `IMAGE_MODERATION_THRESHOLD` (défaut 0.7). Sans provider ou doute : `pending` manuel, jamais publication automatique. Aucun service payant requis par le code (0 € : brancher un provider gratuit/auto-hébergé ou modérer à la main).

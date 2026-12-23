@@ -8,6 +8,7 @@ import { Diet } from '../../models/modelRecipe/Diet.model';
 import { Country } from '../../models/modelRecipe/Country.model';
 import { Category } from '../../models/modelRecipe/Category.model';
 import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryQuantityValidator, culinaryStepValidator } from './Validators/culinary.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
@@ -32,7 +33,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
 
-  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>) {
+  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(3), realText(3), culinaryTitleValidator]],
       author: ['', [Validators.required, Validators.minLength(2), realText(2)]],
@@ -139,12 +140,25 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
     this.photoError = ''; this.photoName = 'Photo from link'; this.photoPreview = url;
     this.recipeForm.patchValue({ picture: url });
   }
+  private photoMsg(key: string): string {
+    const lang = (this.language.lang || 'fr') as 'fr' | 'en' | 'es';
+    const dict: Record<string, Record<string, string>> = {
+      type: { fr: 'Photo refusée : seuls JPG, PNG ou WebP sont acceptés.', en: 'Photo refused: only JPG, PNG or WebP are accepted.', es: 'Foto rechazada: solo se aceptan JPG, PNG o WebP.' },
+      size: { fr: 'Photo refusée : 5 Mo maximum.', en: 'Photo refused: 5 MB maximum.', es: 'Foto rechazada: máximo 5 MB.' },
+      small: { fr: 'Photo refusée : trop petite, 200×200 pixels minimum.', en: 'Photo refused: too small, 200×200 pixels minimum.', es: 'Foto rechazada: demasiado pequeña, mínimo 200×200 píxeles.' },
+      unreadable: { fr: 'Photo illisible, essaie-en une autre.', en: 'Unreadable photo, try another one.', es: 'Foto ilegible, prueba otra.' },
+      moderation: { fr: 'Photo de plat uniquement : elle sera contrôlée (IA si configurée, sinon validation manuelle) avant publication.', en: 'Dish photos only: it will be checked (AI if configured, otherwise manual approval) before publishing.', es: 'Solo fotos de platos: se controlará (IA si está configurada, si no validación manual) antes de publicar.' },
+    };
+    return dict[key]?.[lang] || dict[key]?.['fr'] || key;
+  }
   private readPhoto(file: File): void {
-    if (!file.type.startsWith('image/')) { this.photoError = 'That file is not a photo. Please choose an image (JPG or PNG).'; return; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { this.photoError = this.photoMsg('type'); return; }
+    if (file.size > 5 * 1024 * 1024) { this.photoError = this.photoMsg('size'); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        if (img.width < 200 || img.height < 200) { this.photoError = this.photoMsg('small'); return; }
         // Redimensionne/compresse avant localStorage pour ne pas le saturer.
         const max = 900;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
@@ -154,13 +168,13 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked {
         if (!ctx) { this.photoError = 'Sorry, this photo could not be read. Try another one.'; return; }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        this.photoError = ''; this.photoName = file.name; this.photoPreview = dataUrl;
+        this.photoError = this.photoMsg('moderation'); this.photoName = file.name; this.photoPreview = dataUrl;
         this.recipeForm.patchValue({ picture: dataUrl });
       };
-      img.onerror = () => { this.photoError = 'Sorry, this photo could not be read. Try another one.'; };
+      img.onerror = () => { this.photoError = this.photoMsg('unreadable'); };
       img.src = String(reader.result);
     };
-    reader.onerror = () => { this.photoError = 'Sorry, this photo could not be read. Try another one.'; };
+    reader.onerror = () => { this.photoError = this.photoMsg('unreadable'); };
     reader.readAsDataURL(file);
   }
 

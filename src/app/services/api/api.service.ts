@@ -34,5 +34,8 @@ export class ApiService {
   friends() { return this.request('/friends'); }
   deleteFriend(userId: string) { return this.request('/friends/' + userId, { method: 'DELETE' }); }
   shareRecipe(userId: string, recipeId: string) { return this.request('/conversations/share-recipe', { method: 'POST', body: JSON.stringify({ userId, recipeId }) }); }
+  communityProfiles() { return this.request('/community/profiles'); }
+  moderationImage(image: string, recipeId?: string) { return this.request('/moderation/image', { method: 'POST', body: JSON.stringify({ image, recipeId }) }); }
+  myRecipes() { return this.request('/recipes/mine'); }
   get hasToken(): boolean { try { return !!localStorage.getItem('chefcompass-token'); } catch { return false; } }
 }
