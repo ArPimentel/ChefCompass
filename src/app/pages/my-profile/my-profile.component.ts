@@ -31,6 +31,7 @@ export class MyProfileComponent implements OnInit {
   currentPhoto = '';
   photoPending = false;
   photoFileName = '';
+  photoProcessing = false; // feedback immédiat pendant la préparation de la photo
   message = '';
   error = '';
   loading = true;
@@ -44,6 +45,11 @@ export class MyProfileComponent implements OnInit {
   recipeMessage = '';
   confirmDeleteRecipeId: string | null = null;
   deletingRecipeId: string | null = null;
+  // Plusieurs recettes : recherche + filtre statut + affichage par lots de 8
+  recipeSearch = '';
+  recipeStatusFilter: 'all' | 'approved' | 'pending' | 'rejected' = 'all';
+  visibleRecipeCount = 8;
+  readonly recipePageSize = 8;
   // Demandes de connexion reçues / envoyées (état réel via l'API)
   requests: any[] = [];
   requestsLoading = false;
@@ -123,10 +129,23 @@ export class MyProfileComponent implements OnInit {
   openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
 
-  /** Caméra ou galerie : même validation, puis compression avant envoi. */
+  /** Caméra ou galerie : validation, puis compression rapide (512 px profil). */
   onPhotoFile(file: File): void {
+    if (this.photoProcessing) return; // anti double envoi
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
       this.error = 'Photo refused: JPG, PNG or WebP, 5 MB maximum.';
+      return;
+    }
+    this.photoProcessing = true; // « Enregistrement… » visible tout de suite
+    this.error = '';
+    const done = (): void => { this.photoProcessing = false; };
+    // Photo déjà découpée par l'outil (JPEG léger) : aucun ré-encodage,
+    // lecture directe, affichage immédiat.
+    if (file.type === 'image/jpeg' && file.size <= 700 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => { this.photo = String(reader.result); this.photoFileName = file.name; done(); };
+      reader.onerror = () => { this.error = 'Unreadable photo, try another one.'; done(); };
+      reader.readAsDataURL(file);
       return;
     }
     const reader = new FileReader();
@@ -135,31 +154,38 @@ export class MyProfileComponent implements OnInit {
       img.onload = () => {
         if (img.width < 200 || img.height < 200) {
           this.error = 'Photo refused: too small, 200×200 pixels minimum.';
+          done();
           return;
         }
-        const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-        if (!ctx) { this.error = 'Unreadable photo, try another one.'; return; }
+        if (!ctx) { this.error = 'Unreadable photo, try another one.'; done(); return; }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        this.photo = canvas.toDataURL('image/jpeg', 0.82);
+        this.photo = canvas.toDataURL('image/jpeg', 0.8);
         this.photoFileName = file.name;
-        this.error = '';
+        done();
       };
-      img.onerror = () => { this.error = 'Unreadable photo, try another one.'; };
+      img.onerror = () => { this.error = 'Unreadable photo, try another one.'; done(); };
       img.src = String(reader.result);
     };
-    reader.onerror = () => { this.error = 'Unreadable photo, try another one.'; };
+    reader.onerror = () => { this.error = 'Unreadable photo, try another one.'; done(); };
     reader.readAsDataURL(file);
   }
 
+  /** Tap dès pointerdown : « Enregistrement… » immédiat, click ignoré ensuite. */
+  onSavePointerDown(event: PointerEvent): void {
+    if (this.saving || this.photoProcessing) return;
+    event.preventDefault();
+    void this.save();
+  }
   async save(): Promise<void> {
-    if (this.saving) return;
+    if (this.saving || this.photoProcessing) return; // anti double tap
+    this.saving = true; // bouton désactivé + texte changé avant tout réseau
     this.error = '';
     this.message = '';
-    this.saving = true;
     try {
       const profile = await this.api.updateProfile({
         firstName: this.firstName.trim(),
@@ -209,6 +235,31 @@ export class MyProfileComponent implements OnInit {
   }
   recipeTitle(recipe: any): string { return recipe.recipe_name || recipe.recipeName || recipe.name || ''; }
   recipeImage(recipe: any): string { return recipe.picture || recipe.imgUrl || recipe.imageUrl || ''; }
+  private normalizeText(value: string): string {
+    return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
+  }
+  private recipeStatusKey(recipe: any): 'approved' | 'pending' | 'rejected' {
+    return recipe.moderationStatus === 'approved' ? 'approved'
+      : recipe.moderationStatus === 'rejected' ? 'rejected' : 'pending';
+  }
+  get filteredMyRecipes(): any[] {
+    const query = this.normalizeText(this.recipeSearch.trim());
+    return this.myRecipes.filter((recipe) => {
+      if (this.recipeStatusFilter !== 'all' && this.recipeStatusKey(recipe) !== this.recipeStatusFilter) return false;
+      if (!query) return true;
+      const haystack = this.normalizeText([
+        this.recipeTitle(recipe),
+        recipe.description || '',
+        Array.isArray(recipe.ingredients) ? recipe.ingredients.join(' ') : (recipe.ingredients || ''),
+      ].join(' '));
+      return query.split(/\s+/).every((word) => haystack.includes(word));
+    });
+  }
+  get visibleMyRecipes(): any[] { return this.filteredMyRecipes.slice(0, this.visibleRecipeCount); }
+  get hasMoreMyRecipes(): boolean { return this.filteredMyRecipes.length > this.visibleRecipeCount; }
+  onRecipeFilterChange(): void { this.visibleRecipeCount = this.recipePageSize; this.confirmDeleteRecipeId = null; }
+  clearRecipeSearch(): void { this.recipeSearch = ''; this.recipeStatusFilter = 'all'; this.onRecipeFilterChange(); }
+  showMoreMyRecipes(): void { this.visibleRecipeCount += this.recipePageSize; }
   recipeStatus(recipe: any): string {
     return recipe.moderationStatus === 'approved' ? 'Published'
       : recipe.moderationStatus === 'rejected' ? 'Refused after checking'
@@ -287,17 +338,27 @@ export class MyProfileComponent implements OnInit {
     const t = (event as InputEvent).inputType || '';
     if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event);
   }
+  /** Ouverture immédiate dès le tap, le click suivant ne fait rien de plus. */
+  openDangerZone(event: PointerEvent): void { event.preventDefault(); this.dangerOpen = true; }
   cancelDeleteAccount(): void {
     this.dangerOpen = false; this.deletePassword = ''; this.deleteConfirmation = ''; this.deleteError = ''; this.pasteMessage = '';
   }
   async deleteAccount(): Promise<void> {
-    if (!this.canDeleteAccount) {
-      this.deleteError = this.hasPassword && !this.deletePassword
-        ? 'Enter your password to confirm.'
-        : 'Type the confirmation word exactly to continue.';
+    if (this.deletingAccount) return; // anti double tap
+    // Jamais de bouton muet : si quelque chose manque, on le dit et on
+    // amène l'utilisateur au champ concerné.
+    if (this.hasPassword && !this.deletePassword) {
+      this.deleteError = 'Enter your password to confirm.';
+      document.getElementById('delete-password')?.focus();
       return;
     }
-    this.deletingAccount = true; this.deleteError = '';
+    if (this.deleteConfirmation.trim().toUpperCase() !== this.confirmWord) {
+      this.deleteError = 'Type the confirmation word exactly to continue.';
+      document.getElementById('delete-confirmation')?.focus();
+      return;
+    }
+    this.deletingAccount = true; // feedback immédiat : texte + bouton désactivé
+    this.deleteError = '';
     try {
       await this.api.deleteAccount({
         password: this.hasPassword ? this.deletePassword : undefined,
@@ -312,9 +373,14 @@ export class MyProfileComponent implements OnInit {
       const err = e as ApiError;
       this.deleteError = err?.code === 'invalid-password'
         ? 'Wrong password. Nothing was deleted.'
-        : err?.status === 400
-          ? 'Type the confirmation word exactly to continue.'
-          : 'Your account was not deleted. Please try again.';
+        : err?.status === 429
+          ? 'Too many attempts. Wait a moment, then try again. Nothing was deleted.'
+          : err?.status === 401
+            ? 'Please sign in again.'
+            : err?.status === 400
+              ? 'Type the confirmation word exactly to continue.'
+              : 'Your account was not deleted. Please try again.';
+      if (err?.code === 'invalid-password') document.getElementById('delete-password')?.focus();
     } finally { this.deletingAccount = false; }
   }
 }

@@ -23,6 +23,7 @@ export class PhotoPickerComponent implements OnInit {
   @Input() aspect = 16 / 10;
   // Découpe avant publication : zoom + déplacement, aperçu exact (canvas).
   cropping = false;
+  confirming = false; // anti double tap : un seul envoi de la photo découpée
   zoom = 1;
   private cropImg: HTMLImageElement | null = null;
   private cropName = 'photo.jpg';
@@ -54,6 +55,7 @@ export class PhotoPickerComponent implements OnInit {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      this.confirming = false;
       this.cropImg = img; this.cropName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
       this.zoom = 1; this.offX = 0; this.offY = 0; this.cropping = true;
       setTimeout(() => this.drawCrop(), 0);
@@ -77,7 +79,9 @@ export class PhotoPickerComponent implements OnInit {
   drawCrop(): void {
     const canvas = this.cropCanvas?.nativeElement;
     if (!canvas || !this.cropImg) return;
-    canvas.width = 640; canvas.height = Math.round(640 / this.aspect);
+    const targetW = this.aspect >= 1.5 ? 800 : 512; // profil 512, recette 800 : encodage rapide
+    const targetH = Math.round(targetW / this.aspect);
+    if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const r = this.cropRect();
@@ -107,15 +111,22 @@ export class PhotoPickerComponent implements OnInit {
   }
   onDragEnd(): void { this.drag = null; }
 
-  cancelCrop(): void { this.cropping = false; this.cropImg = null; }
+  cancelCrop(): void { if (this.confirming) return; this.cropping = false; this.cropImg = null; }
 
+  /** Tap dès pointerdown : feedback immédiat, le click suivant est ignoré. */
+  onConfirmPointerDown(event: PointerEvent): void {
+    event.preventDefault();
+    this.confirmCrop();
+  }
   confirmCrop(): void {
+    if (this.confirming) return; // double tap : un seul envoi
     const canvas = this.cropCanvas?.nativeElement;
-    if (!canvas) { this.cancelCrop(); return; }
-    this.drawCrop();
+    if (!canvas) { this.cropping = false; this.cropImg = null; return; }
+    this.confirming = true; // bouton désactivé + « Enregistrement… » tout de suite
+    // Le canvas affiche déjà l'aperçu exact : aucun redessin, encodage direct.
     canvas.toBlob((blob) => {
-      this.cropping = false; this.cropImg = null;
+      this.cropping = false; this.cropImg = null; this.confirming = false;
       if (blob) this.fileSelected.emit(new File([blob], this.cropName, { type: 'image/jpeg' }));
-    }, 'image/jpeg', 0.92);
+    }, 'image/jpeg', 0.82);
   }
 }

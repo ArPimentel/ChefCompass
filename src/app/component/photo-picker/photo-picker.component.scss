@@ -49,3 +49,6 @@
 .crop-btn{width:min(100%,320px);max-width:320px;min-height:48px;border-radius:999px;font-weight:800;cursor:pointer;padding:10px 18px;box-sizing:border-box}
 .crop-btn--main{background:linear-gradient(135deg,#f59e4c,#f96b11);color:#fff;border:none}
 .crop-btn--ghost{background:transparent;color:#9a4a12;border:1.5px solid rgba(249,107,17,.55)}
+
+.crop-btn{touch-action:manipulation}
+.crop-btn:disabled{opacity:.65;cursor:wait}

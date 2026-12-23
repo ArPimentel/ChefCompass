@@ -670,4 +670,11 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
   "Thanks, the error was reported.": "Gracias, el error fue señalado.",
   "Automatic translation is not available yet. The recipe stays in its original language.": "La traducción automática aún no está disponible. La receta se queda en su idioma original.",
   "Translation failed. The recipe stays in its original language.": "La traducción falló. La receta se queda en su idioma original.",
+  "Search my recipes…": "Buscar en mis recetas…",
+  "Filter by status": "Filtrar por estado",
+  "All statuses": "Todos los estados",
+  "No recipe matches your search.": "Ninguna receta coincide con tu búsqueda.",
+  "Clear search": "Borrar la búsqueda",
+  "Enter your password and type the confirmation word above, then tap Delete.": "Escribe tu contraseña y la palabra de confirmación arriba, luego toca Eliminar.",
+  "Too many attempts. Wait a moment, then try again. Nothing was deleted.": "Demasiados intentos. Espera un momento y vuelve a intentarlo. No se ha eliminado nada.",
 };
