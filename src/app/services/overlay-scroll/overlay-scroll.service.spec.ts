@@ -26,6 +26,7 @@ describe('OverlayScrollService', () => {
     tall.remove();
     opener.remove();
     document.body.removeAttribute('style');
+    document.body.classList.remove('cc-overlay-open');
     document.documentElement.removeAttribute('style');
     window.scrollTo(0, 0);
   });
@@ -62,6 +63,21 @@ describe('OverlayScrollService', () => {
     login.release(true);
     expect(window.scrollY).toBe(before);
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('fige les animations tant qu’une couche est ouverte, reprend après la dernière', () => {
+    const events: boolean[] = [];
+    const listener = (e: Event) => events.push(!!(e as CustomEvent).detail?.open);
+    window.addEventListener('cc-overlay-state', listener);
+    const first = service.acquire({ lockPage: true, opener });
+    const second = service.acquire({ opener });
+    expect(document.body.classList.contains('cc-overlay-open')).toBeTrue();
+    first.release(false);
+    expect(document.body.classList.contains('cc-overlay-open')).toBeTrue();
+    second.release(false);
+    expect(document.body.classList.contains('cc-overlay-open')).toBeFalse();
+    window.removeEventListener('cc-overlay-state', listener);
+    expect(events).toEqual([true, false]);
   });
 
   it('ne restaure pas quand la fermeture navigue ou supprime le contenu', () => {

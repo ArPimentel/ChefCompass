@@ -70,6 +70,7 @@ export class OverlayScrollService {
 
     if (!this.captured) this.captured = this.capture(options.opener);
     this.entries.push(entry);
+    this.syncAnimationPause();
     if (entry.lockPage) this.lockPage();
 
     return {
@@ -100,6 +101,7 @@ export class OverlayScrollService {
     if (entry.released) return;
     entry.released = true;
     this.entries = this.entries.filter((item) => item.id !== entry.id);
+    this.syncAnimationPause();
     if (this.entries.length > 0) return;
 
     const captured = this.captured;
@@ -107,6 +109,21 @@ export class OverlayScrollService {
     if (!captured) return;
     this.unlockPage(captured);
     if (restore) this.restoreScrollAndFocus(captured);
+  }
+
+  /**
+   * Modale/fenêtre flottante ouverte : animations d'arrière-plan figées
+   * sur leur frame courante (CSS via body.cc-overlay-open, anime.js via
+   * l'événement), reprise fluide à la fermeture de la DERNIÈRE couche,
+   * sans réinitialisation. Desktop, mobile et tablette.
+   */
+  private syncAnimationPause(): void {
+    const open = this.entries.length > 0;
+    if (this.document.body.classList.contains('cc-overlay-open') === open) return;
+    this.document.body.classList.toggle('cc-overlay-open', open);
+    this.document.defaultView?.dispatchEvent(
+      new CustomEvent('cc-overlay-state', { detail: { open } }),
+    );
   }
 
   private capture(opener?: HTMLElement | null): CapturedPageState {

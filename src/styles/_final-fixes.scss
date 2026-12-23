@@ -1383,3 +1383,14 @@ app-navbar .search_module-button-icon{
     white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;
   }
 }
+
+/* Arturo 2026-12-23 : modale/fenêtre flottante ouverte = animations
+   d'arrière-plan en pause sur leur frame courante, reprise fluide à la
+   fermeture (animation-play-state ne réinitialise jamais). La modale
+   elle-même (ngx-bootstrap/Material, hors .wrapper) reste animée.
+   Desktop, mobile, tablette. */
+body.cc-overlay-open app-root .wrapper *,
+body.cc-overlay-open app-root .wrapper *::before,
+body.cc-overlay-open app-root .wrapper *::after {
+  animation-play-state: paused !important;
+}

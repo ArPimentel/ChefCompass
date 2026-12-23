@@ -10,11 +10,29 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
   private destroyed = false;
   private redirectTimer: ReturnType<typeof setTimeout> | null = null;
   private animations: any[] = [];
+  private overlayOpen = false;
+  private animationFinished = false;
+  private onOverlayState = (event: Event): void => {
+    this.overlayOpen = !!(event as CustomEvent).detail?.open;
+    // Pause = frame courante conservée ; play = reprise au même point,
+    // aucun redémarrage ni saut visuel.
+    this.animations.forEach((a) => {
+      try { this.overlayOpen ? a.pause() : a.play(); } catch { /* terminée */ }
+    });
+    if (this.overlayOpen && this.redirectTimer) {
+      clearTimeout(this.redirectTimer);
+      this.redirectTimer = null;
+    } else if (!this.overlayOpen && this.animationFinished) {
+      this.scheduleRedirect(500);
+    }
+  };
   @Output() animationComplete = new EventEmitter<void>();
 
   constructor(private router: Router) {}
 
   ngAfterViewInit() {
+    this.overlayOpen = document.body.classList.contains('cc-overlay-open');
+    window.addEventListener('cc-overlay-state', this.onOverlayState);
     this.create_animation();
   }
 
@@ -23,6 +41,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // Ajouter…), l'animation ne doit jamais le ramener de force
     // sur Recettes quelques secondes plus tard.
     this.destroyed = true;
+    window.removeEventListener('cc-overlay-state', this.onOverlayState);
     if (this.redirectTimer) { clearTimeout(this.redirectTimer); this.redirectTimer = null; }
     this.animations.forEach((a) => { try { a.pause(); } catch { /* déjà terminée */ } });
     this.animations = [];
@@ -32,7 +51,8 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // Animations réduites demandées : aucune animation, on garde
     // seulement la redirection douce vers Recettes.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.scheduleRedirect(500);
+      this.animationFinished = true;
+      if (!this.overlayOpen) this.scheduleRedirect(500);
       return;
     }
     // Chargé en différé : animejs ne pèse plus sur le bundle initial
@@ -164,11 +184,16 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     });
 
     this.animations.push(timeline2, svgText, svgText_s, svgText2, svgText3);
-    timeline2.finished.then(() => this.scheduleRedirect(500));
+    // Modale déjà ouverte pendant le chargement d'animejs : figée d'emblée.
+    if (this.overlayOpen) this.animations.forEach((a) => { try { a.pause(); } catch { /* noop */ } });
+    timeline2.finished.then(() => {
+      this.animationFinished = true;
+      if (!this.overlayOpen) this.scheduleRedirect(500);
+    });
   }
 
   private scheduleRedirect(delayMs: number): void {
-    if (this.destroyed) { return; }
+    if (this.destroyed || this.overlayOpen || this.redirectTimer) { return; }
     this.redirectTimer = setTimeout(() => {
         // Redirection seulement si on est toujours sur l'accueil :
         // un clic Favoris/Ajouter pendant l'intro gagne toujours.
