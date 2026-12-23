@@ -1086,3 +1086,20 @@ app-navbar header{padding-right:22px!important;overflow:visible!important}app-na
   app-card-recipes .card_versions { max-width: calc(100% - 24px) !important; white-space: normal !important; }
   app-card-recipes .card_fav { right: 10px !important; top: 10px !important; }
 }
+
+/* Mobile v3 : libellés langues lisibles + pleine largeur jusqu'à 900px */
+@media (max-width: 900px) {
+  app-navbar header .lang-switch button { color: #7a3b00 !important; background: transparent !important; font-weight: 700 !important; }
+  app-navbar header .lang-switch button.active { color: #fff !important; background: #F96B11 !important; }
+  app-favorites, app-community, app-profile, app-all-recipes, app-about,
+  app-single-recipe, app-recipe-form, app-homepage {
+    display: block !important; width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; box-sizing: border-box !important;
+  }
+  .community { width: 100% !important; max-width: 100% !important; padding: 0 14px !important; box-sizing: border-box !important; }
+  .community_hero.page-banner { width: 100% !important; margin: 12px 0 !important; }
+  app-recipe-form .form-container, app-recipe-form .recipe-form,
+  app-single-recipe .container, app-single-recipe .recipe {
+    width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box !important;
+  }
+}
