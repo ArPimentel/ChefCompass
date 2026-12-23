@@ -60,5 +60,5 @@ export class AppComponent implements OnInit {
 
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.modalService.show(LoginModalComponent, { initialState: {}, backdrop: true, keyboard: true, ignoreBackdropClick: false }); }
-  updateNavbarPosition(): void { this.isNavbarAbove = window.innerWidth > 768; }
+  updateNavbarPosition(): void { this.isNavbarAbove = true; } // Arturo 2026-12-23 : header haut toujours, nav basse fixe séparée
 }

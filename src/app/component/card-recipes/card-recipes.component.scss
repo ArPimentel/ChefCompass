@@ -86,3 +86,10 @@
 .card_fav:hover, .card_fav:focus, .card_fav:active { border: none; outline: none; box-shadow: rgba(0,0,0,.24) 0 6px 18px; }
 
 .card_img--img.recipe-img--fallback { object-fit: contain; padding: 12%; box-sizing: border-box; background: #fff3e0; }
+.card { position: relative; }
+.card_share {
+  position: absolute; right: 62px; top: 10px; z-index: 5;
+  width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer;
+  background: rgba(255,248,238,.92); color: #d94f00; font-size: 1.15rem; font-weight: 800;
+  box-shadow: 0 6px 18px rgba(60,30,5,.20);
+}

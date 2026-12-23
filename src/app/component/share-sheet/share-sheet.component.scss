@@ -1,0 +1,62 @@
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(24,14,8,.55);
+  backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; box-sizing: border-box;
+  background: #fff8f1; color: #3a2a20; border-radius: 24px 24px 0 0;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 50px rgba(0,0,0,.35);
+  animation: sheetUp .32s cubic-bezier(.2,.9,.25,1.15) both;
+}
+@keyframes sheetUp { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.sheet_head { display: flex; align-items: center; gap: 10px; h2 { flex: 1; margin: 0; font-size: 1.25rem; } }
+.sheet_icon {
+  width: 44px; height: 44px; flex: 0 0 44px; border: none; border-radius: 50%;
+  background: rgba(249,107,17,.14); color: #d94f00; font-size: 1.2rem; cursor: pointer;
+}
+.sheet_recipe {
+  display: flex; align-items: center; gap: 12px; margin: 14px 0; padding: 10px;
+  background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(60,30,5,.10);
+  img { width: 64px; height: 64px; aspect-ratio: 1/1; flex: 0 0 64px; object-fit: cover; border-radius: 12px; }
+  span { min-width: 0; overflow-wrap: break-word; line-height: 1.3; }
+  small { display: block; opacity: .75; }
+}
+.sheet_search {
+  width: 100%; box-sizing: border-box; height: 48px; padding: 0 18px; font-size: 16px;
+  border: 1.5px solid rgba(249,107,17,.45); border-radius: 999px; outline: none; background: #fff;
+}
+.sheet h3 { margin: 18px 0 8px; font-size: 1rem; }
+.sheet_person {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+  min-height: 64px; padding: 10px 14px; margin-bottom: 8px; text-align: left; cursor: pointer;
+  background: #fff; color: inherit; border: none; border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(60,30,5,.08); font: inherit;
+}
+.sheet_avatar {
+  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; color: #fff; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  &--big { width: 64px; height: 64px; flex-basis: 64px; font-size: 1.2rem; }
+}
+.sheet_person-text { flex: 1; min-width: 0; display: flex; flex-direction: column; small { opacity: .75; } }
+.sheet_dot { width: 12px; height: 12px; border-radius: 50%; background: #bdbdbd; flex: 0 0 auto; &.on { background: #2e9e4f; } }
+.sheet_empty { opacity: .75; }
+.sheet_confirm { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 10px 0 4px; }
+.sheet_note { background: #fff3e0; color: #7a3b00; border-radius: 14px; padding: 10px 14px; line-height: 1.45; margin: 0; }
+.sheet_send {
+  width: 100%; min-height: 52px; border: none; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg,#f59e4c,#f96b11); color: #fff; font-weight: 800; font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(249,107,17,.32); padding: 12px 24px;
+}
+.sheet_ghost {
+  min-height: 48px; border: 1.5px solid rgba(249,107,17,.55); border-radius: 999px;
+  background: transparent; color: #d94f00; font-weight: 700; padding: 10px 22px; cursor: pointer;
+}
+.sheet_done { font-size: 1.05rem; }
+:host-context(body.dark-mode) {
+  .sheet { background: #241a14; color: #f7ead9; }
+  .sheet_recipe, .sheet_person, .sheet_search { background: #2e2118; color: #f7ead9; }
+  .sheet_note { background: #332416; color: #f3c98f; }
+  .sheet_ghost { color: #f3c98f; }
+}

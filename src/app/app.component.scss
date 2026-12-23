@@ -97,3 +97,25 @@ main { min-width: 0; }
   main { padding-top: 0; }
   html { scroll-behavior: auto; }
 }
+
+/* REFONTE mobile Arturo 2026-12-23 : bandeau démo une seule bande
+   propre lisible, fond uni, jamais surlignage orange ni hero. */
+@media (max-width: 900px) {
+  .demo-banner {
+    position: static; z-index: auto; display: block;
+    background: #fff3e0; color: #5b3416; padding: 8px 16px; margin: 0;
+    border-bottom: 1px solid #f0d9bd; box-shadow: none;
+  }
+  .demo-banner-text {
+    display: block; background: transparent; color: #5b3416;
+    font-size: 12.5px; line-height: 1.4; text-align: center;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .demo-banner-text::selection { background: transparent; }
+}
+:host-context(body.dark-mode) {
+  @media (max-width: 900px) {
+    .demo-banner { background: #2b1f15; border-bottom-color: #543d28; }
+    .demo-banner-text { color: #f3d9b8; }
+  }
+}

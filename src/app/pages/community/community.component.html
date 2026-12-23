@@ -172,7 +172,7 @@
   </p>
 
   <div class="community_grid">
-    <article class="community_card" *ngFor="let recipe of visibleRecipes">
+    <article class="community_card" *ngFor="let recipe of visibleRecipes; let i = index" [appCardBounce]="i">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
         <div class="community_card-body">

@@ -1,4 +1,4 @@
-<article class="card">
+<article class="card" [appCardBounce]="0">
   <a class="card_link" routerLink="{{ recipe.recipeSlug }}">
     <section class="card_img">
       <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="600" [alt]="converter.getFormattedRecipeName(recipe.recipeName)" />
@@ -31,4 +31,5 @@
     <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
     <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
   </button>
+<button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="'Send this recipe to someone' | tr">↗</button>
 </article>

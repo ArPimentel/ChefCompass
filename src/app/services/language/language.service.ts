@@ -183,7 +183,15 @@ const FR: Record<string, string> = { 'Log in to unlock conversations': 'Connecte
     'Démo : ce sont des profils d’exemple et l’envoi est simulé dans ce navigateur. Le vrai envoi arrivera avec les comptes et le back-end.',
   'Recipe attached:': 'Recette jointe :',
   // Envoi recette
-  'Send this recipe — to who?': 'Envoyer cette recette — à qui ?', 'The recipe': 'La recette',
+  'Send this recipe — to who?': 'Envoyer cette recette — à qui ?',
+  'Your friends': 'Tes amis', 'Search a person…': 'Rechercher une personne…',
+  'No person found.': 'Aucune personne trouvée.', 'Back': 'Retour', 'Done': 'Terminé',
+  'Send the request with this recipe': 'Envoyer la demande avec cette recette',
+  'Choose someone else': 'Choisir quelqu’un d’autre',
+  'Request saved in this browser for': 'Demande enregistrée dans ce navigateur pour',
+  'Demo: the request is simulated in this browser. Nothing is really sent yet — real sending will come with accounts and the back-end.': 'Démo : la demande est simulée dans ce navigateur. Rien n’est vraiment envoyé pour l’instant — le vrai envoi viendra avec les comptes et le back-end.',
+  'Demo: simulated here only — nothing has really been sent yet.': 'Démo : simulé ici seulement — rien n’a vraiment été envoyé pour l’instant.',
+ 'The recipe': 'La recette',
   'View the recipe': 'Voir la recette', 'View the author\'s profile': 'Voir le profil de l’auteur',
   'Step 1 — Choose the person': 'Étape 1 — Choisis la personne',
   'who will receive this recipe. Nothing is sent until you choose someone and confirm.':
