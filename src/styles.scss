@@ -1355,3 +1355,31 @@ body.dark-mode app-recipe-form select {
   background: #1d140f !important; color: #f3e9df !important;
   border-color: rgba(245,158,76,.4) !important;
 }
+
+/* Arturo 2026-12-23 : image Communauté visible, voile titre seulement.
+   Navigation premium élégante desktop + mobile. */
+@media (max-width: 900px) {
+  body .community header.community_hero.page-banner {
+    background-image: linear-gradient(180deg, rgba(24,16,12,.62), rgba(24,16,12,.28) 55%, rgba(24,16,12,.45)),
+      url("assets/banners/banner-communaute-premium.webp") !important;
+    background-size: cover !important; background-position: center !important;
+  }
+  body .community header.community_hero.page-banner h1,
+  body .community header.community_hero.page-banner p { color: #fff !important; text-shadow: 0 2px 14px rgba(0,0,0,.65) !important; }
+  body .community .community_demo { background: rgba(24,16,12,.55) !important; color: #f3e9df !important; }
+}
+app-navbar header .links_menu a, app-navbar header .nav-tab {
+  border-radius: 16px !important; padding: 8px 14px !important;
+  font-weight: 700 !important; color: #6b4a2f !important;
+  transition: background .2s ease, color .2s ease, transform .2s ease !important;
+}
+app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover {
+  background: rgba(249,107,17,.12) !important; color: #b3540a !important;
+}
+app-navbar header .links_menu a.active, app-navbar header .nav-tab.active,
+app-navbar header .links_menu a.router-link-active {
+  background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important;
+  box-shadow: 0 8px 20px rgba(249,107,17,.35) !important;
+}
+body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { color: #f3d9b8 !important; }
+body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar header .nav-tab.active { color: #fff !important; }
