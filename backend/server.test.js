@@ -520,6 +520,22 @@ const server = require('./server');
       assert.strictEqual(r.data.unreadCount, 0);
       r = await call('/notifications', 'GET', null, delUser.token); assert.strictEqual(r.data.unreadCount, 0);
       r = await call('/notifications'); assert.strictEqual(r.status, 401);
+      // Catégories + sourdine persistante + son : préférences serveur
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.ok(r.data.notifications.every((n) => ['messages','invitations','recipes','comments','account'].includes(n.category)));
+      assert.ok(r.data.notifications.some((n) => n.type === 'request-approved' && n.category === 'invitations'));
+      assert.ok(r.data.notifications.some((n) => n.type === 'account-verified' && n.category === 'account'));
+      r = await call('/notifications/preferences', 'POST', { mutedCategories: ['invitations', 'nimporte-quoi'], soundEnabled: false, soundVolume: 0.4 }, delUser.token);
+      assert.strictEqual(r.status, 200);
+      assert.deepStrictEqual(r.data.preferences.mutedCategories, ['invitations']);
+      assert.strictEqual(r.data.preferences.soundEnabled, false);
+      assert.strictEqual(r.data.preferences.soundVolume, 0.4);
+      r = await call('/notifications', 'GET', null, delUser.token);
+      assert.deepStrictEqual(r.data.preferences.mutedCategories, ['invitations']);
+      assert.strictEqual(r.data.preferences.soundEnabled, false);
+      assert.ok(r.data.notifications.filter((n) => n.category === 'invitations').every((n) => n.muted === true));
+      r = await call('/notifications/preferences', 'POST', { mutedCategories: [], soundEnabled: true, soundVolume: 2 }, delUser.token);
+      assert.strictEqual(r.data.preferences.soundVolume, 1); // volume borné 0-1
       // Préférences conversation : épingler, sourdine, supprimer pour soi
       r = await call('/conversations/' + notifConvId + '/preferences', 'POST', { pinned: true, muted: true }, otherUser.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.pinned, true); assert.strictEqual(r.data.muted, true);

@@ -216,6 +216,7 @@ export class ApiService {
   notifications() { return this.request('/notifications'); }
   markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
   markAllNotificationsRead() { return this.post('/notifications/read-all', {}); }
+  saveNotificationPreferences(prefs: { mutedCategories?: string[]; soundEnabled?: boolean; soundVolume?: number; vibrationEnabled?: boolean }) { return this.post('/notifications/preferences', prefs); }
   /** Retire aussi toute demande/conversation avec cette personne. */
   deleteFriend(userId: string) { return this.request('/friends/' + encodeURIComponent(userId), { method: 'DELETE' }); }
 

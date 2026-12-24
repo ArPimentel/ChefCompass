@@ -9,6 +9,10 @@
   <section class="bell-panel" *ngIf="open" role="dialog" [style.left.px]="panelLeft" [style.top.px]="panelTop" [attr.aria-label]="'Notifications' | tr">
     <div class="bell-head">
       <strong>{{ 'Notifications' | tr }}</strong>
+      <button type="button" class="bell-filter-btn" *ngIf="loggedIn" (click)="filterOpen = !filterOpen"
+        [class.bell-filter-btn--on]="filterOpen" [attr.aria-expanded]="filterOpen">
+        <lucide-icon name="sliders-horizontal" aria-hidden="true"></lucide-icon>{{ 'Filter' | tr }}
+      </button>
       <button type="button" class="bell-close" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>
     </div>
 
@@ -18,23 +22,90 @@
     </ng-container>
 
     <ng-container *ngIf="loggedIn">
+      <!-- Filtre par catégorie, style Instagram -->
+      <div class="bell-chips" role="tablist" [attr.aria-label]="'Filter' | tr">
+        <button type="button" class="bell-chip" [class.bell-chip--on]="activeFilter === 'all'"
+          (click)="activeFilter = 'all'" [attr.aria-pressed]="activeFilter === 'all'">{{ 'All' | tr }}</button>
+        <button type="button" class="bell-chip" *ngFor="let c of categories"
+          [class.bell-chip--on]="activeFilter === c.id" (click)="activeFilter = c.id"
+          [attr.aria-pressed]="activeFilter === c.id">
+          {{ c.label | tr }}<lucide-icon *ngIf="mutedCategories.includes(c.id)" name="bell-off" class="bell-chip-mute" aria-hidden="true"></lucide-icon>
+        </button>
+      </div>
+
+      <!-- Réglages simples : tout, catégories utiles, son, vibration -->
+      <div class="bell-settings" *ngIf="filterOpen">
+        <p class="bell-settings-title">{{ 'Notification settings' | tr }}</p>
+        <div class="bell-setting-row">
+          <span class="bell-setting-label"><lucide-icon name="bell" aria-hidden="true"></lucide-icon>{{ 'All notifications' | tr }}</span>
+          <button type="button" class="bell-switch" role="switch" [class.bell-switch--on]="allEnabled"
+            [attr.aria-checked]="allEnabled" [attr.aria-label]="'All notifications' | tr"
+            (click)="toggleAll()"><span></span></button>
+        </div>
+        <div class="bell-setting-row" *ngFor="let g of settingGroups">
+          <span class="bell-setting-label"><lucide-icon [name]="g.icon" aria-hidden="true"></lucide-icon>{{ g.label | tr }}</span>
+          <button type="button" class="bell-switch" role="switch" [class.bell-switch--on]="groupEnabled(g.cats)"
+            [attr.aria-checked]="groupEnabled(g.cats)" [attr.aria-label]="g.label | tr"
+            (click)="toggleGroup(g.cats)"><span></span></button>
+        </div>
+        <div class="bell-setting-row">
+          <span class="bell-setting-label"><lucide-icon name="bell" aria-hidden="true"></lucide-icon>{{ 'Notification sound' | tr }}</span>
+          <button type="button" class="bell-switch" role="switch" [class.bell-switch--on]="soundEnabled"
+            [attr.aria-checked]="soundEnabled" [attr.aria-label]="'Notification sound' | tr"
+            (click)="toggleSound()"><span></span></button>
+        </div>
+        <div class="bell-setting-row" *ngIf="soundEnabled">
+          <label class="bell-setting-label" for="bell-volume">{{ 'Volume' | tr }}</label>
+          <input id="bell-volume" class="bell-volume" type="range" min="0" max="100" step="5"
+            [value]="soundVolume * 100" (input)="setVolume($event)" (change)="saveSoundPrefs(true)">
+        </div>
+        <div class="bell-setting-row">
+          <span class="bell-setting-label"><lucide-icon name="bell" aria-hidden="true"></lucide-icon>{{ 'Vibration' | tr }}</span>
+          <button type="button" class="bell-switch" role="switch" [class.bell-switch--on]="vibrationEnabled"
+            [attr.aria-checked]="vibrationEnabled" [attr.aria-label]="'Vibration' | tr"
+            (click)="toggleVibration()"><span></span></button>
+        </div>
+        <button type="button" class="bell-permission" *ngIf="browserPermission === 'default'" (click)="askBrowserPermission()">
+          {{ 'Allow browser notifications' | tr }}
+        </button>
+        <p class="bell-settings-note" *ngIf="browserPermission === 'denied'">
+          {{ 'Browser notifications are blocked in your browser settings.' | tr }}
+        </p>
+      </div>
+
       <p class="bell-empty" *ngIf="loading">{{ 'Loading…' | tr }}</p>
       <p class="bell-empty" *ngIf="!loading && !notifications.length">
         {{ 'No notification yet. Connection requests and updates about your recipes and account will appear here.' | tr }}
       </p>
-      <ul class="bell-list" *ngIf="notifications.length">
-        <li *ngFor="let n of notifications">
-          <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
-            <span class="bell-dot" *ngIf="!n.read" aria-hidden="true"></span>
-            <span class="bell-text">{{ text(n) }}</span>
-            <span class="bell-meta">
-              <span class="bell-date">{{ date(n) }}</span>
-              <span aria-hidden="true">·</span>
-              <span class="bell-state">{{ (n.read ? 'Read' : 'Unread') | tr }}</span>
-            </span>
-          </button>
-        </li>
-      </ul>
+      <p class="bell-empty" *ngIf="!loading && notifications.length && !visible.length">
+        {{ 'No notification in this category.' | tr }}
+      </p>
+
+      <div class="bell-scroll" *ngIf="visible.length">
+        <ng-container *ngFor="let g of groups">
+          <h3 class="bell-group">{{ g.label | tr }}</h3>
+          <ul class="bell-list">
+            <li *ngFor="let n of g.items">
+              <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
+                <span class="bell-avatar" aria-hidden="true">
+                  <img *ngIf="n.actorPhoto" [src]="n.actorPhoto" alt="">
+                  <img *ngIf="!n.actorPhoto && isChefCompass(n)" src="assets/bimi-logo.svg" alt="">
+                  <span *ngIf="!n.actorPhoto && !isChefCompass(n) && initials(n)" class="bell-initials">{{ initials(n) }}</span>
+                  <lucide-icon *ngIf="!n.actorPhoto && !isChefCompass(n) && !initials(n)" [name]="iconOf(n)"></lucide-icon>
+                </span>
+                <span class="bell-body">
+                  <span class="bell-text">{{ text(n) }} <span class="bell-time">{{ relative(n) }}</span></span>
+                  <span class="bell-muted-tag" *ngIf="isMuted(n)">
+                    <lucide-icon name="bell-off" aria-hidden="true"></lucide-icon>{{ 'Muted' | tr }}
+                  </span>
+                </span>
+                <span class="bell-dot" *ngIf="!n.read" aria-hidden="true"></span>
+              </button>
+            </li>
+          </ul>
+        </ng-container>
+      </div>
+
       <button type="button" class="bell-all" *ngIf="unreadCount > 0" (click)="markAllRead()">
         {{ 'Mark all as read' | tr }}
       </button>
