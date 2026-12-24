@@ -391,7 +391,7 @@ function createStore(state, env = process.env) {
     for (const row of queue.rows) if (row.data) state.moderationQueue.push(row.data);
     const translations = await store.pool.query('SELECT data FROM cc_recipe_translations ORDER BY created_at');
     for (const row of translations.rows) if (row.data && Array.isArray(state.translations)) state.translations.push(row.data);
-    try { const settings = await store.pool.query("SELECT data FROM cc_settings WHERE key = 'email-templates'"); if (settings.rows[0]) state.emailTemplates = settings.rows[0].data; } catch { /* table créée par le schéma */ }
+    try { const settings = await store.pool.query("SELECT key, data FROM cc_settings WHERE key IN ('email-templates', 'site-content')"); for (const row of settings.rows) { if (row.key === 'email-templates') state.emailTemplates = row.data; if (row.key === 'site-content') state.siteContent = row.data; } } catch { /* table créée par le schéma */ }
     const notifications = await store.pool.query('SELECT data FROM cc_notifications ORDER BY created_at');
     for (const row of notifications.rows) if (row.data && Array.isArray(state.notifications)) state.notifications.push(row.data);
   }

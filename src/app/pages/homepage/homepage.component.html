@@ -4,6 +4,9 @@
   <div class="contents">
     <!--  <img class="contents_img" src="assets/chefcompass-logo.svg" alt="" />-->
     <app-logo-and-greeting (animationComplete)="onAnimationComplete()"></app-logo-and-greeting>
-    <a class="button" routerLink="recipes">{{ 'Welcome to Chef\'s Compass' | tr }}</a>
+    <img *ngIf="bannerImage" class="home-banner" [src]="bannerImage" alt="" loading="lazy" decoding="async" />
+    <p class="home-slogan">{{ home.slogan }}</p>
+    <p class="home-subtitle">{{ home.subtitle }}</p>
+    <a class="button" routerLink="recipes">{{ home.title }}</a>
   </div>
 </div>

@@ -11,16 +11,18 @@ const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEma
 const { KINDS: EMAIL_KINDS, DEFAULTS: EMAIL_DEFAULTS, mergedTemplates, validateTemplates } = require('./email-templates');
 const { normalizeLang } = require('./emails');
 const { validateRecipePayload } = require('./recipe-validation');
+const { DEFAULTS: CONTENT_DEFAULTS, mergedContent, validateContent } = require('./site-content');
 const { translateTexts } = require('./translation');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null };
+const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
 const emailTemplates = () => mergedTemplates(state.emailTemplates);
 const emailTemplate = (kind, lang) => emailTemplates()[kind][normalizeLang(lang)];
+const siteContent = () => mergedContent(state.siteContent);
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const hashPassword = (s) => { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(s), salt, 64).toString('hex'); };
 const verifyPassword = (s, stored) => { if (!stored || !stored.includes(':')) return false; const [salt, expected] = stored.split(':'); const actual = crypto.scryptSync(String(s), salt, 64); const exp = Buffer.from(expected, 'hex'); return actual.length === exp.length && crypto.timingSafeEqual(actual, exp); };
@@ -299,6 +301,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const url = new URL(req.url, 'http://localhost');
   const b = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await body(req) : {};
   if (url.pathname === '/health') return send(res, 200, { ok: true, recipes: recipes.length, persistence: store.mode, databaseConfigured: Boolean(process.env.DATABASE_URL), persistenceError: Boolean(store.lastError) });
+  if (url.pathname === '/site-content' && req.method === 'GET') return send(res, 200, { content: siteContent(), customized: Boolean(state.siteContent) });
   if (url.pathname === '/auth/config' && req.method === 'GET') return send(res, 200, { ...getAuthConfig(), persistence: store.mode });
   if (url.pathname === '/auth/register' && req.method === 'POST') {
     if (rateLimited('register:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
@@ -565,6 +568,25 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       review.editedByAdminAt = new Date().toISOString();
       await store.saveReview(review);
       return send(res, 200, publicComment(review));
+    }
+    if (url.pathname === '/admin/site-content') {
+      if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
+      if (req.method === 'GET') return send(res, 200, { content: siteContent(), defaults: CONTENT_DEFAULTS, customized: Boolean(state.siteContent) });
+      if (req.method === 'PUT') {
+        const v = validateContent(b.content || b);
+        if (!v.ok) return send(res, 400, { error: 'invalid-site-content', fields: v.errors });
+        const before = state.siteContent; state.siteContent = v.content;
+        const persisted = await store.saveSetting('site-content', v.content);
+        if (store.mode === 'postgres' && !persisted) { state.siteContent = before; return send(res, 503, { error: 'persistence-failed' }); }
+        return send(res, 200, { ok: true, content: siteContent(), customized: true });
+      }
+      if (req.method === 'DELETE') {
+        const before = state.siteContent; state.siteContent = null;
+        const persisted = await store.deleteSetting('site-content');
+        if (store.mode === 'postgres' && !persisted) { state.siteContent = before; return send(res, 503, { error: 'persistence-failed' }); }
+        return send(res, 200, { ok: true, content: siteContent(), customized: false });
+      }
+      return send(res, 404, { error: 'not-found' });
     }
     if (url.pathname === '/admin/email-templates' || url.pathname.startsWith('/admin/email-templates/')) {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });

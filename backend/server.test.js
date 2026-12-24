@@ -275,6 +275,17 @@ const server = require('./server');
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
     r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
     assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
+    // Contenu du site éditable : public en lecture, admin connecté en écriture
+    r = await call('/site-content'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.content.primaryColor, '#f96b11'); assert.strictEqual(r.data.customized, false);
+    r = await call('/admin/site-content', 'GET', null, token); assert.strictEqual(r.status, 403);
+    r = await call('/admin/site-content', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required');
+    r = await call('/admin/site-content', 'GET', null, bossToken); assert.strictEqual(r.status, 200);
+    const customContent = r.data.content; customContent.home.fr.title = 'Bienvenue chez ChefCompass'; customContent.maintenance.enabled = false; customContent.primaryColor = '#123ABC'; customContent.bannerImage = 'https://example.com/banner.jpg';
+    const badContent = JSON.parse(JSON.stringify(customContent)); badContent.home.fr.title = '<script>alert(1)</script>'; badContent.primaryColor = 'red'; badContent.bannerImage = 'javascript:alert(1)';
+    r = await call('/admin/site-content', 'PUT', { content: badContent }, bossToken); assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('home.fr.title')); assert.ok(r.data.fields.includes('primaryColor')); assert.ok(r.data.fields.includes('bannerImage'));
+    r = await call('/admin/site-content', 'PUT', { content: customContent }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.content.primaryColor, '#123abc');
+    r = await call('/site-content'); assert.strictEqual(r.data.content.home.fr.title, 'Bienvenue chez ChefCompass'); assert.strictEqual(r.data.content.maintenance.enabled, false); assert.strictEqual(r.data.customized, true);
+    r = await call('/admin/site-content', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false); assert.strictEqual(r.data.content.primaryColor, '#f96b11');
     // Bannissement temporaire : motif + durée + e-mail + déconnexion immédiate
     r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { durationDays: 7 }, bossToken); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'ban-reason-required');
     r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { reason: 'Commentaires grossiers', durationDays: 3 }, bossToken); assert.strictEqual(r.status, 400);

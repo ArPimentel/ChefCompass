@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { LanguageService } from 'src/app/services/language/language.service';
+import { SiteContentService } from 'src/app/services/site-content/site-content.service';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -27,6 +28,8 @@ export class AdminComponent implements OnInit {
   announcementText = '';
   announcementChannel = 'site';
   emailTemplates: any = null;
+  siteContent: any = null;
+  contentLang = 'fr';
   emailKind = 'verify';
   emailLang = 'fr';
   emailKinds = [
@@ -40,7 +43,7 @@ export class AdminComponent implements OnInit {
     { id: 'unbanned', label: 'Ban lifted' },
   ];
 
-  constructor(private api: ApiService, private language: LanguageService) {
+  constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
     try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
   }
 
@@ -64,7 +67,7 @@ export class AdminComponent implements OnInit {
       } catch { /* stockage indisponible */ }
       this.queue = await this.api.adminQueue(this.token || undefined);
       this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
-      if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } }
+      if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
     } catch (e) {
       const err = e as ApiError;
       this.queue = null;
@@ -200,6 +203,37 @@ export class AdminComponent implements OnInit {
   }
   testEmail(): Promise<void> {
     return this.run('email-test', () => this.api.adminTestEmail(this.emailKind, this.emailLang, this.emailTemplates), 'Test email sent to your admin address.');
+  }
+  get currentHome(): any { return this.siteContent?.home?.[this.contentLang] || { title: '', slogan: '', subtitle: '' }; }
+  saveSiteContent(): Promise<void> {
+    return this.run('site-content', async () => { const r = await this.api.adminSaveSiteContent(this.siteContent); this.siteContent = r.content; this.siteContentService.apply(r.content); return r; }, 'Site content saved.');
+  }
+  resetSiteContent(): Promise<void> | void {
+    if (!this.confirmAction('Reset site content to the original texts, colour and banner?')) return;
+    return this.run('site-content', async () => { const r = await this.api.adminResetSiteContent(); this.siteContent = r.content; this.siteContentService.apply(r.content); return r; }, 'Site content reset.');
+  }
+  /** Bannière accueil : image compressée côté navigateur (max 1600px, JPEG). */
+  onBannerFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file || !this.siteContent) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      this.error = 'Banner refused: JPG, PNG or WebP, 8 MB maximum.'; input.value = ''; return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, 1600 / Math.max(img.width, 1));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        this.siteContent.bannerImage = canvas.toDataURL('image/jpeg', 0.82);
+      } catch { this.error = 'Banner refused: JPG, PNG or WebP, 8 MB maximum.'; }
+      URL.revokeObjectURL(url); input.value = '';
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); input.value = ''; this.error = 'Banner refused: JPG, PNG or WebP, 8 MB maximum.'; };
+    img.src = url;
   }
   setRole(id: string, role: string): Promise<void> {
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');

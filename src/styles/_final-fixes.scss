@@ -2076,3 +2076,8 @@ app-navbar header.header--profile .search{display:none!important}
 /* 2026-12-24 retour navigation: bandeau entier sous header sticky, pas de saut. */
 .maintenance-banner{margin-top:16px!important;scroll-margin-top:160px}
 @media(max-width:1450px){.maintenance-banner{margin-top:16px!important}}
+
+/* Couleur principale éditable Admin > Contenu du site (--cc-primary) */
+:root { --cc-primary: #f96b11; }
+app-navbar header .links_menu a.nav-tab--active { background: var(--cc-primary) !important; }
+.maintenance-banner { border-color: var(--cc-primary) !important; }

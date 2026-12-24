@@ -125,3 +125,9 @@
   .page-container { min-height: calc(100svh - 260px); }
   .contents { transform: none; }
 }
+
+/* Contenu éditable Admin > Contenu du site */
+.home-banner { width: min(620px, 92vw); max-height: 260px; object-fit: cover; border-radius: 20px; margin: .5rem 0; }
+.home-slogan { font-weight: 700; font-size: 1.15rem; margin: .4rem 0 0; color: var(--cc-primary, #f96b11); }
+.home-subtitle { margin: .3rem 0 .2rem; max-width: 560px; }
+.contents .button { background: var(--cc-primary, #f96b11); border-color: var(--cc-primary, #f96b11); }

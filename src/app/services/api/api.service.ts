@@ -234,6 +234,10 @@ export class ApiService {
   }
   adminMessageUser(id: string, text: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text }); }
   adminAnnouncement(text: string, channel: string = 'site') { return this.post('/admin/announcement', { text, channel }); }
+  siteContent() { return this.request('/site-content', {}, 8000); }
+  adminSiteContent() { return this.request('/admin/site-content'); }
+  adminSaveSiteContent(content: any) { return this.request('/admin/site-content', { method: 'PUT', body: JSON.stringify({ content }) }); }
+  adminResetSiteContent() { return this.request('/admin/site-content', { method: 'DELETE' }); }
   adminEmailTemplates() { return this.request('/admin/email-templates'); }
   adminSaveEmailTemplates(templates: any) { return this.request('/admin/email-templates', { method: 'PUT', body: JSON.stringify({ templates }) }); }
   adminResetEmailTemplates() { return this.request('/admin/email-templates', { method: 'DELETE' }); }

@@ -134,6 +134,60 @@
       </div>
     </section>
 
+
+    <section class="admin_section" *ngIf="isAdmin && signedInAdmin && siteContent">
+      <h2>{{ 'Site content' | tr }}</h2>
+      <div class="member_card">
+        <p class="member_bio">{{ 'Edit the home texts, banner, main colour and maintenance banner here, no code needed.' | tr }}</p>
+        <label class="field">{{ 'Language' | tr }}
+          <select [(ngModel)]="contentLang"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select>
+        </label>
+        <label class="field">{{ 'Home title' | tr }}
+          <input type="text" maxlength="90" [(ngModel)]="currentHome.title" />
+        </label>
+        <label class="field">{{ 'Home slogan' | tr }}
+          <input type="text" maxlength="120" [(ngModel)]="currentHome.slogan" />
+        </label>
+        <label class="field">{{ 'Home subtitle' | tr }}
+          <textarea rows="3" maxlength="240" [(ngModel)]="currentHome.subtitle"></textarea>
+        </label>
+        <label class="field">{{ 'Maintenance banner' | tr }}
+          <select [(ngModel)]="siteContent.maintenance.enabled">
+            <option [ngValue]="true">{{ 'Shown' | tr }}</option>
+            <option [ngValue]="false">{{ 'Hidden' | tr }}</option>
+          </select>
+        </label>
+        <label class="field">{{ 'Maintenance text' | tr }}
+          <textarea rows="3" maxlength="240" [(ngModel)]="siteContent.maintenance.text[contentLang]"></textarea>
+        </label>
+        <label class="field">{{ 'Main colour' | tr }}
+          <input type="color" [(ngModel)]="siteContent.primaryColor" />
+          <input type="text" maxlength="7" [(ngModel)]="siteContent.primaryColor" aria-label="hex" />
+        </label>
+        <label class="field">{{ 'Home banner image (upload, compressed automatically)' | tr }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onBannerFile($event)" />
+        </label>
+        <label class="field">{{ '…or banner image address (https)' | tr }}
+          <input type="url" maxlength="900" [ngModel]="siteContent.bannerImage && siteContent.bannerImage.startsWith('http') ? siteContent.bannerImage : ''" (ngModelChange)="siteContent.bannerImage = $event" placeholder="https://…" />
+        </label>
+        <div class="actions" *ngIf="siteContent.bannerImage">
+          <button type="button" class="btn btn--neutral" (click)="siteContent.bannerImage = ''">{{ 'Remove banner image' | tr }}</button>
+        </div>
+        <p class="member_spec">{{ 'Preview' | tr }}</p>
+        <div class="content_preview" [style.border-color]="siteContent.primaryColor">
+          <img *ngIf="siteContent.bannerImage" [src]="siteContent.bannerImage" alt="" class="content_preview-banner" />
+          <p class="content_preview-slogan" [style.color]="siteContent.primaryColor">{{ currentHome.slogan }}</p>
+          <p>{{ currentHome.subtitle }}</p>
+          <span class="content_preview-button" [style.background]="siteContent.primaryColor">{{ currentHome.title }}</span>
+          <p class="content_preview-maintenance" *ngIf="siteContent.maintenance.enabled">{{ siteContent.maintenance.text[contentLang] }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn--approve" [disabled]="busyId === 'site-content'" (click)="saveSiteContent()">{{ 'Save site content' | tr }}</button>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'site-content'" (click)="resetSiteContent()">{{ 'Reset to original content' | tr }}</button>
+        </div>
+      </div>
+    </section>
+
     <section class="admin_section" *ngIf="isAdmin">
       <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
       <article *ngFor="let u of users" class="member_card">
