@@ -119,6 +119,7 @@
       <h2>{{ 'All recipes' | tr }} <span class="count">{{ allRecipes.length }}</span></h2>
       <div class="bulk-bar">
         <button type="button" class="btn btn--neutral" [disabled]="!allRecipes.length" (click)="selectAllRecipes()">{{ 'Select all' | tr }}</button>
+        <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size" (click)="clearSelectedRecipes()">{{ 'Clear selection' | tr }}</button>
         <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
         <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedRecipes()">{{ 'Request deletion' | tr }} ({{ selectedRecipeIds.size }})</button>
       </div>
@@ -160,7 +161,7 @@
       </div>
       <p class="empty" *ngIf="!allRecipes.length">{{ 'No recipe yet.' | tr }}</p>
       <article *ngFor="let r of allRecipes" class="member_card recipe-select-card">
-        <label class="recipe-select"><input type="checkbox" [checked]="selectedRecipeIds.has('' + r.id)" (change)="toggleSelectedRecipe('' + r.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
+        <label class="select-check" [attr.aria-label]="'Select' | tr"><input type="checkbox" [checked]="selectedRecipeIds.has('' + r.id)" (change)="toggleSelectedRecipe('' + r.id, $any($event.target).checked)" [attr.aria-label]="'Select' | tr" /></label>
         <div class="member_id"><strong>{{ recipeTitle(r) | tr }}</strong><span class="member_email" *ngIf="r.moderationStatus">{{ r.moderationStatus }}</span></div>
       </article>
     </section>
@@ -320,10 +321,15 @@
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
       <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
-      <div class="actions" *ngIf="selectedUserIds.size"><button type="button" class="btn btn--danger" (click)="deleteSelectedUsers()">{{ 'Request deletion' | tr }} ({{ selectedUserIds.size }})</button></div>
+      <div class="bulk-bar">
+        <button type="button" class="btn btn--neutral" [disabled]="!selectableUsers.length" (click)="selectAllUsers()">{{ 'Select all' | tr }}</button>
+        <button type="button" class="btn btn--neutral" [disabled]="!selectedUserIds.size" (click)="clearSelectedUsers()">{{ 'Clear selection' | tr }}</button>
+        <span aria-live="polite">{{ selectedUserIds.size }} {{ 'selected' | tr }}</span>
+        <button type="button" class="btn btn--danger" [disabled]="!selectedUserIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedUsers()">{{ 'Request deletion' | tr }} ({{ selectedUserIds.size }})</button>
+      </div>
       <article *ngFor="let u of users" class="member_card">
         <div class="member_head">
-          <label *ngIf="u.role !== 'admin'"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
+          <label class="select-check" *ngIf="isSelectableUser(u)" [attr.aria-label]="'Select' | tr"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" [attr.aria-label]="'Select' | tr" /></label>
 
           <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
           <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="thumb" />
@@ -343,12 +349,13 @@
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
-          <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
           <button type="button" class="btn btn--primary" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="!u.profilePaused && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="pauseUser(u)">{{ 'Pause profile' | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="banFormId = banFormId === u.id ? '' : u.id">{{ 'Ban' | tr }}</button>
-          <button type="button" class="btn btn--icon-delete" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)" [attr.aria-label]="'Delete profile' | tr" [attr.title]="'Delete profile' | tr">🗑</button>
+          <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Request deletion' | tr }}</button>
         </div>
         <div class="member_card" *ngIf="banFormId === u.id">
           <label class="field">{{ 'Ban reason (sent by email)' | tr }}

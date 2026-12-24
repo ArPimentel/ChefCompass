@@ -1,0 +1,389 @@
+/* Barre de recherche extensible (Arturo, 2026-12-24) : Recettes et
+   recettes partagées de la Communauté. Au repos, environ la moitié
+   de la largeur avec un mot court (« Plat… »). Dès qu'on appuie
+   dedans, qu'un texte est écrit ou qu'un filtre est actif, elle
+   s'ouvre en pleine largeur. Vide et sans filtre, elle se referme
+   quand on en sort. L'emplacement autour ne change pas de taille :
+   le titre et les cartes ne sautent pas. */
+
+/* --- Recettes : la barre vit dans l'en-tête (navbar) --- */
+app-navbar header .search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+app-navbar header.header--recipes .search {
+  /* L'emplacement garde sa taille, seule la barre change de largeur. */
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+app-navbar header.header--recipes .search-bar {
+  width: 50%;
+  min-width: min(148px, 100%);
+  max-width: 100%;
+  height: 48px;
+  padding-right: 4px;
+  border: 1.5px solid rgba(198, 83, 10, .35);
+  border-radius: 999px;
+  background: #fff;
+  transition: width .32s cubic-bezier(.22, .61, .36, 1);
+}
+body.dark-mode app-navbar header.header--recipes .search-bar {
+  background: rgba(43, 32, 24, .94);
+  border-color: rgba(245, 158, 76, .35);
+}
+app-navbar header.header--recipes .search-bar:focus-within,
+app-navbar header.header--recipes .search-bar--open {
+  width: 100%;
+  border-color: rgba(198, 83, 10, .65);
+}
+body.dark-mode app-navbar header.header--recipes .search-bar:focus-within,
+body.dark-mode app-navbar header.header--recipes .search-bar--open {
+  border-color: rgba(245, 158, 76, .65);
+}
+app-navbar header.header--recipes .search_module {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+app-navbar header.header--recipes .search_module--input {
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 8px 0 44px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  font-size: 16px !important;
+}
+/* Le X n'apparaît qu'avec du texte : on lui laisse sa place. */
+app-navbar header.header--recipes .search_module:has(.search_clear) .search_module--input {
+  padding-right: 48px !important;
+}
+app-navbar header.header--recipes .search_module-button-icon {
+  position: absolute !important;
+  left: 16px !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+  opacity: .75;
+}
+app-navbar header.header--recipes .search_clear {
+  right: 2px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+}
+/* Filtres à l'intérieur de la barre, après un séparateur fin. */
+app-navbar header.header--recipes .search_burger {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: auto !important;
+  margin-left: 2px !important;
+  padding-left: 2px !important;
+  border-left: 1px solid rgba(198, 83, 10, .35) !important;
+}
+body.dark-mode app-navbar header.header--recipes .search_burger {
+  border-left-color: rgba(245, 158, 76, .4) !important;
+}
+app-navbar header.header--recipes .search_burger--button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+app-navbar header.header--recipes .search_burger--button-active {
+  background: #ffe9d6 !important;
+}
+
+/* --- Communauté : recettes partagées --- */
+.community_recipe-search-slot {
+  position: sticky;
+  top: 64px;
+  z-index: 60;
+  width: 1040px;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  padding: 8px 0;
+  box-sizing: border-box;
+  background: rgba(255, 248, 238, .96);
+}
+body.dark-mode .community_recipe-search-slot {
+  background: rgba(36, 26, 20, .96);
+}
+@media (min-width: 1600px) {
+  .community_recipe-search-slot { width: min(1328px, calc(100% - 112px)); }
+}
+.community_recipe-search {
+  width: 50%;
+  min-width: min(148px, 100%);
+  max-width: 100%;
+  height: 48px;
+  transition: width .32s cubic-bezier(.22, .61, .36, 1);
+}
+.community_recipe-search:focus-within,
+.community_recipe-search--open {
+  width: 100%;
+  border-color: rgba(198, 83, 10, .65);
+}
+body.dark-mode .community_recipe-search:focus-within,
+body.dark-mode .community_recipe-search--open {
+  border-color: rgba(245, 158, 76, .65);
+}
+.community_recipe-search input {
+  height: 46px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.community_filter-btn {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  font-size: 20px;
+}
+.community_filter-btn--active {
+  background: #ffe9d6;
+  color: #b34700;
+}
+body.dark-mode .community_filter-btn--active {
+  background: #4a2c14;
+  color: #ffcf9e;
+}
+.community_filter-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #c6530a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* Panneau filtres en surimpression : les cartes ne bougent pas. */
+.community_recipe-search-slot .community_filter-panel {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin-top: 0;
+  background: #fff8ee;
+  box-shadow: 0 14px 34px rgba(60, 30, 5, .18);
+}
+body.dark-mode .community_recipe-search-slot .community_filter-panel {
+  background: #241b15;
+  border-color: rgba(245, 158, 76, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-navbar header.header--recipes .search-bar,
+  .community_recipe-search {
+    transition: none;
+  }
+}
+
+/* Bio membre (Arturo, 2026-12-24) : entière sur le profil, aperçu
+   propre de 2 lignes en carte Communauté avec « Voir plus ». */
+app-profile .profile_bio {
+  display: block;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.55;
+}
+.people_text .people_specialty {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.people_text .people_bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.people_text .people_bio-more {
+  font-weight: 800;
+  opacity: 1;
+  color: #b34700;
+}
+body.dark-mode .people_text .people_bio-more { color: #ffab73; }
+
+/* Menu admin sur le profil membre : boutons tactiles, panneaux en
+   ligne, clair/sombre même disposition. */
+.profile_admin-actions {
+  max-width: 1100px;
+  margin: 14px auto;
+  padding: 18px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(198, 83, 10, .4);
+  border-radius: 20px;
+  background: #fff8ee;
+}
+body.dark-mode .profile_admin-actions {
+  background: #2b1f15;
+  border-color: rgba(245, 158, 76, .4);
+}
+.profile_admin-actions h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.profile_admin-status { font-weight: 800; color: #b34700; margin: 0 0 10px; }
+body.dark-mode .profile_admin-status { color: #ffab73; }
+.profile_admin-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 10px;
+}
+.profile_admin-buttons button {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(198, 83, 10, .45);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.profile_admin-buttons button:disabled { opacity: .55; cursor: default; }
+.profile_admin-buttons .profile_admin-danger {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+body.dark-mode .profile_admin-buttons .profile_admin-danger { color: #fca5a5; border-color: #fca5a5; }
+.profile_admin-panel {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.profile_admin-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+.profile_admin-panel textarea,
+.profile_admin-panel select {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(198, 83, 10, .35);
+  background: #fff;
+  color: #33261d;
+  font: inherit;
+  box-sizing: border-box;
+}
+body.dark-mode .profile_admin-panel textarea,
+body.dark-mode .profile_admin-panel select {
+  background: #241b15;
+  color: #f7ead9;
+  border-color: rgba(245, 158, 76, .4);
+}
+.profile_admin-panel p { margin: 0; line-height: 1.5; }
+.profile_admin-notice { font-weight: 800; color: #2e7d32; margin: 12px 0 0; }
+body.dark-mode .profile_admin-notice { color: #86efac; }
+.profile_admin-error { font-weight: 800; color: #b91c1c; margin: 12px 0 0; }
+body.dark-mode .profile_admin-error { color: #fca5a5; }
+
+/* Cases de sélection Admin : petit carré visible ~20px, zone
+   tactile invisible de 44px (le label). */
+.select-check {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.select-check input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: #b84a06;
+  cursor: pointer;
+}
+
+/* Étoile Favoris clairement visible : étoile pleine, contraste
+   fort clair/sombre, case 44px, jamais collée à la cloche/FR. */
+app-navbar header .nav-fav {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin: 0 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(198, 83, 10, .55) !important;
+  background: #fff3e8 !important;
+  color: #b34700 !important;
+  box-sizing: border-box !important;
+}
+app-navbar header .nav-fav lucide-icon {
+  display: flex !important;
+  width: 26px !important;
+  height: 26px !important;
+  color: inherit !important;
+}
+app-navbar header .nav-fav lucide-icon svg {
+  width: 26px !important;
+  height: 26px !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  stroke-width: 2.2 !important;
+}
+app-navbar header .nav-fav--active {
+  background: #c6530a !important;
+  border-color: #c6530a !important;
+  color: #fff !important;
+}
+body.dark-mode app-navbar header .nav-fav {
+  background: rgba(74, 44, 20, .95) !important;
+  border-color: rgba(245, 158, 76, .65) !important;
+  color: #ffab73 !important;
+}
+body.dark-mode app-navbar header .nav-fav--active {
+  background: #c6530a !important;
+  color: #fff !important;
+}

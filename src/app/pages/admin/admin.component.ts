@@ -271,7 +271,21 @@ export class AdminComponent implements OnInit, OnDestroy {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
   }
   selectedUserIds = new Set<string>();
+  /** Membres sélectionnables : affichés, jamais soi-même ni un admin. */
+  get selectableUsers(): any[] {
+    return this.users.filter((u) => u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || ''));
+  }
+  isSelectableUser(u: any): boolean {
+    return u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || '');
+  }
   toggleSelectedUser(id: string, checked: boolean): void { checked ? this.selectedUserIds.add(id) : this.selectedUserIds.delete(id); }
+  selectAllUsers(): void {
+    const ids = this.selectableUsers.map((u) => u.id);
+    this.selectedUserIds = new Set(ids.slice(0, 50));
+    if (ids.length > 50) this.error = 'Maximum 50 members at a time.';
+  }
+  clearSelectedUsers(): void { this.selectedUserIds.clear(); }
+  clearSelectedRecipes(): void { this.selectedRecipeIds.clear(); }
   deleteSelectedUsers(): Promise<void> | void {
     const ids = [...this.selectedUserIds]; if (!ids.length) return;
     if (!this.confirmAction('Request deletion of the selected profiles? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
@@ -382,6 +396,10 @@ export class AdminComponent implements OnInit, OnDestroy {
   resumeUser(u: any): Promise<void> {
     return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');
   }
+  pauseUser(u: any): Promise<void> | void {
+    if (!this.confirmAction('Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.')) return;
+    return this.run('member-' + u.id, () => this.api.adminPauseUser(u.id, this.token || undefined), 'Profile paused.');
+  }
   profileName(u: any): string { return [u?.firstName, u?.lastName].filter(Boolean).join(' ').trim(); }
   missingFields(u: any): string[] {
     const missing: string[] = [];
@@ -425,7 +443,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   statusLabel(u: any): string {
     return u.profilePaused ? 'Paused'
       : u.moderationStatus === 'banned' ? 'Banned'
-      : u.moderationStatus === 'approved' ? 'Approved'
+      : u.moderationStatus === 'approved' ? 'Admitted'
       : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
   }
   get canMessage(): boolean { return this.api.currentUser?.role === 'admin'; }

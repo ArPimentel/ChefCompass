@@ -175,6 +175,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   get isAdminPath(): boolean { return this.currentPath === '/admin'; }
 
+  /** Mot court sur Recettes : la barre au repos est réduite de moitié. */
+  get searchPlaceholder(): string {
+    return this.currentPath === '/recipes' ? 'Dish…' : 'Dishes, ingredients...';
+  }
+
   /** Mon profil / profil membre : jamais de barre de recherche. */
   get isProfilePath(): boolean {
     return this.currentPath === '/profile' || this.currentPath === '/mon-profil'

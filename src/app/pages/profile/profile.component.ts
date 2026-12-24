@@ -155,6 +155,104 @@ export class ProfileComponent implements OnInit, OnDestroy {
     } catch { this.conversation = null; }
   }
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+
+  /** Actions admin directement sur le profil membre (Arturo,
+   *  2026-12-24) : admin seulement, jamais soi-même, jamais un
+   *  autre admin. Un membre normal ne voit rien de tout ça. */
+  adminPanel: '' | 'message' | 'ban' | 'pause' | 'photo' | 'delete' = '';
+  adminBusy = false;
+  adminNotice = '';
+  adminError = '';
+  adminMessageText = '';
+  adminBanReason = '';
+  adminBanDuration = '7';
+  get canAdminAct(): boolean {
+    return this.isAdmin && !!this.apiProfile?.id && !this.isOwnProfile
+      && this.apiProfile.role !== 'admin'
+      && String(this.apiProfile.id) !== String(this.api.currentUser?.id || '');
+  }
+  get adminStatusLabel(): string {
+    if (this.apiProfile?.moderationStatus === 'banned') return 'Banned';
+    if (this.apiProfile?.profilePaused) return 'Paused';
+    if (this.apiProfile?.moderationStatus === 'approved') return 'Admitted';
+    if (this.apiProfile?.moderationStatus === 'rejected') return 'Refused';
+    return 'Awaiting approval';
+  }
+  approveMember(): void {
+    void this.runAdmin(
+      () => this.api.adminProfileAction(this.apiProfile.id, 'approve'),
+      'Profile approved.',
+      () => { this.apiProfile = { ...this.apiProfile, moderationStatus: 'approved' }; });
+  }
+  refuseMember(): void {
+    void this.runAdmin(
+      () => this.api.adminProfileAction(this.apiProfile.id, 'reject'),
+      'Profile rejected.',
+      () => { this.apiProfile = { ...this.apiProfile, moderationStatus: 'rejected' }; });
+  }
+  toggleAdminPanel(panel: typeof this.adminPanel): void {
+    this.adminPanel = this.adminPanel === panel ? '' : panel;
+    this.adminNotice = ''; this.adminError = '';
+  }
+  private async runAdmin(action: () => Promise<any>, success: string, update?: (r: any) => void): Promise<void> {
+    if (!this.canAdminAct || this.adminBusy) return;
+    this.adminBusy = true; this.adminNotice = ''; this.adminError = '';
+    try {
+      const r = await action();
+      if (update) update(r);
+      this.adminPanel = '';
+      this.adminNotice = success;
+    } catch {
+      this.adminError = 'This action was refused. Nothing was changed.';
+    } finally { this.adminBusy = false; }
+  }
+  sendAdminProfileMessage(): void {
+    const text = this.adminMessageText.trim();
+    if (!text) return;
+    void this.runAdmin(
+      () => this.api.adminMessageUser(this.apiProfile.id, text, 'chat', 'site', false),
+      'Message sent.',
+      () => { this.adminMessageText = ''; });
+  }
+  banMember(): void {
+    if (this.adminBanReason.trim().length < 3) {
+      this.adminError = 'Write the ban reason: it will be sent to the member by email.';
+      return;
+    }
+    const days = this.adminBanDuration === 'permanent' ? null : Number(this.adminBanDuration);
+    void this.runAdmin(
+      () => this.api.adminBanUser(this.apiProfile.id, this.adminBanReason.trim(), days),
+      'Member banned.',
+      () => { this.apiProfile = { ...this.apiProfile, moderationStatus: 'banned', online: false }; this.adminBanReason = ''; });
+  }
+  unbanMember(): void {
+    void this.runAdmin(
+      () => this.api.adminUnbanUser(this.apiProfile.id),
+      'Ban lifted.',
+      (r) => { this.apiProfile = { ...this.apiProfile, moderationStatus: r?.moderationStatus || 'approved' }; });
+  }
+  pauseMember(): void {
+    void this.runAdmin(
+      () => this.api.adminPauseUser(this.apiProfile.id),
+      'Profile paused.',
+      () => { this.apiProfile = { ...this.apiProfile, profilePaused: true, online: false }; });
+  }
+  resumeMember(): void {
+    void this.runAdmin(
+      () => this.api.adminResumeUser(this.apiProfile.id),
+      'Profile reactivated.',
+      () => { this.apiProfile = { ...this.apiProfile, profilePaused: false }; });
+  }
+  removeMemberPhoto(): void {
+    void this.runAdmin(
+      () => this.api.adminRemovePhoto(this.apiProfile.id),
+      'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+  }
+  requestDeleteMember(): void {
+    void this.runAdmin(
+      () => this.api.adminDeleteUser(this.apiProfile.id),
+      'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+  }
   get canUseInvitations(): boolean { return !this.isAdmin && this.apiProfile?.contactable !== false; }
   get isRealProfile(): boolean { return !!this.apiProfile; }
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }

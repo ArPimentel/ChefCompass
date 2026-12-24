@@ -140,6 +140,7 @@ export const ES: Record<string, string> = {
   "Global flavours from your kitchen": "Los sabores del mundo desde tu cocina",
   "Dishes, ingredients...": "Platos, ingredientes…",
   "Dishes...": "Platos…",
+  "Dish…": "Plato…",
   "Filters": "Filtros",
   "Recipe filters": "Filtros de recetas",
   "Close filters": "Cerrar los filtros",
@@ -858,4 +859,7 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
 "Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.":"¿Solicitar la eliminación de este perfil, con sus recetas y comentarios? Todavía no se eliminará nada. Se enviará un correo al administrador: la eliminación solo ocurrirá después de abrir ese correo, escribir la contraseña de administrador y escribir exactamente SUPPRIMER.",
 "Yes, request deletion":"Sí, solicitar la eliminación",
 "Request deletion":"Solicitar la eliminación",
+'Admin actions':'Acciones de administrador','Pause profile':'Pausar el perfil','Profile paused.':'Perfil pausado.','Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.':'¿Pausar este perfil? Desaparecerá de la comunidad y se cerrará la sesión del miembro en todas partes. Podrás reactivarlo más tarde.','Request removal of this profile photo? Nothing will be removed yet. An email will be sent to the admin: removal only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.':'¿Solicitar la retirada de esta foto de perfil? Todavía no se retirará nada. Se enviará un correo al administrador: la retirada solo ocurrirá después de abrir ese correo, escribir la contraseña de administrador y escribir exactamente SUPPRIMER.','This action was refused. Nothing was changed.':'Acción rechazada. No se ha cambiado nada.',
+'Clear selection':'Deseleccionar','Maximum 50 members at a time.':'Máximo 50 miembros a la vez.',
+'Admitted':'Admitido','Profile approved.':'Perfil aprobado.','Profile rejected.':'Perfil rechazado.',
 };

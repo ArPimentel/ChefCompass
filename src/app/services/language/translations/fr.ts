@@ -136,7 +136,7 @@ export const FR: Record<string, string> = {
   'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.':
     'Démo publique — les recettes sont des données locales de démo ; favoris, commentaires et recettes ajoutées restent dans ton navigateur. La connexion et la suppression demandent le back-end.',
   'Global flavours from your kitchen': 'Les saveurs du monde depuis ta cuisine',
-  'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…',
+  'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…', 'Dish…': 'Plat…',
   'Filters': 'Filtres', 'Recipe filters': 'Filtres des recettes', 'Close filters': 'Fermer les filtres',
   'countries': 'Pays', 'allergens': 'Allergènes', 'diets': 'Régimes', 'pays': 'Pays',
   'Clear all': 'Tout effacer', 'Apply filters': 'Appliquer les filtres',
@@ -775,4 +775,7 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
 "Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.":"Demander la suppression de ce profil, avec ses recettes et commentaires ? Rien ne sera encore supprimé. Un e-mail sera envoyé à l’administrateur : la suppression n’aura lieu qu’après l’ouverture de cet e-mail, la saisie du mot de passe administrateur et le mot exactement SUPPRIMER.",
 "Yes, request deletion":"Oui, demander la suppression",
 "Request deletion":"Demander la suppression",
+'Admin actions':'Actions admin','Pause profile':'Mettre le profil en pause','Profile paused.':'Profil mis en pause.','Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.':'Mettre ce profil en pause ? Il disparaîtra de la communauté et le membre sera déconnecté partout. Tu pourras le réactiver plus tard.','Request removal of this profile photo? Nothing will be removed yet. An email will be sent to the admin: removal only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.':'Demander le retrait de cette photo de profil ? Rien ne sera encore retiré. Un e-mail sera envoyé à l’administrateur : le retrait n’aura lieu qu’après l’ouverture de cet e-mail, la saisie du mot de passe administrateur et le mot exactement SUPPRIMER.','This action was refused. Nothing was changed.':'Action refusée. Rien n’a été changé.',
+'Clear selection':'Désélectionner','Maximum 50 members at a time.':'Maximum 50 membres à la fois.',
+'Admitted':'Admis','Profile approved.':'Profil approuvé.','Profile rejected.':'Profil refusé.',
 };

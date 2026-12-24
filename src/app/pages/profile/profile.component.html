@@ -7,7 +7,7 @@
     <div class="profile_identity">
       <h1>{{ name }}</h1>
       <p *ngIf="isRealProfile"><span class="profile_demo-badge">{{ 'Member profile' | tr }}</span><span *ngIf="specialty"> {{ specialty | tr }}</span></p>
-      <p *ngIf="isRealProfile && realBio">{{ realBio }}</p>
+      <p class="profile_bio" *ngIf="isRealProfile && realBio">{{ realBio }}</p>
       <p *ngIf="apiProfile?.moderationStatus === 'pending'"><span class="profile_demo-badge" style="background:#5b4a8a;color:#fff">{{ 'Awaiting admin approval' | tr }}</span></p>
       <p *ngIf="!isRealProfile && isDemoProfile"><span class="profile_demo-badge">{{ 'Example profile' | tr }}</span> {{ specialty | tr }} {{ '— example profile.' | tr }}</p>
       <p *ngIf="!isRealProfile && !isDemoProfile && !isOwnProfile">{{ 'Recipe creator' | tr }}</p>
@@ -20,6 +20,81 @@
       <p class="profile_presence" *ngIf="isDemoProfile && !isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }} {{ '— example.' | tr }}</p>
       <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>
     </div>
+  </section>
+
+  <!-- Menu admin sur le profil membre : visible seulement connecté
+       admin, jamais sur soi-même ni un autre admin. -->
+  <section class="profile_admin-actions" *ngIf="canAdminAct" [attr.aria-label]="'Admin actions' | tr">
+    <h2>{{ 'Admin actions' | tr }}</h2>
+    <p class="profile_admin-status">{{ adminStatusLabel | tr }}</p>
+    <div class="profile_admin-buttons">
+      <button type="button" *ngIf="apiProfile.moderationStatus === 'pending'" [disabled]="adminBusy" (click)="approveMember()">{{ 'Approve' | tr }}</button>
+      <button type="button" *ngIf="apiProfile.moderationStatus === 'pending'" [disabled]="adminBusy" (click)="refuseMember()">{{ 'Refuse' | tr }}</button>
+      <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('message')">{{ 'Message' | tr }}</button>
+      <button type="button" *ngIf="apiProfile.moderationStatus !== 'banned'" [disabled]="adminBusy" (click)="toggleAdminPanel('ban')">{{ 'Ban' | tr }}</button>
+      <button type="button" *ngIf="apiProfile.moderationStatus === 'banned'" [disabled]="adminBusy" (click)="unbanMember()">{{ 'Lift ban' | tr }}</button>
+      <button type="button" *ngIf="!apiProfile.profilePaused" [disabled]="adminBusy" (click)="toggleAdminPanel('pause')">{{ 'Pause profile' | tr }}</button>
+      <button type="button" *ngIf="apiProfile.profilePaused" [disabled]="adminBusy" (click)="resumeMember()">{{ 'Reactivate profile' | tr }}</button>
+      <button type="button" *ngIf="photo" [disabled]="adminBusy" (click)="toggleAdminPanel('photo')">{{ 'Remove photo' | tr }}</button>
+      <button type="button" class="profile_admin-danger" [disabled]="adminBusy" (click)="toggleAdminPanel('delete')">{{ 'Request deletion' | tr }}</button>
+    </div>
+
+    <div class="profile_admin-panel" *ngIf="adminPanel === 'message'">
+      <label>{{ 'Your message…' | tr }}
+        <textarea [(ngModel)]="adminMessageText" rows="3" maxlength="2000"></textarea>
+      </label>
+      <p>{{ 'The message appears in a Chefs’ Compass discussion. Replies are disabled for the member.' | tr }}</p>
+      <div class="profile_admin-buttons">
+        <button type="button" [disabled]="adminBusy || !adminMessageText.trim()" (click)="sendAdminProfileMessage()">{{ 'Send message' | tr }}</button>
+        <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('message')">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+
+    <div class="profile_admin-panel" *ngIf="adminPanel === 'ban'">
+      <label>{{ 'Ban reason (sent by email)' | tr }}
+        <textarea [(ngModel)]="adminBanReason" rows="2" maxlength="500" [placeholder]="'Example: rude comments despite a warning' | tr"></textarea>
+      </label>
+      <label>{{ 'Ban duration' | tr }}
+        <select [(ngModel)]="adminBanDuration">
+          <option value="1">{{ '1 day' | tr }}</option>
+          <option value="7">{{ '7 days' | tr }}</option>
+          <option value="30">{{ '30 days' | tr }}</option>
+          <option value="permanent">{{ 'Permanent' | tr }}</option>
+        </select>
+      </label>
+      <p>{{ 'Ban this member? They will be signed out immediately and receive an email with the reason and end date.' | tr }}</p>
+      <div class="profile_admin-buttons">
+        <button type="button" class="profile_admin-danger" [disabled]="adminBusy" (click)="banMember()">{{ 'Confirm ban' | tr }}</button>
+        <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('ban')">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+
+    <div class="profile_admin-panel" *ngIf="adminPanel === 'pause'">
+      <p>{{ 'Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.' | tr }}</p>
+      <div class="profile_admin-buttons">
+        <button type="button" [disabled]="adminBusy" (click)="pauseMember()">{{ 'Pause profile' | tr }}</button>
+        <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('pause')">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+
+    <div class="profile_admin-panel" *ngIf="adminPanel === 'photo'">
+      <p>{{ 'Request removal of this profile photo? Nothing will be removed yet. An email will be sent to the admin: removal only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.' | tr }}</p>
+      <div class="profile_admin-buttons">
+        <button type="button" class="profile_admin-danger" [disabled]="adminBusy" (click)="removeMemberPhoto()">{{ 'Yes, request deletion' | tr }}</button>
+        <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('photo')">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+
+    <div class="profile_admin-panel" *ngIf="adminPanel === 'delete'">
+      <p>{{ 'Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.' | tr }}</p>
+      <div class="profile_admin-buttons">
+        <button type="button" class="profile_admin-danger" [disabled]="adminBusy" (click)="requestDeleteMember()">{{ 'Yes, request deletion' | tr }}</button>
+        <button type="button" [disabled]="adminBusy" (click)="toggleAdminPanel('delete')">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+
+    <p class="profile_admin-notice" *ngIf="adminNotice" role="status">{{ adminNotice | tr }}</p>
+    <p class="profile_admin-error" *ngIf="adminError" role="alert">{{ adminError | tr }}</p>
   </section>
 
   <section class="profile_recipes" *ngIf="!isOwnProfile" aria-labelledby="profile-recipes-title">

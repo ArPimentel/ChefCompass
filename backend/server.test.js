@@ -210,6 +210,7 @@ const server = require('./server');
     r = await call('/profile', 'PUT', { firstName: 'Arturo', lastName: 'Pimentel', bio: 'Cuisinier passionné, je partage mes recettes maison.', specialties: ['Cuisine maison'] }, token); assert.strictEqual(r.status, 200);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // complet mais pas encore validé
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/admin/moderation/profiles/' + pendingId + '/reject', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'profile-not-pending'); // déjà admis : plus de Refuser
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.bio, 'Cuisinier passionné, je partage mes recettes maison.'); // bio relue serveur après sauvegarde
     r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio']);
@@ -560,6 +561,13 @@ const server = require('./server');
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-banned'); assert.ok(r.data.bannedUntil);
     r = await call('/admin/users/' + testUser.id + '/unban', 'POST', {}, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.emailSent, true);
     assert.ok(earlyEmails[earlyEmails.length - 1].subject.includes('réactivé'));
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200); token = r.data.token;
+    // Pause par l'admin depuis le profil membre : déconnexion + invisible, puis réactivation
+    r = await call('/admin/users/' + testUser.id + '/pause', 'POST', {}, token); assert.strictEqual(r.status, 403); // membre normal refusé
+    r = await call('/admin/users/' + testUser.id + '/pause', 'POST', {}, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true);
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 401);
+    r = await call('/community/profiles'); assert.ok(!r.data.some((u) => u.id === testUser.id));
+    r = await call('/admin/users/' + testUser.id + '/resume', 'POST', {}, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200); token = r.data.token;
 
     // --- Services configurés : stub local Resend + reCAPTCHA + Google tokeninfo ---

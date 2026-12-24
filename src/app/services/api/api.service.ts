@@ -264,6 +264,7 @@ export class ApiService {
   adminBanUser(id: string, reason: string, durationDays: number | null, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', { reason, durationDays }, this.adminHeaders(adminToken)); }
   adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
   adminResumeUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}, this.adminHeaders(adminToken)); }
+  adminPauseUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/pause', {}, this.adminHeaders(adminToken)); }
   adminRemovePhoto(id: string, adminToken?: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
   }

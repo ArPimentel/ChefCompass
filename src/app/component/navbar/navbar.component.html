@@ -10,13 +10,18 @@
   </div>
 
   <div class="search" *ngIf="showRecipeSearch">
+    <!-- Barre extensible Recettes : moitié au repos, pleine largeur
+         dès qu'on écrit ou qu'un filtre est actif. L'emplacement
+         (.search) garde sa taille, donc rien ne saute autour. -->
+    <div class="search-bar"
+      [class.search-bar--open]="!!searchQuery || activeFilterCount > 0 || showNav">
     <div class="search_module">
       <input
         class="search_module--input" data-no-clear
-        type="text"
+        type="text" inputmode="search"
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
-        [attr.placeholder]="'Dishes, ingredients...' | tr"
+        [attr.placeholder]="searchPlaceholder | tr"
         [attr.aria-label]="'Search recipes' | tr"
       />
       <button type="button" class="search_clear" *ngIf="searchQuery" (click)="clearSearch()"
@@ -108,6 +113,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
   </div>
 
