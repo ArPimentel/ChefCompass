@@ -166,6 +166,15 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   isOwnServerComment(comment: any): boolean {
     return !!comment?.server && !!comment.userId && String(comment.userId) === String(this.api.currentUser?.id || '');
   }
+  confirmBlockCommentId = '';
+  async blockCommentAuthor(comment: any): Promise<void> {
+    if (!comment?.userId) return;
+    try {
+      await this.api.blockUser(String(comment.userId));
+      this.serverComments = this.serverComments.filter((c) => String(c.userId) !== String(comment.userId));
+      this.confirmBlockCommentId = '';
+    } catch { this.commentError = 'This member was not blocked. Please try again.'; }
+  }
   async reportComment(comment: any): Promise<void> {
     if (!comment?.id || this.reportedComments.has(String(comment.id))) return;
     try {

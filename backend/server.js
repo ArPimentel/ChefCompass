@@ -53,10 +53,14 @@ function isAdmin(req) { const expected = process.env.ADMIN_TOKEN; if (!expected)
 const PROFILE_BIO_MIN_LENGTH = 30;
 const hasValidProfileBio = (bio) => String(bio || '').trim().length >= PROFILE_BIO_MIN_LENGTH;
 const isBanned = (u) => Boolean(u) && u.moderationStatus === 'banned';
-const isProfileVisible = (u) => u.moderationStatus === 'approved' && !emailBlocked(u) && hasValidProfileBio(u.bio);
+const isPaused = (u) => Boolean(u) && u.profilePaused === true;
+const blockedIdsOf = (u) => Array.isArray(u?.blockedIds) ? u.blockedIds.map(String) : [];
+const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).includes(String(otherId));
+const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBlocked(b, a.id));
+const isProfileVisible = (u) => u.moderationStatus === 'approved' && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
 // Recette visible publiquement : validée et auteur non banni.
-const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && isBanned(userById(r.ownerId)));
-function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus }; }
+const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
+function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus, profilePaused: isPaused(u) }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
 // demandes, modération recette/profil, compte vérifié. Jamais à soi-même
@@ -169,7 +173,7 @@ const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
 const isAdminEmail = (email) => Boolean(process.env.ADMIN_EMAIL) && email === process.env.ADMIN_EMAIL.trim().toLowerCase();
 // Nouveau token de confirmation : brut envoyé par e-mail seulement, hash stocké,
 // expiration 24 h. Sans RESEND_API_KEY : aucun envoi, required=false honnête.
-const accountStatusOf = (user) => user.moderationStatus === 'banned' ? 'banned' : !user.verified ? 'pending_email_verification' : (user.moderationStatus === 'approved' ? 'approved' : user.moderationStatus === 'rejected' ? 'rejected' : 'pending_admin_moderation');
+const accountStatusOf = (user) => user.moderationStatus === 'banned' ? 'banned' : isPaused(user) ? 'paused' : !user.verified ? 'pending_email_verification' : (user.moderationStatus === 'approved' ? 'approved' : user.moderationStatus === 'rejected' ? 'rejected' : 'pending_admin_moderation');
 const emailBlocked = (user) => Boolean(user) && !user.verified; // aucun bypass, propriétaire/admin compris
 // Compte propriétaire créé avant la pose d'ADMIN_EMAIL (ou rôle resté
 // 'user' dans Neon) : promotion admin/approuvé seulement APRÈS le clic
@@ -212,7 +216,7 @@ async function startSession(user) {
   await store.saveUser(user);
   return raw;
 }
-const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 90, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, accountStatus: accountStatusOf(user), verified: user.verified === true } });
+const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 90, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), accountStatus: accountStatusOf(user), verified: user.verified === true } });
 // Purge complète d'un compte (mémoire + Neon via deleteAccountData).
 // recipesChoice 'delete' efface ses recettes, 'anonymize' les garde
 // signées « Former member ». Partagée par DELETE /account et la purge
@@ -297,9 +301,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     ensureBootstrapAdmin(user);
     return send(res, 200, { ...sessionPayload(await startSession(user), user), isNewUser, googleConfigured: true });
   }
-  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
+  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
-  if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter(isRecipePublic));
+  if (url.pathname === '/recipes' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, recipes.filter(isRecipePublic).filter((r) => !viewer || !r.ownerId || !eitherBlocked(viewer, userById(r.ownerId)))); }
 
   // Traduction recette membre : original jamais écrasé, traduction séparée
   // mise en cache (Neon). Sans provider gratuit configuré : 501 honnête.
@@ -348,12 +352,12 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const recipe = recipes.find((r) => String(r.id) === publicComments[1]);
     if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
     const list = reviews
-      .filter((r) => String(r.recipeId) === String(recipe.id) && (r.moderationStatus || 'approved') === 'approved' && !isBanned(userById(r.userId)))
+      .filter((r) => String(r.recipeId) === String(recipe.id) && (r.moderationStatus || 'approved') === 'approved' && !isBanned(userById(r.userId)) && !isPaused(userById(r.userId)) && !(auth(req) && eitherBlocked(auth(req), userById(r.userId))))
       .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
       .map(publicComment);
     return send(res, 200, list);
   }
-  if (url.pathname === '/community/profiles' && req.method === 'GET') return send(res, 200, [...users.values()].filter(isProfileVisible).map(publicProfile));
+  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, [...users.values()].filter((u) => (viewer && viewer.role === 'admin' && u.verified) || isProfileVisible(u)).filter((u) => !viewer || viewer.role === 'admin' || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
     const tokenAdmin = isAdmin(req) === true;
@@ -403,6 +407,16 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       await store.saveUser(target);
       await notify(target.id, 'profile-unbanned', {});
       return send(res, 200, { ok: true, id: target.id, moderationStatus: target.moderationStatus, accountStatus: target.accountStatus });
+    }
+    const resumeMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/resume$/);
+    if (resumeMatch && req.method === 'POST') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const target = [...users.values()].find((x) => x.id === resumeMatch[1]);
+      if (!target) return send(res, 404, { error: 'not-found' });
+      target.profilePaused = false; target.pausedAt = null; target.accountStatus = accountStatusOf(target);
+      await store.saveUser(target);
+      await notify(target.id, 'profile-resumed', {});
+      return send(res, 200, { ok: true, id: target.id, profilePaused: false, moderationStatus: target.moderationStatus, accountStatus: target.accountStatus });
     }
     const photoMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/photo$/);
     if (photoMatch && req.method === 'DELETE') {
@@ -487,16 +501,18 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const notifRead = url.pathname.match(/^\/notifications\/([^/]+)\/read$/);
   if (notifRead && req.method === 'POST') { const n = notifications.find((x) => x.id === notifRead[1] && x.userId === user.id); if (!n) return send(res, 404, { error: 'not-found' }); n.read = true; await store.saveNotification(n); return send(res, 200, { ok: true, notification: n, unreadCount: notifications.filter((x) => x.userId === user.id && !x.read).length }); }
   if (url.pathname === '/moderation/image' && req.method === 'POST') { const v = validateImageDataUrl(b.image); if (!v.ok) return send(res, 400, v); const c = await classifyFoodImage(b.image); if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'image', recipeId: b.recipeId || null, ownerId: user.id, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'image-pending', queueId: item.id, ownerId: user.id, ownerName: displayName(user), email: user.email, reason: c.reason, createdAt: item.createdAt }); return send(res, 202, { ...c, queueId: item.id, image: v }); } return send(res, c.status === 'approved' ? 200 : 422, { ...c, image: v }); }
-  if (url.pathname === '/recipes' && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const validation = validateRecipePayload(b); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); const r = { id: token().slice(0, 12), ...b, ownerId: user.id }; const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
+  if (url.pathname === '/recipes' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const validation = validateRecipePayload(b); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); const r = { id: token().slice(0, 12), ...b, ownerId: user.id }; const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
   if (url.pathname === '/favorites' && req.method === 'GET') return send(res, 200, favorites.get(user.id) || []);
   if (url.pathname === '/favorites' && req.method === 'POST') { const list = new Set(favorites.get(user.id) || []); list.add(String(b.recipeId)); favorites.set(user.id, [...list]); await store.saveFavorites(user.id, [...list]); return send(res, 200, [...list]); }
   if (url.pathname.startsWith('/favorites/') && req.method === 'DELETE') { const id = url.pathname.split('/')[2]; favorites.set(user.id, (favorites.get(user.id) || []).filter((x) => x !== id)); await store.saveFavorites(user.id, favorites.get(user.id)); return send(res, 200, favorites.get(user.id)); }
   const reviewMatch = url.pathname.match(/^\/recipes\/([^/]+)\/(comments|reviews)$/);
   if (reviewMatch && req.method === 'POST') {
+    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
     if (contentRateLimited('comment:' + user.id, 20)) return send(res, 429, { error: 'rate-limited' });
     const recipe = recipes.find((r) => String(r.id) === reviewMatch[1]);
     if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
+    if (recipe.ownerId && eitherBlocked(user, userById(recipe.ownerId))) return send(res, 403, { error: 'blocked' });
     const content = cleanText(b.content ?? b.comment, 1000);
     if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
     const rating = b.rating === undefined || b.rating === null || b.rating === '' ? 0 : Number(b.rating);
@@ -508,6 +524,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   const commentReport = url.pathname.match(/^\/(?:comments|reviews)\/([^/]+)\/report$/);
   if (commentReport && req.method === 'POST') {
+    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
     const comment = reviews.find((r) => r.id === commentReport[1] && (r.moderationStatus || 'approved') === 'approved');
     if (!comment) return send(res, 404, { error: 'not-found' });
@@ -515,10 +532,31 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const report = await reportContent(user, 'comment', comment, b.reason);
     return send(res, report.duplicate ? 200 : 201, { ok: true, reported: true, duplicate: report.duplicate, reportId: report.item.id });
   }
-  if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, verified: user.verified === true, hasPassword: Boolean(user.passwordHash), emailVerificationRequired: user.emailVerificationRequired === true, photo: user.photo || null, bio: user.bio || '', bioMinLength: PROFILE_BIO_MIN_LENGTH, profileVisible: isProfileVisible(user), specialties: user.specialties || [], photoPending: moderationQueue.some((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending'), pendingPhoto: (moderationQueue.filter((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending').at(-1) || {}).image || null });
+  if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), verified: user.verified === true, hasPassword: Boolean(user.passwordHash), emailVerificationRequired: user.emailVerificationRequired === true, photo: user.photo || null, bio: user.bio || '', bioMinLength: PROFILE_BIO_MIN_LENGTH, profileVisible: isProfileVisible(user), specialties: user.specialties || [], photoPending: moderationQueue.some((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending'), pendingPhoto: (moderationQueue.filter((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending').at(-1) || {}).image || null });
+  if (url.pathname === '/profile/pause' && req.method === 'POST') { user.profilePaused = true; user.pausedAt = new Date().toISOString(); user.accountStatus = accountStatusOf(user); await store.saveUser(user); return send(res, 200, { ok: true, profilePaused: true, moderationStatus: user.moderationStatus, accountStatus: user.accountStatus }); }
+  if (url.pathname === '/profile/resume' && req.method === 'POST') { user.profilePaused = false; user.pausedAt = null; user.accountStatus = accountStatusOf(user); await store.saveUser(user); return send(res, 200, { ok: true, profilePaused: false, moderationStatus: user.moderationStatus, accountStatus: user.accountStatus }); }
+  if (url.pathname === '/profile/blocks' && req.method === 'GET') return send(res, 200, blockedIdsOf(user).map((id) => userById(id)).filter(Boolean).map((u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null })));
+  const blockMatch = url.pathname.match(/^\/users\/([^/]+)\/(block|unblock)$/);
+  if (blockMatch && req.method === 'POST') {
+    const target = userById(blockMatch[1]);
+    if (!target || target.id === user.id) return send(res, 400, { error: 'invalid-user' });
+    if (blockMatch[2] === 'block') {
+      user.blockedIds = [...new Set([...blockedIdsOf(user), target.id])];
+      await store.saveUser(user);
+      const removedIds = [];
+      for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === target.id) || (c.from === target.id && c.to === user.id)) { removedIds.push(c.id); conversations.splice(i, 1); } }
+      for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1);
+      for (const id of removedIds) await store.deleteMessagesForConversation(id);
+      await store.deleteConversationsBetween(user.id, target.id);
+      return send(res, 200, { ok: true, blocked: true, userId: target.id, blockedIds: user.blockedIds });
+    }
+    user.blockedIds = blockedIdsOf(user).filter((id) => id !== target.id);
+    await store.saveUser(user);
+    return send(res, 200, { ok: true, blocked: false, userId: target.id, blockedIds: user.blockedIds });
+  }
   if (url.pathname === '/conversations' && req.method === 'GET') {
     const byId = new Map([...users.values()].map((u) => [u.id, u]));
-    const enriched = conversations.filter((c) => c.from === user.id || c.to === user.id).map((c) => {
+    const enriched = conversations.filter((c) => (c.from === user.id || c.to === user.id) && !eitherBlocked(user, userById(c.from === user.id ? c.to : c.from))).map((c) => {
       const other = byId.get(c.from === user.id ? c.to : c.from);
       const shared = c.recipeId ? recipes.find((r) => String(r.id) === String(c.recipeId)) : null;
       const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved')
@@ -533,7 +571,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     }).sort((a, b) => String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);
   }
-  if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.userId || b.userId === user.id) return send(res, 400, { error: 'invalid-recipient' }); const existingReq = conversations.find((c) => c.from === user.id && c.to === b.userId && c.status !== 'rejected' && !c.recipeId);
+  if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.userId || b.userId === user.id) return send(res, 400, { error: 'invalid-recipient' }); const recipientUser = userById(b.userId); if (!recipientUser || isPaused(recipientUser) || isBanned(recipientUser) || recipientUser.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' }); if (eitherBlocked(user, recipientUser)) return send(res, 403, { error: 'blocked' }); const existingReq = conversations.find((c) => c.from === user.id && c.to === b.userId && c.status !== 'rejected' && !c.recipeId);
     if (existingReq) return send(res, 200, existingReq);
     const c = { id: token().slice(0, 12), from: user.id, to: b.userId, status: 'pending', createdAt: new Date().toISOString() }; conversations.push(c); await store.saveConversation(c); if (c.to !== user.id) await notify(c.to, 'request-received', { actorId: user.id, actorName: displayName(user), conversationId: c.id }); return send(res, 201, c); }
   const recipeMatch = url.pathname.match(/^\/recipes\/([^/]+)$/);
@@ -541,6 +579,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const friendDel = url.pathname.match(/^\/friends\/([^/]+)$/);
   if (friendDel && req.method === 'DELETE') { const removedIds = []; for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === friendDel[1]) || (c.to === user.id && c.from === friendDel[1])) { removedIds.push(c.id); conversations.splice(i, 1); } } for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1); for (const id of removedIds) await store.deleteMessagesForConversation(id); await store.deleteConversationsBetween(user.id, friendDel[1]); return send(res, 200, { ok: true }); }
   if (url.pathname === '/conversations/share-recipe' && req.method === 'POST') {
+    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
     const batchIds = Array.isArray(b.userIds) ? [...new Set(b.userIds.map(String).filter((id) => id && id !== user.id))].slice(0, 50) : null;
     if ((!b.userId && !batchIds?.length) || b.userId === user.id || !b.recipeId) return send(res, 400, { error: 'invalid-share' });
@@ -549,7 +588,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (batchIds) {
       const results = [];
       for (const recipientId of batchIds) {
-        const recipient = [...users.values()].find((u) => u.id === recipientId && u.moderationStatus === 'approved' && !emailBlocked(u));
+        const recipient = [...users.values()].find((u) => u.id === recipientId && u.moderationStatus === 'approved' && !isPaused(u) && !eitherBlocked(user, u) && !emailBlocked(u));
         const conversation = conversations.find((c) => c.status === 'approved' &&
           ((c.from === user.id && c.to === recipientId) || (c.to === user.id && c.from === recipientId)));
         if (!recipient || !conversation) { results.push({ userId: recipientId, ok: false, error: 'connection-not-approved' }); continue; }
@@ -558,6 +597,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });
     }
+    const shareTarget = userById(b.userId); if (shareTarget && (isPaused(shareTarget) || isBanned(shareTarget) || eitherBlocked(user, shareTarget))) return send(res, 403, { error: 'recipient-unavailable' });
     const existing = conversations.find((c) => c.status !== 'rejected' &&
       ((c.from === user.id && c.to === b.userId) || (c.to === user.id && c.from === b.userId)));
     if (existing && existing.status === 'approved') {
@@ -586,7 +626,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (!conversation) return send(res, 404, { error: 'not-found' });
     if (conversation.from !== user.id && conversation.to !== user.id) return send(res, 403, { error: 'forbidden' });
     if (conversation.status !== 'approved') return send(res, 403, { error: 'connection-not-approved', status: conversation.status });
+    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
+    if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (isPaused(otherUser) || isBanned(otherUser)) return send(res, 403, { error: 'recipient-unavailable' }); if (eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); }
     if (req.method === 'GET') {
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
       const list = messages.filter((m) => m.conversationId === conversation.id)
@@ -638,7 +680,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const convCancel = url.pathname.match(/^\/conversations\/([^/]+)$/);
   if (convCancel && req.method === 'DELETE') { const i = conversations.findIndex((x) => x.id === convCancel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); const c = conversations[i]; if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); conversations.splice(i, 1); for (let j = messages.length - 1; j >= 0; j--) if (messages[j].conversationId === c.id) messages.splice(j, 1); await store.deleteMessagesForConversation(c.id); await store.deleteConversation(c.id); const otherId = c.from === user.id ? c.to : c.from; await notify(otherId, 'request-cancelled', { actorId: user.id, actorName: displayName(user), conversationId: c.id, recipeId: c.recipeId || null }); return send(res, 200, { ok: true, cancelled: c.id }); }
   const convMatch = url.pathname.match(/^\/conversations\/([^/]+)\/(approve|reject)$/);
-  if (convMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.to !== user.id) return send(res, 403, { error: 'forbidden' }); const wasApproved = c.status === 'approved'; c.status = convMatch[2] === 'approve' ? 'approved' : 'rejected'; c.updatedAt = new Date().toISOString(); await store.saveConversation(c);
+  if (convMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.to !== user.id) return send(res, 403, { error: 'forbidden' }); if (convMatch[2] === 'approve' && (isPaused(user) || isPaused(userById(c.from)))) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (convMatch[2] === 'approve' && eitherBlocked(user, userById(c.from))) return send(res, 403, { error: 'blocked' }); const wasApproved = c.status === 'approved'; c.status = convMatch[2] === 'approve' ? 'approved' : 'rejected'; c.updatedAt = new Date().toISOString(); await store.saveConversation(c);
     if (c.status === 'approved' && !wasApproved && c.recipeId && !messages.some((m) => m.conversationId === c.id && String(m.recipeId) === String(c.recipeId))) {
       const sender = userById(c.from);
       if (sender) await createMessage(c, sender, '', c.recipeId);

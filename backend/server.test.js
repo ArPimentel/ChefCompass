@@ -98,16 +98,29 @@ const server = require('./server');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);
     const pendingId = r.data.profiles[0].id;
-    // Nom/prénom seuls insuffisants : approbation et sauvegarde bloquées sans bio >= 30.
-    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
+    // Admin peut approuver sans bio, mais profil invisible tant que bio < 30.
+    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required'); assert.strictEqual(r.data.minBioLength, 30);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     // Profil pending vérifié peut compléter sa bio, puis approbation = visible.
     r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Cuisinier passionné, je partage mes recettes maison.' }, token); assert.strictEqual(r.status, 200);
-    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pas encore approuvé
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); // déjà approuvé, bio complétée
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
+    // Pause profil : invisible, recettes/demandes bloquées, réactivation membre puis admin.
+    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
+    r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.profileVisible, false);
+    r = await call('/recipes', 'POST', { recipe_name: 'paused-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
+    r = await call('/conversations/requests', 'POST', { userId: pendingId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
+    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.find((u) => u.id === pendingId).profilePaused, true);
+    r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
+    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
+    r = await call('/admin/users/' + pendingId + '/resume', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); assert.ok(r.data[0].bio.length >= 30); // rien écrasé
     r = await call('/profile', 'PUT', { firstName: 'Arturo' }, token); assert.strictEqual(r.data.firstName, 'Arturo');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
@@ -313,6 +326,19 @@ const server = require('./server');
       r = await call('/admin/moderation/images/' + delImg.id + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.status, 'approved');
       r = await call('/recipes/mine', 'GET', null, delUser.token); assert.ok(r.data.some((x) => x.id === delRecipeId));
       r = await call('/recipes/mine', 'GET', null, otherUser.token); assert.ok(!r.data.some((x) => x.id === delRecipeId));
+      // Blocage entre membres : réciproque, amis retirés, déblocage.
+      r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
+      r = await call('/users/' + otherUser.id + '/block', 'POST', {}, delUser.token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.blocked, true);
+      r = await call('/conversations', 'GET', null, delUser.token); assert.ok(!r.data.some((c) => c.from === otherUser.id || c.to === otherUser.id));
+      r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.from === delUser.id || c.to === delUser.id));
+      r = await call('/conversations/requests', 'POST', { userId: delUser.id }, otherUser.token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'blocked');
+      r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 403);
+      r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 1, comment: 'Bloqué' }, otherUser.token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'blocked');
+      r = await call('/community/profiles', 'GET', null, delUser.token); assert.ok(!r.data.some((u) => u.id === otherUser.id));
+      r = await call('/community/profiles', 'GET', null, otherUser.token); assert.ok(!r.data.some((u) => u.id === delUser.id));
+      r = await call('/profile/blocks', 'GET', null, delUser.token); assert.strictEqual(r.data.length, 1); assert.strictEqual(r.data[0].id, otherUser.id);
+      r = await call('/users/' + otherUser.id + '/unblock', 'POST', {}, delUser.token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.blocked, false);
+      r = await call('/profile/blocks', 'GET', null, delUser.token); assert.strictEqual(r.data.length, 0);
       // Propriétaire seulement : l'autre ne peut ni modifier ni supprimer
       r = await call('/recipes/' + delRecipeId, 'PUT', { recipe_name: 'piratee' }, otherUser.token); assert.strictEqual(r.status, 403);
       r = await call('/recipes/' + delRecipeId, 'DELETE', null, otherUser.token); assert.strictEqual(r.status, 403);

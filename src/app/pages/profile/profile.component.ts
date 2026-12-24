@@ -306,6 +306,18 @@ export class ProfileComponent implements OnInit, OnDestroy {
     try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
   }
 
+  confirmBlock = false;
+  blockedDone = false;
+  async blockThisMember(): Promise<void> {
+    if (!this.isRealProfile || this.contactBusy) return;
+    this.contactBusy = true; this.contactError = '';
+    try {
+      await this.api.blockUser(String(this.apiProfile.id));
+      this.blockedDone = true; this.confirmBlock = false; this.conversation = null;
+    } catch { this.contactError = 'This member was not blocked. Please try again.'; }
+    finally { this.contactBusy = false; }
+  }
+
   async sendConnectRequest(): Promise<void> {
     this.contactError = '';
     if (this.isRealProfile) {

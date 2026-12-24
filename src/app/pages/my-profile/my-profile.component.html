@@ -11,7 +11,10 @@
     <p class="status" *ngIf="status === 'pending'">
       {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
     </p>
-    <p class="status status--ok" *ngIf="status === 'approved' && bioValid">
+    <p class="status" *ngIf="profilePaused">
+      {{ 'Your profile is paused. It is hidden from the community and your recipes are hidden. You can reactivate it whenever you want.' | tr }}
+    </p>
+    <p class="status status--ok" *ngIf="status === 'approved' && bioValid && !profilePaused">
       {{ 'Your profile is visible in the community.' | tr }}
     </p>
     <p class="status" *ngIf="status === 'approved' && !bioValid" role="alert">
@@ -21,6 +24,15 @@
       {{ 'Your profile was rejected by the administrator.' | tr }}
     </p>
     <p *ngIf="email">{{ email }}<span *ngIf="role"> · {{ role }}</span></p>
+    <section class="pause-profile" *ngIf="status !== 'rejected'">
+      <button type="button" *ngIf="!profilePaused && !confirmPause" (click)="confirmPause = true">{{ 'Pause my profile' | tr }}</button>
+      <ng-container *ngIf="!profilePaused && confirmPause">
+        <p>{{ 'Pause your profile? You will disappear from the community, your recipes will be hidden and conversations will be paused. Nothing is deleted: you can reactivate whenever you want.' | tr }}</p>
+        <button type="button" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Yes, pause my profile' | tr }}</button>
+        <button type="button" [disabled]="pauseBusy" (click)="confirmPause = false">{{ 'Keep my profile active' | tr }}</button>
+      </ng-container>
+      <button type="button" *ngIf="profilePaused" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Reactivate my profile' | tr }}</button>
+    </section>
     <p *ngIf="role === 'admin' || role === 'moderator'"><a routerLink="/admin" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#f96b11;color:#fff;font-weight:700;text-decoration:none">{{ 'Open moderation' | tr }}</a></p>
 
     <img *ngIf="photo || currentPhoto || pendingPhoto" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
@@ -56,6 +68,15 @@
     </button>
     <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
 
+    <section class="privacy" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">{{ 'Privacy' | tr }}</h2>
+      <h3>{{ 'Blocked members' | tr }}</h3>
+      <p *ngIf="!blockedUsers.length">{{ 'You have not blocked anyone.' | tr }}</p>
+      <article *ngFor="let u of blockedUsers">
+        <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+        <button type="button" (click)="unblock(u)">{{ 'Unblock' | tr }}</button>
+      </article>
+    </section>
     <section class="my-recipes" id="mes-recettes" aria-labelledby="my-recipes-title">
       <h2 id="my-recipes-title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
       <p *ngIf="recipesLoading">{{ 'Loading…' | tr }}</p>

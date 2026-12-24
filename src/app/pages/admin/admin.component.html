@@ -67,6 +67,7 @@
           <button type="button" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
           <button type="button" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="banUser(u)">{{ 'Ban' | tr }}</button>
           <button type="button" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
+          <button type="button" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
           <button type="button" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
           <button type="button" *ngIf="u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Delete profile' | tr }}</button>
         </span>

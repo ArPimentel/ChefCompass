@@ -177,6 +177,12 @@
             <button type="button" *ngIf="isAdmin" (click)="startEditComment(comment)">{{ 'Edit (admin)' | tr }}</button>
             <button type="button" *ngIf="isOwnServerComment(comment) || isAdmin" (click)="deleteServerComment(comment)">{{ 'Delete' | tr }}</button>
             <button type="button" *ngIf="!isAdmin && !isOwnServerComment(comment) && !reportedComments.has(comment.id)" (click)="reportComment(comment)">{{ 'Report' | tr }}</button>
+            <button type="button" *ngIf="!isOwnServerComment(comment) && comment.userId && confirmBlockCommentId !== '' + comment.id" (click)="confirmBlockCommentId = '' + comment.id">{{ 'Block this member' | tr }}</button>
+            <span *ngIf="confirmBlockCommentId === '' + comment.id">
+              {{ 'Block this member? They will no longer be able to contact you or comment on your recipes.' | tr }}
+              <button type="button" (click)="blockCommentAuthor(comment)">{{ 'Yes, block' | tr }}</button>
+              <button type="button" (click)="confirmBlockCommentId = ''">{{ 'Cancel' | tr }}</button>
+            </span>
             <span *ngIf="!isOwnServerComment(comment) && reportedComments.has(comment.id)">{{ 'Reported. Thank you.' | tr }}</span>
           </div>
           <small class="comment_meta">

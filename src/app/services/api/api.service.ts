@@ -154,6 +154,11 @@ export class ApiService {
   resetPassword(token: string, password: string, lang?: string) { return this.post('/auth/reset-password', { token, password, lang }); }
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
+  pauseProfile() { return this.post('/profile/pause', {}); }
+  resumeProfile() { return this.post('/profile/resume', {}); }
+  blockedUsers() { return this.request('/profile/blocks'); }
+  blockUser(id: string) { return this.post('/users/' + encodeURIComponent(id) + '/block', {}); }
+  unblockUser(id: string) { return this.post('/users/' + encodeURIComponent(id) + '/unblock', {}); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }
   /** Suppression définitive du compte : mot de passe + confirmation + choix recettes. */
   deleteAccount(body: { password?: string; confirmation: string; recipes: 'delete' | 'anonymize'; lang: string }) {
@@ -222,6 +227,7 @@ export class ApiService {
   }
   adminBanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', {}, this.adminHeaders(adminToken)); }
   adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
+  adminResumeUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}, this.adminHeaders(adminToken)); }
   adminRemovePhoto(id: string, adminToken?: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
   }

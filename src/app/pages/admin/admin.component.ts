@@ -117,8 +117,12 @@ export class AdminComponent implements OnInit {
     if (!this.confirmAction('Delete this profile for good, with its recipes and comments? This cannot be undone.')) return;
     return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Profile deleted.');
   }
+  resumeUser(u: any): Promise<void> {
+    return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');
+  }
   statusLabel(u: any): string {
-    return u.moderationStatus === 'banned' ? 'Banned'
+    return u.profilePaused ? 'Paused'
+      : u.moderationStatus === 'banned' ? 'Banned'
       : u.moderationStatus === 'approved' ? 'Approved'
       : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
   }

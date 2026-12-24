@@ -25,6 +25,10 @@ export class MyProfileComponent implements OnInit {
   email = '';
   role = '';
   status = '';
+  profilePaused = false;
+  pauseBusy = false;
+  confirmPause = false;
+  blockedUsers: any[] = [];
   bio = '';
   readonly bioMinLength = 30;
   bioSaveAttempted = false;
@@ -93,6 +97,7 @@ export class MyProfileComponent implements OnInit {
       await this.api.session(); // valide + prolonge la session glissante 7 jours
       const profile = await this.api.profile();
       this.applyProfile(profile);
+      try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; }
       this.api.updateSessionUser({
         id: profile.id, email: profile.email, firstName: profile.firstName,
         lastName: profile.lastName, role: profile.role,
@@ -123,6 +128,7 @@ export class MyProfileComponent implements OnInit {
     this.email = profile.email || '';
     this.role = profile.role || '';
     this.status = profile.moderationStatus || '';
+    this.profilePaused = profile.profilePaused === true;
     this.bio = profile.bio || '';
     this.specialties = (profile.specialties || []).join(', ');
     this.currentPhoto = profile.photo || '';
@@ -135,6 +141,27 @@ export class MyProfileComponent implements OnInit {
   get initials(): string { return [this.firstName, this.lastName].filter(Boolean).map((x) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC'; }
   openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
+
+  async unblock(user: any): Promise<void> {
+    try {
+      await this.api.unblockUser(String(user.id));
+      this.blockedUsers = this.blockedUsers.filter((u) => String(u.id) !== String(user.id));
+      this.message = 'Member unblocked.';
+    } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; }
+  }
+
+  async togglePause(): Promise<void> {
+    if (this.pauseBusy) return;
+    this.pauseBusy = true; this.error = '';
+    try {
+      const r = this.profilePaused ? await this.api.resumeProfile() : await this.api.pauseProfile();
+      this.profilePaused = r?.profilePaused === true;
+      this.confirmPause = false;
+      this.message = this.profilePaused ? 'Your profile is paused. It is hidden from the community and your recipes are hidden. You can reactivate it whenever you want.' : 'Your profile is active again and visible in the community.';
+    } catch {
+      this.error = 'Connection problem: nothing was changed. Please try again.';
+    } finally { this.pauseBusy = false; }
+  }
 
   /** Caméra ou galerie : validation, puis compression rapide (512 px profil). */
   onPhotoFile(file: File): void {
