@@ -12,8 +12,8 @@ import { SeoService } from './services/seo/seo.service';
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
   flashMessage = '';
-  maintenanceVisible = !!(environment as any).maintenanceBanner && (() => { try { return sessionStorage.getItem('chefcompass-maintenance-closed') !== '1'; } catch { return true; } })();
-  closeMaintenance(): void { this.maintenanceVisible = false; try { sessionStorage.setItem('chefcompass-maintenance-closed','1'); } catch {} }
+  maintenanceVisible = !!(environment as any).maintenanceBanner && (() => { try { return localStorage.getItem('chefcompass-maintenance-closed') !== '1'; } catch { return true; } })();
+  closeMaintenance(): void { this.maintenanceVisible = false; try { localStorage.setItem('chefcompass-maintenance-closed','1'); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
   constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService) {}

@@ -1,6 +1,7 @@
 import { Component, HostBinding, Input } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
+import { NavigationHistoryService } from '../../services/navigation-history/navigation-history.service';
 
 /**
  * Sortie claire et visible (mobile + desktop) pour les pages détail,
@@ -20,10 +21,10 @@ export class BackButtonComponent {
   @Input() narrow = false;
   @HostBinding('class.back-button--narrow') get narrowClass(): boolean { return this.narrow; }
 
-  constructor(private location: Location, private router: Router) {}
+  constructor(private location: Location, private router: Router, private history: NavigationHistoryService) {}
 
   goBack(): void {
-    if (window.history.length > 1) this.location.back();
+    if (this.history.canGoBack) this.location.back();
     else void this.router.navigate(['/']);
   }
 }

@@ -2072,3 +2072,7 @@ app-navbar header.header--profile .search{display:none!important}
   body.dark-mode app-navbar header .links_menu .nav-tab{color:#f3d9b8!important}
   body.dark-mode app-navbar header .links_menu .nav-tab--active{color:#fff!important}
 }
+
+/* 2026-12-24 retour navigation: bandeau entier sous header sticky, pas de saut. */
+.maintenance-banner{margin-top:16px!important;scroll-margin-top:160px}
+@media(max-width:1450px){.maintenance-banner{margin-top:16px!important}}
