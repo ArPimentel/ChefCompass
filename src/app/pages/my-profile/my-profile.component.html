@@ -192,7 +192,7 @@
       <div class="my-recipes__toolbar" *ngIf="myRecipes.length > 1">
         <label class="my-recipes__search">
           <span class="sr-only">{{ 'Search my recipes…' | tr }}</span>
-          <input type="search" data-no-clear [(ngModel)]="recipeSearch" (ngModelChange)="onRecipeFilterChange()"
+          <input type="search" data-no-clear [(ngModel)]="recipeSearch" (ngModelChange)="onRecipeFilterChange()" (keyup.enter)="completeRecipeSearch()" list="my-recipe-search-words" autocomplete="off"
             [attr.placeholder]="'Search my recipes…' | tr" autocomplete="off" />
         </label>
         <label class="my-recipes__filter">
@@ -279,3 +279,5 @@
     </section>
   </ng-container>
 </main>
+
+<datalist id="my-recipe-search-words"><option *ngFor="let word of myRecipeSuggestions" [value]="word"></option></datalist>

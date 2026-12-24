@@ -1,0 +1,462 @@
+/* Discussions / chat — design doux et moderne (2026-12-24).
+   Plus de blocs carrés blancs : fonds crème, coins arrondis,
+   ombres très douces, même géométrie clair et sombre. */
+
+/* En-tête Discussions : intégré au fond, aucun bloc blanc carré. */
+body app-community .conversations_head {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-width: 720px;
+  margin-inline: auto !important;
+  padding: 22px 20px 6px !important;
+}
+body app-community .conversations_head h1 {
+  font-size: clamp(1.7rem, 4vw, 2.2rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+  color: #3a2a20 !important;
+}
+body.dark-mode app-community .conversations_head h1 { color: #f7ead9 !important; }
+body app-community .conversations_back {
+  background: #ffe9d6 !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(122, 61, 18, .10) !important;
+}
+body.dark-mode app-community .conversations_back {
+  background: #3a2a1e !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25) !important;
+}
+
+/* Onglets Mes discussions / Invitations : pilule douce. */
+body app-community .community_tabs {
+  background: #fff3e4 !important;
+  border: 1px solid rgba(214, 138, 69, .22) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  box-shadow: 0 6px 20px rgba(122, 61, 18, .07) !important;
+}
+body.dark-mode app-community .community_tabs {
+  background: #2b2018 !important;
+  border-color: rgba(255, 179, 122, .20) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25) !important;
+}
+body app-community .community_tabs > button,
+body app-community .community_tabs > a,
+body app-community .community_tabs > span {
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #6b4a2f !important;
+  font-weight: 600 !important;
+}
+body app-community .community_tabs > .active {
+  background: #fffdf8 !important;
+  color: #9a3d00 !important;
+  box-shadow: 0 3px 12px rgba(122, 61, 18, .12) !important;
+}
+body.dark-mode app-community .community_tabs > button,
+body.dark-mode app-community .community_tabs > a,
+body.dark-mode app-community .community_tabs > span { color: #e8c9a8 !important; }
+body.dark-mode app-community .community_tabs > .active {
+  background: #4a2c14 !important;
+  color: #ffcf9e !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .30) !important;
+}
+
+/* Liste des conversations : cartes douces, pas de lignes brutes. */
+body app-community .chat {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body app-community .conv_list {
+  max-width: 720px;
+  margin: 6px auto 24px !important;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body app-community .conv_list .conv_row {
+  background: #fffdf8 !important;
+  border: 1px solid rgba(214, 138, 69, .18) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 20px rgba(122, 61, 18, .06) !important;
+  padding: 6px 8px 6px 6px;
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+body app-community .conv_list .conv_row:hover {
+  box-shadow: 0 10px 26px rgba(122, 61, 18, .10) !important;
+}
+body.dark-mode app-community .conv_list .conv_row {
+  background: #2b2018 !important;
+  border-color: rgba(255, 179, 122, .16) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22) !important;
+}
+body app-community .conv_list .conv_main {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  min-height: 68px;
+  padding: 10px 12px !important;
+  text-align: left;
+}
+body app-community .conv_list .conv_main:hover,
+body app-community .conv_list .conv_main:focus-visible {
+  background: #fff3e4 !important;
+}
+body.dark-mode app-community .conv_list .conv_main:hover,
+body.dark-mode app-community .conv_list .conv_main:focus-visible {
+  background: #38291c !important;
+}
+body app-community .conv_avatar { border-radius: 50% !important; }
+body app-community .conv_text strong { color: #3a2a20 !important; font-size: 1.02rem; }
+body app-community .conv_preview { color: #8a6a4d !important; }
+body.dark-mode app-community .conv_text strong { color: #f7ead9 !important; }
+body.dark-mode app-community .conv_preview { color: #c9a87f !important; }
+body app-community .conv_list .conv_dots {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+  color: #8a6a4d !important;
+}
+body app-community .unread_badge {
+  background: #e05a00 !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+body app-community .chat_empty {
+  max-width: 720px;
+  margin: 18px auto !important;
+  padding: 26px 22px !important;
+  background: #fff3e4 !important;
+  border: 1px dashed rgba(214, 138, 69, .45) !important;
+  border-radius: 22px !important;
+  color: #6b4a2f !important;
+  text-align: center;
+}
+body.dark-mode app-community .chat_empty {
+  background: #2b2018 !important;
+  border-color: rgba(255, 179, 122, .30) !important;
+  color: #e8c9a8 !important;
+}
+
+/* Invitations / personnes : même douceur. */
+body app-community .people_title {
+  max-width: 720px;
+  margin: 22px auto 10px !important;
+  padding: 0 20px;
+  color: #3a2a20 !important;
+}
+body.dark-mode app-community .people_title { color: #f7ead9 !important; }
+body app-community .people_list { max-width: 720px; margin-inline: auto; padding: 0 16px; }
+body app-community .people_item {
+  border-radius: 22px !important;
+  border: 1px solid rgba(214, 138, 69, .18) !important;
+  background: #fffdf8 !important;
+  box-shadow: 0 6px 20px rgba(122, 61, 18, .06) !important;
+}
+body.dark-mode app-community .people_item {
+  background: #2b2018 !important;
+  border-color: rgba(255, 179, 122, .16) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22) !important;
+}
+
+/* Conversation ouverte : en-tête intégré, bulles rondes. */
+body app-community .chat_topbar,
+body app-community header.chat_with {
+  background: #fff8f1 !important;
+  border: none !important;
+  box-shadow: 0 6px 20px rgba(122, 61, 18, .06) !important;
+  border-radius: 0 0 24px 24px !important;
+}
+body.dark-mode app-community .chat_topbar,
+body.dark-mode app-community header.chat_with {
+  background: #241b15 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25) !important;
+}
+body app-community .chat_thread { background: transparent !important; }
+body app-community .chat_message .chat_bubble {
+  border-radius: 20px !important;
+  border: none !important;
+  box-shadow: 0 3px 12px rgba(122, 61, 18, .07) !important;
+  padding: 10px 14px !important;
+}
+body app-community .chat_message:not(.chat_message--own) .chat_bubble {
+  background: #fffdf8 !important;
+  border-bottom-left-radius: 6px !important;
+}
+body app-community .chat_message--own .chat_bubble {
+  background: linear-gradient(135deg, #f6c48d, #f0a35e) !important;
+  border-bottom-right-radius: 6px !important;
+}
+body.dark-mode app-community .chat_message:not(.chat_message--own) .chat_bubble {
+  background: #34251a !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .25) !important;
+}
+body.dark-mode app-community .chat_message--own .chat_bubble {
+  background: linear-gradient(135deg, #f0b47c, #e08a3e) !important;
+}
+body app-community .chat_bubble--system {
+  background: #fff3e4 !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+  color: #6b4a2f !important;
+}
+body.dark-mode app-community .chat_bubble--system {
+  background: #2b2018 !important;
+  color: #e8c9a8 !important;
+}
+body app-community .chat_time-separator span {
+  background: #ffe9d6 !important;
+  color: #8a5a30 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  padding: 4px 12px !important;
+}
+body.dark-mode app-community .chat_time-separator span {
+  background: #3a2a1e !important;
+  color: #e8c9a8 !important;
+}
+body app-community .chat_composer {
+  background: #fff8f1 !important;
+  border-top: none !important;
+  box-shadow: 0 -6px 20px rgba(122, 61, 18, .06) !important;
+  border-radius: 24px 24px 0 0 !important;
+  padding: 12px 14px !important;
+}
+body.dark-mode app-community .chat_composer {
+  background: #241b15 !important;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, .25) !important;
+}
+body app-community .chat_composer input {
+  border-radius: 999px !important;
+  border: 1px solid rgba(214, 138, 69, .35) !important;
+  background: #fffdf8 !important;
+  box-shadow: none !important;
+}
+body app-community .chat_send {
+  border-radius: 999px !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(224, 90, 0, .22) !important;
+}
+body app-community .chat_menu,
+body app-community .conv_menu {
+  border-radius: 26px !important;
+  border: none !important;
+  box-shadow: 0 18px 44px rgba(58, 42, 32, .18) !important;
+}
+body app-community .chat_menu button,
+body app-community .conv_menu button { border-radius: 16px !important; }
+
+/* Desktop : liste centrée proportionnée, pas pleine largeur brute. */
+@media (min-width: 1024px) {
+  body app-community .conv_list,
+  body app-community .conversations_head,
+  body app-community .people_list,
+  body app-community .people_title,
+  body app-community .chat_empty { max-width: 760px; }
+  body app-community .conv_list .conv_main { min-height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body app-community .conv_list .conv_row { transition: none; }
+}
+
+/* Accueil : Cook now + langue bien décollés des bords, alignés. */
+body .wrapper--home app-navbar header.header--home {
+  padding: calc(44px + env(safe-area-inset-top, 0px)) 24px 0 !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+body .wrapper--home app-navbar header.header--home .home-cook-now,
+body .wrapper--home app-navbar header.header--home .nav-lang {
+  margin: 0 !important;
+  align-self: center !important;
+}
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body .wrapper--home app-navbar header.header--home {
+    height: 96px !important;
+    min-height: 96px !important;
+    max-height: 96px !important;
+    padding: 14px 36px 0 !important;
+  }
+}
+/* Accueil : image pleine surface, aucun bord noir à droite.
+   100% au lieu de 100vw : la barre de défilement ne crée plus
+   de bande sombre sur le côté. */
+html:has(.wrapper--home), body:has(.wrapper--home),
+body .wrapper--home, body .wrapper--home .pages,
+body .wrapper--home main, body .wrapper--home app-homepage {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+body .wrapper--home app-homepage { position: relative !important; display: block !important; }
+body .wrapper--home app-homepage::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-image: linear-gradient(180deg, rgba(20,12,8,.08), rgba(20,12,8,.78)), url('/assets/banners/hero-accueil.webp') !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  z-index: 0 !important;
+}
+body .wrapper--home app-homepage .page-container {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Header desktop : Favoris (étoile + mot) et cloche à droite,
+   jamais au centre, toutes largeurs et toutes sections.
+   La langue reste tout à droite après la cloche. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header .links_menu {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  body app-navbar header .links_menu ul {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  body app-navbar header .links_menu li:has(> a.nav-tab--favourites) {
+    margin-left: auto !important;
+  }
+  body app-navbar header .nav-bell {
+    order: 5 !important;
+    flex: 0 0 auto !important;
+    margin-left: 4px !important;
+  }
+  body app-navbar header .nav-lang {
+    order: 6 !important;
+    flex: 0 0 auto !important;
+    margin-left: 4px !important;
+  }
+}
+
+/* Tablette (ex. 733px de large) : boutons proportionnés,
+   jamais étirés pleine largeur. */
+@media (min-width: 641px) and (max-width: 1180px) {
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    width: auto !important;
+    max-width: 190px !important;
+    flex: 0 0 auto !important;
+  }
+  body main button:not(.conv_main):not(.conv_dots):not(.chat_send):not(.community_tabs button),
+  body main a.button, body main .share_send-btn, body main .share_back-btn {
+    width: auto !important;
+    max-width: 340px !important;
+  }
+  body .community_tabs { max-width: 520px !important; margin-inline: auto !important; }
+}
+
+/* iPad ~733px : boutons profil et raccourcis proportionnés,
+   plus étroits, jamais pleine largeur. */
+@media (min-width: 641px) and (max-width: 1180px) {
+  body app-my-profile .btn, body app-my-profile .save-button,
+  body app-my-profile .logout-button, body app-profile .btn {
+    width: auto !important;
+    min-width: 220px !important;
+    max-width: 380px !important;
+  }
+  body app-my-profile .profile_shortcuts a,
+  body app-my-profile .account-dashboard a,
+  body app-profile .account-dashboard a {
+    width: auto !important;
+    max-width: 300px !important;
+    flex: 0 1 auto !important;
+  }
+}
+
+/* Nav en haut desktop ET tablette, jamais en bas.
+   Barre basse uniquement très petit écran quasi smartphone. */
+@media (min-width: 641px) {
+  body app-navbar header .links_menu,
+  body .wrapper--home app-navbar header.header--home .links_menu {
+    position: static !important;
+    top: auto !important; bottom: auto !important;
+    left: auto !important; right: auto !important;
+    height: auto !important;
+    width: auto !important;
+  }
+}
+
+/* URGENT Arturo : nav desktop restaurée comme avant.
+   Mêmes boutons que smartphone + Favoris étoile+mot, en haut,
+   fixe identique. Aucun écart inventé au milieu : le groupe nav
+   reste groupé, cloche + langue justifiées à droite. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header .links_menu {
+    flex: 0 1 auto !important;
+    width: auto !important;
+  }
+  body app-navbar header .links_menu ul {
+    width: auto !important;
+    justify-content: flex-start !important;
+  }
+  body app-navbar header .links_menu li:has(> a.nav-tab--favourites) {
+    margin-left: 0 !important;
+  }
+  body app-navbar header .nav-bell {
+    margin-left: auto !important;
+  }
+  body app-navbar header .nav-lang {
+    margin-left: 4px !important;
+  }
+}
+
+/* Fiche utilisateur desktop : panneau propre en carte arrondie,
+   posé au-dessus du footer (le fond foncé ne le chevauche plus).
+   Mobile inchangé (page entière ras nav basse). */
+.user_sheet { box-sizing: border-box; }
+@media (min-width: 1024px), (min-width: 641px) and (pointer: fine) and (hover: hover) {
+  body app-community .user_sheet-backdrop {
+    bottom: 76px;
+    padding: 16px;
+    box-sizing: border-box;
+    align-items: stretch;
+    background: rgba(24, 14, 8, .30);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  body app-community .user_sheet {
+    width: min(420px, 100%);
+    height: auto;
+    max-height: 100%;
+    box-sizing: border-box;
+    border-radius: 24px;
+    border: 1px solid rgba(214, 138, 69, .25);
+    box-shadow: 0 18px 44px rgba(58, 42, 32, .20);
+    padding: 18px 20px 24px;
+  }
+  body app-community .user_sheet-row,
+  body app-community .user_sheet-privacy,
+  body app-community .user_sheet-confirm { background: transparent; }
+  body app-community .user_sheet-tabs {
+    position: sticky;
+    bottom: -24px;
+    background: #fff8f1;
+    padding-bottom: 8px;
+  }
+  body.dark-mode app-community .user_sheet-backdrop { background: rgba(0, 0, 0, .38); }
+  body.dark-mode app-community .user_sheet { border-color: rgba(255, 179, 122, .20); }
+  body.dark-mode app-community .user_sheet-tabs { background: #241a12; }
+}

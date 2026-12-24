@@ -274,6 +274,39 @@ describe('CommunityComponent — menu discussion animé', () => {
       expect(c.menuConversation).toBeNull();
     } finally { jasmine.clock().uninstall(); }
   });
+
+  it('trois points ordinateur : 1 appui ouvre, le click suivant ne ferme pas', () => {
+    jasmine.clock().install();
+    try {
+      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
+      const ev = (type: string, detail = 0) => ({ type, detail, pointerType: 'mouse', target: document.createElement('div'), preventDefault: () => {}, stopPropagation: () => {} }) as any;
+      c.openConversationMenu({ id: '9' }, ev('pointerdown', 1));
+      expect(c.menuConversation?.id).toBe('9');
+      c.openConversationMenu({ id: '9' }, ev('click', 1));
+      jasmine.clock().tick(1000);
+      expect(c.menuConversation?.id).toBe('9');
+      expect(c.menuClosing).toBeFalse();
+      // Même chose clic message (ex. « hola ») : appui souris ouvre,
+      // click du relâchement avalé, menu reste ouvert.
+      c.startMessagePress({ id: 'm1', moderationStatus: 'approved' }, ev('pointerdown', 1));
+      expect(c.menuMessage?.id).toBe('m1');
+      c.openMessageMenu({ id: 'm1', moderationStatus: 'approved' }, ev('click', 1));
+      jasmine.clock().tick(1000);
+      expect(c.menuMessage?.id).toBe('m1');
+      expect(c.menuClosing).toBeFalse();
+      // Fermeture en cours + appui sur une ligne : la fermeture finit,
+      // menuClosing ne reste pas bloqué, la réouverture est visible.
+      c.closeConversationMenu();
+      c.cancelLongPress();
+      jasmine.clock().tick(280);
+      expect(c.menuConversation).toBeNull();
+      expect(c.menuClosing).toBeFalse();
+      c.openConversationMenu({ id: '9' }, ev('pointerdown', 1));
+      expect(c.menuConversation?.id).toBe('9');
+      expect(c.menuClosing).toBeFalse();
+    } finally { jasmine.clock().uninstall(); }
+  });
 });
 
 describe('CommunityComponent — fil ChefCompass non répondable par défaut', () => {

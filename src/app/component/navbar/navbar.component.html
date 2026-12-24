@@ -21,6 +21,8 @@
         type="text" inputmode="search"
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
+        (keyup.enter)="completeAndSearch()"
+        list="recipe-search-words" autocomplete="off"
         (focus)="searchClosed = false"
         [attr.placeholder]="searchPlaceholder | tr"
         [attr.aria-label]="'Search recipes' | tr"
@@ -32,6 +34,9 @@
       <button type="button" class="search_clear" (click)="onSearchClose($event)"
         [attr.aria-label]="'Close search' | tr" [attr.title]="'Close search' | tr">✕</button>
       <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
+      <datalist id="recipe-search-words">
+        <option *ngFor="let word of searchSuggestions" [value]="word"></option>
+      </datalist>
     </div>
     <div class="search_burger">
       <div class="search_burger--size">

@@ -92,9 +92,14 @@ export class AdminComponent implements OnInit, OnDestroy {
   private normalizeSearch(value: string): string {
     return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
+  /* Mots de recherche : accents enlevés et pluriel simple ramené au
+     singulier (« membres » -> « membre », « boutons » -> « bouton »). */
+  private searchWords(value: string): string[] {
+    return this.normalizeSearch(value).split(' ').filter(Boolean)
+      .map((word) => word.length > 3 && (word.endsWith('s') || word.endsWith('x')) ? word.slice(0, -1) : word);
+  }
   get visibleTabs(): any[] {
-    const tokens = this.normalizeSearch(this.adminSearch).split(' ').filter(Boolean)
-      .map((token) => token.length > 3 && token.endsWith('s') ? token.slice(0, -1) : token);
+    const tokens = this.searchWords(this.adminSearch);
     return this.adminTabs.filter((t) => {
       if (this.queue && !this.isAdmin && !['community', 'recipes', 'add', 'navigation'].includes(t.id)) return false;
       if (!tokens.length) return true;
@@ -102,16 +107,45 @@ export class AdminComponent implements OnInit, OnDestroy {
       return tokens.every((token) => haystack.includes(token));
     });
   }
+  /* Pertinence pour Entrée : le libellé exact gagne toujours sur un
+     simple mot-clé. Ex. « membres » ouvre Membres, pas Communauté
+     (qui contient seulement « membre » dans ses mots-clés). */
+  private tabSearchScore(tab: any, tokens: string[]): number {
+    const labels = [tab.label, this.language.t(tab.label)].map((label) => this.searchWords(label));
+    if (labels.some((words) => words.join(' ') === tokens.join(' '))) return 100;
+    if (labels.some((words) => tokens.every((token) => words.includes(token)))) return 80;
+    const keywords = this.searchWords(tab.keywords);
+    return tokens.reduce((score, token) => score + (keywords.includes(token) ? 10 : 1), 0);
+  }
   applySearchSuggestion(label: string): void {
     this.adminSearch = this.language.t(label);
     this.searchFirstTab();
+  }
+  get autocompleteWords(): string[] {
+    const words = [...this.adminSearchSuggestions, ...this.adminTabs.map((t) => t.label)]
+      .map((label) => this.language.t(label));
+    return [...new Set(words)];
   }
   selectTab(id: string): void {
     this.activeTab = id;
     setTimeout(() => document.querySelector('.admin_tab--active')
       ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }), 0);
   }
-  searchFirstTab(): void { const t = this.visibleTabs[0]; if (t) this.selectTab(t.id); }
+  /* Entrée (ou suggestion) : ouvrir directement la section la plus
+     pertinente et l'afficher, pas seulement filtrer les onglets. */
+  searchFirstTab(): void {
+    const tokens = this.searchWords(this.adminSearch);
+    const tabs = this.visibleTabs;
+    if (!tabs.length) return;
+    const best = tabs.reduce((winner, tab) =>
+      this.tabSearchScore(tab, tokens) > this.tabSearchScore(winner, tokens) ? tab : winner, tabs[0]);
+    this.selectTab(best.id);
+    /* Recherche vidée : tous les onglets et toutes les options de la
+       fonction restent affichés, l'onglet lié passe en orange. */
+    this.adminSearch = '';
+    setTimeout(() => document.querySelector('.admin_section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
   /* Swipe horizontal sur la zone sous les onglets : gauche = catégorie
      suivante, droite = précédente (boucle). Scroll vertical natif
      (touch-action: pan-y), champs ignorés, clic après swipe supprimé. */

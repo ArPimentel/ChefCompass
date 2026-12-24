@@ -9,6 +9,7 @@ import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { LanguageService } from 'src/app/services/language/language.service';
+import { firstCompletion, uniqueSuggestions } from 'src/app/services/autocomplete';
 
 interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
 
@@ -117,6 +118,14 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(b.isFriend) - Number(a.isFriend) || a.name.localeCompare(b.name));
   }
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+  /* Autocomplétion dès les premières lettres, Entrée complète. */
+  get peopleSuggestions(): string[] {
+    return uniqueSuggestions([
+      ...this.apiProfiles.map((p) => [p.firstName, p.lastName].filter(Boolean).join(' ')),
+      ...DEMO_PROFILES.map((p) => p.name),
+    ]);
+  }
+  completePeopleSearch(): void { this.query = firstCompletion(this.query, this.peopleSuggestions); }
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
   get others(): Person[] { return this.isAdmin ? [] : this.people.filter(p => !p.isFriend); }
   get selectedFriends(): Person[] { return this.friends.filter((p) => p.id && this.selectedIds.has(p.id)); }

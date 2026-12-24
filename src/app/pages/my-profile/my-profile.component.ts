@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { Subscription } from 'rxjs';
 import { isBrandName } from 'src/app/services/brand-name';
+import { firstCompletion, uniqueSuggestions } from 'src/app/services/autocomplete';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -501,6 +502,9 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   get visibleMyRecipes(): any[] { return this.filteredMyRecipes.slice(0, this.visibleRecipeCount); }
   get hasMoreMyRecipes(): boolean { return this.filteredMyRecipes.length > this.visibleRecipeCount; }
   onRecipeFilterChange(): void { this.visibleRecipeCount = this.recipePageSize; this.confirmDeleteRecipeId = null; }
+  /* Autocomplétion dès les premières lettres, Entrée complète et lance. */
+  get myRecipeSuggestions(): string[] { return uniqueSuggestions(this.myRecipes.map((r) => this.recipeTitle(r))); }
+  completeRecipeSearch(): void { this.recipeSearch = firstCompletion(this.recipeSearch, this.myRecipeSuggestions); this.onRecipeFilterChange(); }
   clearRecipeSearch(): void { this.recipeSearch = ''; this.recipeStatusFilter = 'all'; this.onRecipeFilterChange(); }
   showMoreMyRecipes(): void { this.visibleRecipeCount += this.recipePageSize; }
   recipeStatus(recipe: any): string {

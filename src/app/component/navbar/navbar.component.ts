@@ -13,6 +13,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Users } from 'src/app/models/recipe/users.model'; // Import the User interface here
 import { Subscription } from 'rxjs';
+import { firstCompletion, uniqueSuggestions } from '../../services/autocomplete';
 
 @Component({
   selector: 'app-navbar',
@@ -32,6 +33,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   faSliders = faSliders;
   faUser = faUser;
   searchQuery = '';
+  /* Autocomplétion Recettes/Favoris : titres, pays, ingrédients. */
+  searchSuggestions: string[] = [];
   // Croix de la barre Recettes : sortie forcée même si des filtres
   // sont actifs. Rouvrir (focus, filtres) remet ce drapeau à false.
   searchClosed = false;
@@ -90,6 +93,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.sessionEndedSubscription = this.authUserService.sessionEndedEvent.subscribe(() => {
       this.userFirstName = '';
       this.isLoggedIn = false;
+    });
+    this.recipesService.getAllRecipes().subscribe((recipes) => {
+      this.searchSuggestions = uniqueSuggestions([
+        ...recipes.map((r) => r.recipeName),
+        ...recipes.map((r) => r.country?.countryName || ''),
+        ...this.mainIngredients,
+      ]);
     });
     this.searchService.getMultipleSearch().subscribe(([country, allergen, diet]) => {
       this.countries = country;
@@ -287,6 +297,12 @@ toggleNav() {
     this.closeFilters(false, false);
     input?.blur();
     (event.currentTarget as HTMLElement | null)?.blur();
+  }
+
+  /* Entrée : compléter le mot tapé puis lancer la recherche. */
+  completeAndSearch(): void {
+    this.searchQuery = firstCompletion(this.searchQuery, this.searchSuggestions);
+    this.searchRecipes();
   }
 
   searchRecipes(): void {

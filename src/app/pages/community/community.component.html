@@ -35,7 +35,7 @@
 
   <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Discussion' | tr">
     <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No discussion yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ convDisplayName(c) }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (pointerdown)="$event.stopPropagation()" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ convDisplayName(c) }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (pointerdown)="openConversationMenu(c, $event)" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
     <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuConversation" (pointerdown)="onMenuBackdropPointerDown($event, closeConversationMenu.bind(this))" (click)="onMenuBackdropClick($event)">
       <div class="conv_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <strong>{{ convDisplayName(menuConversation) }}</strong>
@@ -68,7 +68,7 @@
 
         <ng-container *ngIf="!recipientName">
           <p class="chat_choose"><strong>{{ 'Step 1 — Choose the person' | tr }}</strong> {{ 'who will receive this recipe. Nothing is sent until you choose someone and confirm.' | tr }}</p>
-          <input class="recipient-search" type="search" [(ngModel)]="recipientFilter" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" /><p class="share_demo" *ngIf="recipientSearchIsSelf">{{ 'You are not in this list: you cannot send a recipe to yourself.' | tr }}</p><div class="people_list">
+          <input class="recipient-search" type="search" [(ngModel)]="recipientFilter" (keyup.enter)="completeRecipientSearch()" list="recipient-search-words" autocomplete="off" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" /><p class="share_demo" *ngIf="recipientSearchIsSelf">{{ 'You are not in this list: you cannot send a recipe to yourself.' | tr }}</p><div class="people_list">
             <button type="button" class="people_item" *ngFor="let person of recipientChoices" (click)="chooseRecipient(person.name)"
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
@@ -157,7 +157,7 @@
       </div>
 
       <div class="chat_search-bar" *ngIf="chatSearchOpen" role="search">
-        <input type="search" [(ngModel)]="chatSearchQuery" (ngModelChange)="onChatSearchChange()" [attr.placeholder]="'Search in this discussion…' | tr" [attr.aria-label]="'Search in this discussion' | tr" />
+        <input type="search" [(ngModel)]="chatSearchQuery" (ngModelChange)="onChatSearchChange()" (keyup.enter)="completeChatSearch()" list="chat-search-words" autocomplete="off" [attr.placeholder]="'Search in this discussion…' | tr" [attr.aria-label]="'Search in this discussion' | tr" />
         <span class="chat_search-count" *ngIf="chatSearchQuery.trim()">{{ chatSearchResults.length ? (chatSearchIndex + 1) + ' / ' + chatSearchResults.length : ('No result' | tr) }}</span>
         <button type="button" (click)="stepChatSearch(-1)" [disabled]="!chatSearchResults.length" [attr.aria-label]="'Previous result' | tr">↑</button>
         <button type="button" (click)="stepChatSearch(1)" [disabled]="!chatSearchResults.length" [attr.aria-label]="'Next result' | tr">↓</button>
@@ -339,7 +339,7 @@
   <ng-container *ngIf="!conversationsPage && tab === 'recipes'">
   <h2 class="people_title">{{ 'People in the community' | tr }}</h2>
   <div class="community_filter people_search">
-    <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
+    <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" (keyup.enter)="completePeopleSearch()" list="people-search-words" autocomplete="off" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
   </div>
   <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
@@ -361,7 +361,8 @@
     <span class="community_search-icon" aria-hidden="true">⌕</span>
     <input #communitySearchInput
       type="text" inputmode="search"
-      [(ngModel)]="filter" (ngModelChange)="onFilterChange()"
+      [(ngModel)]="filter" (ngModelChange)="onFilterChange()" (keyup.enter)="completeCommunityRecipeSearch()"
+      list="community-recipe-search-words" autocomplete="off"
       [attr.placeholder]="'Filter community recipes, countries...' | tr"
       [attr.aria-label]="'Filter community recipes' | tr"
     />
@@ -474,3 +475,9 @@
   </ng-container>
 
 </section>
+
+<!-- Autocomplétion : suggestions dès les premières lettres. -->
+<datalist id="people-search-words"><option *ngFor="let word of peopleSuggestions" [value]="word"></option></datalist>
+<datalist id="recipient-search-words"><option *ngFor="let word of recipientSuggestions" [value]="word"></option></datalist>
+<datalist id="chat-search-words"><option *ngFor="let word of chatSuggestions" [value]="word"></option></datalist>
+<datalist id="community-recipe-search-words"><option *ngFor="let word of communityRecipeSuggestions" [value]="word"></option></datalist>

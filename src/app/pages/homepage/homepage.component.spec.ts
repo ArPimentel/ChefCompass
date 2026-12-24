@@ -11,9 +11,9 @@ describe('HomepageComponent', () => {
 
   it('retire le Bienvenue doublon en tête du sous-titre (FR/EN/ES)', () => {
     const cases: Array<[string, string, string]> = [
-      ['fr', 'Bienvenue sur Chef’s Compass. Explore les saveurs', 'Explore les saveurs'],
-      ['en', "Welcome to Chef's Compass. Explore flavors", 'Explore flavors'],
-      ['es', 'Bienvenido a Chef’s Compass. Explora sabores', 'Explora sabores'],
+      ['fr', 'Bienvenue sur Chefs’ Compass. Explore les saveurs', 'Explore les saveurs'],
+      ['en', "Welcome to Chefs’ Compass. Explore flavors", 'Explore flavors'],
+      ['es', 'Bienvenido a Chefs’ Compass. Explora sabores', 'Explora sabores'],
     ];
     for (const [lang, subtitle, expected] of cases) {
       const siteContent: any = {

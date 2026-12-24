@@ -25,12 +25,15 @@
   <p class="notice notice--warn" *ngIf="readOnlyAdmin">{{ 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.' | tr }}</p>
   <div class="admin_search">
     <label>{{ 'Quick search in admin' | tr }}
-      <input type="search" [(ngModel)]="adminSearch" (keyup.enter)="searchFirstTab()" [placeholder]="'Example: buttons, banner, ban, email…' | tr" />
+      <input type="search" [(ngModel)]="adminSearch" (keyup.enter)="searchFirstTab()" list="admin-search-words" autocomplete="off" [placeholder]="'Example: buttons, banner, ban, email…' | tr" />
     </label>
-    <div class="admin_suggestions">
-      <span>{{ 'Suggestions:' | tr }}</span>
-      <button type="button" class="admin_suggestion" *ngFor="let s of adminSearchSuggestions" (click)="applySearchSuggestion(s)">{{ s | tr }}</button>
-    </div>
+    <!-- Pas de rangée de suggestions : elle doublait les onglets
+         ci-dessous (Membres x2, Recettes et favoris x2…). Une seule
+         rangée fonctionnelle : les onglets, l'actif en orange.
+         L'autocomplétion reste dans le champ (liste du navigateur). -->
+    <datalist id="admin-search-words">
+      <option *ngFor="let word of autocompleteWords" [value]="word"></option>
+    </datalist>
   </div>
   <nav class="admin_tabs" [attr.aria-label]="'Admin sections' | tr">
     <button type="button" *ngFor="let t of visibleTabs" class="admin_tab" [class.admin_tab--active]="activeTab === t.id" [attr.aria-pressed]="activeTab === t.id" (click)="selectTab(t.id)">{{ t.label | tr }}</button>

@@ -8,6 +8,7 @@ import { LanguageService } from '../../services/language/language.service'; impo
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { isBrandName, normalizeBrandName } from 'src/app/services/brand-name';
+import { firstCompletion, uniqueSuggestions } from 'src/app/services/autocomplete';
 
 /**
  * Page Community branchée API :
@@ -112,6 +113,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   private menuCloseTimer: any = null;
   private menuOpenedAt = 0;
   private menuOpenedAtPerf = 0;
+  /** Ouverture souris dès l'appui : le click du relâchement est avalé. */
+  private menuOpenedByMouseAt = 0;
   private menuDragStartY: number | null = null;
   private chatStickToBottom = true;
   private chatBodyClassOn = false;
@@ -483,9 +486,26 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d);
     } catch { return this.language.formatDate(raw); }
   }
-  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
-  cancelLongPress(): void { clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
-  openConversationMenu(c: any, event: Event): void { event.preventDefault(); event.stopPropagation(); this.showConversationMenu(c); }
+  /* Ne jamais annuler menuCloseTimer ici : si la fermeture douce est
+     interrompue, menuClosing reste vrai et le menu suivant s'ouvre
+     invisible (bug ordinateur Arturo : 1er clic rien, 2e clic liste
+     qui disparaît). Ces fonctions ne gèrent que l'appui long. */
+  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
+  cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
+  /* Trois points : souris = ouverture dès l'appui (pointerdown), le
+     click du relâchement est avalé, le menu reste ouvert. Tactile et
+     clavier inchangés : ouverture au click. */
+  openConversationMenu(c: any, event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+    if (event.type === 'pointerdown') {
+      if ((event as PointerEvent).pointerType !== 'mouse') return;
+      this.menuOpenedByMouseAt = Date.now();
+      this.showConversationMenu(c);
+      return;
+    }
+    if (Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
+    this.showConversationMenu(c);
+  }
   /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
   showConversationMenu(c: any): void { this.cancelMenuClose(); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuConversation = c; this.syncMenuOverlay(); }
   closeConversationMenu(): void { this.animateMenuClose(() => { this.menuConversation = null; }); }
@@ -624,7 +644,17 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   startMessagePress(message: any, event: Event): void {
     if (message?.moderationStatus !== 'approved') return;
-    const e = event as PointerEvent; this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
+    const e = event as PointerEvent;
+    /* Souris (ordinateur) : menu dès l'appui, comme les trois points.
+       Tactile inchangé : appui long 450 ms ou tap (click). */
+    if (e.pointerType === 'mouse' && !(event.target as HTMLElement)?.closest('a')) {
+      event.preventDefault(); event.stopPropagation();
+      this.menuOpenedByMouseAt = Date.now();
+      this.cancelMenuClose(); clearTimeout(this.messagePressTimer);
+      this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay();
+      return;
+    }
+    this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
     clearTimeout(this.messagePressTimer);
     this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }, 450);
   }
@@ -632,6 +662,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   cancelMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
   openMessageMenu(message: any, event: Event): void {
     if ((event.target as HTMLElement)?.closest('a')) return; event.preventDefault(); event.stopPropagation();
+    /* Click du relâchement après ouverture souris : avalé, menu stable. */
+    if (event.type === 'click' && Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
   closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
@@ -950,6 +982,25 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   isSearchHit(message: any): boolean { return !!this.chatSearchQuery.trim() && this.chatSearchResults.some((m) => String(m.id) === String(message.id)); }
   isSearchCurrent(message: any): boolean { const r = this.chatSearchResults; return !!r.length && String(r[Math.min(this.chatSearchIndex, r.length - 1)].id) === String(message.id); }
   onChatSearchChange(): void { this.chatSearchIndex = 0; if (this.chatSearchResults.length) this.jumpToSearchResult(0); }
+  /* Autocomplétion de toutes les barres Communauté/Discussions :
+     dès les premières lettres, Entrée complète et lance. */
+  get peopleSuggestions(): string[] { return uniqueSuggestions(this.profiles.map((p) => p.name)); }
+  get recipientSuggestions(): string[] { return uniqueSuggestions(this.recipientChoices.map((p) => p.name)); }
+  get chatSuggestions(): string[] {
+    const words = this.messages.flatMap((m) => String(m.text || '').split(/\s+/))
+      .filter((word) => word.length > 2);
+    return uniqueSuggestions([...words, ...this.messages.map((m) => String(m.recipeName || ''))]).slice(0, 200);
+  }
+  get communityRecipeSuggestions(): string[] {
+    return uniqueSuggestions([
+      ...this.recipes.map((r) => this.converter.getFormattedRecipeName(r.recipeName)),
+      ...this.recipeCountries, ...this.recipeCategories,
+    ]);
+  }
+  completePeopleSearch(): void { this.peopleSearch = firstCompletion(this.peopleSearch, this.peopleSuggestions); this.onPeopleSearch(); }
+  completeRecipientSearch(): void { this.recipientFilter = firstCompletion(this.recipientFilter, this.recipientSuggestions); }
+  completeChatSearch(): void { this.chatSearchQuery = firstCompletion(this.chatSearchQuery, this.chatSuggestions); this.onChatSearchChange(); }
+  completeCommunityRecipeSearch(): void { this.filter = firstCompletion(this.filter, this.communityRecipeSuggestions); this.onFilterChange(); }
   stepChatSearch(direction: 1 | -1): void {
     const n = this.chatSearchResults.length; if (!n) return;
     this.chatSearchIndex = (this.chatSearchIndex + direction + n) % n;

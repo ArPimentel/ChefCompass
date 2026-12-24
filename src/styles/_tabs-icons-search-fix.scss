@@ -135,3 +135,261 @@ body.dark-mode app-navbar header .nav-lang .lang-trigger {
     transition: none !important;
   }
 }
+
+/* Arturo 2026-12-24 : nav desktop fixe et identique toutes
+   sections. Favoris reste étoile + mot dans la barre, comme les
+   autres liens. Le petit bouton cercle étoile (.nav-fav) est
+   réservé au mobile : en desktop il ne remplace plus Favoris
+   quand on quitte l'accueil. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header .links_menu li:has(> a.nav-tab--favourites),
+  body .wrapper--home app-navbar header.header--home .links_menu li:has(> a.nav-tab--favourites) {
+    display: flex !important;
+  }
+  body app-navbar header .nav-fav,
+  body app-navbar header:not(.header--home) .nav-fav {
+    display: none !important;
+  }
+  /* Étoile visible même en fenêtre desktop étroite, avec le mot. */
+  body app-navbar header .links_menu a.nav-tab--favourites lucide-icon {
+    display: inline-flex !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px !important;
+  }
+  body app-navbar header .links_menu a.nav-tab--favourites lucide-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  /* Actif discret, pareil accueil et autres sections. */
+  body .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active,
+  body .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active * {
+    background: #ffe9d6 !important;
+    color: #b34700 !important;
+  }
+  body.dark-mode .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active,
+  body.dark-mode .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active * {
+    background: #4a2c14 !important;
+    color: #ffcf9e !important;
+  }
+}
+
+/* Arturo 2026-12-24 : header desktop standard partout.
+   Petit chapeau tout à gauche + « Chefs’ Compass » complet,
+   toujours visibles sur ordinateur, accueil compris (Cook now
+   reste mobile). Même hauteur, même disposition, aucune ligne
+   ni cadre selon la section, aucun saut au changement. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header,
+  body .wrapper--home app-navbar header.header--home {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    padding: 0 16px !important;
+    align-items: center !important;
+    gap: 8px !important;
+    border: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
+  /* Accueil : même géométrie, posée sur la photo. */
+  body .wrapper--home app-navbar header.header--home {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    pointer-events: auto !important;
+  }
+  body app-navbar header .chefs-compass,
+  body .wrapper--home app-navbar header.header--home .chefs-compass {
+    order: 1 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  body app-navbar header .compass-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 44px !important;
+    text-decoration: none !important;
+  }
+  body app-navbar header .nav-logo {
+    display: block !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  body app-navbar header .brand-name {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    font-size: 1.02rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    color: #3a2a20 !important;
+  }
+  body.dark-mode app-navbar header .brand-name { color: #f7ead9 !important; }
+  /* Cook now desktop : remplacé par le logo + nom standard. */
+  body .wrapper--home app-navbar header.header--home .home-cook-now {
+    display: none !important;
+  }
+  /* Nav sans cadre/pilule sur l'accueil, comme ailleurs. */
+  body .wrapper--home app-navbar header.header--home .links_menu {
+    order: 2 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* Cloche et langue : mêmes places partout, accueil compris. */
+  body .wrapper--home app-navbar header.header--home .nav-bell {
+    order: 5 !important;
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+  body .wrapper--home app-navbar header.header--home .nav-lang {
+    order: 6 !important;
+    margin: 0 !important;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  body app-navbar header,
+  body .wrapper--home app-navbar header.header--home {
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    padding: 0 12px !important;
+  }
+  /* Nom complet gardé même en fenêtre réduite. */
+  body app-navbar header .brand-name { font-size: .95rem !important; }
+}
+
+/* Arturo 2026-12-24 : desktop clair, accueil overlay, lettres
+   trop petites/illisibles sur la photo. Logo, nom et nav
+   grandissent avec la largeur de l'ordinateur, contraste net
+   en mode clair, sans remettre de cadre. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header .nav-logo {
+    width: clamp(36px, 2.4vw, 46px) !important;
+    height: clamp(36px, 2.4vw, 46px) !important;
+    flex-basis: clamp(36px, 2.4vw, 46px) !important;
+  }
+  body app-navbar header .brand-name {
+    font-size: clamp(1.05rem, 1.15vw, 1.4rem) !important;
+  }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    font-size: clamp(16px, 1.1vw, 21px) !important;
+    padding-inline: clamp(12px, 1.2vw, 26px) !important;
+  }
+  body app-navbar header .links_menu .nav-tab div {
+    font-size: clamp(16px, 1.1vw, 21px) !important;
+  }
+  /* Accueil clair sur photo : brun très foncé + halo crème
+     léger derrière les lettres, lisible sans cadre. */
+  body:not(.dark-mode) .wrapper--home app-navbar header.header--home .brand-name,
+  body:not(.dark-mode) .wrapper--home app-navbar header.header--home .links_menu .nav-tab {
+    color: #2e1f14 !important;
+    text-shadow: 0 1px 2px rgba(255, 248, 241, .95), 0 0 12px rgba(255, 248, 241, .85) !important;
+  }
+  body:not(.dark-mode) .wrapper--home app-navbar header.header--home .links_menu .nav-tab:hover {
+    color: #9a3d00 !important;
+  }
+  /* Accueil sombre : crème + halo brun, même lisibilité. */
+  body.dark-mode .wrapper--home app-navbar header.header--home .brand-name,
+  body.dark-mode .wrapper--home app-navbar header.header--home .links_menu .nav-tab {
+    color: #f7ead9 !important;
+    text-shadow: 0 1px 2px rgba(20, 12, 8, .9), 0 0 12px rgba(20, 12, 8, .75) !important;
+  }
+}
+
+/* Arturo 2026-12-24 : mode clair, blanc sur blanc interdit.
+   Logo et tous les boutons nav en brun foncé lisible, aucun
+   bord rouge bizarre, aucun halo. Sombre : crème. Toutes
+   sections, desktop et mobile. */
+body:not(.dark-mode) app-navbar header .brand-name,
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab,
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab *,
+body:not(.dark-mode) app-navbar header .nav-bell button,
+body:not(.dark-mode) app-navbar header .nav-lang .lang-trigger {
+  color: #3a2a20 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab:hover,
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab:hover * {
+  color: #9a3d00 !important;
+}
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab--active,
+body:not(.dark-mode) app-navbar header .links_menu .nav-tab--active * {
+  background: #ffe9d6 !important;
+  color: #9a3d00 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+body.dark-mode app-navbar header .brand-name,
+body.dark-mode app-navbar header .links_menu .nav-tab,
+body.dark-mode app-navbar header .links_menu .nav-tab *,
+body.dark-mode app-navbar header .nav-bell button,
+body.dark-mode app-navbar header .nav-lang .lang-trigger {
+  color: #f7ead9 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+body.dark-mode app-navbar header .links_menu .nav-tab {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body.dark-mode app-navbar header .links_menu .nav-tab--active,
+body.dark-mode app-navbar header .links_menu .nav-tab--active * {
+  background: #4a2c14 !important;
+  color: #ffcf9e !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Accueil desktop : header standard opaque, comme les autres
+   sections. La photo commence sous le header, elle ne traverse
+   plus la moitié de la barre nav. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body .wrapper--home app-navbar header.header--home {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding: 0 16px !important;
+    background: #fff8f1 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.dark-mode .wrapper--home app-navbar header.header--home {
+    background: #17120f !important;
+  }
+  body .wrapper--home app-navbar header.header--home .links_menu {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
