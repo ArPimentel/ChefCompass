@@ -154,6 +154,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.currentPath === '/recipes' || this.currentPath.startsWith('/recipes/');
   }
 
+  get isAdminPath(): boolean { return this.currentPath === '/admin'; }
+
   /** Mon profil / profil membre : jamais de barre de recherche. */
   get isProfilePath(): boolean {
     return this.currentPath === '/profile' || this.currentPath === '/mon-profil'

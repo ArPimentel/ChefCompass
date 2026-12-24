@@ -48,8 +48,8 @@ const server = require('./server');
 (async () => {
   await new Promise((r) => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const call = async (path, method = 'GET', body, token, admin) => {
-    const res = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(admin ? { 'X-Admin-Token': admin } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const call = async (path, method = 'GET', body, token, admin, extraHeaders) => {
+    const res = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(admin ? { 'X-Admin-Token': admin } : {}), ...(extraHeaders || {}) }, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, data: await res.json().catch(() => ({})) };
   };
   try {
@@ -86,7 +86,7 @@ const server = require('./server');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // pending toujours invisible communauté
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.accountStatus, 'pending_admin_moderation');
-    const token = r.data.token;
+    let token = r.data.token;
     assert.strictEqual(r.data.sessionTtlDays, 90); assert.ok(Date.parse(r.data.expiresAt) > Date.now() + 6.9 * 86400000);
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sessionTtlDays, 90);
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); const secondToken = r.data.token; assert.notStrictEqual(secondToken, token);
@@ -94,19 +94,40 @@ const server = require('./server');
     r = await call('/auth/logout', 'POST', {}, secondToken); assert.strictEqual(r.status, 200);
     r = await call('/auth/session', 'GET', null, secondToken); assert.strictEqual(r.status, 401); assert.strictEqual(r.data.error, 'auth-required');
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200);
+    // Paramètres de connexion : appareils connectés, révocation précise et globale.
+    r = await call('/auth/sessions'); assert.strictEqual(r.status, 401);
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' });
+    assert.strictEqual(r.status, 200); const phoneToken = r.data.token;
+    r = await call('/auth/sessions', 'GET', null, token); assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.data.count, 3); assert.strictEqual(r.data.sessions.length, 3); // vérification e-mail + login + téléphone
+    const current = r.data.sessions.find((x) => x.current); assert.ok(current && current.id);
+    const phone = r.data.sessions.find((x) => x.device === 'phone');
+    assert.ok(phone); assert.strictEqual(phone.os, 'Android'); assert.strictEqual(phone.browser, 'Chrome');
+    assert.ok(phone.lastSeenAt && phone.createdAt && !phone.current);
+    assert.strictEqual(phone.city, 'Lille'); assert.strictEqual(phone.country, 'FR'); // lieu approximatif via en-têtes hébergeur
+    assert.strictEqual(current.city, ''); assert.strictEqual(current.country, ''); // absent = inconnu, jamais inventé
+    assert.ok(!JSON.stringify(r.data).includes('tokenHash') && !JSON.stringify(r.data).includes(phoneToken));
+    r = await call('/auth/sessions/' + current.id, 'DELETE', null, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'cannot-revoke-current-session');
+    r = await call('/auth/sessions/inconnu', 'DELETE', null, token); assert.strictEqual(r.status, 404);
+    r = await call('/auth/sessions/' + phone.id, 'DELETE', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.count, 2);
+    r = await call('/auth/session', 'GET', null, phoneToken); assert.strictEqual(r.status, 401); // appareil déconnecté pour de vrai
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200);
+    r = await call('/auth/sessions/revoke-others', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.revoked, 1); assert.strictEqual(r.data.count, 1);
+    r = await call('/auth/session', 'GET', null, verifySession); assert.strictEqual(r.status, 401); // autres appareils déconnectés
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); // cet appareil reste connecté
     r = await call('/recipes', 'POST', { recipe_name: 'blocked-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-pending-approval');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);
     const pendingId = r.data.profiles[0].id;
-    // Admin peut approuver sans bio, mais profil invisible tant que bio < 30.
-    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
+    // Approbation refusée tant que bio < 30 ou spécialité absente (409 + champs).
+    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio', 'specialties']);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.ok(r.data.fields.includes('bio')); assert.ok(r.data.fields.includes('specialties')); assert.strictEqual(r.data.minBioLength, 30);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     // Profil pending vérifié peut compléter sa bio, puis approbation = visible.
     r = await call('/profile', 'PUT', { firstName: 'Arturo', lastName: 'Pimentel', bio: 'Cuisinier passionné, je partage mes recettes maison.', specialties: ['Cuisine maison'] }, token); assert.strictEqual(r.status, 200);
-    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); // déjà approuvé, bio complétée
-    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0); // complet mais pas encore validé
+    r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.bio, 'Cuisinier passionné, je partage mes recettes maison.'); // bio relue serveur après sauvegarde
     r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio']);
@@ -178,6 +199,20 @@ const server = require('./server');
     assert.strictEqual(r.data.moderationStatus, 'approved'); assert.strictEqual(r.data.accountStatus, 'approved');
     r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
     // Admin connecté voit tout (profils en attente, recettes en attente, commentaires), public inchangé
+    r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin', bio: 'Profil administrateur privé de ChefCompass, invisible pour les membres.', specialties: ['Modération'] }, bossToken); assert.strictEqual(r.status, 200);
+    r = await call('/profile', 'GET', null, bossToken); assert.strictEqual(r.data.profileVisible, false); // admin jamais public
+    const bossId = r.data.id;
+    // Profil admin simplifié : noms seuls, pas de bio/photo/spécialités publiques
+    r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin' }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.bio, ''); assert.strictEqual(r.data.photo, null); assert.deepStrictEqual(r.data.specialties, []);
+    r = await call('/admin/users/' + bossId + '/role', 'PATCH', { role: 'user' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-demote-admin');
+    r = await call('/admin/users/' + bossId, 'DELETE', { force: true }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-delete-admin');
+    r = await call('/auth/change-password', 'POST', { currentPassword: 'mauvais', newPassword: 'nouveaumdp1' }, bossToken); assert.strictEqual(r.status, 401);
+    r = await call('/auth/change-password', 'POST', { currentPassword: 'motdepasse1', newPassword: 'court' }, bossToken); assert.strictEqual(r.status, 400);
+    r = await call('/auth/change-password', 'POST', { currentPassword: 'motdepasse1', newPassword: 'nouveaumdp1' }, bossToken); assert.strictEqual(r.status, 200);
+    r = await call('/auth/change-password', 'POST', { currentPassword: 'nouveaumdp1', newPassword: 'motdepasse1' }, bossToken); assert.strictEqual(r.status, 200); // restauré pour la suite
+    r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.id === bossId)); // seul lui-même se voit
+    r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === bossId)); // public: admin invisible
+    r = await call('/community/profiles', 'GET', null, token); assert.ok(!r.data.some((x) => x.id === bossId)); // membre: admin invisible
     r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.moderationStatus === 'pending'));
     r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.moderationStatus === 'pending'));
     r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'pending-admin-dish', picture: undefined }, token);
@@ -212,6 +247,10 @@ const server = require('./server');
     const adminConvId = r.data.conversationId;
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss'));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié
+    r = await call('/conversations/requests', 'POST', { userId: bossId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // membre ne peut pas initier vers admin
+    r = await call('/recipes'); const anyRecipeId = r.data[0].id;
+    r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé
+    r = await call('/conversations/share-recipe', 'POST', { userIds: [bossId], recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.results[0].ok, false); // partage en lot aussi
     r = await call('/friends', 'GET', null, token); assert.ok(r.data.length === 0); // pas devenu ami pour autant
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct
@@ -220,6 +259,35 @@ const server = require('./server');
     r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.ok(r.data.messages.some((m) => m.system === true && m.text === 'Annonce générale'));
     r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, false);
+    // E-mails du site éditables : admin connecté seulement
+    r = await call('/admin/email-templates', 'GET', null, token); assert.strictEqual(r.status, 403);
+    r = await call('/admin/email-templates', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required');
+    r = await call('/admin/email-templates', 'GET', null, bossToken); assert.strictEqual(r.status, 200); assert.ok(r.data.templates.verify.fr.body.includes('{{lien}}'));
+    const customTemplates = r.data.templates; customTemplates.announcement.fr.subject = 'Annonce perso ChefCompass'; customTemplates.announcement.fr.body = 'Bonjour {{prenom}},\n\n{{annonce}}\n\n{{lien}}';
+    const badTemplates = JSON.parse(JSON.stringify(customTemplates)); badTemplates.verify.fr.body = '<script>alert(1)</script> {{lien}} texte assez long';
+    r = await call('/admin/email-templates', 'PUT', { templates: badTemplates }, bossToken); assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('verify.fr'));
+    r = await call('/admin/email-templates', 'PUT', { templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
+    const emailsBefore = earlyEmails.length;
+    r = await call('/admin/email-templates/test', 'POST', { kind: 'announcement', lang: 'fr', templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sentTo, 'boss@example.com');
+    assert.strictEqual(earlyEmails.length, emailsBefore + 1); assert.strictEqual(earlyEmails[earlyEmails.length - 1].subject, 'Annonce perso ChefCompass');
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 1);
+    assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Annonce par e-mail'));
+    r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
+    r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
+    assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
+    // Bannissement temporaire : motif + durée + e-mail + déconnexion immédiate
+    r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { durationDays: 7 }, bossToken); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'ban-reason-required');
+    r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { reason: 'Commentaires grossiers', durationDays: 3 }, bossToken); assert.strictEqual(r.status, 400);
+    const banEmailsBefore = earlyEmails.length;
+    r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { reason: 'Commentaires grossiers', durationDays: 1 }, bossToken);
+    assert.strictEqual(r.status, 200); assert.ok(r.data.bannedUntil); assert.strictEqual(r.data.emailSent, true);
+    assert.strictEqual(earlyEmails.length, banEmailsBefore + 1);
+    assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Commentaires grossiers'));
+    r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 401); // déconnecté immédiatement
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-banned'); assert.ok(r.data.bannedUntil);
+    r = await call('/admin/users/' + testUser.id + '/unban', 'POST', {}, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.emailSent, true);
+    assert.ok(earlyEmails[earlyEmails.length - 1].subject.includes('réactivé'));
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200); token = r.data.token;
 
     // --- Services configurés : stub local Resend + reCAPTCHA + Google tokeninfo ---
     const http = require('http');
@@ -491,9 +559,9 @@ const server = require('./server');
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.role, 'admin');
       assert.strictEqual(r.data.user.moderationStatus, 'approved');
       r = await call('/auth/config'); assert.strictEqual(r.data.adminConfigured, true);
-      // Sa propre photo admin est approuvée immédiatement
+      // Profil admin simplifié : photo ignorée, initiales seulement
       r = await call('/profile', 'PUT', { photo: dishImage }, otherUser.token);
-      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.photoPending, false); assert.ok(r.data.photo);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.photoPending, false); assert.strictEqual(r.data.photo, null);
       process.env.ADMIN_EMAIL = 'boss@example.com';
 
       // Le commentaire de l'autre reste : suppression compte = 1 avis (le sien) + messages du fil

@@ -234,7 +234,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
           <div style="display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:#c2410c;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(eyebrow)}</div>
           <h1 style="margin:18px 0 14px;font-size:32px;line-height:1.16;color:#2b1b12;">${escapeHtml(title)}</h1>
           <p style="margin:0 0 12px;font-size:17px;line-height:1.55;color:#4a3426;"><strong>${escapeHtml(hello)}</strong></p>
-          <p style="margin:0;font-size:17px;line-height:1.65;color:#5b4232;">${escapeHtml(body)}</p>
+          <p style="margin:0;font-size:17px;line-height:1.65;color:#5b4232;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>
           ${detailsHtml}
           ${stepsHtml}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0 22px;"><tr><td align="center">
@@ -263,9 +263,16 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
   return { subject, text, html, lang };
 }
 
-function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr' } = {}) {
+function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr', template = null, announcement = '', reason = '', endDate = '', duration = '' } = {}) {
   const lang = normalizeLang(langInput);
   const copy = COPY[lang];
+  if (template && template.subject && template.body) {
+    const { fillTemplate } = require('./email-templates');
+    const vars = { prenom: String(name || '').trim().slice(0, 60), lien: link || siteUrl, annonce: String(announcement || '').slice(0, 2000), motif: String(reason || '').slice(0, 500), date_fin: String(endDate || ''), duree: String(duration || '') };
+    const subject = fillTemplate(template.subject, vars);
+    const body = fillTemplate(template.body, vars);
+    const item = copy[kind] || {}; return renderEmail({ lang, copy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'ChefCompass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'ChefCompass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'ChefCompass', note: item.note || copy.footer });
+  }
   const item = copy[kind] || copy.verify;
   const safeName = String(name || '').trim().slice(0, 60);
   return renderEmail({

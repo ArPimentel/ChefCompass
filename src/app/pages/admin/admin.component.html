@@ -1,109 +1,191 @@
 <main class="admin">
-  <h1>{{ 'ChefCompass moderation' | tr }}</h1>
-  <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
+  <header class="admin_head">
+    <h1>{{ 'ChefCompass moderation' | tr }}</h1>
+    <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
+    <p class="admin_role" *ngIf="queue">{{ 'Your role:' | tr }} <strong>{{ (isAdmin ? 'Admin' : 'Moderator') | tr }}</strong></p>
+  </header>
 
-  <label class="admin_token">
-    {{ 'Admin access code (if you are not signed in as admin)' | tr }}
-    <input type="password" [(ngModel)]="token" autocomplete="off" />
-  </label>
-  <button type="button" (click)="load()" [disabled]="loading">
-    {{ (loading ? 'Loading…' : 'Load the queue') | tr }}
+  <section class="admin_card admin_access" *ngIf="!signedInAdmin">
+    <label class="admin_token">
+      {{ 'Admin access code (if you are not signed in as admin)' | tr }}
+      <input type="password" [(ngModel)]="token" autocomplete="off" />
+    </label>
+    <button type="button" class="btn btn--primary" (click)="load()" [disabled]="loading">
+      {{ (loading ? 'Loading…' : 'Refresh moderation') | tr }}
+    </button>
+  </section>
+  <button type="button" class="btn btn--neutral admin_reload" *ngIf="signedInAdmin" (click)="load()" [disabled]="loading">
+    {{ (loading ? 'Loading…' : 'Refresh moderation') | tr }}
   </button>
-  <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
-  <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+  <p class="notice notice--error" *ngIf="error" role="alert">{{ error | tr }}</p>
+  <p class="notice notice--success" *ngIf="message" role="status">{{ message | tr }}</p>
 
   <ng-container *ngIf="queue">
-    <p>{{ 'Your role:' | tr }} <strong>{{ (isAdmin ? 'Admin' : 'Moderator') | tr }}</strong></p>
+    <section class="admin_section" *ngIf="isAdmin">
+      <h2>{{ 'Profiles awaiting approval' | tr }} <span class="count">{{ profiles.length }}</span></h2>
+      <p class="empty" *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
+      <article *ngFor="let u of profiles" class="member_card">
+        <a class="member_head member_head--link" [routerLink]="['/profile', profileName(u)]" [attr.aria-label]="('View full profile' | tr) + ' — ' + profileName(u)">
+          <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
+          <span *ngIf="!u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
+          <div class="member_id">
+            <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+            <span class="member_email">{{ u.email }}</span>
+            <span class="badge badge--pending">{{ 'Awaiting approval' | tr }}</span>
+            <span class="member_view">{{ 'View full profile' | tr }} →</span>
+          </div>
+        </a>
+        <p class="member_bio" *ngIf="u.bio">{{ u.bio }}</p>
+        <p class="member_spec" *ngIf="u.specialties?.length">{{ u.specialties.join(', ') }}</p>
+        <p class="notice notice--warn" *ngIf="!canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn--approve" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+        </div>
+      </article>
+    </section>
 
-    <ng-container *ngIf="isAdmin">
-      <h2>{{ 'Profiles awaiting approval' | tr }} ({{ profiles.length }})</h2>
-      <p *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
-      <div *ngFor="let u of profiles" class="row">
-        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-        <span>
-          <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
-          <small *ngIf="u.bio"><br />{{ u.bio }}</small>
-          <small *ngIf="u.specialties?.length"><br />{{ u.specialties.join(', ') }}</small>
-        </span>
-        <button type="button" [disabled]="busyId === 'profile-' + u.id" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
-        <button type="button" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
-      </div>
-    </ng-container>
+    <section class="admin_section">
+      <h2>{{ 'Photos awaiting moderation' | tr }} <span class="count">{{ images.length }}</span></h2>
+      <p class="empty" *ngIf="!images.length">{{ 'No photo awaiting moderation.' | tr }}</p>
+      <article *ngFor="let i of images" class="member_card">
+        <div class="member_head">
+          <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" loading="lazy" decoding="async" />
+          <div class="member_id">
+            <strong>{{ (i.kind === 'profile-photo' ? 'Profile photo' : 'Recipe photo') | tr }}</strong>
+            <span class="member_email">{{ i.recipeId || i.ownerId }} — {{ i.reason }}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn--approve" [disabled]="busyId === 'image-' + i.id" (click)="approveImage(i.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'image-' + i.id" (click)="rejectImage(i.id)">{{ 'Refuse' | tr }}</button>
+        </div>
+      </article>
+    </section>
 
-    <h2>{{ 'Photos awaiting moderation' | tr }} ({{ images.length }})</h2>
-    <p *ngIf="!images.length">{{ 'No photo awaiting moderation.' | tr }}</p>
-    <div *ngFor="let i of images" class="row">
-      <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" loading="lazy" decoding="async" />
-      <span>
-        <strong>{{ (i.kind === 'profile-photo' ? 'Profile photo' : 'Recipe photo') | tr }}</strong>
-        <small><br />{{ i.recipeId || i.ownerId }} — {{ i.reason }}</small>
-      </span>
-      <button type="button" [disabled]="busyId === 'image-' + i.id" (click)="approveImage(i.id)">{{ 'Approve' | tr }}</button>
-      <button type="button" [disabled]="busyId === 'image-' + i.id" (click)="rejectImage(i.id)">{{ 'Refuse' | tr }}</button>
-    </div>
-
-    <h2>{{ 'Reported comments and messages' | tr }} ({{ reports.length }})</h2>
-    <p *ngIf="!reports.length">{{ 'No reported content awaiting moderation.' | tr }}</p>
-    <div *ngFor="let r of reports" class="row">
-      <span>
+    <section class="admin_section">
+      <h2>{{ 'Reported comments and messages' | tr }} <span class="count">{{ reports.length }}</span></h2>
+      <p class="empty" *ngIf="!reports.length">{{ 'No reported content awaiting moderation.' | tr }}</p>
+      <article *ngFor="let r of reports" class="member_card">
         <strong>{{ (r.contentType === 'comment' ? 'Comment' : 'Private message') | tr }}</strong>
-        <small><br />{{ r.snapshot }}</small>
-        <small><br />{{ 'Reported by' | tr }} {{ r.reporterName || r.reporterId }} · {{ r.reason }}</small>
-      </span>
-      <button type="button" [disabled]="busyId === 'report-' + r.id" (click)="hideReported(r.id)">{{ 'Hide content' | tr }}</button>
-      <button type="button" [disabled]="busyId === 'report-' + r.id" (click)="keepReported(r.id)">{{ 'Keep content' | tr }}</button>
-    </div>
+        <p class="member_bio">{{ r.snapshot }}</p>
+        <p class="member_spec">{{ 'Reported by' | tr }} {{ r.reporterName || r.reporterId }} · {{ r.reason }}</p>
+        <div class="actions">
+          <button type="button" class="btn btn--danger" [disabled]="busyId === 'report-' + r.id" (click)="hideReported(r.id)">{{ 'Hide content' | tr }}</button>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'report-' + r.id" (click)="keepReported(r.id)">{{ 'Keep content' | tr }}</button>
+        </div>
+      </article>
+    </section>
 
-    <ng-container *ngIf="isAdmin && canMessage">
+    <section class="admin_section" *ngIf="isAdmin && canMessage">
       <h2>{{ 'Write to members' | tr }}</h2>
-      <div class="row">
-        <span class="member-main">
-          <label>{{ 'Private message to a member (no connection request needed)' | tr }}<br />
-            <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
-              <option value="">{{ 'Choose a member' | tr }}</option>
-              <option *ngFor="let u of users" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
-            </select>
-          </label><br />
-          <textarea [(ngModel)]="directText" rows="3" maxlength="2000" [placeholder]="'Your message…' | tr" style="width:100%"></textarea>
-        </span>
-        <button type="button" [disabled]="!directUserId || !directText.trim() || busyId === 'direct-message'" (click)="sendDirect()">{{ 'Send message' | tr }}</button>
-      </div>
-      <div class="row">
-        <span class="member-main">
-          <label>{{ 'Announcement to all members' | tr }}<br />
-            <textarea [(ngModel)]="announcementText" rows="3" maxlength="2000" [placeholder]="'Your announcement…' | tr" style="width:100%"></textarea>
-          </label>
-        </span>
-        <button type="button" [disabled]="!announcementText.trim() || busyId === 'announcement'" (click)="sendAnnouncement()">{{ 'Send to everyone' | tr }}</button>
-      </div>
-    </ng-container>
-
-    <ng-container *ngIf="isAdmin">
-      <h2>{{ 'Members' | tr }} ({{ users.length }})</h2>
-      <div *ngFor="let u of users" class="row">
-        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-        <span class="member-main">
-          <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
-          <small><br />{{ statusLabel(u) | tr }}<span *ngIf="u.bio"> · {{ u.bio }}</span></small>
-        </span>
-        <span class="member-actions">
-          <button type="button" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
-          <button type="button" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
-          <button type="button" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="banUser(u)">{{ 'Ban' | tr }}</button>
-          <button type="button" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
-          <button type="button" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
-          <button type="button" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
-          <button type="button" *ngIf="u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Delete profile' | tr }}</button>
-        </span>
-        <span class="member-role">
-          <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
-            <option value="user">{{ 'User' | tr }}</option>
-            <option value="moderator">{{ 'Moderator' | tr }}</option>
-            <option value="admin">{{ 'Admin' | tr }}</option>
+      <div class="member_card">
+        <label class="field">{{ 'Private message to a member (no connection request needed)' | tr }}
+          <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
+            <option value="">{{ 'Choose a member' | tr }}</option>
+            <option *ngFor="let u of users" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
           </select>
-          <button type="button" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
-        </span>
+          <textarea [(ngModel)]="directText" rows="3" maxlength="2000" [placeholder]="'Your message…' | tr"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn--primary" [disabled]="!directUserId || !directText.trim() || busyId === 'direct-message'" (click)="sendDirect()">{{ 'Send message' | tr }}</button>
+        </div>
       </div>
-    </ng-container>
+      <div class="member_card">
+        <label class="field">{{ 'Announcement to all members' | tr }}
+          <textarea [(ngModel)]="announcementText" rows="3" maxlength="2000" [placeholder]="'Your announcement…' | tr"></textarea>
+        </label>
+        <label class="field">{{ 'Where should it arrive?' | tr }}
+          <select [(ngModel)]="announcementChannel">
+            <option value="site">{{ 'Site notification + chat only' | tr }}</option>
+            <option value="email">{{ 'Email only' | tr }}</option>
+            <option value="both">{{ 'Site + email' | tr }}</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn--primary" [disabled]="!announcementText.trim() || busyId === 'announcement'" (click)="sendAnnouncement()">{{ 'Send to everyone' | tr }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin_section" *ngIf="isAdmin && signedInAdmin && emailTemplates">
+      <h2>{{ 'Site emails' | tr }}</h2>
+      <div class="member_card">
+        <p class="member_bio">{{ 'Edit the automatic emails here, no code needed. Variables:' | tr }} <code>{{ '{{prenom}}' }}</code> <code>{{ '{{lien}}' }}</code> <code>{{ '{{annonce}}' }}</code> <code>{{ '{{motif}}' }}</code> <code>{{ '{{duree}}' }}</code> <code>{{ '{{date_fin}}' }}</code></p>
+        <label class="field">{{ 'Email type' | tr }}
+          <select [(ngModel)]="emailKind"><option *ngFor="let k of emailKinds" [value]="k.id">{{ k.label | tr }}</option></select>
+        </label>
+        <label class="field">{{ 'Language' | tr }}
+          <select [(ngModel)]="emailLang"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select>
+        </label>
+        <label class="field">{{ 'Subject' | tr }}
+          <input type="text" maxlength="160" [(ngModel)]="currentTemplate.subject" />
+        </label>
+        <label class="field">{{ 'Text' | tr }}
+          <textarea rows="8" maxlength="4000" [(ngModel)]="currentTemplate.body"></textarea>
+        </label>
+        <p class="member_spec">{{ 'Preview' | tr }}</p>
+        <pre class="email_preview">{{ emailPreview }}</pre>
+        <div class="actions">
+          <button type="button" class="btn btn--approve" [disabled]="busyId === 'email-templates'" (click)="saveEmailTemplates()">{{ 'Save emails' | tr }}</button>
+          <button type="button" class="btn btn--primary" [disabled]="busyId === 'email-test'" (click)="testEmail()">{{ 'Send me a test' | tr }}</button>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'email-templates'" (click)="resetEmailTemplates()">{{ 'Reset to original texts' | tr }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin_section" *ngIf="isAdmin">
+      <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
+      <article *ngFor="let u of users" class="member_card">
+        <div class="member_head">
+          <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
+          <span *ngIf="!u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
+          <div class="member_id">
+            <a class="member_name-link" [routerLink]="['/profile', profileName(u)]"><strong>{{ u.firstName }} {{ u.lastName }}</strong></a>
+            <span class="member_email">{{ u.email }}</span>
+            <span class="badge" [ngClass]="statusClass(u)">{{ statusLabel(u) | tr }}</span>
+          </div>
+        </div>
+        <p class="member_bio" *ngIf="u.bio">{{ u.bio }}</p>
+        <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
+          <button type="button" class="btn btn--primary" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
+          <button type="button" class="btn btn--danger" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="banFormId = banFormId === u.id ? '' : u.id">{{ 'Ban' | tr }}</button>
+          <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Delete profile' | tr }}</button>
+        </div>
+        <div class="member_card" *ngIf="banFormId === u.id">
+          <label class="field">{{ 'Ban reason (sent by email)' | tr }}
+            <textarea [(ngModel)]="banReason" rows="2" maxlength="500" [placeholder]="'Example: rude comments despite a warning' | tr"></textarea>
+          </label>
+          <label class="field">{{ 'Ban duration' | tr }}
+            <select [(ngModel)]="banDuration">
+              <option value="1">{{ '1 day' | tr }}</option>
+              <option value="7">{{ '7 days' | tr }}</option>
+              <option value="30">{{ '30 days' | tr }}</option>
+              <option value="permanent">{{ 'Permanent' | tr }}</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn--danger" [disabled]="busyId === 'member-' + u.id" (click)="banUser(u)">{{ 'Confirm ban' | tr }}</button>
+            <button type="button" class="btn btn--neutral" (click)="banFormId = ''">{{ 'Cancel' | tr }}</button>
+          </div>
+        </div>
+        <p class="notice notice--warn" *ngIf="u.moderationStatus === 'banned'">{{ 'Banned' | tr }}<ng-container *ngIf="u.banReason"> — {{ u.banReason }}</ng-container><ng-container *ngIf="u.bannedUntil"> · {{ 'until' | tr }} {{ u.bannedUntil | date:'medium' }}</ng-container><ng-container *ngIf="!u.bannedUntil"> · {{ 'permanent' | tr }}</ng-container></p>
+        <div class="member_role">
+          <label>{{ 'Role' | tr }}
+            <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
+              <option value="user">{{ 'User' | tr }}</option>
+              <option value="moderator">{{ 'Moderator' | tr }}</option>
+              <option value="admin">{{ 'Admin' | tr }}</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn--neutral" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
+        </div>
+      </article>
+    </section>
   </ng-container>
 </main>

@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const { validateImageDataUrl, classifyFoodImage, notifyAdmin } = require('./moderation');
 const { createStore } = require('./db');
-const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail } = require('./auth');
+const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendTemplateEmail, frontendUrl } = require('./auth');
+const { KINDS: EMAIL_KINDS, DEFAULTS: EMAIL_DEFAULTS, mergedTemplates, validateTemplates } = require('./email-templates');
 const { normalizeLang } = require('./emails');
 const { validateRecipePayload } = require('./recipe-validation');
 const { translateTexts } = require('./translation');
@@ -15,9 +16,11 @@ const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set() };
+const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
+const emailTemplates = () => mergedTemplates(state.emailTemplates);
+const emailTemplate = (kind, lang) => emailTemplates()[kind][normalizeLang(lang)];
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const hashPassword = (s) => { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(String(s), salt, 64).toString('hex'); };
 const verifyPassword = (s, stored) => { if (!stored || !stored.includes(':')) return false; const [salt, expected] = stored.split(':'); const actual = crypto.scryptSync(String(s), salt, 64); const exp = Buffer.from(expected, 'hex'); return actual.length === exp.length && crypto.timingSafeEqual(actual, exp); };
@@ -30,6 +33,31 @@ function send(res, code, body) { const origin = currentReq && allowedOrigins.has
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // session persistante longue, renouvelée à l’usage
 function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }
+// Id de session public non sensible (jamais le token ni son hash) :
+// sert uniquement à désigner un appareil à déconnecter.
+function ensureSessionIds(user) { let changed = false; for (const x of sessionsOf(user)) { if (!x.id) { x.id = token().slice(0, 16); changed = true; } if (!x.createdAt) { x.createdAt = Date.now(); changed = true; } if (!x.lastSeenAt) { x.lastSeenAt = x.createdAt; changed = true; } } return changed; }
+const cleanUserAgent = (req) => String((req && req.headers && req.headers['user-agent']) || '').slice(0, 300);
+// Appareil/navigateur déduits du user-agent. Aucune localisation :
+// pas de GPS, pas d'IP affichée, seulement appareil + dernière activité.
+function describeUserAgent(ua) {
+  const u = String(ua || '');
+  const browser = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+  const os = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Macintosh|Mac OS/.test(u) ? 'macOS' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : '';
+  const device = /iPad|Tablet/.test(u) || (/Android/.test(u) && !/Mobile/.test(u)) ? 'tablet' : /Mobile|iPhone|iPod|Android/.test(u) ? 'phone' : u ? 'computer' : 'unknown';
+  return { device, os, browser };
+}
+// Ville/pays approximatifs UNIQUEMENT si l'hébergeur les fournit en
+// en-têtes (Cloudflare/Vercel/CloudFront/Fastly). Jamais de GPS, jamais
+// d'IP affichée, jamais inventé : absent = lieu inconnu côté écran.
+function approxLocation(req) {
+  const h = (req && req.headers) || {};
+  const dec = (v) => { try { return decodeURIComponent(String(v || '')).trim().slice(0, 80); } catch { return String(v || '').trim().slice(0, 80); } };
+  const city = dec(h['cf-ipcity'] || h['x-vercel-ip-city'] || h['cloudfront-viewer-city'] || h['x-geo-city'] || '');
+  let country = dec(h['cf-ipcountry'] || h['x-vercel-ip-country'] || h['cloudfront-viewer-country'] || h['x-geo-country'] || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = '';
+  return city || country ? { city: city || '', country } : null;
+}
+function publicSession(x, current) { const d = describeUserAgent(x.userAgent); return { id: x.id, device: d.device, os: d.os, browser: d.browser, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current) }; }
 function authState(req) {
   const t = (req.headers.authorization || '').replace('Bearer ', '');
   if (!t) return { user: null, expired: false };
@@ -42,7 +70,7 @@ function authState(req) {
     // sans écrire en base à chaque requête.
     if (session.expiresAt - now < SESSION_TTL_MS - 60 * 60 * 1000) { session.expiresAt = now + SESSION_TTL_MS; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
     user.sessions = sessions.filter((x) => x.expiresAt > now).slice(-10);
-    if (now - (user.lastSeenAt || 0) > 60000) { user.lastSeenAt = now; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
+    if (now - (user.lastSeenAt || 0) > 60000 || now - (session.lastSeenAt || 0) > 60000 || !session.userAgent || !session.id || (!session.location && approxLocation(req))) { user.lastSeenAt = now; session.lastSeenAt = now; if (!session.userAgent) session.userAgent = cleanUserAgent(req); if (!session.location) session.location = approxLocation(req); ensureSessionIds(user); store.saveUser(user).catch(() => {}); }
     // ADMIN_EMAIL peut avoir été posé après la création du compte.
     if (typeof ensureBootstrapAdmin === 'function') ensureBootstrapAdmin(user);
     return { user, expired: false, session };
@@ -53,17 +81,26 @@ function auth(req) { return authState(req).user; }
 function isAdmin(req) { const expected = process.env.ADMIN_TOKEN; if (!expected) return null; const given = req.headers['x-admin-token'] || ''; const a = Buffer.from(String(given)), b = Buffer.from(expected); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const PROFILE_BIO_MIN_LENGTH = 30;
 const hasValidProfileBio = (bio) => String(bio || '').trim().length >= PROFILE_BIO_MIN_LENGTH;
-const isBanned = (u) => Boolean(u) && u.moderationStatus === 'banned';
+const isBanned = (u) => Boolean(u) && u.moderationStatus === 'banned' && !(u.bannedUntil && Date.parse(u.bannedUntil) <= Date.now());
+// Réactivation auto à la fin d'un bannissement temporaire.
+function expireBan(u) {
+  if (!u || u.moderationStatus !== 'banned' || !u.bannedUntil || Date.parse(u.bannedUntil) > Date.now()) return false;
+  u.moderationStatus = hasValidProfileBio(u.bio) && u.verified ? 'approved' : 'pending';
+  u.bannedUntil = null; u.banReason = null; u.bannedAt = null; u.accountStatus = accountStatusOf(u);
+  store.saveUser(u).catch(() => {}); notify(u.id, 'profile-unbanned', {}).catch(() => {});
+  sendTemplateEmail(u, 'unbanned', emailTemplate('unbanned', u.lang), { link: frontendUrl() + '/?lang=' + normalizeLang(u.lang) }).catch(() => {});
+  return true;
+}
 const isPaused = (u) => Boolean(u) && u.profilePaused === true;
 const blockedIdsOf = (u) => Array.isArray(u?.blockedIds) ? u.blockedIds.map(String) : [];
 const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).includes(String(otherId));
 const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBlocked(b, a.id));
-const isProfileVisible = (u) => u.moderationStatus === 'approved' && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
+const isProfileVisible = (u) => u.role !== 'admin' && u.moderationStatus === 'approved' && (u.role !== 'admin' || user.role === 'admin') && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
 // Recette visible publiquement : validée et auteur non banni.
 const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
 const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerModerationStatus: r.ownerId ? (userById(r.ownerId)?.moderationStatus || '') : '', ownerProfilePaused: r.ownerId ? isPaused(userById(r.ownerId)) : false } : r;
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
-function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: !u.hideOnline && Date.now() - (u.lastSeenAt || 0) < 5 * 60 * 1000 }; }
+function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.role === 'admin' ? null : (u.photo || null), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: !u.hideOnline && Date.now() - (u.lastSeenAt || 0) < 5 * 60 * 1000, contactable: u.role !== 'admin' }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
 // demandes, modération recette/profil, compte vérifié. Jamais à soi-même
@@ -214,14 +251,15 @@ async function issueVerification(user) {
   // mémoire et disparaîtrait au redémarrage Render. Échec base = pas d'envoi.
   const persisted = await store.saveUser(user);
   if (store.mode === 'postgres' && !persisted) return { sent: false, required: true, configured: cfg.emailConfigured, persistenceFailed: true };
-  const sent = cfg.emailConfigured ? await sendVerificationEmail(user, raw) : false;
+  const sent = cfg.emailConfigured ? await sendVerificationEmail(user, raw, process.env, fetch, emailTemplate('verify', user.lang)) : false;
   return { sent, required: true, configured: cfg.emailConfigured };
 }
-async function startSession(user) {
+async function startSession(user, req) {
   const raw = token(); const now = Date.now();
   // Sessions multiples : se connecter sur un autre appareil/navigateur
   // n'invalide plus la session mobile déjà ouverte.
-  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now }].slice(-10);
+  ensureSessionIds(user);
+  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), location: approxLocation(req) }].slice(-10);
   user.sessionTokenHash = hash(raw); // compatibilité anciennes données
   await store.saveUser(user);
   return raw;
@@ -276,11 +314,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const admin = { sent: false, channel: null }; // modération notifiée seulement après vérification e-mail
     return send(res, 201, { ok: true, message: 'Vérifie ton e-mail', accountStatus: accountStatusOf(user), role: user.role, moderationStatus: user.moderationStatus, verificationEmailSent: verification.sent, emailVerificationRequired: verification.required, emailConfigured: verification.configured, recaptchaConfigured: captcha.configured, adminNotified: admin.sent, adminNotificationChannel: admin.channel });
   }
-  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
+  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u, process.env, fetch, emailTemplate('welcome', u.lang)); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u, req), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
   if (url.pathname === '/auth/resend-verification' && req.method === 'POST') { if (rateLimited('resend:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited', cooldownSeconds: 60 }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; let cooldownSeconds = 0; if (u && b.lang) u.lang = normalizeLang(b.lang); if (u && emailBlocked(u)) { const wait = 60000 - (Date.now() - (u.verifyLastSentAt || 0)); if (wait > 0) cooldownSeconds = Math.ceil(wait / 1000); else sent = (await issueVerification(u)).sent; } return send(res, 200, { ok: true, message: 'Vérifie ton e-mail', verificationEmailSent: sent, cooldownSeconds, emailConfigured: cfg.emailConfigured, emailVerificationRequired: true }); }
-  if (url.pathname === '/auth/forgot-password' && req.method === 'POST') { if (rateLimited('forgot:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; if (u) { if (b.lang) u.lang = normalizeLang(b.lang); const raw = token(); u.resetTokenHash = hash(raw); u.resetExpires = Date.now() + 3600000; sent = cfg.emailConfigured ? await sendPasswordResetEmail(u, raw) : false; if (!sent) await notifyAdmin({ type: 'password-reset-no-email', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName }); await store.saveUser(u); } return send(res, 200, { ok: true, emailConfigured: cfg.emailConfigured }); }
+  if (url.pathname === '/auth/forgot-password' && req.method === 'POST') { if (rateLimited('forgot:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; if (u) { if (b.lang) u.lang = normalizeLang(b.lang); const raw = token(); u.resetTokenHash = hash(raw); u.resetExpires = Date.now() + 3600000; sent = cfg.emailConfigured ? await sendPasswordResetEmail(u, raw, process.env, fetch, emailTemplate('reset', u.lang)) : false; if (!sent) await notifyAdmin({ type: 'password-reset-no-email', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName }); await store.saveUser(u); } return send(res, 200, { ok: true, emailConfigured: cfg.emailConfigured }); }
   if (url.pathname === '/auth/reset-password' && req.method === 'POST') { if (rateLimited('reset:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const raw = String(b.token || ''); const u = raw ? [...users.values()].find((x) => x.resetTokenHash && x.resetTokenHash === hash(raw) && x.resetExpires > Date.now()) : null; if (!u || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-token-or-password' }); u.passwordHash = hashPassword(b.password); u.resetTokenHash = null; u.resetExpires = 0; u.sessions = []; u.sessionTokenHash = null; if (b.lang) u.lang = normalizeLang(b.lang); await store.saveUser(u); const confirmationEmailSent = getAuthConfig().emailConfigured ? await sendPasswordChangedEmail(u) : false; return send(res, 200, { ok: true, confirmationEmailSent }); }
-  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u), u)); }
+  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req), u)); }
   if (url.pathname === '/auth/google' && req.method === 'POST') {
     if (rateLimited('google:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
     const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
@@ -309,10 +347,43 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 403, { ...emailVerificationRefusal(), isNewUser, googleConfigured: true, verificationEmailSent });
     }
     ensureBootstrapAdmin(user);
-    return send(res, 200, { ...sessionPayload(await startSession(user), user), isNewUser, googleConfigured: true });
+    return send(res, 200, { ...sessionPayload(await startSession(user, req), user), isNewUser, googleConfigured: true });
   }
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
+  // Paramètres de connexion : appareils connectés du membre lui-même.
+  // Révocation vérifiée : écriture base confirmée avant de répondre ok,
+  // sinon rollback + 503 (jamais un faux « déconnecté »).
+  const sessionsMatch = url.pathname.match(/^\/auth\/sessions(?:\/([^/]+))?$/);
+  if (sessionsMatch && (req.method === 'GET' || req.method === 'DELETE' || req.method === 'POST')) {
+    const state = authState(req);
+    if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' });
+    if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' });
+    if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal());
+    const user = state.user; const now = Date.now();
+    const before = sessionsOf(user).map((x) => ({ ...x })); const beforeHash = user.sessionTokenHash;
+    user.sessions = sessionsOf(user).filter((x) => x.expiresAt > now).slice(-10);
+    const idsChanged = ensureSessionIds(user);
+    const list = () => user.sessions.map((x) => publicSession(x, x === state.session)).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
+    const persist = async () => { const ok = await store.saveUser(user); if (store.mode === 'postgres' && !ok) { user.sessions = before; user.sessionTokenHash = beforeHash; return false; } return true; };
+    if (req.method === 'GET' && !sessionsMatch[1]) { if (idsChanged) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessions }); }
+    if (req.method === 'POST' && sessionsMatch[1] === 'revoke-others') {
+      const revoked = user.sessions.filter((x) => x !== state.session).length;
+      user.sessions = [state.session];
+      if (!(await persist())) return send(res, 503, { error: 'persistence-failed' });
+      const sessions = list(); return send(res, 200, { ok: true, revoked, count: sessions.length, sessions });
+    }
+    if (req.method === 'DELETE' && sessionsMatch[1]) {
+      const target = user.sessions.find((x) => x.id === sessionsMatch[1]);
+      if (!target) return send(res, 404, { error: 'session-not-found' });
+      if (target === state.session) return send(res, 400, { error: 'cannot-revoke-current-session' });
+      user.sessions = user.sessions.filter((x) => x !== target);
+      if (user.sessionTokenHash === target.tokenHash) user.sessionTokenHash = state.session.tokenHash;
+      if (!(await persist())) return send(res, 503, { error: 'persistence-failed' });
+      const sessions = list(); return send(res, 200, { ok: true, revoked: 1, count: sessions.length, sessions });
+    }
+    return send(res, 404, { error: 'not-found' });
+  }
   if (url.pathname === '/recipes' && req.method === 'GET') { const viewer = auth(req); const admin = isAdminViewer(viewer); return send(res, 200, recipes.filter((r) => admin || isRecipePublic(r)).filter((r) => admin || !viewer || !r.ownerId || !eitherBlocked(viewer, userById(r.ownerId))).map((r) => recipeForViewer(r, viewer))); }
 
   // Traduction recette membre : original jamais écrasé, traduction séparée
@@ -368,7 +439,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       .map(publicComment);
     return send(res, 200, list);
   }
-  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, [...users.values()].filter((u) => isAdminViewer(viewer) || isProfileVisible(u)).filter((u) => !viewer || isAdminViewer(viewer) || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
+  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); const adminViewer = isAdminViewer(viewer); return send(res, 200, [...users.values()].filter((u) => u.role !== 'admin' || (adminViewer && viewer.id === u.id)).filter((u) => adminViewer || isProfileVisible(u)).filter((u) => !viewer || adminViewer || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
     const tokenAdmin = isAdmin(req) === true;
@@ -376,9 +447,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const isModerator = tokenAdmin || (!emailBlocked(session) && (isAdminUser || (session && session.role === 'moderator' && session.moderationStatus === 'approved')));
     if (!isModerator) return send(res, session ? 403 : 401, { error: 'moderator-or-admin-required' });
     const roleMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/role$/);
-    if (roleMatch && req.method === 'PATCH') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const target = [...users.values()].find((x) => x.id === roleMatch[1]); if (!target) return send(res, 404, { error: 'not-found' }); if (!['user','moderator','admin'].includes(b.role)) return send(res, 400, { error: 'invalid-role' }); if (session && target.id === session.id && b.role !== 'admin') return send(res, 400, { error: 'cannot-demote-self' }); target.role = b.role; if (b.role !== 'user') target.moderationStatus = 'approved'; await store.saveUser(target); return send(res, 200, { ...publicProfile(target), email: target.email, role: target.role }); }
+    if (roleMatch && req.method === 'PATCH') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const target = [...users.values()].find((x) => x.id === roleMatch[1]); if (!target) return send(res, 404, { error: 'not-found' }); if (!['user','moderator','admin'].includes(b.role)) return send(res, 400, { error: 'invalid-role' }); if (target.role === 'admin' && b.role !== 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-demote-admin' }); if (session && target.id === session.id && b.role !== 'admin') return send(res, 400, { error: 'cannot-demote-self' }); target.role = b.role; if (b.role !== 'user') target.moderationStatus = 'approved'; await store.saveUser(target); return send(res, 200, { ...publicProfile(target), email: target.email, role: target.role }); }
     if (url.pathname === '/admin/users' && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const email = normalizeEmail(b.email); if (!validEmail(email) || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields' }); if (users.has(email)) return send(res, 409, { error: 'email-already-used' }); const user = { id: token().slice(0, 12), email, firstName: String(b.firstName || '').slice(0, 60), lastName: String(b.lastName || '').slice(0, 60), role: isAdminEmail(email) ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: false, emailVerificationRequired: true, accountStatus: 'pending_email_verification', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang) }; users.set(email, user); const verification = await issueVerification(user); return send(res, 201, { ok: true, id: user.id, email, role: user.role, verificationEmailSent: verification.sent }); }
-    if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, [...users.values()].map((u) => ({ ...publicProfile(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u) }))); }
+    if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, [...users.values()].map((u) => { expireBan(u); return { ...publicProfile(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u), banReason: u.banReason || '', bannedUntil: u.bannedUntil || null }; })); }
     // Message admin direct : sans demande d'amitié préalable.
     // Session admin connectée exigée (l'expéditeur est l'admin) ;
     // destinataire banni/en pause/refusé/non vérifié respecté.
@@ -398,12 +469,14 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (url.pathname === '/admin/announcement' && req.method === 'POST') {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
+      const channel = ['site', 'email', 'both'].includes(b.channel) ? b.channel : 'site';
       const recipients = [...users.values()].filter((u) => u.verified && u.id !== session.id);
+      let emailsSent = 0, emailsFailed = 0;
       for (const target of recipients) {
-        const conversation = await adminConversation(session, target);
-        await createMessage(conversation, session, text, null, { system: true, notifyType: 'admin-announcement' });
+        if (channel !== 'email') { const conversation = await adminConversation(session, target); await createMessage(conversation, session, text, null, { system: true, notifyType: 'admin-announcement' }); }
+        if (channel !== 'site') { const ok = await sendTemplateEmail(target, 'announcement', emailTemplate('announcement', target.lang), { announcement: text, link: frontendUrl() + '/community?lang=' + normalizeLang(target.lang) }); if (ok) emailsSent++; else emailsFailed++; }
       }
-      return send(res, 201, { ok: true, recipients: recipients.length });
+      return send(res, 201, { ok: true, recipients: recipients.length, channel, emailsSent, emailsFailed });
     }
     // Purge admin d'un compte (fantôme non vérifié à recréer, par ex.).
     // Même garde que les autres routes /admin/* (X-Admin-Token ou session
@@ -415,7 +488,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
       const target = [...users.values()].find((x) => x.id === deleteUserMatch[1]);
       if (!target) return send(res, 404, { error: 'not-found' });
-      if (session && target.id === session.id) return send(res, 400, { error: 'cannot-delete-self' });
+      if (target.role === 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-delete-admin' }); if (session && target.id === session.id) return send(res, 400, { error: 'cannot-delete-self' });
       const force = url.searchParams.get('force') === '1' || b.force === true || b.force === 1;
       if (target.verified && !force) return send(res, 409, { error: 'verified-account-protected', verified: true });
       const deleted = await purgeAccount(target, 'delete');
@@ -432,18 +505,32 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (session && target.id === session.id) return send(res, 400, { error: 'cannot-ban-self' });
       if (memberAction[2] === 'ban') {
         if (target.role === 'admin' || isAdminEmail(target.email)) return send(res, 400, { error: 'cannot-ban-admin' });
+        const reason = cleanText(b.reason ?? b.motif, 500);
+        if (reason.length < 3) return send(res, 400, { error: 'ban-reason-required', fields: ['reason'] });
+        const days = b.durationDays === null || b.durationDays === 'permanent' || b.permanent === true ? null : Number(b.durationDays ?? 7);
+        if (days !== null && ![1, 7, 30].includes(days)) return send(res, 400, { error: 'invalid-ban-duration', fields: ['durationDays'] });
         target.moderationStatus = 'banned'; target.accountStatus = 'banned';
-        target.sessions = []; target.sessionTokenHash = null; // sessions révoquées
+        target.banReason = reason; target.bannedAt = new Date().toISOString();
+        target.bannedUntil = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
+        target.sessions = []; target.sessionTokenHash = null; // déconnexion immédiate
         await store.saveUser(target);
-        console.info('[admin] user banned', { id: target.id });
-        return send(res, 200, { ok: true, id: target.id, moderationStatus: 'banned', accountStatus: 'banned' });
+        await notify(target.id, 'profile-banned', { banReason: reason, bannedUntil: target.bannedUntil });
+        const lang = normalizeLang(target.lang);
+        const endDate = target.bannedUntil ? new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : 'en-GB', { timeZone: 'Europe/Paris', dateStyle: 'full', timeStyle: 'short' }).format(new Date(target.bannedUntil)) : (lang === 'fr' ? 'sans date de fin (définitif)' : lang === 'es' ? 'sin fecha de fin (definitivo)' : 'no end date (permanent)');
+        const duration = days ? (lang === 'fr' ? 'pour ' + days + ' jour' + (days > 1 ? 's' : '') : lang === 'es' ? 'durante ' + days + ' día' + (days > 1 ? 's' : '') : 'for ' + days + ' day' + (days > 1 ? 's' : '')) : (lang === 'fr' ? 'définitivement' : lang === 'es' ? 'definitivamente' : 'permanently');
+        const emailSent = await sendTemplateEmail(target, 'banned', emailTemplate('banned', lang), { reason, endDate, duration, link: frontendUrl() + '/?lang=' + lang });
+        console.info('[admin] user banned', { id: target.id, days });
+        return send(res, 200, { ok: true, id: target.id, moderationStatus: 'banned', accountStatus: 'banned', banReason: reason, bannedUntil: target.bannedUntil, emailSent });
       }
+      expireBan(target);
       if (!isBanned(target)) return send(res, 409, { error: 'not-banned', moderationStatus: target.moderationStatus });
       target.moderationStatus = hasValidProfileBio(target.bio) && target.verified ? 'approved' : 'pending';
+      target.bannedUntil = null; target.banReason = null; target.bannedAt = null;
       target.accountStatus = accountStatusOf(target);
       await store.saveUser(target);
       await notify(target.id, 'profile-unbanned', {});
-      return send(res, 200, { ok: true, id: target.id, moderationStatus: target.moderationStatus, accountStatus: target.accountStatus });
+      const emailSent = await sendTemplateEmail(target, 'unbanned', emailTemplate('unbanned', target.lang), { link: frontendUrl() + '/?lang=' + normalizeLang(target.lang) });
+      return send(res, 200, { ok: true, id: target.id, moderationStatus: target.moderationStatus, accountStatus: target.accountStatus, emailSent });
     }
     const resumeMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/resume$/);
     if (resumeMatch && req.method === 'POST') {
@@ -479,9 +566,37 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       await store.saveReview(review);
       return send(res, 200, publicComment(review));
     }
+    if (url.pathname === '/admin/email-templates' || url.pathname.startsWith('/admin/email-templates/')) {
+      if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
+      if (url.pathname === '/admin/email-templates' && req.method === 'GET') return send(res, 200, { templates: emailTemplates(), defaults: EMAIL_DEFAULTS, kinds: EMAIL_KINDS, customized: Boolean(state.emailTemplates) });
+      if (url.pathname === '/admin/email-templates' && req.method === 'PUT') {
+        const v = validateTemplates(b.templates || b);
+        if (!v.ok) return send(res, 400, { error: 'invalid-email-templates', fields: v.errors });
+        const before = state.emailTemplates; state.emailTemplates = v.templates;
+        const persisted = await store.saveSetting('email-templates', v.templates);
+        if (store.mode === 'postgres' && !persisted) { state.emailTemplates = before; return send(res, 503, { error: 'persistence-failed' }); }
+        return send(res, 200, { ok: true, templates: emailTemplates(), customized: true });
+      }
+      if (url.pathname === '/admin/email-templates' && req.method === 'DELETE') {
+        const before = state.emailTemplates; state.emailTemplates = null;
+        const persisted = await store.deleteSetting('email-templates');
+        if (store.mode === 'postgres' && !persisted) { state.emailTemplates = before; return send(res, 503, { error: 'persistence-failed' }); }
+        return send(res, 200, { ok: true, templates: emailTemplates(), customized: false });
+      }
+      if (url.pathname === '/admin/email-templates/test' && req.method === 'POST') {
+        const kind = EMAIL_KINDS.includes(b.kind) ? b.kind : null; if (!kind) return send(res, 400, { error: 'invalid-kind', fields: ['kind'] });
+        const lang = normalizeLang(b.lang);
+        let template = emailTemplate(kind, lang);
+        if (b.templates) { const v = validateTemplates(b.templates); if (!v.ok) return send(res, 400, { error: 'invalid-email-templates', fields: v.errors }); template = v.templates[kind][lang]; }
+        const sent = await sendTemplateEmail({ ...session, lang }, kind, template, { announcement: cleanText(b.announcement || 'Ceci est une annonce de test ChefCompass.', 2000), link: frontendUrl() + '/?lang=' + lang });
+        if (!sent) return send(res, 503, { error: 'email-not-sent', emailConfigured: getAuthConfig().emailConfigured });
+        return send(res, 200, { ok: true, sentTo: session.email, kind, lang });
+      }
+      return send(res, 404, { error: 'not-found' });
+    }
     if (url.pathname === '/admin/moderation/queue' && req.method === 'GET') return send(res, 200, { role: isAdminUser ? 'admin' : 'moderator', profiles: isAdminUser ? [...users.values()].filter((u) => u.moderationStatus === 'pending' && !emailBlocked(u)).map((u) => ({ ...publicProfile(u), email: u.email, createdAt: u.createdAt })) : [], images: moderationQueue.filter((x) => x.status === 'pending' && x.kind !== 'content-report'), reports: moderationQueue.filter((x) => x.status === 'pending' && x.kind === 'content-report') });
     const profMatch = url.pathname.match(/^\/admin\/moderation\/profiles\/([^/]+)\/(approve|reject)$/);
-    if (profMatch && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const u = [...users.values()].find((x) => x.id === profMatch[1]); if (!u) return send(res, 404, { error: 'not-found' }); if (isBanned(u)) return send(res, 409, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); u.moderationStatus = profMatch[2] === 'approve' ? 'approved' : 'rejected'; await store.saveUser(u); await notify(u.id, u.moderationStatus === 'approved' ? 'profile-approved' : 'profile-rejected', {}); return send(res, 200, publicProfile(u)); }
+    if (profMatch && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const u = [...users.values()].find((x) => x.id === profMatch[1]); if (!u) return send(res, 404, { error: 'not-found' }); if (isBanned(u)) return send(res, 409, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); if (profMatch[2] === 'approve') { const missing = []; if (!hasValidProfileBio(u.bio)) missing.push('bio'); if (!Array.isArray(u.specialties) || !u.specialties.some((x) => String(x || '').trim())) missing.push('specialties'); if (missing.length) return send(res, 409, { error: 'profile-incomplete', fields: missing, minBioLength: PROFILE_BIO_MIN_LENGTH }); } u.moderationStatus = profMatch[2] === 'approve' ? 'approved' : 'rejected'; await store.saveUser(u); await notify(u.id, u.moderationStatus === 'approved' ? 'profile-approved' : 'profile-rejected', {}); const kind = u.moderationStatus === 'approved' ? 'profileApproved' : 'profileRejected'; await sendTemplateEmail(u, kind, emailTemplate(kind, u.lang), { link: frontendUrl() + (kind === 'profileApproved' ? '/community' : '/mon-profil') + '?lang=' + normalizeLang(u.lang) }); return send(res, 200, publicProfile(u)); }
 
     const contentMatch = url.pathname.match(/^\/admin\/moderation\/content\/([^/]+)\/(approve|reject)$/);
     if (contentMatch && req.method === 'POST') {
@@ -532,6 +647,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const confirmationEmailSent = cfg.emailConfigured ? await sendAccountDeletedEmail(email, lang) : false;
     return send(res, 200, { ok: true, accountDeleted: true, recipesChoice, deleted, confirmationEmailSent, emailConfigured: cfg.emailConfigured });
   }
+  if (url.pathname === '/auth/change-password' && req.method === 'POST') { if (rateLimited('change-password:' + user.id + ':' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); if (!user.passwordHash || !verifyPassword(b.currentPassword || '', user.passwordHash)) return send(res, 401, { error: 'invalid-password', fields: ['currentPassword'] }); if (!b.newPassword || String(b.newPassword).length < 8) return send(res, 400, { error: 'invalid-password', fields: ['newPassword'] }); user.passwordHash = hashPassword(b.newPassword); const currentHash = hash((req.headers.authorization || '').replace('Bearer ', '')); user.sessions = sessionsOf(user).filter((x) => x.tokenHash === currentHash); const persistedPw = await store.saveUser(user); if (store.mode === 'postgres' && !persistedPw) return send(res, 503, { error: 'persistence-failed' }); const confirmationEmailSent = getAuthConfig().emailConfigured ? await sendPasswordChangedEmail(user) : false; return send(res, 200, { ok: true, confirmationEmailSent }); }
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
   if (url.pathname === '/notifications' && req.method === 'GET') { const mine = notifications.filter((n) => n.userId === user.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine, unreadCount: mine.filter((n) => !n.read).length }); }
   if (url.pathname === '/notifications/read-all' && req.method === 'POST') { const mine = notifications.filter((n) => n.userId === user.id && !n.read); for (const n of mine) { n.read = true; await store.saveNotification(n); } return send(res, 200, { ok: true, unreadCount: 0 }); }
@@ -609,7 +725,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     }).sort((a, b) => String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);
   }
-  if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.userId || b.userId === user.id) return send(res, 400, { error: 'invalid-recipient' }); const recipientUser = userById(b.userId); if (!recipientUser || isPaused(recipientUser) || isBanned(recipientUser) || recipientUser.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' }); if (eitherBlocked(user, recipientUser)) return send(res, 403, { error: 'blocked' }); const existingReq = conversations.find((c) => c.from === user.id && c.to === b.userId && c.status !== 'rejected' && !c.recipeId);
+  if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.userId || b.userId === user.id) return send(res, 400, { error: 'invalid-recipient' }); const recipientUser = userById(b.userId); if (recipientUser && recipientUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); if (!recipientUser || isPaused(recipientUser) || isBanned(recipientUser) || recipientUser.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' }); if (eitherBlocked(user, recipientUser)) return send(res, 403, { error: 'blocked' }); const existingReq = conversations.find((c) => c.from === user.id && c.to === b.userId && c.status !== 'rejected' && !c.recipeId);
     if (existingReq) return send(res, 200, existingReq);
     const c = { id: token().slice(0, 12), from: user.id, to: b.userId, status: 'pending', createdAt: new Date().toISOString() }; conversations.push(c); await store.saveConversation(c); if (c.to !== user.id) await notify(c.to, 'request-received', { actorId: user.id, actorName: displayName(user), conversationId: c.id }); return send(res, 201, c); }
   const recipeMatch = url.pathname.match(/^\/recipes\/([^/]+)$/);
@@ -626,7 +742,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (batchIds) {
       const results = [];
       for (const recipientId of batchIds) {
-        const recipient = [...users.values()].find((u) => u.id === recipientId && u.moderationStatus === 'approved' && !isPaused(u) && !eitherBlocked(user, u) && !emailBlocked(u));
+        const recipient = [...users.values()].find((u) => u.id === recipientId && u.moderationStatus === 'approved' && (u.role !== 'admin' || user.role === 'admin') && !isPaused(u) && !eitherBlocked(user, u) && !emailBlocked(u));
         const conversation = conversations.find((c) => c.status === 'approved' &&
           ((c.from === user.id && c.to === recipientId) || (c.to === user.id && c.from === recipientId)));
         if (!recipient || !conversation) { results.push({ userId: recipientId, ok: false, error: 'connection-not-approved' }); continue; }
@@ -635,7 +751,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });
     }
-    const shareTarget = userById(b.userId); if (shareTarget && (isPaused(shareTarget) || isBanned(shareTarget) || eitherBlocked(user, shareTarget))) return send(res, 403, { error: 'recipient-unavailable' });
+    const shareTarget = userById(b.userId); if (shareTarget && shareTarget.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); if (shareTarget && (isPaused(shareTarget) || isBanned(shareTarget) || eitherBlocked(user, shareTarget))) return send(res, 403, { error: 'recipient-unavailable' });
     const existing = conversations.find((c) => c.status !== 'rejected' &&
       ((c.from === user.id && c.to === b.userId) || (c.to === user.id && c.from === b.userId)));
     if (existing && existing.status === 'approved') {
@@ -655,6 +771,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (recipeMatch && req.method === 'DELETE') { const i = recipes.findIndex((r) => String(r.id) === recipeMatch[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (recipes[i].ownerId !== user.id && !['admin','moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' }); const [removedRecipe] = recipes.splice(i, 1); for (let j = reviews.length - 1; j >= 0; j--) if (String(reviews[j].recipeId) === String(removedRecipe.id)) { const [gone] = reviews.splice(j, 1); await store.deleteReview(gone); } for (let j = moderationQueue.length - 1; j >= 0; j--) if (String(moderationQueue[j].recipeId) === String(removedRecipe.id)) moderationQueue.splice(j, 1); for (let j = translations.length - 1; j >= 0; j--) if (String(translations[j].recipeId) === String(removedRecipe.id)) translations.splice(j, 1); await store.deleteTranslations(removedRecipe.id); await store.deleteRecipe(removedRecipe); return send(res, 200, { ok: true }); }
   const reviewDel = url.pathname.match(/^\/(?:reviews|comments)\/([^/]+)$/);
   if (reviewDel && req.method === 'DELETE') { const i = reviews.findIndex((r) => r.id === reviewDel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); if (reviews[i].userId !== user.id && !['admin','moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' }); const [removedReview] = reviews.splice(i, 1); await store.deleteReview(removedReview); return send(res, 200, { ok: true }); }
+  if (url.pathname === '/profile' && req.method === 'PUT' && user.role === 'admin') { const nextFirst = typeof b.firstName === 'string' ? b.firstName.trim().slice(0, 60) : String(user.firstName || ''); const nextLast = typeof b.lastName === 'string' ? b.lastName.trim().slice(0, 60) : String(user.lastName || ''); if (!nextFirst || !nextLast) return send(res, 400, { error: 'profile-incomplete', fields: [!nextFirst && 'firstName', !nextLast && 'lastName'].filter(Boolean) }); const beforeAdmin = { firstName: user.firstName, lastName: user.lastName }; user.firstName = nextFirst; user.lastName = nextLast; const persistedAdmin = await store.saveUser(user); if (store.mode === 'postgres' && !persistedAdmin) { Object.assign(user, beforeAdmin); return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: false, photo: null, bio: '', specialties: [], photoStatus: null, photoPending: false, pendingPhoto: null }); }
   if (url.pathname === '/profile' && req.method === 'PUT') { const beforeProfile = { firstName: user.firstName, lastName: user.lastName, bio: user.bio, specialties: user.specialties, photo: user.photo }; const nextBio = typeof b.bio === 'string' ? b.bio.trim().slice(0, 500) : String(user.bio || '').trim(); const isProfileSave = ['firstName','lastName','bio','specialties'].some((k) => k in b); if (isProfileSave) { const nextFirst = typeof b.firstName === 'string' ? b.firstName.trim() : String(user.firstName || '').trim(); const nextLast = typeof b.lastName === 'string' ? b.lastName.trim() : String(user.lastName || '').trim(); const nextSpecs = Array.isArray(b.specialties) ? b.specialties.map((x) => String(x).trim()).filter(Boolean) : (user.specialties || []); const missingFields = []; if (!nextFirst) missingFields.push('firstName'); if (!nextLast) missingFields.push('lastName'); if (!hasValidProfileBio(nextBio)) missingFields.push('bio'); if (!nextSpecs.length) missingFields.push('specialties'); if (missingFields.length) return send(res, 400, { error: 'profile-incomplete', fields: missingFields, minBioLength: PROFILE_BIO_MIN_LENGTH }); } if (typeof b.firstName === 'string' && b.firstName.trim()) user.firstName = b.firstName.trim().slice(0, 60); if (typeof b.lastName === 'string' && b.lastName.trim()) user.lastName = b.lastName.trim().slice(0, 60); user.bio = nextBio; if (Array.isArray(b.specialties)) user.specialties = b.specialties.map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8); let photoStatus = null; if (b.photo) { const v = validateImageDataUrl(b.photo); if (!v.ok) return send(res, 400, v); const c = user.role === 'admin' ? { status: 'approved', reason: 'admin-own-photo' } : await classifyFoodImage(b.photo); photoStatus = c.status; if (c.status === 'approved') user.photo = b.photo; else if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'profile-photo', recipeId: null, ownerId: user.id, image: b.photo, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'profile-photo-pending', queueId: item.id, ownerId: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, createdAt: item.createdAt }); } } const persistedProfile = await store.saveUser(user); if (store.mode === 'postgres' && !persistedProfile) { Object.assign(user, beforeProfile); return send(res, 503, { error: 'persistence-failed', message: 'Profil non enregistré, réessaie.' }); } return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), photo: user.photo || null, bio: user.bio || '', specialties: user.specialties || [], photoStatus, photoPending: photoStatus === 'pending', pendingPhoto: photoStatus === 'pending' ? b.photo : null }); }
   if (url.pathname === '/friends' && req.method === 'GET') { const ids = conversations.filter((c) => c.status === 'approved' && !c.adminDirect && (c.from === user.id || c.to === user.id)).map((c) => c.from === user.id ? c.to : c.from); return send(res, 200, [...new Set(ids)]); }
 
@@ -666,7 +783,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (conversation.status !== 'approved') return send(res, 403, { error: 'connection-not-approved', status: conversation.status });
     if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (!conversation.adminDirect && user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
-    if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.role === 'admin' && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); }
+    if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.role === 'admin' && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); if (!conversation.adminDirect && otherUser && otherUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); }
     if (req.method === 'GET') {
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
       const list = messages.filter((m) => m.conversationId === conversation.id)

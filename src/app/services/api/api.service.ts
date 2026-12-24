@@ -108,6 +108,10 @@ export class ApiService {
     return user;
   }
   session() { return this.request('/auth/session'); }
+  /** Appareils connectés (sessions) du membre : appareil + dernière activité, sans localisation. */
+  sessions() { return this.request('/auth/sessions'); }
+  revokeSession(id: string) { return this.request('/auth/sessions/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  revokeOtherSessions() { return this.post('/auth/sessions/revoke-others', {}); }
   logout() { return this.post('/auth/logout', {}); }
   clearSession(): void {
     try {
@@ -155,6 +159,7 @@ export class ApiService {
   resetPassword(token: string, password: string, lang?: string) { return this.post('/auth/reset-password', { token, password, lang }); }
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
+  changePassword(currentPassword: string, newPassword: string) { return this.post('/auth/change-password', { currentPassword, newPassword }); }
   setPresence(hideOnline: boolean) { return this.post('/profile/presence', { hideOnline }); }
   pauseProfile() { return this.post('/profile/pause', {}); }
   resumeProfile() { return this.post('/profile/resume', {}); }
@@ -228,8 +233,12 @@ export class ApiService {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
   adminMessageUser(id: string, text: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text }); }
-  adminAnnouncement(text: string) { return this.post('/admin/announcement', { text }); }
-  adminBanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', {}, this.adminHeaders(adminToken)); }
+  adminAnnouncement(text: string, channel: string = 'site') { return this.post('/admin/announcement', { text, channel }); }
+  adminEmailTemplates() { return this.request('/admin/email-templates'); }
+  adminSaveEmailTemplates(templates: any) { return this.request('/admin/email-templates', { method: 'PUT', body: JSON.stringify({ templates }) }); }
+  adminResetEmailTemplates() { return this.request('/admin/email-templates', { method: 'DELETE' }); }
+  adminTestEmail(kind: string, lang: string, templates: any) { return this.post('/admin/email-templates/test', { kind, lang, templates }); }
+  adminBanUser(id: string, reason: string, durationDays: number | null, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', { reason, durationDays }, this.adminHeaders(adminToken)); }
   adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
   adminResumeUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}, this.adminHeaders(adminToken)); }
   adminRemovePhoto(id: string, adminToken?: string) {

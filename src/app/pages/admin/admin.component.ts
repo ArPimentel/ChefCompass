@@ -25,6 +25,20 @@ export class AdminComponent implements OnInit {
   directUserId = '';
   directText = '';
   announcementText = '';
+  announcementChannel = 'site';
+  emailTemplates: any = null;
+  emailKind = 'verify';
+  emailLang = 'fr';
+  emailKinds = [
+    { id: 'verify', label: 'Welcome / email confirmation' },
+    { id: 'welcome', label: 'Welcome after confirmation' },
+    { id: 'profileApproved', label: 'Profile approved' },
+    { id: 'profileRejected', label: 'Profile refused' },
+    { id: 'reset', label: 'Forgot password' },
+    { id: 'announcement', label: 'Announcement to everyone (email)' },
+    { id: 'banned', label: 'Account suspended (ban)' },
+    { id: 'unbanned', label: 'Ban lifted' },
+  ];
 
   constructor(private api: ApiService, private language: LanguageService) {
     try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
@@ -50,6 +64,7 @@ export class AdminComponent implements OnInit {
       } catch { /* stockage indisponible */ }
       this.queue = await this.api.adminQueue(this.token || undefined);
       this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
+      if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } }
     } catch (e) {
       const err = e as ApiError;
       this.queue = null;
@@ -104,9 +119,13 @@ export class AdminComponent implements OnInit {
   private confirmAction(question: string): boolean {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
   }
+  banFormId = ''; banReason = ''; banDuration = '7';
   banUser(u: any): Promise<void> | void {
-    if (!this.confirmAction('Ban this member? They will no longer be able to sign in, and their profile and recipes will be hidden.')) return;
-    return this.run('member-' + u.id, () => this.api.adminBanUser(u.id, this.token || undefined), 'Member banned.');
+    if (this.banReason.trim().length < 3) { this.error = 'Write the ban reason: it will be sent to the member by email.'; return; }
+    if (!this.confirmAction('Ban this member? They will be signed out immediately and receive an email with the reason and end date.')) return;
+    const reason = this.banReason.trim();
+    const days = this.banDuration === 'permanent' ? null : Number(this.banDuration);
+    return this.run('member-' + u.id, async () => { const r = await this.api.adminBanUser(u.id, reason, days, this.token || undefined); this.banFormId = ''; this.banReason = ''; return r; }, 'Member banned.');
   }
   unbanUser(u: any): Promise<void> | void {
     if (!this.confirmAction('Lift the ban for this member?')) return;
@@ -123,6 +142,14 @@ export class AdminComponent implements OnInit {
   resumeUser(u: any): Promise<void> {
     return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');
   }
+  profileName(u: any): string { return [u?.firstName, u?.lastName].filter(Boolean).join(' ').trim(); }
+  missingFields(u: any): string[] {
+    const missing: string[] = [];
+    if (String(u?.bio || '').trim().length < 30) missing.push('a bio of at least 30 characters');
+    if (!Array.isArray(u?.specialties) || !u.specialties.some((x: any) => String(x || '').trim())) missing.push('at least one specialty');
+    return missing;
+  }
+  canApprove(u: any): boolean { return this.missingFields(u).length === 0; }
   statusLabel(u: any): string {
     return u.profilePaused ? 'Paused'
       : u.moderationStatus === 'banned' ? 'Banned'
@@ -130,6 +157,17 @@ export class AdminComponent implements OnInit {
       : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
   }
   get canMessage(): boolean { return this.api.currentUser?.role === 'admin'; }
+  /** Admin connecté : pas de code d'accès à saisir. */
+  get signedInAdmin(): boolean { return this.api.currentUser?.role === 'admin' && this.api.currentUser?.moderationStatus === 'approved'; }
+  initials(u: any): string {
+    return [u?.firstName, u?.lastName].filter(Boolean).map((x: string) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC';
+  }
+  statusClass(u: any): string {
+    return u.profilePaused ? 'badge--paused'
+      : u.moderationStatus === 'banned' ? 'badge--banned'
+      : u.moderationStatus === 'approved' ? 'badge--approved'
+      : u.moderationStatus === 'rejected' ? 'badge--refused' : 'badge--pending';
+  }
   sendDirect(): Promise<void> | void {
     const target = this.users.find((u) => u.id === this.directUserId);
     if (!target || !this.directText.trim()) return;
@@ -139,9 +177,29 @@ export class AdminComponent implements OnInit {
   }
   sendAnnouncement(): Promise<void> | void {
     if (!this.announcementText.trim()) return;
-    if (!this.confirmAction('Send this announcement to all members? Everyone will receive a notification and a message.')) return;
-    const text = this.announcementText.trim();
-    return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text); this.announcementText = ''; return r; }, 'Announcement sent to all members.');
+    if (!this.confirmAction('Send this announcement to all members?')) return;
+    const text = this.announcementText.trim(); const channel = this.announcementChannel;
+    return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel); this.announcementText = ''; return r; }, 'Announcement sent to all members.');
+  }
+  get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
+  get emailPreview(): string {
+    return (this.currentTemplate.subject + '\n\n' + this.currentTemplate.body)
+      .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Arturo')
+      .split('{{lien}}').join('https://chef-compass.fr/')
+      .split('{{annonce}}').join('Ceci est une annonce de test ChefCompass.')
+      .split('{{motif}}').join('Commentaires contraires aux règles de politesse')
+      .split('{{duree}}').join('pour 7 jours')
+      .split('{{date_fin}}').join('31 décembre 2026');
+  }
+  saveEmailTemplates(): Promise<void> {
+    return this.run('email-templates', () => this.api.adminSaveEmailTemplates(this.emailTemplates), 'Email templates saved.');
+  }
+  resetEmailTemplates(): Promise<void> | void {
+    if (!this.confirmAction('Reset all email templates to the original texts?')) return;
+    return this.run('email-templates', async () => { const r = await this.api.adminResetEmailTemplates(); this.emailTemplates = r.templates; return r; }, 'Email templates reset.');
+  }
+  testEmail(): Promise<void> {
+    return this.run('email-test', () => this.api.adminTestEmail(this.emailKind, this.emailLang, this.emailTemplates), 'Test email sent to your admin address.');
   }
   setRole(id: string, role: string): Promise<void> {
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');

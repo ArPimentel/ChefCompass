@@ -112,7 +112,7 @@ function verificationLink(rawToken, env = process.env, lang = 'fr') {
   return frontendUrl(env) + '/?lang=' + language + '&verify-email-token=' + encoded;
 }
 
-async function sendEmail(to, kind, lang, options, env, fetchImpl) {
+async function sendEmail(to, kind, lang, options, env, fetchImpl) { // options.template = modèle Admin
   if (!env.RESEND_API_KEY || !to) return false;
   const siteUrl = frontendUrl(env);
   const message = buildEmail(kind, lang, { ...options, siteUrl });
@@ -138,22 +138,22 @@ async function sendEmail(to, kind, lang, options, env, fetchImpl) {
 // Sans RESEND_API_KEY : false, aucun faux envoi. Note : avec l'expéditeur
 // onboarding@resend.dev, Resend n'envoie qu'au propriétaire du compte ; pour
 // envoyer à tout le monde, vérifier un domaine et définir MAIL_FROM.
-async function sendVerificationEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
+async function sendVerificationEmail(user, rawToken, env = process.env, fetchImpl = fetch, template = null) {
   const lang = normalizeLang(user && user.lang);
   return sendEmail(user && user.email, 'verify', lang,
-    { name: user && user.firstName, link: verificationLink(rawToken, env, lang) }, env, fetchImpl);
+    { name: user && user.firstName, link: verificationLink(rawToken, env, lang), template }, env, fetchImpl);
 }
 
-async function sendWelcomeEmail(user, env = process.env, fetchImpl = fetch) {
+async function sendWelcomeEmail(user, env = process.env, fetchImpl = fetch, template = null) {
   const lang = normalizeLang(user && user.lang);
   return sendEmail(user && user.email, 'welcome', lang,
-    { name: user && user.firstName, link: frontendUrl(env) + '/mon-profil?lang=' + lang + '&welcome=1' }, env, fetchImpl);
+    { name: user && user.firstName, link: frontendUrl(env) + '/mon-profil?lang=' + lang + '&welcome=1', template }, env, fetchImpl);
 }
 
-async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchImpl = fetch) {
+async function sendPasswordResetEmail(user, rawToken, env = process.env, fetchImpl = fetch, template = null) {
   const lang = normalizeLang(user && user.lang);
   const link = frontendUrl(env) + '/?lang=' + lang + '&reset-password-token=' + encodeURIComponent(rawToken);
-  return sendEmail(user && user.email, 'reset', lang, { name: user && user.firstName, link }, env, fetchImpl);
+  return sendEmail(user && user.email, 'reset', lang, { name: user && user.firstName, link, template }, env, fetchImpl);
 }
 
 async function sendPasswordChangedEmail(user, env = process.env, fetchImpl = fetch) {
@@ -169,4 +169,8 @@ async function sendAccountDeletedEmail(email, lang = 'fr', env = process.env, fe
     { link: frontendUrl(env) + '/?lang=' + language }, env, fetchImpl);
 }
 
-module.exports = { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };
+async function sendTemplateEmail(user, kind, template, { link = '', announcement = '', reason = '', endDate = '', duration = '' } = {}, env = process.env, fetchImpl = fetch) {
+  const lang = normalizeLang(user && user.lang);
+  return sendEmail(user && user.email, kind, lang, { name: user && user.firstName, link: link || frontendUrl(env) + '/?lang=' + lang, template, announcement, reason, endDate, duration }, env, fetchImpl);
+}
+module.exports = { getAuthConfig, sendTemplateEmail, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };

@@ -29,6 +29,14 @@ export class MyProfileComponent implements OnInit {
   pauseBusy = false;
   confirmPause = false;
   blockedUsers: any[] = [];
+  // Paramètres de connexion : appareils connectés (sessions serveur)
+  deviceSessions: any[] = [];
+  sessionsLoading = false;
+  sessionsError = '';
+  sessionsMessage = '';
+  revokingSessionId: string | null = null;
+  confirmRevokeOthers = false;
+  revokingOthers = false;
   bio = '';
   readonly bioMinLength = 30;
   bioSaveAttempted = false;
@@ -72,6 +80,12 @@ export class MyProfileComponent implements OnInit {
   deletingAccount = false;
   deleteError = '';
   pasteMessage = '';
+  currentPassword = '';
+  newPassword = '';
+  confirmNewPassword = '';
+  changingPassword = false;
+  passwordMessage = '';
+  passwordError = '';
 
   constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService) {}
 
@@ -117,7 +131,8 @@ export class MyProfileComponent implements OnInit {
       await this.api.session(); // valide + prolonge la session glissante 7 jours
       const profile = await this.api.profile();
       this.applyProfile(profile);
-      try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; }
+      if (this.role !== 'admin') { try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; } }
+      void this.loadSessions();
       this.api.updateSessionUser({
         id: profile.id, email: profile.email, firstName: profile.firstName,
         lastName: profile.lastName, role: profile.role,
@@ -127,7 +142,7 @@ export class MyProfileComponent implements OnInit {
       });
       this.hasPassword = profile.hasPassword !== false;
       if (profile.photoPending) this.message = 'Photo pending moderation, current photo stays visible';
-      await Promise.all([this.loadMyRecipes(), this.loadRequests()]);
+      if (this.role !== 'admin') await Promise.all([this.loadMyRecipes(), this.loadRequests()]);
     } catch (e) {
       const err = e as ApiError;
       if (err?.status === 401) {
@@ -168,8 +183,8 @@ export class MyProfileComponent implements OnInit {
     const missing: string[] = [];
     if (!this.firstName.trim()) missing.push('firstName');
     if (!this.lastName.trim()) missing.push('lastName');
-    if (!this.bioValid) missing.push('bio');
-    if (!this.specialtiesList.length) missing.push('specialties');
+    if (this.role !== 'admin' && !this.bioValid) missing.push('bio');
+    if (this.role !== 'admin' && !this.specialtiesList.length) missing.push('specialties');
     return missing;
   }
   get shownMissingFields(): string[] { return this.saveAttempted ? this.missingFields : []; }
@@ -190,6 +205,66 @@ export class MyProfileComponent implements OnInit {
       this.blockedUsers = this.blockedUsers.filter((u) => String(u.id) !== String(user.id));
       this.message = 'Member unblocked.';
     } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; }
+  }
+
+  // ---- Paramètres de connexion : nombre d'appareils, liste, révocation ----
+  async loadSessions(): Promise<void> {
+    this.sessionsLoading = true; this.sessionsError = '';
+    try {
+      const r = await this.api.sessions();
+      this.deviceSessions = Array.isArray(r?.sessions) ? r.sessions : [];
+    } catch {
+      this.deviceSessions = [];
+      this.sessionsError = 'Your connected devices could not be loaded. Please try again.';
+    } finally { this.sessionsLoading = false; }
+  }
+  get otherSessionsCount(): number { return this.deviceSessions.filter((x) => !x.current).length; }
+  deviceLabel(session: any): string {
+    return session.device === 'phone' ? 'Phone'
+      : session.device === 'tablet' ? 'Tablet'
+      : session.device === 'computer' ? 'Computer' : 'Unknown device';
+  }
+  sessionPlace(session: any): string {
+    const country = session.country ? this.countryName(session.country) : '';
+    return [session.city, country].filter(Boolean).join(', ');
+  }
+  private countryName(code: string): string {
+    try {
+      const locale = this.language.lang === 'es' ? 'es' : this.language.lang === 'en' ? 'en' : 'fr';
+      return new Intl.DisplayNames([locale], { type: 'region' }).of(code) || code;
+    } catch { return code; }
+  }
+  sessionDetail(session: any): string {
+    return [session.os, session.browser].filter(Boolean).join(' · ');
+  }
+  lastActivity(session: any): string {
+    const d = new Date(session.lastSeenAt);
+    if (isNaN(d.getTime())) return '';
+    const locale = this.language.lang === 'es' ? 'es-ES' : this.language.lang === 'en' ? 'en-GB' : 'fr-FR';
+    return d.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  async revokeSession(session: any): Promise<void> {
+    if (this.revokingSessionId || session.current) return;
+    this.revokingSessionId = String(session.id); this.sessionsError = ''; this.sessionsMessage = '';
+    try {
+      const r = await this.api.revokeSession(String(session.id));
+      this.deviceSessions = Array.isArray(r?.sessions) ? r.sessions : this.deviceSessions.filter((x) => x.id !== session.id);
+      this.sessionsMessage = 'Device signed out.';
+    } catch {
+      this.sessionsError = 'Nothing changed. Please try again.';
+    } finally { this.revokingSessionId = null; }
+  }
+  async revokeOtherSessions(): Promise<void> {
+    if (this.revokingOthers) return;
+    this.revokingOthers = true; this.sessionsError = ''; this.sessionsMessage = '';
+    try {
+      const r = await this.api.revokeOtherSessions();
+      this.deviceSessions = Array.isArray(r?.sessions) ? r.sessions : this.deviceSessions.filter((x) => x.current);
+      this.confirmRevokeOthers = false;
+      this.sessionsMessage = 'Other devices signed out. This device stays connected.';
+    } catch {
+      this.sessionsError = 'Nothing changed. Please try again.';
+    } finally { this.revokingOthers = false; }
   }
 
   hideOnline = false;
@@ -277,17 +352,19 @@ export class MyProfileComponent implements OnInit {
     this.error = '';
     this.message = '';
     try {
-      const profile = await this.api.updateProfile({
-        firstName: this.firstName.trim(),
-        lastName: this.lastName.trim(),
-        bio: this.bio.trim(),
-        specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
-        ...(this.photo ? { photo: this.photo } : {}),
-      });
+      const profile = await this.api.updateProfile(this.role === 'admin'
+        ? { firstName: this.firstName.trim(), lastName: this.lastName.trim() }
+        : {
+            firstName: this.firstName.trim(),
+            lastName: this.lastName.trim(),
+            bio: this.bio.trim(),
+            specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
+            ...(this.photo ? { photo: this.photo } : {}),
+          });
       const sentBio = this.bio.trim();
-      if ((profile.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
+      if (this.role !== 'admin' && (profile.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
       const verified = await this.api.profile();
-      if ((verified.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
+      if (this.role !== 'admin' && (verified.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
       this.applyProfile({ ...verified, moderationStatus: verified.moderationStatus || this.status, email: verified.email || this.email });
       this.clearDraft();
       this.photo = ''; this.photoFileName = '';
@@ -299,6 +376,7 @@ export class MyProfileComponent implements OnInit {
       this.saveAttempted = false;
       // Sauvegarde vérifiée serveur : on quitte la page vers Communauté,
       // confirmation en bandeau flash à l'arrivée.
+      if (this.role === 'admin') { this.message = 'Profile saved'; return; }
       try { sessionStorage.setItem('chefcompass-flash', verified.photoPending ? 'Photo pending moderation, current photo stays visible' : 'Profile saved'); } catch {}
       void this.router.navigate(['/community']);
     } catch (e) {
@@ -425,6 +503,24 @@ export class MyProfileComponent implements OnInit {
   approveRequest(r: any): Promise<void> { return this.actOnRequest(r, 'approve'); }
   rejectRequest(r: any): Promise<void> { return this.actOnRequest(r, 'reject'); }
   cancelRequest(r: any): Promise<void> { return this.actOnRequest(r, 'cancel'); }
+
+  async changePassword(): Promise<void> {
+    if (this.changingPassword) return;
+    this.passwordMessage = ''; this.passwordError = '';
+    if (!this.currentPassword) { this.passwordError = 'Enter your current password.'; return; }
+    if (this.newPassword.length < 8) { this.passwordError = 'New password: 8 characters minimum.'; return; }
+    if (this.newPassword !== this.confirmNewPassword) { this.passwordError = 'The two new passwords do not match.'; return; }
+    this.changingPassword = true;
+    try {
+      await this.api.changePassword(this.currentPassword, this.newPassword);
+      this.currentPassword = ''; this.newPassword = ''; this.confirmNewPassword = '';
+      this.passwordMessage = 'Password changed. Other devices have been signed out.';
+      void this.loadSessions();
+    } catch (e) {
+      const err = e as ApiError;
+      this.passwordError = err?.code === 'invalid-password' ? 'Wrong current password. Nothing was changed.' : 'Connection problem: password was not changed. Please try again.';
+    } finally { this.changingPassword = false; }
+  }
 
   // ---- Zone danger : suppression définitive du compte ----
   get confirmWord(): string {

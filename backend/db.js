@@ -93,6 +93,11 @@ CREATE TABLE IF NOT EXISTS cc_recipe_translations (
   UNIQUE (recipe_id, target_lang)
 );
 CREATE INDEX IF NOT EXISTS cc_recipe_translations_recipe_idx ON cc_recipe_translations (recipe_id);
+CREATE TABLE IF NOT EXISTS cc_settings (
+  key TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS cc_deleted_seed_recipes (
   id TEXT PRIMARY KEY,
   deleted_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -321,6 +326,13 @@ function createStore(state, env = process.env) {
       return run('translation-delete', 'DELETE FROM cc_recipe_translations WHERE recipe_id = $1', [String(recipeId)]);
     },
 
+    saveSetting(key, data) {
+      return run('setting',
+        `INSERT INTO cc_settings (key, data, updated_at) VALUES ($1, $2::jsonb, now())
+         ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+        [key, JSON.stringify(data)]);
+    },
+    deleteSetting(key) { return run('setting-delete', 'DELETE FROM cc_settings WHERE key = $1', [key]); },
     saveModerationItem(item) {
       return run('moderation-item',
         `INSERT INTO cc_moderation_queue (id, kind, owner_id, status, data, updated_at)
@@ -379,6 +391,7 @@ function createStore(state, env = process.env) {
     for (const row of queue.rows) if (row.data) state.moderationQueue.push(row.data);
     const translations = await store.pool.query('SELECT data FROM cc_recipe_translations ORDER BY created_at');
     for (const row of translations.rows) if (row.data && Array.isArray(state.translations)) state.translations.push(row.data);
+    try { const settings = await store.pool.query("SELECT data FROM cc_settings WHERE key = 'email-templates'"); if (settings.rows[0]) state.emailTemplates = settings.rows[0].data; } catch { /* table créée par le schéma */ }
     const notifications = await store.pool.query('SELECT data FROM cc_notifications ORDER BY created_at');
     for (const row of notifications.rows) if (row.data && Array.isArray(state.notifications)) state.notifications.push(row.data);
   }
