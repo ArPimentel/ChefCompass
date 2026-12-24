@@ -145,7 +145,7 @@ export const FR: Record<string, string> = {
   'Public demo — recipes are local demo data; favourites, comments & added recipes stay in your browser. Login / delete need the back-end.':
     'Démo publique — les recettes sont des données locales de démo ; favoris, commentaires et recettes ajoutées restent dans ton navigateur. La connexion et la suppression demandent le back-end.',
   'Global flavours from your kitchen': 'Les saveurs du monde depuis ta cuisine',
-  'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…', 'Dish…': 'Plat…', 'Dish,…': 'Plat,…',
+  'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…', 'Dish…': 'Plat…', 'Dish,…': 'Plat,…', 'Dish, meat, dessert…': 'Plat, viande, dessert…',
   'Filters': 'Filtres', 'Recipe filters': 'Filtres des recettes', 'Close filters': 'Fermer les filtres',
   'countries': 'Pays', 'allergens': 'Allergènes', 'diets': 'Régimes', 'pays': 'Pays',
   'Clear all': 'Tout effacer', 'Apply filters': 'Appliquer les filtres',

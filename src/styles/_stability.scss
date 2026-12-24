@@ -1972,3 +1972,287 @@ body app-navbar header .nav-theme { display: none !important; }
     margin-right: 0 !important;
   }
 }
+
+/* Accueil : différence clair/sombre nette, image seule sans dégradé.
+   Le filtre porte sur la photo plein écran et la bannière éventuelle ;
+   les textes gardent une ombre franche pour rester lisibles. */
+body app-homepage::before {
+  background-image: url("../assets/banners/hero-accueil.webp") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  filter: brightness(1.05) !important;
+}
+body.dark-mode app-homepage::before {
+  filter: brightness(.38) saturate(.88) !important;
+}
+body app-homepage .home-banner {
+  filter: brightness(1.05) !important;
+}
+body.dark-mode app-homepage .home-banner {
+  filter: brightness(.38) saturate(.88) !important;
+}
+body .wrapper--home app-homepage .contents {
+  background: transparent !important;
+  background-image: none !important;
+}
+body .wrapper--home app-homepage .home-welcome,
+body .wrapper--home app-homepage .home-subtitle {
+  color: #fff8f1 !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .92), 0 1px 3px rgba(0, 0, 0, .98) !important;
+}
+body .wrapper--home app-homepage .home-slogan {
+  color: #ffd2a8 !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .92), 0 1px 3px rgba(0, 0, 0, .98) !important;
+}
+body .wrapper--home app-footer,
+body .wrapper--home app-footer a,
+body .wrapper--home app-footer button,
+body .wrapper--home app-footer p,
+body .wrapper--home app-footer span {
+  color: #fff8f1 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .98) !important;
+}
+
+/* Chat message : cause du menu invisible. L'ouverture acquiert
+   l'overlay, qui pose body.cc-overlay-open et met toutes les
+   animations de .wrapper en pause. La feuille démarrait donc figée
+   à opacity:0 / translateY(56px). Ici aucun délai : fond et liste
+   sont immédiatement opaques, sans animation ni garde. */
+body app-community .chat_menu-backdrop.chat_menu-backdrop,
+body app-community .conv_menu-backdrop.conv_menu-backdrop {
+  position: fixed !important; inset: 0 !important; z-index: 9000 !important;
+  display: flex !important; align-items: flex-end !important; justify-content: center !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  animation: none !important; animation-play-state: running !important;
+  transform: none !important;
+}
+body app-community .chat_menu.chat_menu,
+body app-community .conv_menu.conv_menu {
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  animation: none !important; animation-play-state: running !important;
+  transform: none !important;
+}
+body.cc-overlay-open app-root .wrapper app-community .chat_menu-backdrop,
+body.cc-overlay-open app-root .wrapper app-community .chat_menu,
+body.cc-overlay-open app-root .wrapper app-community .conv_menu-backdrop,
+body.cc-overlay-open app-root .wrapper app-community .conv_menu {
+  animation: none !important; animation-play-state: running !important;
+  opacity: 1 !important; visibility: visible !important; transform: none !important;
+}
+body app-community .chat_msg-options {
+  z-index: 3 !important; pointer-events: auto !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  opacity: 1 !important;
+}
+
+/* Mobile : cloche toujours haut droite, juste avant la langue,
+   toutes sections Recettes comprise. Étoile et recherche gardent
+   leurs places ligne 2. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--home,
+  body app-navbar header:not(.header--home),
+  body app-navbar header.header--recipes.header--recipes,
+  body .wrapper--home app-navbar header.header--home {
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell.nav-bell.nav-bell,
+  body app-navbar header.header--recipes .nav-bell.nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+    position: relative !important; inset: auto !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header .nav-bell .bell-wrap,
+  body app-navbar header .nav-bell .bell-btn {
+    position: relative !important; inset: auto !important;
+    width: 44px !important; height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang,
+  body app-navbar header.header--recipes .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+  }
+}
+
+/* Recherche Favoris : X dans le champ, suggestions des favoris. */
+app-favorites .favorites-search {
+  position: relative !important;
+}
+app-favorites .favorites-search input {
+  width: 100% !important; padding: 0 52px 0 18px !important; box-sizing: border-box !important;
+}
+app-favorites .favorites-search__clear {
+  position: absolute !important; right: 6px !important; top: 6px !important;
+  width: 36px !important; height: 36px !important;
+  min-width: 36px !important; min-height: 36px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border: 0 !important; border-radius: 50% !important;
+  background: rgba(154, 61, 0, .14) !important; color: #9a3d00 !important;
+  font-size: 22px !important; line-height: 1 !important; cursor: pointer !important;
+  box-shadow: none !important;
+}
+body.dark-mode app-favorites .favorites-search__clear {
+  background: rgba(255, 207, 158, .18) !important; color: #ffcf9e !important;
+}
+app-favorites .favorites-search__suggestions {
+  position: absolute !important; left: 0 !important; right: 0 !important; top: calc(100% + 6px) !important;
+  z-index: 50 !important; margin: 0 !important; padding: 6px !important;
+  list-style: none !important; border-radius: 16px !important;
+  background: #fffaf3 !important; color: #3a2a20 !important;
+  border: 1px solid rgba(154, 61, 0, .25) !important;
+  box-shadow: 0 14px 34px rgba(58, 42, 32, .22) !important;
+}
+body.dark-mode app-favorites .favorites-search__suggestions {
+  background: #2a1d15 !important; color: #f7ead9 !important;
+  border-color: rgba(255, 207, 158, .30) !important;
+}
+app-favorites .favorites-search__suggestions button {
+  display: flex !important; width: 100% !important; min-height: 44px !important;
+  align-items: center !important; padding: 8px 12px !important;
+  border: 0 !important; border-radius: 12px !important;
+  background: transparent !important; color: inherit !important;
+  text-align: left !important; cursor: pointer !important; box-shadow: none !important;
+}
+app-favorites .favorites-search__suggestions button:hover,
+app-favorites .favorites-search__suggestions button:focus-visible {
+  background: rgba(249, 107, 17, .16) !important;
+}
+
+/* Ajouter : libellés des étapes entiers, jamais coupés en haut. */
+body app-recipe-form .container,
+body app-recipe-form .form-container,
+body app-recipe-form .recipe-form {
+  overflow: visible !important;
+}
+body app-recipe-form .recipe-progress {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important; margin: 18px 0 14px !important; padding: 4px 0 0 !important;
+  overflow: visible !important; list-style: none !important;
+}
+body app-recipe-form .recipe-progress li {
+  min-width: 0 !important; overflow: visible !important;
+}
+body app-recipe-form .recipe-progress button {
+  width: 100% !important; height: auto !important; min-height: 56px !important;
+  padding: 10px 6px !important; box-sizing: border-box !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; overflow-wrap: break-word !important;
+  line-height: 1.25 !important; text-align: center !important;
+}
+@media (max-width: 640px) {
+  body app-recipe-form .recipe-progress { gap: 6px !important; }
+  body app-recipe-form .recipe-progress button {
+    min-height: 62px !important; padding: 9px 3px !important;
+    font-size: .78rem !important; line-height: 1.2 !important;
+  }
+}
+
+/* Survol boutons : différence de couleur nette, aucun glow,
+   aucune bordure ajoutée, clair et sombre. */
+@media (hover: hover) and (pointer: fine) {
+  body button:not(:disabled):hover,
+  body a[class*="btn"]:hover,
+  body .nav-tab:hover {
+    filter: brightness(1.12) saturate(1.08) !important;
+    box-shadow: none !important;
+  }
+  body.dark-mode button:not(:disabled):hover,
+  body.dark-mode a[class*="btn"]:hover,
+  body.dark-mode .nav-tab:hover {
+    filter: brightness(1.24) saturate(1.10) !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Bulles courtes type « hola » : place réservée au bouton ⋯.
+   Largeur minimale, marge nette après le mot, bouton 44x44
+   entièrement dans la bulle, mobile/desktop, clair/sombre. */
+body app-community .chat_message .chat_bubble:not(.chat_bubble--system) {
+  position: relative !important;
+  min-width: 118px !important;
+  min-height: 54px !important;
+  padding: 9px 58px 9px 14px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+body app-community .chat_message .chat_bubble:not(.chat_bubble--system) > p {
+  margin: 0 !important;
+  padding-right: 2px !important;
+}
+body app-community .chat_message .chat_msg-options.chat_msg-options {
+  position: absolute !important;
+  top: 50% !important;
+  right: 7px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  max-width: 44px !important; max-height: 44px !important;
+  margin: 0 !important; padding: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(154, 61, 0, .14) !important;
+  color: #7a2a00 !important;
+  opacity: 1 !important; visibility: visible !important;
+  pointer-events: auto !important; z-index: 4 !important;
+  box-shadow: none !important;
+}
+body.dark-mode app-community .chat_message .chat_msg-options.chat_msg-options {
+  background: rgba(255, 207, 158, .20) !important;
+  color: #ffcf9e !important;
+}
+body app-community .conv_dots.conv_dots {
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+}
+
+/* Chat mobile ouvert : le fil commence sous la 2e rangée du header
+   (étoile Favoris à gauche), avec une marge nette. La flèche retour,
+   l'avatar et le nom sont donc entièrement sous l'étoile, sans
+   chevauchement, clair et sombre. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body.chat-open-mobile app-community .chat.chat--open {
+    top: 128px !important;
+  }
+  body.chat-open-mobile app-community .chat--open .chat_topbar {
+    margin-top: 0 !important;
+    padding: 10px 12px 8px !important;
+    column-gap: 12px !important;
+    align-items: center !important;
+  }
+  body.chat-open-mobile app-community .chat--open .chat_back {
+    margin: 0 !important;
+    align-self: center !important;
+  }
+  body.chat-open-mobile app-community .chat--open .chat_with {
+    margin: 0 !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Communauté mobile : recherche recettes dans le flux, jamais
+   collée/superposée sur l'image. Fond écran, environ 5 mm
+   (19 px) sous la barre avant l'élément suivant. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body app-community .community_filter.community_recipe-search {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+    transform: none !important;
+    margin-top: 19px !important;
+    margin-bottom: 19px !important;
+    background: #fffdf8 !important;
+  }
+  body.dark-mode app-community .community_filter.community_recipe-search {
+    background: #2a1d15 !important;
+  }
+}

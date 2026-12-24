@@ -237,119 +237,25 @@ describe('CommunityComponent — fiche utilisateur discussion', () => {
   });
 });
 
-describe('CommunityComponent — menu discussion animé', () => {
-  it('fermeture douce : menu présent pendant 280ms puis retiré, swipe bas ferme', () => {
-    jasmine.clock().install();
-    try {
-      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
-        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
-      c.menuMessage = { id: '1' };
-      c.closeMessageMenu();
-      expect(c.menuClosing).toBeTrue();
-      expect(c.menuMessage).not.toBeNull();
-      jasmine.clock().tick(280);
-      expect(c.menuMessage).toBeNull();
-      expect(c.menuClosing).toBeFalse();
-      c.menuConversation = { id: '9' };
-      c.onMenuGrabDown({ clientY: 100, pointerId: 1, currentTarget: {} } as any);
-      c.onMenuGrabMove({ clientY: 160 } as any);
-      expect(c.menuClosing).toBeTrue();
-      jasmine.clock().tick(280);
-      expect(c.menuConversation).toBeNull();
-      // Appui long : le menu s'ouvre sous le doigt, le relâchement
-      // envoie un click sur le fond, même après >500 ms : il ne doit
-      // JAMAIS refermer (cause du clignotement vidéo Arturo).
-      c.showConversationMenu({ id: '9' });
-      const backdrop = document.createElement('div');
-      jasmine.clock().tick(1500);
-      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any);
-      expect(c.menuConversation).not.toBeNull();
-      expect(c.menuClosing).toBeFalse();
-      // Pointerdown de l'appui qui a ouvert (horodatage avant ouverture) : ignoré.
-      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: 0, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
-      expect(c.menuConversation).not.toBeNull();
-      // Nouvel appui sur le fond : ferme.
-      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: performance.now() + 1000, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
-      jasmine.clock().tick(280);
-      expect(c.menuConversation).toBeNull();
-    } finally { jasmine.clock().uninstall(); }
-  });
-
-  it('trois points ordinateur : 1 appui ouvre, le click suivant ne ferme pas', () => {
-    jasmine.clock().install();
-    try {
-      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
-        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
-      const ev = (type: string, detail = 0) => ({ type, detail, pointerType: 'mouse', target: document.createElement('div'), preventDefault: () => {}, stopPropagation: () => {} }) as any;
-      c.openConversationMenu({ id: '9' }, ev('pointerdown', 1));
-      expect(c.menuConversation?.id).toBe('9');
-      c.openConversationMenu({ id: '9' }, ev('click', 1));
-      jasmine.clock().tick(1000);
-      expect(c.menuConversation?.id).toBe('9');
-      expect(c.menuClosing).toBeFalse();
-      // Même chose clic message (ex. « hola ») : appui souris ouvre,
-      // click du relâchement avalé, menu reste ouvert.
-      c.startMessagePress({ id: 'm1', moderationStatus: 'approved' }, ev('pointerdown', 1));
-      expect(c.menuMessage?.id).toBe('m1');
-      c.openMessageMenu({ id: 'm1', moderationStatus: 'approved' }, ev('click', 1));
-      jasmine.clock().tick(1000);
-      expect(c.menuMessage?.id).toBe('m1');
-      expect(c.menuClosing).toBeFalse();
-      // Fermeture en cours + appui sur une ligne : la fermeture finit,
-      // menuClosing ne reste pas bloqué, la réouverture est visible.
-      c.closeConversationMenu();
-      c.cancelLongPress();
-      jasmine.clock().tick(280);
-      expect(c.menuConversation).toBeNull();
-      expect(c.menuClosing).toBeFalse();
-      c.openConversationMenu({ id: '9' }, ev('pointerdown', 1));
-      expect(c.menuConversation?.id).toBe('9');
-      expect(c.menuClosing).toBeFalse();
-    } finally { jasmine.clock().uninstall(); }
-  });
-
-  it('appui long tactile message : menu seulement à 2 s, permanent après relâchement', () => {
-    jasmine.clock().install();
-    try {
-      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
-        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
-      const touch = (type: string, x = 100, y = 100) => ({ type, pointerId: 7, pointerType: 'touch', detail: 1, clientX: x, clientY: y,
-        target: document.createElement('div'), currentTarget: document.createElement('div'),
-        preventDefault: () => {}, stopPropagation: () => {} }) as any;
-      const msg = { id: 'm1', moderationStatus: 'approved' };
-      c.startMessagePress(msg, touch('pointerdown'));
-      c.moveMessagePress(touch('pointermove', 108, 106));
-      jasmine.clock().tick(1999);
-      c.openMessageMenu(msg, touch('contextmenu'));
-      expect(c.menuMessage).toBeNull();
-      jasmine.clock().tick(1);
-      expect(c.menuMessage?.id).toBe('m1');
-      expect(c.menuReleaseGuard).toBeTrue();
-      const backdrop = document.createElement('div');
-      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: performance.now() + 1000, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeMessageMenu());
-      c.endMessagePress();
-      c.openMessageMenu(msg, touch('click'));
-      c.onMenuGuardRelease(touch('pointerup'));
-      jasmine.clock().tick(399);
-      expect(c.menuMessage?.id).toBe('m1');
-      expect(c.menuClosing).toBeFalse();
-      jasmine.clock().tick(1);
-      expect(c.menuReleaseGuard).toBeFalse();
-      expect(c.menuMessage?.id).toBe('m1');
-      c.onEscape();
-      jasmine.clock().tick(280);
-      expect(c.menuMessage).toBeNull();
-      c.startMessagePress(msg, touch('pointerdown'));
-      jasmine.clock().tick(350);
-      c.cancelMessagePress(touch('pointercancel'));
-      c.openMessageMenu(msg, touch('click'));
-      jasmine.clock().tick(2000);
-      expect(c.menuMessage).toBeNull();
-      c.startMessagePress(msg, touch('pointerdown'));
-      c.moveMessagePress(touch('pointermove', 100, 160));
-      jasmine.clock().tick(2000);
-      expect(c.menuMessage).toBeNull();
-    } finally { jasmine.clock().uninstall(); }
+describe('CommunityComponent — trois points, un seul click', () => {
+  it('liste des discussions et message : ouverture immédiate, fermeture X ou extérieur', () => {
+    const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
+    const ev = () => ({ preventDefault: () => {}, stopPropagation: () => {} }) as any;
+    c.openConversationMenu({ id: '9' }, ev());
+    expect(c.menuConversation?.id).toBe('9');
+    expect(c.menuClosing).toBeFalse(); expect(c.menuReleaseGuard).toBeFalse();
+    c.closeConversationMenu();
+    expect(c.menuConversation).toBeNull();
+    c.openConversationMenu({ id: '9' }, ev());
+    const backdrop = document.createElement('div');
+    c.onConversationMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any);
+    expect(c.menuConversation).toBeNull();
+    c.openMessageOptions({ id: 'm1', moderationStatus: 'approved' }, ev());
+    expect(c.menuMessage?.id).toBe('m1');
+    expect(c.menuClosing).toBeFalse(); expect(c.menuReleaseGuard).toBeFalse();
+    c.onMessageMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any);
+    expect(c.menuMessage).toBeNull();
   });
 });
 

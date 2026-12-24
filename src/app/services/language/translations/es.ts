@@ -150,7 +150,7 @@ export const ES: Record<string, string> = {
   "Dishes, ingredients...": "Platos, ingredientes…",
   "Dishes...": "Platos…",
   "Dish…": "Plato…",
-  "Dish,…": "Plato,…",
+  "Dish,…": "Plato,…", "Dish, meat, dessert…": "Plato, carne, postre…",
   "Filters": "Filtros",
   "Recipe filters": "Filtros de recetas",
   "Close filters": "Cerrar los filtros",

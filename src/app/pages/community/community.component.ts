@@ -505,33 +505,51 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
      qui disparaît). Ces fonctions ne gèrent que l'appui long. */
   startLongPress(c: any, event?: Event): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); const pointerId = (event as PointerEvent | undefined)?.pointerId; this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.armMenuReleaseGuard(pointerId); this.showConversationMenu(c); }, 550); }
   cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
-  /* Trois points : souris = ouverture dès l'appui (pointerdown), le
-     click du relâchement est avalé, le menu reste ouvert. Tactile et
-     clavier inchangés : ouverture au click. */
+  /* Trois points, liste des discussions et message intérieur :
+     même comportement simple. Un seul click ouvre immédiatement ;
+     fermeture par X, choix ou clic extérieur franc sur le fond. */
   openConversationMenu(c: any, event: Event): void {
     event.preventDefault(); event.stopPropagation();
-    if (event.type === 'pointerdown') {
-      if ((event as PointerEvent).pointerType !== 'mouse') return;
-      this.menuOpenedByMouseAt = Date.now();
-      this.armMenuReleaseGuard((event as PointerEvent).pointerId);
-      this.showConversationMenu(c);
-      return;
-    }
-    if (Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     this.showConversationMenu(c);
   }
-  /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
-  showConversationMenu(c: any): void { this.cancelMenuClose(); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuConversation = c; this.syncMenuOverlay(); }
-  closeConversationMenu(): void { this.animateMenuClose(() => { this.menuConversation = null; }); }
-  askDeleteConversation(): void { this.cancelMenuClose(); this.markMenuOpened(); this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
-  closeConfirmDelete(): void { this.animateMenuClose(() => { this.confirmDeleteConversation = null; }); }
+  showConversationMenu(c: any): void {
+    clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer);
+    clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer);
+    this.menuClosing = false; this.menuReleaseGuard = false;
+    this.menuConversation = c; this.syncMenuOverlay();
+  }
+  closeConversationMenu(): void {
+    clearTimeout(this.menuCloseTimer);
+    this.menuClosing = false; this.menuReleaseGuard = false;
+    this.menuConversation = null; this.syncMenuOverlay();
+  }
+  onConversationMenuBackdropClick(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault(); event.stopPropagation(); this.closeConversationMenu();
+  }
+  askDeleteConversation(): void {
+    clearTimeout(this.menuCloseTimer);
+    this.menuClosing = false; this.menuReleaseGuard = false;
+    this.confirmDeleteConversation = this.menuConversation;
+    this.menuConversation = null; this.syncMenuOverlay();
+  }
+  closeConfirmDelete(): void {
+    clearTimeout(this.menuCloseTimer);
+    this.menuClosing = false; this.menuReleaseGuard = false;
+    this.confirmDeleteConversation = null; this.syncMenuOverlay();
+  }
+  onConfirmDeleteBackdropClick(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault(); event.stopPropagation(); this.closeConfirmDelete();
+  }
   private syncMenuOverlay(): void {
     const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
     if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: true });
     if (!open && this.menuOverlay) { this.menuOverlay.release(); this.menuOverlay = null; }
   }
   async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {
-    this.animateMenuClose(() => { this.menuConversation = null; this.confirmDeleteConversation = null; });
+    this.menuConversation = null; this.confirmDeleteConversation = null;
+    this.menuClosing = false; this.menuReleaseGuard = false; this.syncMenuOverlay();
     try { await this.api.conversationPreferences(String(c.id), prefs); await this.loadConversations(); }
     catch { this.contactError = 'Nothing was changed. Please try again.'; }
   }
@@ -733,8 +751,21 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (event.type === 'click' && Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
-  openMessageOptions(message: any, event: Event): void { event.preventDefault(); event.stopPropagation(); if (message?.moderationStatus !== 'approved') return; this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
-  closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
+  openMessageOptions(message: any, event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+    if (message?.moderationStatus !== 'approved') return;
+    clearTimeout(this.menuCloseTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer);
+    this.menuClosing = false; this.menuReleaseGuard = false; this.forwardMessageTarget = null;
+    this.menuMessage = message; this.syncMenuOverlay();
+  }
+  closeMessageMenu(): void {
+    clearTimeout(this.menuCloseTimer); this.menuClosing = false; this.menuReleaseGuard = false;
+    this.menuMessage = null; this.forwardMessageTarget = null; this.syncMenuOverlay();
+  }
+  onMessageMenuBackdropClick(event: Event): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault(); event.stopPropagation(); this.closeMessageMenu();
+  }
   /** Descente douce 280ms puis retrait ; reduced-motion = retrait immédiat. */
   private animateMenuClose(done: () => void): void {
     if (this.menuClosing) return;
