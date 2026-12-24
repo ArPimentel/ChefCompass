@@ -170,6 +170,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 }
 
 .admin_search{margin:18px 0 12px}.admin_search label{display:flex;flex-direction:column;gap:8px;font-weight:700}
+.admin_suggestions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.9rem}.admin_suggestion{min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;font-weight:700;cursor:pointer}
 .admin_tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .admin_tab{min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:800;cursor:pointer}
 .admin_tab--active{background:#e85d04;color:#fff;border-color:#e85d04}

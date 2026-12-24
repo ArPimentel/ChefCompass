@@ -24,12 +24,16 @@
   <p class="notice notice--warn" *ngIf="readOnlyAdmin">{{ 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.' | tr }}</p>
   <div class="admin_search">
     <label>{{ 'Quick search in admin' | tr }}
-      <input type="search" [(ngModel)]="adminSearch" (keyup.enter)="searchFirstTab()" [placeholder]="'Example: banner, ban, email…' | tr" />
+      <input type="search" [(ngModel)]="adminSearch" (keyup.enter)="searchFirstTab()" [placeholder]="'Example: buttons, banner, ban, email…' | tr" />
     </label>
+    <div class="admin_suggestions">
+      <span>{{ 'Suggestions:' | tr }}</span>
+      <button type="button" class="admin_suggestion" *ngFor="let s of adminSearchSuggestions" (click)="applySearchSuggestion(s)">{{ s | tr }}</button>
+    </div>
   </div>
   <nav class="admin_tabs" [attr.aria-label]="'Admin sections' | tr">
     <button type="button" *ngFor="let t of visibleTabs" class="admin_tab" [class.admin_tab--active]="activeTab === t.id" [attr.aria-pressed]="activeTab === t.id" (click)="selectTab(t.id)">{{ t.label | tr }}</button>
-    <p class="empty" *ngIf="!visibleTabs.length">{{ 'No admin section matches this search.' | tr }}</p>
+    <p class="empty" *ngIf="!visibleTabs.length">{{ 'No admin section matches this search. Try one of the suggestions above.' | tr }}</p>
   </nav>
 
   <div class="admin_dots" *ngIf="visibleTabs.length > 1" aria-hidden="true">

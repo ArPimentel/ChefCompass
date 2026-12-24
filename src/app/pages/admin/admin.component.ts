@@ -50,16 +50,18 @@ export class AdminComponent implements OnInit, OnDestroy {
   /* Onglets Admin par page du site : chaque fonction existante vit dans
      un seul onglet, aucun doublon. */
   adminTabs = [
-    { id: 'home', label: 'Home', keywords: 'accueil inicio banner banniere titre slogan couleur maintenance home' },
-    { id: 'community', label: 'Community', keywords: 'communaute comunidad profils attente signalements commentaires messages moderation' },
-    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes favoris recetas favoritos photos images cartes' },
-    { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images' },
-    { id: 'profile', label: 'User profile', keywords: 'profil perfil utilisateur photo confidentialite compte' },
-    { id: 'notifications', label: 'Notifications', keywords: 'notifications annonce message membres avisos' },
-    { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation interface appareil mobile desktop tablette responsive menu' },
-    { id: 'emails', label: 'Emails', keywords: 'emails correos e-mails modeles templates bienvenue mot de passe' },
-    { id: 'members', label: 'Members', keywords: 'membres miembros utilisateurs roles ban bannir supprimer selection' },
+    { id: 'home', label: 'Home', keywords: 'accueil inicio home banner banniere titre slogan sous-titre couleur couleurs maintenance contenu site texte textes forme formes' },
+    { id: 'community', label: 'Community', keywords: 'communaute comunidad community profils attente approuver refuser signalements commentaires messages moderation membres' },
+    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris photos images cartes moderation' },
+    { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images photos' },
+    { id: 'profile', label: 'User profile', keywords: 'profil perfil profile utilisateur photo confidentialite compte pause' },
+    { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
+    { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre header footer haut bas pied en-tete onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
+    { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
+    { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo' },
   ];
+  /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
+  adminSearchSuggestions = ['Buttons', 'Home', 'Community', 'Recipes and favorites', 'User profile', 'Notifications', 'Members', 'Emails'];
   activeTab = 'community';
   adminSearch = '';
   /* Appareil détecté : viewport + pointer/hover, dynamique au redimensionnement.
@@ -71,14 +73,24 @@ export class AdminComponent implements OnInit, OnDestroy {
   get readOnlyAdmin(): boolean {
     return this.deviceKind === 'phone' || (this.deviceKind === 'tablet' && window.innerWidth < 900);
   }
+  /* Recherche insensible aux accents et au pluriel : « Boutons »,
+     « communauté », « e-mails » trouvent leur section. */
+  private normalizeSearch(value: string): string {
+    return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
   get visibleTabs(): any[] {
-    const q = this.adminSearch.trim().toLowerCase();
+    const tokens = this.normalizeSearch(this.adminSearch).split(' ').filter(Boolean)
+      .map((token) => token.length > 3 && token.endsWith('s') ? token.slice(0, -1) : token);
     return this.adminTabs.filter((t) => {
       if (this.queue && !this.isAdmin && !['community', 'recipes', 'add', 'navigation'].includes(t.id)) return false;
-      if (!q) return true;
-      return (t.label + ' ' + t.keywords).toLowerCase().includes(q)
-        || this.language.t(t.label).toLowerCase().includes(q);
+      if (!tokens.length) return true;
+      const haystack = this.normalizeSearch(t.label + ' ' + this.language.t(t.label) + ' ' + t.keywords);
+      return tokens.every((token) => haystack.includes(token));
     });
+  }
+  applySearchSuggestion(label: string): void {
+    this.adminSearch = this.language.t(label);
+    this.searchFirstTab();
   }
   selectTab(id: string): void {
     this.activeTab = id;

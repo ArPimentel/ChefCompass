@@ -837,4 +837,5 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
 'Delete this message for everyone?': '¿Eliminar este mensaje para todos?', 'Message deleted.': 'Mensaje eliminado.', 'Reply': 'Responder', 'Copy': 'Copiar', 'Forward': 'Reenviar', 'Forward to': 'Reenviar a', 'Delete for you': 'Eliminar para ti', 'Delete permanently': 'Eliminar definitivamente', 'Copied.': 'Copiado.', 'Forwarded.': 'Reenviado.', 'No other approved conversation yet.': 'Aún no hay otra conversación aprobada.', 
 'Remove for everyone': 'Retirar para todos', 'Translation is not available yet. The original message stays as it is.': 'La traducción aún no está disponible. El mensaje original queda como está.', 'Translation failed. The original message stays as it is.': 'La traducción falló. El mensaje original queda como está.', 
   'Remove connection': 'Quitar la conexión',
+  'Buttons': 'Botones', 'Suggestions:': 'Sugerencias:', 'Example: buttons, banner, ban, email…': 'Ejemplo: botones, banner, bloquear, correo…', 'No admin section matches this search. Try one of the suggestions above.': 'Ninguna sección de admin coincide con esta búsqueda. Prueba una de las sugerencias de arriba.',
 };
