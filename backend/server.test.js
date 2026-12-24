@@ -310,6 +310,8 @@ const server = require('./server');
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass' && m.senderRole === 'admin' && m.senderPhoto === null));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié
     r = await call('/conversations', 'GET', null, bossToken); const bossInbox = r.data.find((c) => c.id === adminConvId); assert.ok(bossInbox && bossInbox.adminDirect === true && bossInbox.isConnectionRequest === false && bossInbox.direction === 'sent'); // admin: conversation, pas demande envoyée
+    assert.ok(bossInbox.otherName !== 'ChefCompass' && bossInbox.otherRole !== 'admin' && 'otherPhoto' in bossInbox); // côté admin, l'autre = le membre (photo/initiales), pas le logo
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken); assert.ok(r.data.messages.some((m) => m.text === 'Merci boss' && m.senderName !== 'ChefCompass' && m.senderRole !== 'admin')); // message membre jamais brandé ChefCompass
     r = await call('/conversations/requests', 'POST', { userId: bossId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // membre ne peut pas initier vers admin
     r = await call('/recipes'); const anyRecipeId = r.data[0].id;
     r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé

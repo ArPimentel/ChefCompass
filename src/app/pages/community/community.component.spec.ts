@@ -73,3 +73,31 @@ describe('CommunityComponent — clic profil communauté', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 });
+
+describe('CommunityComponent — avatar conversation admin/membre', () => {
+  function make(role: string) {
+    return new CommunityComponent(
+      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      { hasToken: true, currentUser: { id: role + '-1', role } } as any, {} as any,
+    );
+  }
+  it('admin parlant à Arturo : liste et fil = initiales Arturo, pas le logo', () => {
+    const c = make('admin');
+    const conv = { id: '9', adminDirect: true, otherName: 'Arturo Pimentel', otherRole: 'user', otherPhoto: null };
+    expect(c.convIsBrand(conv)).toBeFalse();
+    expect(c.convInitials(conv)).toBe('AP');
+    c.conversationsList = [conv]; c.withConversationId = '9'; c.withName = 'Arturo Pimentel';
+    expect(c.withIsBrand).toBeFalse();
+    // Mes messages admin = logo, ceux d'Arturo = initiales
+    expect(c.messageIsBrand({ senderRole: 'admin', senderName: 'ChefCompass' })).toBeTrue();
+    expect(c.messageIsBrand({ senderRole: 'user', senderName: 'Arturo Pimentel' })).toBeFalse();
+    expect(c.messageAvatarInitials({ senderRole: 'user', senderName: 'Arturo Pimentel' })).toBe('AP');
+  });
+  it('membre parlant à ChefCompass : logo dans la liste et le fil', () => {
+    const c = make('user');
+    const conv = { id: '9', adminDirect: true, otherName: 'ChefCompass', otherRole: 'admin', otherPhoto: null };
+    expect(c.convIsBrand(conv)).toBeTrue();
+    c.conversationsList = [conv]; c.withConversationId = '9'; c.withName = 'ChefCompass';
+    expect(c.withIsBrand).toBeTrue();
+  });
+});

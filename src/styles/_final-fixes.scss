@@ -2146,8 +2146,22 @@ app-navbar header .links_menu .nav-tab--active,
   main button { min-height: 44px; font-size: 15px; }
   main input, main select, main textarea { font-size: 15px; }
   main input:not([type="checkbox"]):not([type="radio"]), main select { min-height: 44px; }
-  .community_grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 20px !important; }
+  .community_grid { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 20px !important; align-items: start !important; }
+  /* Carte recette Communauté desktop normale : image 16/10.
+     Sans height:auto, l'attribut height=500 du HTML imposait
+     500px de haut -> carte énorme verticale. */
+  .community_card { height: auto !important; min-height: 0 !important; max-height: none !important; }
+  .community_card-link { display: block !important; }
+  .community_card-link img {
+    width: 100% !important; height: auto !important; max-height: none !important;
+    aspect-ratio: 16/10 !important; object-fit: cover !important; display: block !important;
+  }
   .community_card-body { padding: 14px 16px 8px !important; }
+  .community_card h2 { font-size: 1.15rem !important; line-height: 1.25 !important; }
+  .community_card-description {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important; overflow: hidden !important;
+  }
   app-footer footer .content, app-footer .content { max-width: 1100px; margin-inline: auto; box-sizing: border-box; }
   /* Admin desktop : alignement net, rien coupé à gauche ni chevauché
      (titre, sous-titre, rôle, bouton Actualizar). */

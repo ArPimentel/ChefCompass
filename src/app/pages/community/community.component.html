@@ -134,18 +134,18 @@
     <ng-container *ngIf="view === 'conversations' && withName">
       <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my conversations' | tr">← {{ 'Back' | tr }} · {{ 'My conversations' | tr }}</button>
       <header class="chat_with">
-        <a class="chat_with-profile" *ngIf="!withIsAdminDirect && withName !== 'ChefCompass' && withName !== 'ChefCompass (admin)'" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + withName">
+        <a class="chat_with-profile" *ngIf="!withIsBrand" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + withName">
           <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
           <strong>{{ withName }}</strong>
         </a>
-        <ng-container *ngIf="withIsAdminDirect || withName === 'ChefCompass' || withName === 'ChefCompass (admin)'">
-          <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-          <strong>{{ withName }}</strong>
+        <ng-container *ngIf="withIsBrand">
+          <img class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
+          <strong>ChefCompass</strong>
         </ng-container>
         <div>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
-          <small *ngIf="!withIsAdminDirect && withName !== 'ChefCompass' && withName !== 'ChefCompass (admin)'"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
+          <small *ngIf="!withIsBrand"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
 

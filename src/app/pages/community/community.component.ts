@@ -306,6 +306,13 @@ export class CommunityComponent implements OnInit, OnDestroy {
     return !!this.withPerson?.isOwn;
   }
   get withIsAdminDirect(): boolean { return !!this.withConversation?.adminDirect; }
+  /** Logo seulement si l'AUTRE est l'admin (membre -> ChefCompass), jamais
+      quand l'admin parle à un membre : l'autre garde photo/initiales. */
+  get withIsBrand(): boolean {
+    const c = this.withConversation;
+    if (c) return this.convIsBrand(c);
+    return this.withName === 'ChefCompass' || this.withName === 'ChefCompass (admin)';
+  }
   get withRequested(): boolean { return this.withIsAdminDirect || this.hasConnectRequest(this.withName); }
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }
   get withIsReal(): boolean { return !!this.withPerson?.id && !this.withPerson?.isDemo; }
@@ -321,7 +328,12 @@ export class CommunityComponent implements OnInit, OnDestroy {
   /** Avatar liste conversations (style Instagram) : photo, sinon initiales. */
   convInitials(c: any): string { return authorInitials(c?.otherName || 'ChefCompass'); }
   personInitials(name: string): string { return authorInitials(name || 'ChefCompass'); }
-  convIsBrand(c: any): boolean { return !!c?.adminDirect || c?.otherRole === 'admin' || c?.otherName === 'ChefCompass'; }
+  convIsBrand(c: any): boolean {
+    if (c?.otherRole === 'admin' || c?.otherName === 'ChefCompass' || c?.otherName === 'ChefCompass (admin)') return true;
+    // Ancien payload sans otherRole : fil admin direct vu par un membre = logo ;
+    // vu par l'admin, l'autre est un membre (photo/initiales), pas le logo.
+    return !!c?.adminDirect && !c?.otherRole && !this.isAdmin;
+  }
   convPreview(c: any): string {
     const last = c?.lastMessage; if (!last) return '';
     const text = last.text || (last.recipeName ? '🍽 ' + last.recipeName : '');
