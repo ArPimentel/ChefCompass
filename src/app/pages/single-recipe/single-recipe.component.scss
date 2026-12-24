@@ -159,3 +159,19 @@
 .comment_actions { display:flex; gap:8px; align-items:center; button { min-height:44px; } }
 
 .comment_edit{display:flex;flex-direction:column;gap:8px;margin:8px 0}.comment_edit textarea{width:100%;min-height:44px;padding:8px}.comment_edit select,.comment_edit button{min-height:44px;padding:8px 14px}
+
+/* Suite3 : portions + ingrédients cochables */
+.servings-control{display:flex;align-items:center;gap:12px;justify-content:center;margin:4px 0 8px;font-weight:700}
+.servings-control button{width:44px;height:44px;border-radius:999px;border:1px solid $cc-border;background:$cc-cream;color:$cc-brown;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.servings-control button:active:not(:disabled){transform:scale(.96)}
+.servings-control button:disabled{opacity:.45;cursor:not-allowed}
+.servings-control strong{min-width:32px;text-align:center;font-size:1.15rem}
+.ingredients-progress{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 8px;opacity:.85}
+.ingredients-progress button{min-height:44px;border:0;background:transparent;color:$cc-orange-dark;font-weight:700;cursor:pointer}
+.ingredients-checklist{list-style:none;padding:0;margin:0}
+.ingredients-checklist label{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px;border-radius:12px;cursor:pointer;transition:background .15s ease,opacity .15s ease}
+.ingredients-checklist label:hover{background:rgba(249,107,17,.08)}
+.ingredients-checklist input[type=checkbox]{width:24px;height:24px;min-width:24px;min-height:24px;accent-color:$cc-orange-dark;cursor:pointer}
+.ingredients-checklist label.is-checked span{opacity:.55;text-decoration:line-through}
+.ingredients-checklist input:focus-visible{outline:3px solid rgba(249,107,17,.45);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.servings-control button,.ingredients-checklist label{transition:none}}

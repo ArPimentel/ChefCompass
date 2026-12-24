@@ -18,11 +18,10 @@
     padding: 10px 14px !important; height: auto !important; min-height: 0 !important;
     box-sizing: border-box !important;
   }
-  app-navbar header .chefs-compass {
-    display: flex !important; grid-column: 1 !important; grid-row: 1 !important;
+  app-navbar header .chefs-compass { grid-column: 1 !important; grid-row: 1 !important;
     align-items: center !important; gap: 8px !important; min-width: 0 !important;
   }
-  app-navbar header .compass-link { display: flex !important; align-items: center !important; gap: 8px !important; text-decoration: none !important; }
+  app-navbar header .compass-link { align-items: center !important; gap: 8px !important; text-decoration: none !important; }
   app-navbar header .nav-logo { width: 36px !important; height: 36px !important; flex: 0 0 auto !important; }
   app-navbar header .brand-name { font-size: 1.05rem !important; white-space: nowrap !important; }
   app-navbar header .brand-text .slogan { display: none !important; }
@@ -84,7 +83,7 @@
   app-card-recipes .card_fav { right: 10px !important; top: 10px !important; }
 
   /* --- Communauté : simple, un seul niveau, aucun cadre orange --- */
-  .community { width: 100% !important; max-width: 100% !important; padding: 0 16px 24px !important; box-sizing: border-box !important; }
+  .community { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
   .community_hero.page-banner, .community_hero {
     width: 100% !important; margin: 12px 0 16px !important; padding: 20px 18px !important;
     border-radius: 20px !important; min-height: 0 !important; box-sizing: border-box !important;
@@ -92,15 +91,14 @@
   }
   .community_hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; line-height: 1.1 !important; margin: 0 0 8px !important; overflow-wrap: break-word !important; }
   .community_intro, .community-premium { font-size: .98rem !important; line-height: 1.45 !important; margin: 0 0 10px !important; }
-  .community_demo { background: rgba(255,248,238,.14) !important; border: none !important; border-radius: 14px !important; padding: 10px 12px !important; }
+  .community_demo { border: none !important; border-radius: 14px !important; padding: 10px 12px !important; }
   .community_stats { gap: 8px !important; margin-top: 14px !important; }
   .community_stats li { border: none !important; box-shadow: none !important; padding: 6px 12px !important; font-size: .9rem !important; }
-  .guest-gate {
-    margin: 0 0 16px !important; max-width: 100% !important; padding: 16px !important;
+  .guest-gate { max-width: 100% !important;
     border: none !important; border-radius: 20px !important;
     box-shadow: 0 8px 24px rgba(60,30,5,.12) !important;
   }
-  .community_tabs { width: 100% !important; margin: 0 0 16px !important; }
+  .community_tabs { margin: 0 0 16px !important; }
   .community_tabs button { border: 1.5px solid rgba(249,107,17,.45) !important; min-height: 48px !important; border-radius: 999px !important; }
   .chat, .community_share {
     max-width: 100% !important; margin: 0 0 16px !important; padding: 16px !important;
@@ -113,12 +111,12 @@
   }
   .community_grid { display: flex !important; flex-direction: column !important; gap: 16px !important; }
   .community_card {
-    border: none !important; border-radius: 20px !important; overflow: hidden !important;
+    border: none !important; border-radius: 20px !important;
     box-shadow: 0 10px 28px rgba(60,30,5,.13) !important;
   }
   .community_card-body { padding: 12px 16px 4px !important; text-align: left !important; }
   .community_comments { border-top: none !important; padding: 6px 16px 14px !important; }
-  .share_recipe, .chat_recipe-card { border: none !important; border-radius: 16px !important; }
+  .share_recipe, .chat_recipe-card { border: none !important; }
   .share_demo { border: none !important; border-radius: 14px !important; }
 
   /* --- Boutons beaux : pilule dégradé, secondaire contour fin --- */
@@ -151,7 +149,7 @@
   }
 
   /* --- Footer compact : hauteur naturelle, pas de gros bloc vide --- */
-  app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  app-footer { }
   app-footer footer, footer { padding: 14px 16px !important; margin: 0 !important; }
   footer .content {
     display: flex !important; flex-direction: column !important; align-items: center !important;
@@ -235,7 +233,7 @@
 /* Arturo 2026-12-23 : transitions de routes propres, aucun flash
    ni superposition de l'ancienne page/bannière. */
 .page-banner { background-color: #241a14; }
-main > router-outlet + * { animation: cc-page-in .18s ease-out both; }
+main > router-outlet + * { }
 @keyframes cc-page-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   main > router-outlet + * { animation: none; }
@@ -244,7 +242,6 @@ main > router-outlet + * { animation: cc-page-in .18s ease-out both; }
 /* Arturo 2026-12-23 : menu langues overlay, nav immobile, contraste parfait.
    Neutralise les anciens overrides hover/expansion. */
 app-navbar header .nav-lang {
-  width: auto !important; max-width: none !important; min-width: 0 !important;
   height: auto !important; padding: 0 !important; overflow: visible !important;
   background: transparent !important; border: none !important; box-shadow: none !important;
   backdrop-filter: none !important; transition: none !important; flex: 0 0 auto !important;
@@ -254,9 +251,7 @@ app-navbar header .nav-lang:hover, app-navbar header .nav-lang:focus-within {
   background: transparent !important;
 }
 app-navbar header .lang-switch {
-  position: relative !important; display: block !important;
-  width: 64px !important; min-width: 64px !important; height: 40px !important;
-  flex: 0 0 64px !important; padding: 0 !important; margin: 0 !important;
+  position: relative !important; display: block !important; padding: 0 !important; margin: 0 !important;
   background: transparent !important; border: none !important; overflow: visible !important;
   transform: none !important;
 }
@@ -265,47 +260,42 @@ app-navbar header .lang-switch .lang-trigger {
   position: static !important; display: inline-flex !important;
   width: 64px !important; min-width: 64px !important; height: 40px !important;
   padding: 0 !important; opacity: 1 !important; pointer-events: auto !important;
-  transform: none !important; color: #5b3416 !important;
+  transform: none !important;
   background: rgba(255,248,238,.92) !important;
 }
 app-navbar header .lang-switch .lang-menu {
-  position: absolute !important; top: calc(100% + 8px) !important; right: 0 !important;
-  z-index: 1200 !important; background: #fff8ee !important;
+  position: absolute !important; top: calc(100% + 8px) !important;
 }
 app-navbar header .lang-switch .lang-menu button {
-  position: static !important; display: flex !important; width: 100% !important;
-  height: 40px !important; padding: 0 14px !important; opacity: 1 !important;
-  pointer-events: auto !important; transform: none !important;
-  color: #5b3416 !important; background: transparent !important; box-shadow: none !important;
+  pointer-events: auto !important; background: transparent !important; box-shadow: none !important;
 }
-app-navbar header .lang-switch .lang-menu button.active {
-  color: #fff !important; background: linear-gradient(135deg,#f59e4c,#f96b11) !important;
+app-navbar header .lang-switch .lang-menu button.active { background: linear-gradient(135deg,#f59e4c,#f96b11) !important;
 }
-body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !important; background: rgba(43,32,24,.94) !important; }
-body.dark-mode app-navbar header .lang-switch .lang-menu { background: #2b2018 !important; }
-body.dark-mode app-navbar header .lang-switch .lang-menu button { color: #f3d9b8 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-trigger { background: rgba(43,32,24,.94) !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu { }
+body.dark-mode app-navbar header .lang-switch .lang-menu button { }
 body.dark-mode app-navbar header .lang-switch .lang-menu button.active { color: #fff !important; }
 
 /* Arturo 2026-12-23 : footer compact, icônes lisibles, texte jamais hors écran,
    cartes Favoris marges 16px, rien sous la nav basse. */
 app-footer footer, app-footer .content { min-height: 0 !important; height: auto !important; }
-app-footer footer { padding: 18px 20px !important; }
-app-footer .content { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
-app-footer .footer h3 { margin: 0 0 4px !important; }
-app-footer .footer p { margin: 0 !important; }
-app-footer .about { display: flex !important; align-items: center; gap: 14px; flex-wrap: wrap; }
+app-footer footer { }
+app-footer .content { }
+app-footer .footer h3 { }
+app-footer .footer p { }
+app-footer .about { }
 app-footer .about_logo { color: #f59e4c !important; opacity: 1 !important; }
-app-footer .about_logo fa-icon, app-footer .footer-social fa-icon { font-size: 22px !important; color: #f59e4c !important; }
+app-footer .about_logo fa-icon, app-footer .footer-social fa-icon { color: #f59e4c !important; }
 app-footer .about_logo span { color: inherit !important; }
 .community_hero, .community_hero * { max-width: 100% !important; box-sizing: border-box !important; overflow-wrap: break-word; }
 .community_hero { overflow: hidden !important; }
-main { overflow-x: clip; }
+main { }
 @media (max-width: 900px) {
   main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
   .community_hero { margin: 0 16px !important; padding: 22px 18px !important; width: auto !important; }
   app-favorites .recipes, app-favorites app-recipesdisplay { padding: 0 16px !important; box-sizing: border-box !important; }
-  app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
-  app-footer footer { padding: 14px 16px !important; }
+  app-footer { }
+  app-footer footer { }
   app-footer .content { justify-content: center !important; text-align: center; }
 }
 @media (max-width: 900px) {
@@ -340,7 +330,7 @@ body.dark-mode .community_recipe, body.dark-mode .community_share, body.dark-mod
 }
 @media (max-width: 900px) {
   .community_card, .community_profile, .community_recipe, .community_share, .guest-gate {
-    margin: 0 16px 16px !important; padding: 18px !important; width: auto !important; box-sizing: border-box !important;
+    margin: 0 16px 16px !important; padding: 18px !important; box-sizing: border-box !important;
   }
 }
 
@@ -349,7 +339,7 @@ body.dark-mode .community_recipe, body.dark-mode .community_share, body.dark-mod
 app-profile .profile_recipes, app-profile .profile_mine, app-profile section {
   background: transparent !important;
 }
-app-profile .guest-gate { margin: 16px auto !important; max-width: 720px; }
+app-profile .guest-gate { }
 app-profile app-card-recipes img, app-profile .recipe-card img {
   aspect-ratio: 16/10 !important; object-fit: cover !important; width: 100% !important; height: auto !important;
 }
@@ -384,7 +374,7 @@ body { font-size: 16px; }
   .community_demo, .demo-banner-text { font-size: 13px !important; }
   button, a { min-height: 44px; }
 }
-app-navbar header .lang-switch .lang-menu { width: 140px !important; }
+app-navbar header .lang-switch .lang-menu { }
 app-navbar header .lang-switch .lang-trigger { color: #5b3416 !important; }
 body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !important; }
 
@@ -410,12 +400,10 @@ body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !im
 }
 @media (max-width: 900px) {
   body .community header.community_hero.page-banner {
-    background-image: linear-gradient(180deg, rgba(255,248,238,.94), rgba(255,248,238,.8)),
-      url("../assets/banners/banner-communaute-premium.webp") !important;
-    background-color: #fff8ee !important; background-size: cover !important; background-position: center !important;
+    background-color: #fff8ee !important;
   }
   body .community header.community_hero.page-banner h1,
-  body .community header.community_hero.page-banner p { color: #3a2a20 !important; text-shadow: none !important; }
+  body .community header.community_hero.page-banner p { }
   body.dark-mode .community header.community_hero.page-banner {
     background-image: linear-gradient(180deg, rgba(36,26,20,.9), rgba(36,26,20,.75)),
       url("../assets/banners/banner-communaute-premium.webp") !important;
@@ -430,12 +418,10 @@ body.dark-mode app-navbar header .lang-switch .lang-trigger { color: #f3d9b8 !im
 .allrecipes_container { position: relative !important; }
 .allrecipes_container--card--buttons {
   position: absolute !important; inset: 0 !important; pointer-events: none !important;
-  display: flex !important; align-items: center !important; justify-content: space-between !important;
-  padding: 0 8px !important; box-sizing: border-box !important; z-index: 30 !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important; box-sizing: border-box !important; z-index: 30 !important;
 }
 .allrecipes_container--card--buttons .carousel-btn {
-  pointer-events: auto !important; flex: 0 0 44px !important;
-  width: 44px !important; height: 44px !important; touch-action: manipulation !important;
+  pointer-events: auto !important; flex: 0 0 44px !important; touch-action: manipulation !important;
 }
 .infinite-scroll { scroll-snap-type: x proximity; }
 .infinite-scroll > * { flex-shrink: 0 !important; scroll-snap-align: start; }
@@ -484,8 +470,6 @@ body.dark-mode app-recipe-form select {
    Navigation premium élégante desktop + mobile. */
 @media (max-width: 900px) {
   body .community header.community_hero.page-banner {
-    background-image: linear-gradient(180deg, rgba(24,16,12,.62), rgba(24,16,12,.28) 55%, rgba(24,16,12,.45)),
-      url("../assets/banners/banner-communaute-premium.webp") !important;
     background-size: cover !important; background-position: center !important;
   }
   body .community header.community_hero.page-banner h1,
@@ -493,19 +477,16 @@ body.dark-mode app-recipe-form select {
   body .community .community_demo { background: rgba(24,16,12,.55) !important; color: #f3e9df !important; }
 }
 app-navbar header .links_menu a, app-navbar header .nav-tab {
-  border-radius: 16px !important; padding: 8px 14px !important;
-  font-weight: 700 !important; color: #6b4a2f !important;
   transition: background .2s ease, color .2s ease, transform .2s ease !important;
 }
 app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover {
-  background: rgba(249,107,17,.12) !important; color: #b3540a !important;
 }
 app-navbar header .links_menu a.active, app-navbar header .nav-tab.active,
 app-navbar header .links_menu a.router-link-active {
   background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important;
   box-shadow: 0 8px 20px rgba(249,107,17,.35) !important;
 }
-body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { color: #f3d9b8 !important; }
+body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { }
 body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar header .nav-tab.active { color: #fff !important; }
 
 /* Arturo 2026-12-23 : Communauté mobile, cartes pleine largeur,

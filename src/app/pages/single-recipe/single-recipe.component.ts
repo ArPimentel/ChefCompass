@@ -23,6 +23,24 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
   serverComments: any[] = []; commentsLoading = false; commentBusy = false; commentError = '';
   reportedComments = new Set<string>();
+  servingsChoice = 0; checkedIngredients = new Set<number>();
+  get baseServings(): number { return Math.max(1, Number(this.recipe?.servings) || 4); }
+  get servings(): number { return this.servingsChoice || this.baseServings; }
+  get checkedCount(): number { return this.checkedIngredients.size; }
+  changeServings(delta: number): void { this.servingsChoice = Math.min(48, Math.max(1, this.servings + delta)); }
+  toggleIngredient(i: number, checked: boolean): void { checked ? this.checkedIngredients.add(i) : this.checkedIngredients.delete(i); }
+  resetIngredientChecks(): void { this.checkedIngredients.clear(); }
+  /** Quantités libres : seuls les nombres reconnus sont mis à l'échelle,
+      « au goût » / garniture restent tels quels. */
+  scaleQuantity(quantity: string): string {
+    const ratio = this.servings / this.baseServings;
+    if (!quantity || ratio === 1) return quantity;
+    const fmt = (n: number) => { const v = Math.round(n * ratio * 100) / 100; const t = String(v); return this.language.lang === 'en' ? t : t.replace('.', ','); };
+    const num = (t: string) => { const f = t.trim().match(/^(\d+)\s+(\d+)\/(\d+)$/); if (f) return Number(f[1]) + Number(f[2]) / Number(f[3]); const g = t.trim().match(/^(\d+)\/(\d+)$/); if (g) return Number(g[1]) / Number(g[2]); return Number(t.replace(',', '.')); };
+    const m = quantity.trim().match(/^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?|\d+\/\d+))?\s*(.*)$/);
+    if (!m) return quantity;
+    return fmt(num(m[1])) + (m[2] ? '–' + fmt(num(m[2])) : '') + (m[3] ? ' ' + m[3] : '');
+  }
   confirmAdminDelete = false; adminDeleting = false;
   editingCommentId = ''; editText = ''; editRating = 0; editBusy = false;
   get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
@@ -36,10 +54,17 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     return this.isMemberRecipe ? this.recipe.description : this.language.t(this.recipe.description);
   }
   displayIngredient(i: number): string {
-    if (this.translated?.ingredients?.[i]) return this.translated.ingredients[i];
+    if (this.translated?.ingredients?.[i]) {
+      const t = String(this.translated.ingredients[i]); const sep = t.lastIndexOf(':');
+      return sep > 0 ? t.slice(0, sep + 1) + ' ' + this.scaleQuantity(t.slice(sep + 1).trim()) : t;
+    }
     const ing = this.recipe.ingredientRecipes[i];
-    const text = ing.ingredient.ingredientName + ' : ' + ing.quantity;
-    return this.isMemberRecipe ? text : this.language.t(ing.ingredient.ingredientName) + ' : ' + this.language.t(ing.quantity);
+    if (this.isMemberRecipe) return ing.ingredient.ingredientName + ' : ' + this.scaleQuantity(ing.quantity);
+    const scaled = this.scaleQuantity(ing.quantity);
+    const unit = scaled.replace(/^[\d.,\s/–-]+/, '').trim();
+    const qty = scaled === ing.quantity ? this.language.t(ing.quantity)
+      : scaled.slice(0, scaled.length - unit.length).trim() + (unit ? ' ' + this.language.t(unit) : '');
+    return this.language.t(ing.ingredient.ingredientName) + ' : ' + qty;
   }
   displayStep(i: number): string {
     if (this.translated?.steps?.[i]) return this.translated.steps[i];
@@ -78,7 +103,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           || all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
-          this.recipe = recipe; this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
+          this.recipe = recipe; this.servingsChoice = 0; this.checkedIngredients.clear(); this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);

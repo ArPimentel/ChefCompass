@@ -1,22 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { HomepageComponent } from './homepage.component';
 
 describe('HomepageComponent', () => {
-  let component: HomepageComponent;
-  let fixture: ComponentFixture<HomepageComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [HomepageComponent],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(HomepageComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('reste sur l’accueil après l’animation (choix utilisateur)', () => {
+    const siteContent: any = { content: { home: { fr: {} }, bannerImage: '' } };
+    const language: any = { lang: 'fr' };
+    const component = new HomepageComponent(siteContent, language);
+    component.onAnimationComplete();
+    expect(component.animationComplete).toBeTrue();
   });
 });

@@ -3,8 +3,8 @@
    Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
    couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
    Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
-app-recipe-form .container { width:860px !important;max-width:100% !important; max-width:860px !important; margin:0 auto !important; padding:0 !important; box-sizing:border-box !important; background:transparent !important; }
-app-recipe-form .video-container { display:none !important; }
+app-recipe-form .container { width:860px !important; max-width:860px !important; margin:0 auto !important; padding:0 !important; box-sizing:border-box !important; background:transparent !important; }
+app-recipe-form .video-container { }
 app-recipe-form .video-overlay {
   position:static !important; transform:none !important; width:100% !important; margin:0 auto 14px !important;
   padding:16px 20px !important; border-radius:18px !important; box-sizing:border-box !important;
@@ -15,23 +15,16 @@ app-recipe-form .video-overlay {
   width:1040px !important;max-width:100% !important; margin:26px auto 12px !important; padding:0 4px !important;
   box-sizing:border-box !important; text-align:left !important;
 }
-app-navbar header .links_menu a, app-navbar header .nav-tab,
-app-navbar header .links_menu button {
-  min-height:44px !important; padding:7px 12px !important; border:1px solid transparent !important;
-  border-radius:14px !important; background:transparent !important; color:$cc-brown-500 !important;
-  font-size:13px !important; font-weight:750 !important; display:inline-flex !important;
-  flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:7px !important;
-  box-shadow:none !important; text-decoration:none !important;
-}
+
 /* Mobile/tablette */
 @media (max-width:900px) {
   app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites { padding-inline:16px !important; }
-  app-footer { padding:0 16px calc(84px + env(safe-area-inset-bottom)) !important; }
-  app-footer .content { flex-direction:column !important; gap:2px !important; }
+  
+  
   .demo-banner { border-radius:16px !important; }
   body .community header.community_hero.page-banner { padding:24px 18px 20px !important; }
   .community_tabs { width:100% !important; }
-  app-navbar header .links_menu a, app-navbar header .nav-tab { flex-direction:column !important; gap:2px !important; font-size:11px !important; padding:5px 2px !important; }
+  
 }
 @media (max-width:430px) {
   app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites { padding-inline:12px !important; }
@@ -39,7 +32,7 @@ app-navbar header .links_menu button {
 }
 /* Petites largeurs recettes : cartes entières, prix entier, flèches hors texte */
 @media (max-width:760px) {
-  app-all-recipes, app-favorites { padding-inline:12px !important; }
+  app-all-recipes, app-favorites { }
   .allrecipes_container { padding-inline:0 !important; }
   .infinite-scroll {  padding:4px 2px 12px !important; }
 /* important retire, specificite compensee x3 */
@@ -60,7 +53,7 @@ app-navbar header .links_menu button {
 }
 @media (max-width:430px) {
   .infinite-scroll > * { flex-basis:calc(100vw - 56px) !important; }
-  app-navbar header .links_menu a, app-navbar header .nav-tab { font-size:10.5px !important; }
+  
 }
 .demo-banner,.demo-banner *{border-bottom:none !important}
 /* important retire, specificite compensee x0 */
@@ -69,7 +62,7 @@ app-navbar header .links_menu button {
 app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !important}
 @media(max-width:760px){
  .community_hero,.community_hero *{max-width:100%!important;box-sizing:border-box!important}
- .community_hero h1{font-size:clamp(1.65rem,8vw,2.2rem)!important;overflow-wrap:break-word!important;text-align:center!important}
+ .community_hero h1{overflow-wrap:break-word!important;text-align:center!important}
 /* important retire, specificite compensee x0 */
 .community_hero h1 { white-space:normal; }
 
@@ -77,9 +70,9 @@ app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !im
  app-recipe-form,app-recipe-form .container,app-recipe-form .form-container,app-recipe-form .recipe-form,app-recipe-form .form-section,app-recipe-form .photo-drop{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:clip!important}
  app-recipe-form .photo-drop{padding:14px!important}
  app-recipe-form input,app-recipe-form select,app-recipe-form textarea{max-width:100%!important;box-sizing:border-box!important}
- app-navbar header .search{gap:10px!important}
- app-navbar header .search_burger{margin-left:10px!important;flex:0 0 44px!important}
- app-navbar header .search_module{flex:1 1 auto!important;min-width:0!important}
+ 
+ 
+ 
  .demo-banner{border-radius:16px!important}
 }
 @media(max-width:760px){
@@ -89,13 +82,7 @@ app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !im
 }
 /* Desktop : header normal, aucune barre basse */
 @media (min-width:1024px){
-  app-navbar header .links_menu{
-    position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;
-    height:auto!important;max-height:none!important;width:auto!important;flex:1 1 auto!important;
-    display:flex!important;align-items:center!important;justify-content:center!important;
-    padding:0!important;margin:0 6px!important;background:transparent!important;
-    border:none!important;box-shadow:none!important;overflow:visible!important;z-index:auto!important;
-  }
+  
   app-navbar header .links_menu ul{display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important}
   app-navbar header .links_menu li{display:flex!important}
   app-navbar header .links_menu a.nav-tab,
@@ -109,16 +96,7 @@ app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !im
 }
 /* Tablette/mobile/fenêtre réduite : barre basse fixe 68px, labels toujours visibles */
 @media (max-width:1023px){
-  app-navbar header .links_menu{
-    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
-    width:100%!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;
-    min-height:calc(68px + env(safe-area-inset-bottom,0px))!important;
-    max-height:calc(68px + env(safe-area-inset-bottom,0px))!important;
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;margin:0!important;
-    display:block!important;box-sizing:border-box!important;overflow:hidden!important;z-index:2000!important;
-    background:rgba(43,31,21,.97)!important;border-top:1px solid rgba(249,107,17,.35)!important;
-    box-shadow:0 -4px 18px rgba(0,0,0,.16)!important;backdrop-filter:blur(12px)!important;
-  }
+  
   app-navbar header .links_menu ul{
     display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;
     align-items:stretch!important;gap:4px!important;height:56px!important;width:100%!important;
@@ -138,25 +116,21 @@ app-recipe-form .video-container,app-recipe-form .video-overlay{display:none !im
     white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
   }
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  app-footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  
 }
 @media (max-width:430px){
-  app-navbar header .links_menu a div,
-  app-navbar header .links_menu ul>button div{font-size:10px!important;letter-spacing:-.2px!important}
+  
 }
 @media (max-width:340px){
-  app-navbar header .links_menu{padding-left:4px!important;padding-right:4px!important}
+  
   app-navbar header .links_menu ul{gap:2px!important}
-  app-navbar header .links_menu a div,
-  app-navbar header .links_menu ul>button div{font-size:9px!important}
+  
 }
 @media (max-width:430px){
-  app-navbar header .links_menu a div,
-  app-navbar header .links_menu ul>button div{font-size:9px!important;letter-spacing:-.3px!important}
+  
 }
 @media (max-width:340px){
-  app-navbar header .links_menu a div,
-  app-navbar header .links_menu ul>button div{font-size:8px!important;letter-spacing:-.4px!important}
+  
 }
 /* Arturo 14h01 vidéo : mobile Recettes, UNE carte entière par écran.
    Marges 16, snap propre, voisines hors écran, aucun texte coupé. */
@@ -183,8 +157,8 @@ app-recipesdisplay app-card-recipes .card_information--title, app-recipesdisplay
   app-recipesdisplay .allrecipes_container--card--buttons{position:absolute!important;inset:0!important;padding:0 8px!important;pointer-events:none!important;z-index:30!important}
   app-recipesdisplay .allrecipes_container--card--buttons .carousel-btn{pointer-events:auto!important;flex:0 0 44px!important;width:44px!important;height:44px!important}
   /* Ajouter mobile : boutons empilés largeur entière, texte entier */
-  app-recipe-form .form-actions{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important;max-width:100%!important;margin:16px 0 0!important;padding:0!important;box-sizing:border-box!important}
-  app-recipe-form .form-actions .form-button{width:100%!important;max-width:100%!important;flex:1 1 auto!important;margin:0!important;padding:14px 18px!important;min-height:52px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important;border-radius:999px!important;font-size:1rem!important}
+  app-recipe-form .form-actions{}
+  app-recipe-form .form-actions .form-button{}
 }
 /* Arturo 14h01 suite : ancêtres sans double padding mobile,
    Communauté pagination/confort, auteur une ligne, badge petit. */
@@ -275,14 +249,14 @@ app-recipesdisplay app-card-recipes .card_information--title, app-recipesdisplay
   app-single-recipe .recipe_author--link{display:inline-flex!important;min-height:44px!important;align-items:center!important;white-space:normal!important}
 }
 @media(max-width:1023px){
-  app-navbar header .links_menu ul{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  app-navbar header .links_menu ul{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
   app-navbar header .links_menu li,app-navbar header .links_menu ul>button{min-width:0!important;width:auto!important}
 }
 @media(max-width:430px){app-navbar header .links_menu a div,app-navbar header .links_menu ul>button div{font-size:9px!important;letter-spacing:-.35px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}}
 app-card-recipes .card_information{min-height:132px!important;box-sizing:border-box!important}
 @media(max-width:1023px){
-  .demo-banner{margin-top:10px!important}
-  body:has(app-navbar header:not(.header--no-search)) .demo-banner{margin-top:34px!important}
+  .demo-banner{}
+  body:has(app-navbar header:not(.header--no-search)) .demo-banner{}
   app-recipesdisplay .allrecipes_container{min-height:340px!important}
   app-recipesdisplay .allrecipes_container--card--buttons{align-items:flex-start!important;padding-top:96px!important}
 }
@@ -348,21 +322,21 @@ app-profile .account-dashboard { scroll-padding-inline:16px; }
     font-size:11px!important;letter-spacing:0!important;white-space:normal!important;
     overflow-wrap:break-word!important;line-height:1.1!important;text-align:center!important;
   }
-  app-navbar header .lang-trigger{min-height:44px!important;height:44px!important}
+  
   .carousel-btn,.scroll-btn,.arrow-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 }
 app-recipesdisplay .allrecipes_container--card--buttons{pointer-events:none!important}
 app-navbar header .lang-trigger,app-navbar header .search_module--input,
 .community_more,.community_top,app-footer button,app-footer a{min-height:44px!important}
-app-navbar header .lang-trigger { height:44px !important; min-height:44px !important; }
-app-profile .account-dashboard{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;width:100%!important;max-width:560px!important;margin:14px auto!important;padding:0!important;box-sizing:border-box!important}
-app-profile .account-dashboard a,app-profile .account-dashboard__logout{display:flex!important;align-items:center!important;justify-content:center!important;min-height:48px!important;padding:8px 10px!important;box-sizing:border-box!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word!important;border-radius:999px!important}
+
+app-profile .account-dashboard{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;width:100%!important;margin:14px auto!important;padding:0!important;box-sizing:border-box!important}
+app-profile .account-dashboard a,app-profile .account-dashboard__logout{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word!important;border-radius:999px!important}
 app-profile .account-dashboard__logout{color:$cc-error-dark!important;border:1.5px solid rgba(185,28,28,.55)!important;background:rgba(185,28,28,.08)!important;font-weight:800!important}
 @media(max-width:430px){app-profile .account-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important}app-profile .page-banner--profil{min-height:200px!important;padding:18px!important}}
 /* Arturo 17h13 détail recette : fond uni, marges 16, commentaire
    aligné, étoiles transparentes, ligne header/recherche supprimée.
    L'image ne vit que dans la bannière du haut. */
-app-navbar header{height:auto!important;min-height:0!important;max-height:none!important;border-bottom:none!important;box-shadow:0 1px 0 rgba(214,138,69,.18)!important;padding-bottom:12px!important;box-sizing:border-box!important}
+
 app-single-recipe .recipe{width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:20px 16px calc(112px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
 app-single-recipe .recipe_information--card,app-single-recipe .recipe_details--ingredients,app-single-recipe .recipe_details--steps,app-single-recipe .recipe_author,app-single-recipe .recipe_versions{background:$cc-white!important;border:1px solid rgba(214,138,69,.28)!important;box-shadow:none!important;box-sizing:border-box!important}
 @media(max-width:768px){
@@ -504,37 +478,22 @@ app-profile .profile_mini-list li{
    >1450px ; aucun texte coupé entre 901 et 1450px. */
 @media(min-width:901px) and (max-width:1450px){
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  app-navbar header{
-    position:sticky!important;top:0!important;z-index:500!important;
-    display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
-    grid-template-rows:auto auto!important;align-items:center!important;
-    gap:8px 12px!important;height:auto!important;min-height:0!important;
-    width:100%!important;max-width:100%!important;padding:10px 20px!important;
-    box-sizing:border-box!important;overflow:visible!important;
-  }
-  app-navbar header .chefs-compass{grid-column:1!important;grid-row:1!important;min-width:0!important;overflow:visible!important}
-  app-navbar header .brand-name{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
-  app-navbar header .slogan{display:none!important}
-  app-navbar header .nav-bell{grid-column:2!important;grid-row:1!important;margin:0!important;justify-self:end!important}
-  app-navbar header .nav-lang{grid-column:3!important;grid-row:1!important;margin:0!important;justify-self:end!important;position:static!important}
-  app-navbar header .search{
-    grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;
-    gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;
-  }
-  app-navbar header.header--no-search .search{display:none!important}
-  app-navbar header .search_module{flex:1 1 auto!important;min-width:0!important;position:relative!important}
-  app-navbar header .search_module--input{width:100%!important;max-width:100%!important;height:48px!important;padding-left:44px!important;padding-right:60px!important;box-sizing:border-box!important;font-size:16px!important}
-  app-navbar header .search_module-button-icon{position:absolute!important;left:15px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
-  app-navbar header .search_clear{right:8px!important}
-  app-navbar header .search_burger{flex:0 0 44px!important;width:44px!important;height:44px!important}
-  app-navbar header .search_burger--button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
-  app-navbar header .links_menu{
-    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:1000!important;
-    width:100%!important;max-width:100%!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;
-    margin:0!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;
-    background:$cc-cream!important;border-top:1px solid #f0c9a8!important;overflow:visible!important;
-  }
-  body.dark-mode app-navbar header .links_menu{background:$cc-brown-950!important;border-top-color:#543d28!important}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   app-navbar header .links_menu ul{
     display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
     gap:4px!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important;
@@ -551,19 +510,11 @@ app-profile .profile_mini-list li{
   }
 }
 @media (max-width: 1450px) {
-  app-navbar header {
-    height: 124px !important; min-height: 124px !important; max-height: 124px !important;
-    grid-template-rows: 48px 48px !important; row-gap: 8px !important;
-    padding-top: 10px !important; padding-bottom: 10px !important;
-    box-sizing: border-box !important;
-  }
-  app-navbar header .chefs-compass,
-  app-navbar header .nav-bell,
-  app-navbar header .nav-lang,
-  app-navbar header .search { max-height: 48px !important; align-self: center !important; }
+  
+  
   /* Recherche masquée (Favoris, Communauté…) : rangée réservée,
      hauteur identique à Recettes, rien ne bouge. */
-  app-navbar header.header--no-search .search { display: none !important; }
+  
   main {
     padding-top: 12px !important;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
@@ -584,43 +535,19 @@ app-profile .profile_mini-list li{
    jamais dans/sur la nav basse. */
 @media (max-width: 1450px) {
   /* Header : marque | cloche | langues, recherche rangée 2. */
-  app-navbar header {
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
-  }
-  app-navbar header .chefs-compass { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
-  app-navbar header .nav-bell {
-    grid-column: 2 !important; grid-row: 1 !important;
-    position: relative !important; top: auto !important; right: auto !important;
-    bottom: auto !important; left: auto !important;
-    width: 44px !important; height: 44px !important;
-    margin: 0 !important; align-self: center !important; justify-self: end !important;
-  }
-  app-navbar header .nav-lang {
-    grid-column: 3 !important; grid-row: 1 !important;
-    margin: 0 0 0 6px !important; align-self: center !important; justify-self: end !important;
-  }
+  
+  
+  
+  
   /* Recherche toujours visible en 2e rangée (Arturo 20h11, remplace
      le masquage header--no-search hors Recettes à ces largeurs) :
      rangée réservée de 48px déjà prévue, aucun saut de hauteur,
      saisie = navigation vers Recettes (searchRecipes). */
-  app-navbar header .search,
-  app-navbar header.header--no-search .search {
-    display: flex !important; visibility: visible !important; opacity: 1 !important;
-    grid-column: 1 / -1 !important; grid-row: 2 !important;
-    align-items: center !important; gap: 8px !important;
-    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
-    margin: 0 !important; box-sizing: border-box !important;
-  }
-  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; position: relative !important; }
-  app-navbar header .search_module--input {
-    width: 100% !important; max-width: 100% !important; height: 48px !important;
-    box-sizing: border-box !important;
-  }
-  app-navbar header .search_burger { flex: 0 0 44px !important; width: 44px !important; }
-  app-navbar header .search_burger--button {
-    width: 44px !important; height: 44px !important;
-    min-width: 44px !important; min-height: 44px !important;
-  }
+  
+  
+  
+  
+  
 
   /* Nav basse : grille 6 colonnes égales, centrée, aucune entrée
      masquée (Mon profil remplace Connexion quand connecté).
@@ -637,7 +564,7 @@ app-profile .profile_mini-list li{
   app-navbar header .links_menu ul > button {
     display: flex !important; width: 100% !important; min-width: 0 !important; margin: 0 !important;
   }
-  app-navbar header .links_menu li.nav-myprofile { display: flex !important; }
+  
   app-navbar header .links_menu a.nav-tab,
   app-navbar header .links_menu li > .nav-tab,
   app-navbar header .links_menu ul > button {
@@ -649,22 +576,9 @@ app-profile .profile_mini-list li{
   }
   /* Toutes les icônes même boîte 20x20, Communauté incluse,
      toujours visibles (aucun span masqué). */
-  app-navbar header .links_menu lucide-icon,
-  app-navbar header .links_menu .login-icon {
-    display: flex !important; align-items: center !important; justify-content: center !important;
-    width: 20px !important; height: 20px !important; flex: 0 0 20px !important;
-    color: inherit !important; opacity: 1 !important; visibility: visible !important;
-  }
-  app-navbar header .links_menu lucide-icon svg,
-  app-navbar header .links_menu .login-icon svg {
-    display: block !important; width: 20px !important; height: 20px !important;
-  }
-  app-navbar header .links_menu a div,
-  app-navbar header .links_menu li > .nav-tab div,
-  app-navbar header .links_menu ul > button div {
-    width: 100% !important; max-width: 100% !important;
-    text-align: center !important; line-height: 1.1 !important;
-  }
+  
+  
+  
 }
 /* Arturo 2026-12-23 carrousel : desktop flèches au survol
    seulement (clic zones image gauche/droite, centre recette) ;
@@ -840,22 +754,9 @@ app-recipe-form{display:block!important;width:100%!important;max-width:100%!impo
 body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil :where(h2,p){
   color:$cc-white!important;text-shadow:0 2px 14px rgba(0,0,0,.65)!important;overflow-wrap:break-word!important;
 }
-app-navbar header .search_clear,app-navbar .search_clear{
-  position:absolute!important;right:8px!important;left:auto!important;
-  top:50%!important;transform:translateY(-50%)!important;
-  width:32px!important;height:32px!important;
-  min-width:32px!important;min-height:32px!important;
-  max-width:32px!important;max-height:32px!important;
-  flex:0 0 32px!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
-  background:rgba(198,83,10,.12)!important;color:$cc-orange-800!important;
-  font-size:13px!important;font-weight:800!important;line-height:1!important;
-  box-shadow:none!important;cursor:pointer!important;z-index:3!important;box-sizing:border-box!important;
-  
-}
+
 /* important retire, specificite compensee x0 */
-app-navbar header .search_clear, app-navbar .search_clear { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+
 
 app-profile .profile_favorite-body{padding-right:48px!important}
 /* Bandeaux sous le header : jamais coupés/recouverts. */
@@ -890,9 +791,9 @@ app-profile .profile_favorite-body{padding-right:48px!important}
     box-sizing:border-box!important;z-index:1000!important;overflow:visible!important;
     background:$cc-cream!important;border-top:1px solid #f0c9a8!important;
   }
-  body.dark-mode app-navbar header .links_menu{background:$cc-brown-950!important;border-top-color:#543d28!important}
+  
   body app-navbar header .links_menu ul{
-    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    display:grid!important;
     gap:2px!important;width:100%!important;max-width:min(100%,640px)!important;
     margin:0 auto!important;padding:0!important;box-sizing:border-box!important;list-style:none!important;
   }
@@ -961,22 +862,20 @@ body app-navbar header .links_menu a div, body app-navbar header .links_menu li>
     background:linear-gradient(135deg,$cc-orange-400,$cc-orange)!important;color:$cc-white!important;
     border-radius:14px!important;box-shadow:0 6px 16px rgba(249,107,17,.35)!important;
   }
-  body.dark-mode app-navbar header .links_menu .nav-tab{color:$cc-cream-dark-text!important}
-  body.dark-mode app-navbar header .links_menu .nav-tab--active{color:$cc-white!important}
+  
+  
 }
-body.dark-mode app-navbar header .links_menu .nav-tab,
-body.dark-mode app-navbar header .links_menu button.nav-tab{color:$cc-cream-dark-text !important}
-body.dark-mode app-navbar header .links_menu .nav-tab--active,
-body.dark-mode app-navbar header .links_menu .nav-tab--active *{color:$cc-white !important}
+
+
 /* Arturo 2026-12-24 : desktop énorme, zoom mobile géant.
    Échelle desktop normale >=1024px : contenu max 1100px centré,
    titres/boutons/cartes proportionnés. Mobile (<1024) intact. */
 @media (min-width: 1024px) {
   body { font-size: 16px !important; }
-  app-navbar header { min-height: 64px !important; padding: 8px 24px !important; }
-  app-navbar header .nav-logo { width: 36px !important; height: 36px !important; }
-  app-navbar header .brand-name { font-size: 1.25rem !important; }
-  app-navbar header .links_menu .nav-tab { min-height: 44px !important; font-size: .92rem !important; }
+  
+  
+  
+  
   app-my-profile, app-all-recipes, app-community,
   app-favorites, app-profile, app-about, app-single-recipe, app-recipe-form {
     display: block; max-width: 1100px !important; margin-inline: auto !important;
@@ -1017,7 +916,7 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active *{color:$cc-white 
 /* important retire, specificite compensee x0 */
 .community_card-description { overflow: hidden; }
 
-  app-footer footer .content, app-footer .content { max-width: 1100px; margin-inline: auto; box-sizing: border-box; }
+  
   /* Admin desktop : alignement net, rien coupé à gauche ni chevauché
      (titre, sous-titre, rôle, bouton Actualizar). */
   app-admin {
@@ -1055,7 +954,7 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active *{color:$cc-white 
   /* Nav basse : autant de colonnes que d'entrées (6 membre, 7 admin),
      libellés entiers jamais coupés. */
   app-navbar header .links_menu ul{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
-  app-navbar header .links_menu a.nav-tab,app-navbar header .links_menu li>.nav-tab,app-navbar header .links_menu ul>button{padding:6px 1px!important;overflow:visible!important}
+  
   app-navbar header .links_menu a div,app-navbar header .links_menu li>.nav-tab div,app-navbar header .links_menu ul>button div{
     font-size:clamp(9px,2.75vw,11px)!important;letter-spacing:-.02em!important;
     white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}

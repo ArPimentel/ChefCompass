@@ -159,3 +159,37 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
   par tokens partagés (un élément cumulant des classes disjointes reste
   théoriquement possible) ; vérifier après déploiement toast favori,
   squelettes, Admin lazy, focus clavier, clair/sombre FR/EN/ES.
+
+## Refonte B suite3 — cascade/composants, détail recette, accueil (2026-12-24)
+- Déduplication cascade globale : 549 déclarations exactement écrasées plus
+  tard dans l'ordre d'import (même contexte média, même sélecteur, même
+  propriété, importance supérieure ou égale) retirées, dont 430 !important.
+  Total src : 5647 -> 5218 !important. Preuve : CSS global compilé
+  avant/après, 9784 valeurs gagnantes (contexte/sélecteur/propriété)
+  identiques des deux côtés, 0 différence.
+- Migration composants : 64 règles navbar (60) et footer (4) déplacées de
+  _cascade-ordre.scss vers navbar/footer.component.scss (:host /
+  :host-context(body.dark-mode), !important conservés, spécificité :host
+  gagnante comme la couche cascade). Gardées dans la cascade : règles que
+  _design-system (importé après) écrase (li/ul nav, flex-direction et
+  min-height des onglets, white-space des libellés) pour ne pas casser la
+  nav mobile 5 entrées. _cascade-ordre : 1062 -> 961 lignes.
+  Navbar composant dédupliqué (133 déclarations écrasées en interne) pour
+  rester sous le budget composant 30 kB.
+- Détail recette : portions ajustables 1-48 (boutons 44px, aria-live),
+  quantités recalculées (nombres, fractions, intervalles ; « au goût » et
+  garniture intacts), ingrédients cochables (cible 48px, progression
+  x/y, tout décocher, reset à chaque recette), FR/EN/ES.
+- Accueil : hiérarchie hero -> slogan -> sous-titre -> action recettes ->
+  secondaires communauté/favoris ; l'animation ne redirige plus d'office
+  vers /recipes. Aucune recette du jour imposée (décision Arturo en attente).
+- Micro-animations : boutons/cartes transition 150-250ms courbe unique,
+  hover lift seulement appareils hover, active scale .98,
+  prefers-reduced-motion coupe tout.
+- Preuves : tests backend OK, tsc specs OK (nouveaux tests portions/
+  cochage/accueil), build production OK (initial 2,17 MB, avertissements
+  budgets préexistants).
+- Limites : pas de test navigateur/téléphone réel ; vérifier après
+  déploiement nav mobile 5 entrées + desktop, footer, portions/cochage
+  sur recette démo et membre traduite, accueil sans redirection,
+  clair/sombre FR/EN/ES. Reste ~5218 !important : continuer page par page.

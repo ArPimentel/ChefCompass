@@ -90,3 +90,8 @@ input,select,textarea{font-size:16px} /* évite zoom iOS */
 .cc-skip-link:focus-visible{top:12px;outline:3px solid $cc-orange-soft;outline-offset:2px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid $cc-orange-dark;outline-offset:2px}
 body.dark-mode a:focus-visible,body.dark-mode button:focus-visible{outline-color:$cc-orange-soft}
+/* Micro-animations douces (suite3) : une courbe, 150-250ms, rien qui clignote */
+.btn,button.btn,a.btn,.card,.recipe-card,.person-card{transition:transform .2s ease,box-shadow .2s ease,background-color .15s ease,color .15s ease}
+@media(hover:hover){.btn:hover,button.btn:hover,a.btn:hover{transform:translateY(-1px)}}
+.btn:active,button.btn:active,a.btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.btn,button.btn,a.btn,.card,.recipe-card,.person-card{transition:none}}

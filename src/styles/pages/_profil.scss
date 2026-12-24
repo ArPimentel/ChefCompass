@@ -20,17 +20,15 @@ app-profile .profile_card-link img { aspect-ratio:16/10 !important; }
 body.dark-mode app-profile .profile_head, body.dark-mode app-profile .profile_connect,
 body.dark-mode app-profile .profile_mine, body.dark-mode app-profile .profile_card { background:$cc-brown-950 !important; }
 app-profile .page-banner--profil {
-  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important;
-  min-height:210px !important; border-radius:20px !important; overflow:hidden !important; box-sizing:border-box !important;
+  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important; border-radius:20px !important;
   background-image:linear-gradient(90deg,rgba(24,16,12,.62),rgba(24,16,12,.18)),url("../../assets/banners/banner-chef.webp") !important;
   background-size:cover !important; background-position:center 35% !important;
-  display:flex !important; align-items:flex-end !important; padding:24px !important;
 }
-app-profile .page-banner__veil { background:rgba(24,16,12,.5) !important; border-radius:16px !important; padding:16px 20px !important; max-width:560px !important; }
+app-profile .page-banner__veil { background:rgba(24,16,12,.5) !important; border-radius:16px !important; padding:16px 20px !important; }
 app-profile .page-banner__veil h2, app-profile .page-banner__veil p { color:$cc-white !important; text-shadow:0 2px 10px rgba(0,0,0,.5) !important; }
 @media (max-width:1023px){
   body app-profile section.page-banner.page-banner--profil,body app-single-recipe section.page-banner.page-banner--detail{margin:12px 0 16px!important;width:100%!important;max-width:100%!important}
-  app-profile .profile_presence{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important}
+  app-profile .profile_presence{flex-wrap:nowrap!important;align-items:center!important;gap:7px!important}
 }
 @media (max-width:1023px){app-profile .profile_presence{display:block!important}app-profile .presence_dot{display:inline-block!important;margin-right:7px!important;vertical-align:middle!important}}
 /* Arturo 15h27/29 Mon profil : conteneur 560 marges16, champs normaux,

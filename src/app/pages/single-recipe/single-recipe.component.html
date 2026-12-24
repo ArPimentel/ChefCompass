@@ -98,9 +98,20 @@
     <article class="recipe_details">
       <section class="recipe_details--ingredients">
         <h2>{{ 'Ingredients' | tr }}</h2>
-        <ul>
+        <div class="servings-control">
+          <span id="servings-label">{{ 'Servings' | tr }}</span>
+          <button type="button" (click)="changeServings(-1)" [disabled]="servings <= 1" [attr.aria-label]="'Decrease servings' | tr">−</button>
+          <strong aria-live="polite" aria-labelledby="servings-label">{{ servings }}</strong>
+          <button type="button" (click)="changeServings(1)" [disabled]="servings >= 48" [attr.aria-label]="'Increase servings' | tr">+</button>
+        </div>
+        <p class="ingredients-progress" aria-live="polite">{{ checkedCount }} / {{ recipe.ingredientRecipes.length }} {{ 'ingredients ready' | tr }}
+          <button type="button" *ngIf="checkedCount" (click)="resetIngredientChecks()">{{ 'Reset checks' | tr }}</button></p>
+        <ul class="ingredients-checklist">
           <li *ngFor="let ingredient of recipe.ingredientRecipes; let i = index" [appCardBounce]="i">
-            {{ displayIngredient(i) }}
+            <label [class.is-checked]="checkedIngredients.has(i)">
+              <input type="checkbox" [checked]="checkedIngredients.has(i)" (change)="toggleIngredient(i, $any($event.target).checked)" />
+              <span>{{ displayIngredient(i) }}</span>
+            </label>
           </li>
         </ul>
       </section>

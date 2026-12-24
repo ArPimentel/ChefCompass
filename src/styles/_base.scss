@@ -10,7 +10,7 @@
   }
 
 
-html, body { height: 100%; }
+html, body { }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 
@@ -44,8 +44,8 @@ span{
 }
 
 /* RESPONSIVE AUDIT 2026-12-21 : base anti-débordement, toutes tailles */
-*, *::before, *::after { box-sizing: border-box; }
-html, body { max-width: 100%; overflow-x: clip; }
+*, *::before, *::after { }
+html, body { }
 img, video, svg { max-width: 100%; }
 input, select, textarea, button { max-width: 100%; }
 
@@ -111,8 +111,8 @@ img.recipe-img--fallback { object-fit: contain !important; padding: 10%; box-siz
 
 /* Mode sombre (paramètres, choix mémorisé local) : lisible partout,
    orange actif conservé. */
-body.dark-mode { background: #17120f; color: #f3e9df; }
-body.dark-mode a { color: inherit; }
+body.dark-mode { }
+body.dark-mode a { }
 body.dark-mode header, body.dark-mode footer .content,
 body.dark-mode .links_menu, body.dark-mode .search_burger--nav {
   background: #211914 !important; color: #f3e9df !important;
@@ -133,7 +133,7 @@ body.dark-mode .about_logo:visited { color: #f3e9df; }
 
 /* Arturo 2026-12-22 (capture mobile) : texte en cascade trop chargé,
    lecture fatigante. Typographie aérée, hiérarchie claire. */
-body { font-size: 16px; line-height: 1.55; color: #33261d; }
+body { line-height: 1.55; color: #33261d; }
 p, li { font-size: 1rem; line-height: 1.6; }
 span { font-size: inherit; font-weight: inherit; }
 h1 { font-size: 1.8rem; line-height: 1.15; margin: 0 0 12px; }
@@ -201,11 +201,11 @@ body.dark-mode .about-text { color: #d8c3ae !important; }
    Lettres noires sur fond noir + cartes blanches texte pâle : corrigés
    à la racine, toutes pages. Hover recettes : fond inchangé (règles
    blanches retirées des composants), aucun cadre blanc. */
-body.dark-mode { background:#17120f !important; color:#f3e9df !important; }
+body.dark-mode { }
 body.dark-mode :where(p,li,span,small,strong,em,figcaption,td,th,dt,dd,summary) { color:inherit; }
 body.dark-mode :where(h1,h2,h3,h4,h5,h6,label,.page-title,.brand-name,.home-brand strong) { color:#f7ead9 !important; }
 body.dark-mode a, body.dark-mode a:visited { color:#f3e9df; }
-body.dark-mode .demo-banner { background:#2b2018 !important; color:#f3e9df !important; }
+body.dark-mode .demo-banner { }
 /* Conteneurs blancs -> sombres, texte crème */
 body.dark-mode :where(.card,.community_card,.community_share,.community_stats li,.chat,.people_item,.chat_with,.profile_card,.profile_mine,.profile,.recipe_information--card,.recipe_version,.form-section,.comment_card,.modal-content,.login-card,.team_member,.about-card,.cards>div,.search_burger--nav,.mat-mdc-dialog-container .mdc-dialog__surface,.error-modal,.warning-modal,.success-modal) {
   background:#241b15 !important; color:#f3e9df !important; border-color:rgba(249,107,17,.35) !important;
@@ -219,8 +219,8 @@ body.dark-mode :where(.chat_recipe-card,.chat_picker-item,.share_actions a,.comm
 }
 body.dark-mode .community_tabs button.active { background:#F96B11 !important; color:#fff !important; }
 body.dark-mode :where(.community_comments-list li,.recipe_details p,.recipe_details--ingredients,.recipe_details--steps) { background:#2b2018 !important; color:#f3e9df !important; }
-body.dark-mode :where(input,textarea,select) { background:#2b2018 !important; color:#fff7ec !important; border-color:#6b4a33 !important; }
-body.dark-mode :where(input,textarea)::placeholder { color:#cbb59f !important; }
+body.dark-mode :where(input,textarea,select) { background:#2b2018 !important; }
+body.dark-mode :where(input,textarea)::placeholder { }
 body.dark-mode option { background:#2b2018; color:#fff7ec; }
 /* Photo Arturo : bouton Se connecter texte/icône noirs, cadre blanc */
 body.dark-mode .links_menu button, body.dark-mode .login-button button,

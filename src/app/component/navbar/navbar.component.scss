@@ -14,13 +14,11 @@
 header {
   position: fixed;
   width: 100%;
-  z-index: 1;
   background-color: $secondaryColor;
   height: 75px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
   padding: $paddingPagesBar ;
 
 }
@@ -41,7 +39,6 @@ header {
 }
 
 .nav-logo {
-  height: 50px;
 }
 
 .slogan {
@@ -65,12 +62,6 @@ header {
       display: flex;
       align-items: center;
       &--input {
-        padding: 13px;
-        border: 2px solid gray;
-        border-radius: 25px;
-        font-size: 16px;
-        max-width: 250px;
-        transition: border-color 0.3s ease;
         &:focus   {
           border: 2px solid $primaryColor;
           outline: none;
@@ -78,7 +69,6 @@ header {
       }
       &-button{
         position: relative;
-        background-color: withe;
         border: none;
         border-radius: 4px;
         font-size: 14px;
@@ -86,7 +76,6 @@ header {
         right: 34px;
         &-icon {
           position: relative;
-          right: 25px;
 
         }
         &:hover {
@@ -97,21 +86,14 @@ header {
   &_burger {
     display: flex;
     flex-direction: row;
-    align-items: flex-start;
     margin: 0px;
     position: relative;
-    height: 20px;
-    right: 14px;
     &--selected{
-      display: flex;
       margin-bottom: 5px;
       & select{
-        font-size: 1.1rem;
       }
     }
     &--unselected{
-          display: flex;
-          flex-wrap: wrap;
           margin-bottom: 5px;
 
           & button{
@@ -120,21 +102,15 @@ header {
         }
     &--size {
       max-height: 300px;
-       max-width: 340px;
       display: flex;
       border-radius: 10px;
-      box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
       align-items: flex-start;
-      background: white;
-      padding: 4px 5px ;
     }
    &--button{
 
     border: none;
-    border-radius: 4px;
     font-size: 14px;
     cursor: pointer;
-    background: white;
 
     &-icon {
       color: grey;
@@ -191,7 +167,6 @@ header {
     font-size: 20px;
   }
   & li {
-    background-color: $secondaryColor;
     border: none;
     &:hover {
       .links_menu-icon {
@@ -211,20 +186,13 @@ header {
 
 @media (max-width: 768px) {
   header {
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    z-index: 1;
     background-color: $secondaryColor;
-    height: 70px;
     display: flex;
     align-items: center;
     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-    padding: $paddingPagesBar;
   
   }
   header .search {
-    display: none;
   }
   header .nav-logo {
     display: none;
@@ -235,20 +203,18 @@ header {
   .links_menu ul {
     display: flex;
     bottom: 5px;
-    justify-content: space-around;
 
  
   }
   .links_menu p {
     display: none; 
   }
-  .links_menu-icon {
-    font-size: 50px; 
+  .links_menu-icon { 
   }
 }
 
 /* RESPONSIVE AUDIT 2026-12-21 */
-header { box-sizing: border-box; max-width: 100vw; }
+header { }
 .search { min-width: 0; }
 .search_module { min-width: 0; }
 .search_module--input { width: 100%; min-width: 0; box-sizing: border-box; }
@@ -257,12 +223,12 @@ header { box-sizing: border-box; max-width: 100vw; }
 /* Tablette paysage / petit desktop : tout doit tenir sans déborder */
 @media (min-width: 769px) and (max-width: 1180px) {
   .slogan { display: none; }
-  .search_module--input { max-width: 180px; }
-  .links_menu ul { gap: 16px; padding: 16px 8px; }
-  .links_menu div { font-size: 0.95rem; }
+  .search_module--input { }
+  .links_menu ul { }
+  .links_menu div { }
 }
 @media (min-width: 769px) and (max-width: 920px) {
-  .search_module--input { max-width: 130px; padding: 10px; }
+  .search_module--input { }
   .links_menu ul { gap: 10px; }
   .links_menu div { font-size: 0.85rem; }
 }
@@ -273,8 +239,6 @@ header { box-sizing: border-box; max-width: 100vw; }
   header {
     flex-direction: column;
     height: auto;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    gap: 6px;
   }
   header .chefs-compass { display: none; }
   header .search {
@@ -283,29 +247,19 @@ header { box-sizing: border-box; max-width: 100vw; }
     order: -1;
     gap: 6px;
   }
-  .search_module { flex: 1 1 auto; }
+  .search_module { }
   .search_module--input {
     max-width: none;
-    padding: 10px 40px 10px 14px;
     font-size: 16px; /* évite le zoom auto iOS */
   }
   .search_module-button-icon { right: 0; margin-left: -34px; flex: 0 0 auto; }
   .search_burger { right: 0; height: auto; flex: 0 0 auto; align-items: center; }
   .search_burger--size { max-width: none; }
-  .search_burger--button { min-width: 44px; min-height: 44px; }
+  .search_burger--button { }
   /* Panneau filtres : pleine largeur, au-dessus de la barre, jamais coupé */
   .search_burger--nav {
-    position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: 140px;
     background: $cc-white;
-    border-radius: 12px;
     box-shadow: rgba(0,0,0,.24) 0 3px 12px;
-    padding: 12px;
-    max-height: 55vh;
-    overflow-y: auto;
-    z-index: 2;
   }
   .search_burger--selected { flex-wrap: wrap; gap: 8px; }
   .search_burger--selected select {
@@ -317,13 +271,10 @@ header { box-sizing: border-box; max-width: 100vw; }
   .links_menu { width: 100%; }
   .links_menu ul {
     padding: 0;
-    gap: 2px;
     justify-content: space-between;
     width: 100%;
   }
   .links_menu li, .links_menu ul > button, .links_menu ul > div {
-    flex: 1 1 0;
-    min-width: 0;
     text-align: center;
   }
   .links_menu a, .links_menu button {
@@ -338,8 +289,8 @@ header { box-sizing: border-box; max-width: 100vw; }
     cursor: pointer;
     padding: 2px 0;
   }
-  .links_menu div { display: block; font-size: 11px; line-height: 1.15; white-space: normal; }
-  .links_menu-icon, .login-icon { font-size: 22px; }
+  .links_menu div { display: block; line-height: 1.15; white-space: normal; }
+  .links_menu-icon, .login-icon { }
 }
 
 /* BARRE DE RECHERCHE MODERNE (demande d'Arturo) : centrée, large,
@@ -384,14 +335,12 @@ header { gap: 24px; }
 .search_burger--size {
   max-width: none;
   box-shadow: none;
-  background: transparent;
   padding: 0;
 }
 .search_burger--button {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #fff7f0;
   box-shadow: 0 4px 18px rgba(249, 107, 17, .18), inset 0 0 0 1px rgba(249, 107, 17, .15);
   display: inline-flex;
   align-items: center;
@@ -403,25 +352,17 @@ header { gap: 24px; }
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
-  width: min(520px, 92vw); max-height: min(72vh, 640px); overflow-y: auto;
-  background: $cc-white;
+  width: min(520px, 92vw); max-height: min(72vh, 640px);
   border-radius: 18px;
-  box-shadow: rgba(0,0,0,.22) 0 12px 36px;
   padding: 16px;
   z-index: 3;
 }
-.search_burger--selected { flex-wrap: wrap; gap: 8px; }
+.search_burger--selected { flex-wrap: wrap; }
 .search_burger--selected select {
   flex: 1 1 30%;
   min-width: 0;
-  min-height: 46px;
-  border: 1px solid #f0d9c8;
-  border-radius: 12px;
-  background: #fff7f0;
-  padding: 0 10px;
-  font-size: 16px;
 }
-.search_burger--unselected { gap: 8px; margin-top: 10px; }
+.search_burger--unselected { }
 
 /* Grand écran / panoramique : la barre grandit avec l'écran */
 @media (min-width: 1600px) {
@@ -438,8 +379,8 @@ header { gap: 24px; }
 @media (min-width: 769px) and (max-width: 1180px) {
   header { gap: 12px; }
   .search_module { flex-basis: 520px; }
-  .search_module--input { max-width: none; height: 48px; }
-  .search_burger--button { width: 48px; height: 48px; }
+  .search_module--input { max-width: none; }
+  .search_burger--button { }
 }
 @media (min-width: 769px) and (max-width: 920px) {
   .search_module { flex-basis: 340px; }
@@ -456,7 +397,6 @@ header { gap: 24px; }
     left: 10px;
     right: 10px;
     top: auto;
-    bottom: 148px;
     width: auto;
     max-height: 55vh;
     overflow-y: auto;
@@ -466,28 +406,19 @@ header { gap: 24px; }
 /* Retours mobile Arturo 2026-12-21 : recherche décollée des icônes du
    bas, panneau filtres avec Appliquer / Fermer, jamais bloqué. */
 .filters_head {
-  display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 12px; font-size: 1.05rem;
 }
-.filters_close {
-  width: 44px; height: 44px; border-radius: 50%; border: none;
-  background: #fff7f0; color: $primaryColor; font-size: 1.05rem;
+.filters_close { border-radius: 50%; border: none; font-size: 1.05rem;
   font-weight: bold; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
 }
-.filters_actions {
-  display: flex; gap: 10px; margin-top: 16px;
+.filters_actions { margin-top: 16px;
 }
-.filters_apply {
-  flex: 1; min-height: 52px; border: none; border-radius: 999px;
-  background: $primaryColor; color: $cc-white;
+.filters_apply { border: none; border-radius: 999px;
   font-size: 1.02rem; font-weight: 800; cursor: pointer;
   box-shadow: 0 6px 18px rgba(249, 107, 17, .35);
 }
-.filters_clear {
-  min-height: 52px; padding: 0 20px; border-radius: 999px;
-  border: 2px solid $primaryColor; background: transparent;
-  color: $primaryColor; font-weight: 700; cursor: pointer;
+.filters_clear { border-radius: 999px;
+  border: 2px solid $primaryColor; font-weight: 700; cursor: pointer;
 }
 @media (max-width: 768px) {
   header {
@@ -512,7 +443,7 @@ header { gap: 24px; }
      recouvraient la barre d'onglets en z-index 1 pendant le scroll.
      La barre reste fixe, pleine largeur, au-dessus de tout le
      contenu de page (formulaire z 2, barre d'action z 90). */
-  header { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; }
+  header { position: fixed; bottom: 0; z-index: 100; }
 }
 
 /* Onglet actif orange (retour Arturo 2026-12-21) : on sait toujours
@@ -539,7 +470,6 @@ header { gap: 24px; }
 }
 .links_menu .nav-tab--active {
   color: $primaryColor;
-  background: rgba(249, 107, 17, .16);
   /* Bord orange visible : l'onglet actif reste entouré, y compris
      sur les pages filles (détail recette depuis Favoris, profil…). */
   border-color: $primaryColor;
@@ -557,9 +487,6 @@ header { gap: 24px; }
 @media (max-width: 768px) {
   .links_menu .nav-tab {
     width: 100%;
-    min-height: 48px;
-    padding: 4px 2px;
-    border-radius: 14px;
   }
 }
 
@@ -569,7 +496,7 @@ header { gap: 24px; }
 .community-hats ::ng-deep svg { width: 17px; height: 17px; stroke-width: 2.4; }
 .links_menu .nav-tab--active .community-hats { color: $primaryColor; }
 @media (max-width: 768px) {
-  .community-hats ::ng-deep svg { width: 15px; height: 15px; }
+  .community-hats ::ng-deep svg { }
 }
 
 /* Accueil dans la barre du bas mobile (demande Arturo 2026-12-21) :
@@ -579,11 +506,11 @@ header { gap: 24px; }
    Favoris, Ajouter, Recettes, Connexion), zones >= 48px à 360px. */
 @media (max-width: 768px) {
   .links_menu ul { gap: 1px; }
-  .links_menu li, .links_menu ul > button, .links_menu ul > div { flex: 1 1 0; min-width: 0; }
-  .links_menu .nav-tab { min-width: 0; padding: 4px 1px; }
-  .links_menu div { font-size: 10.5px; overflow-wrap: break-word; }
-  .links_menu-icon, .login-icon { font-size: 21px; }
-  .community-hats ::ng-deep svg { width: 13px; height: 13px; }
+  .links_menu li, .links_menu ul > button, .links_menu ul > div { flex: 1 1 0; }
+  .links_menu .nav-tab { min-width: 0; }
+  .links_menu div { font-size: 10.5px; }
+  .links_menu-icon, .login-icon { }
+  .community-hats ::ng-deep svg { }
 }
 
 /* Logo ChefCompass : chapeau orange + aiguille boussole, nom à côté,
@@ -630,7 +557,7 @@ header fa-icon, header lucide-icon,
 header ::ng-deep svg { background: transparent; }
 .nav-logo { background: transparent; border-radius: 0; }
 .search_burger--button { background: #fff7f0; }
-.search_burger--nav { background: $cc-white; }
+.search_burger--nav { }
 .links_menu .nav-tab--active { background: rgba(249, 107, 17, .16); }
 @media (min-width: 769px) and (max-width: 1180px) {
   header {
@@ -674,9 +601,8 @@ header ::ng-deep svg { background: transparent; }
      piège le position:fixed et la pilule retombe sur la recherche. */
   header { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav-lang {
-    position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; left: auto; transform: none;
-    z-index: 101; margin: 0; width: 150px;
-    filter: drop-shadow(rgba(58, 42, 32, .22) 0 6px 16px);
+    position: fixed; left: auto; transform: none;
+    z-index: 101; margin: 0;
   }
 }
 
@@ -743,9 +669,9 @@ header.header--no-search .search { display: none !important; }
     margin: 0; gap: 8px; align-items: center; box-sizing: border-box;
   }
   header.header--no-search .search { display: none !important; }
-  header .search_module { flex: 1 1 auto; min-width: 0; position: relative; }
+  header .search_module { flex: 1 1 auto; min-width: 0; }
   .search_module--input { width: 100%; max-width: 100%; height: 46px; border-radius: 999px; box-sizing: border-box; }
-  header .search_burger { flex: 0 0 44px; width: 44px; height: 44px; }
+  header .search_burger { }
   .search_burger--button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%; }
   header .links_menu {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 1000;
@@ -767,15 +693,13 @@ header.header--no-search .search { display: none !important; }
 @media (max-width: 900px) {
   header .search_module { position: relative; }
   header .search_module-button-icon {
-    position: absolute; left: 14px; right: auto; top: 50%;
-    transform: translateY(-50%); margin: 0; pointer-events: none; z-index: 2;
+    position: absolute; right: auto; margin: 0; pointer-events: none; z-index: 2;
   }
   header .search_module--input { padding-left: 42px; padding-right: 16px; }
   header .search_burger { flex: 0 0 44px; width: 44px; height: 44px; margin-left: 0; }
 }
 @media (max-width: 900px) {
-  header .search_module-button-icon {
-    left: 16px; width: 18px; height: 18px; display: flex;
+  header .search_module-button-icon { width: 18px; height: 18px; display: flex;
     align-items: center; justify-content: center; font-size: 16px; line-height: 1;
   }
 }
@@ -819,9 +743,8 @@ header.header--no-search .search { display: none !important; }
   min-height:44px; max-width:100%; padding:8px 14px; white-space:normal; overflow-wrap:anywhere;
   background:$cc-cream-150; color:#6b3410; border:1px solid #e0aa76; border-radius:999px;
 }
-.filters_actions { flex-direction:column; align-items:center; }
-.filters_apply,.filters_clear {
-  width:min(100%,320px); max-width:320px; min-height:52px; height:52px; flex:none;
+.filters_actions { }
+.filters_apply,.filters_clear { height:52px;
   white-space:normal; line-height:1.2; padding:8px 18px;
 }
 .filters_apply { background:#c6530a; color:$cc-white; }
@@ -882,3 +805,4 @@ header .search_burger--button-icon{font-size:17px;line-height:1}
 @media(min-width:901px) and (max-width:1450px){
   header:not(.header--no-search) .search{flex-basis:320px!important;min-width:0!important}
 }
+:host header .links_menu a,:host header .nav-tab,:host header .links_menu button{min-height:44px !important;padding:7px 12px !important;border:1px solid transparent !important;border-radius:14px !important;background:transparent !important;color:$cc-brown-500 !important;font-size:13px !important;font-weight:750 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:7px !important;box-shadow:none !important;text-decoration:none !important;} @media (max-width:900px){:host header .links_menu a,:host header .nav-tab{flex-direction:column !important;gap:2px !important;font-size:11px !important;padding:5px 2px !important;}} @media (max-width:430px){:host header .links_menu a,:host header .nav-tab{font-size:10.5px !important;}} @media(max-width:760px){:host header .search{gap:10px!important}} @media(max-width:760px){:host header .search_burger{margin-left:10px!important;flex:0 0 44px!important}} @media(max-width:760px){:host header .search_module{flex:1 1 auto!important;min-width:0!important}} @media (min-width:1024px){:host header .links_menu{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;height:auto!important;max-height:none!important;width:auto!important;flex:1 1 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0 6px!important;background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible!important;z-index:auto!important;}} @media (max-width:1023px){:host header .links_menu{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;min-height:calc(68px + env(safe-area-inset-bottom,0px))!important;max-height:calc(68px + env(safe-area-inset-bottom,0px))!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;margin:0!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important;z-index:2000!important;background:rgba(43,31,21,.97)!important;border-top:1px solid rgba(249,107,17,.35)!important;box-shadow:0 -4px 18px rgba(0,0,0,.16)!important;backdrop-filter:blur(12px)!important;}} @media (max-width:430px){:host header .links_menu a div,:host header .links_menu ul>button div{}} @media (max-width:340px){:host header .links_menu{padding-left:4px!important;padding-right:4px!important}} @media (max-width:340px){:host header .links_menu a div,:host header .links_menu ul>button div{}} @media (max-width:430px){:host header .links_menu a div,:host header .links_menu ul>button div{font-size:9px!important;letter-spacing:-.3px!important}} @media (max-width:340px){:host header .links_menu a div,:host header .links_menu ul>button div{font-size:8px!important;letter-spacing:-.4px!important}} @media(max-width:760px){:host header .lang-trigger{min-height:44px!important;height:44px!important}} :host header .lang-trigger{height:44px !important;min-height:44px !important;} :host header{height:auto!important;min-height:0!important;max-height:none!important;border-bottom:none!important;box-shadow:0 1px 0 rgba(214,138,69,.18)!important;padding-bottom:12px!important;box-sizing:border-box!important} @media(min-width:901px) and (max-width:1450px){:host header{position:sticky!important;top:0!important;z-index:500!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:8px 12px!important;height:auto!important;min-height:0!important;width:100%!important;max-width:100%!important;padding:10px 20px!important;box-sizing:border-box!important;overflow:visible!important;}} @media(min-width:901px) and (max-width:1450px){:host header .chefs-compass{grid-column:1!important;grid-row:1!important;min-width:0!important;overflow:visible!important}} @media(min-width:901px) and (max-width:1450px){:host header .brand-name{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}} @media(min-width:901px) and (max-width:1450px){:host header .slogan{display:none!important}} @media(min-width:901px) and (max-width:1450px){:host header .nav-bell{grid-column:2!important;grid-row:1!important;margin:0!important;justify-self:end!important}} @media(min-width:901px) and (max-width:1450px){:host header .nav-lang{grid-column:3!important;grid-row:1!important;margin:0!important;justify-self:end!important;position:static!important}} @media(min-width:901px) and (max-width:1450px){:host header .search{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}} @media(min-width:901px) and (max-width:1450px){:host header.header--no-search .search{display:none!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_module{flex:1 1 auto!important;min-width:0!important;position:relative!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_module--input{width:100%!important;max-width:100%!important;height:48px!important;padding-left:44px!important;padding-right:60px!important;box-sizing:border-box!important;font-size:16px!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_module-button-icon{position:absolute!important;left:15px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_clear{right:8px!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_burger{flex:0 0 44px!important;width:44px!important;height:44px!important}} @media(min-width:901px) and (max-width:1450px){:host header .search_burger--button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}} @media(min-width:901px) and (max-width:1450px){:host header .links_menu{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:1000!important;width:100%!important;max-width:100%!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;margin:0!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;background:$cc-cream!important;border-top:1px solid #f0c9a8!important;overflow:visible!important;}} @media(min-width:901px) and (max-width:1450px){:host-context(body.dark-mode) header .links_menu{background:$cc-brown-950!important;border-top-color:#543d28!important}} @media (max-width:1450px){:host header{height:124px !important;min-height:124px !important;max-height:124px !important;grid-template-rows:48px 48px !important;row-gap:8px !important;padding-top:10px !important;padding-bottom:10px !important;box-sizing:border-box !important;}} @media (max-width:1450px){:host header .chefs-compass,:host header .nav-bell,:host header .nav-lang,:host header .search{max-height:48px !important;align-self:center !important;}} @media (max-width:1450px){:host header.header--no-search .search{}} @media (max-width:1450px){:host header{grid-template-columns:minmax(0,1fr) auto auto !important;}} @media (max-width:1450px){:host header .chefs-compass{grid-column:1 !important;grid-row:1 !important;min-width:0 !important;}} @media (max-width:1450px){:host header .nav-bell{grid-column:2 !important;grid-row:1 !important;position:relative !important;top:auto !important;right:auto !important;bottom:auto !important;left:auto !important;width:44px !important;height:44px !important;margin:0 !important;align-self:center !important;justify-self:end !important;}} @media (max-width:1450px){:host header .nav-lang{grid-column:3 !important;grid-row:1 !important;margin:0 0 0 6px !important;align-self:center !important;justify-self:end !important;}} @media (max-width:1450px){:host header .search,:host header.header--no-search .search{display:flex !important;visibility:visible !important;opacity:1 !important;grid-column:1 / -1 !important;grid-row:2 !important;align-items:center !important;gap:8px !important;width:100% !important;max-width:100% !important;min-width:0 !important;margin:0 !important;box-sizing:border-box !important;}} @media (max-width:1450px){:host header .search_module{flex:1 1 auto !important;min-width:0 !important;position:relative !important;}} @media (max-width:1450px){:host header .search_module--input{width:100% !important;max-width:100% !important;height:48px !important;box-sizing:border-box !important;}} @media (max-width:1450px){:host header .search_burger{flex:0 0 44px !important;width:44px !important;}} @media (max-width:1450px){:host header .search_burger--button{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;}} @media (max-width:1450px){:host header .links_menu li.nav-myprofile{display:flex !important;}} @media (max-width:1450px){:host header .links_menu lucide-icon,:host header .links_menu .login-icon{display:flex !important;align-items:center !important;justify-content:center !important;width:20px !important;height:20px !important;flex:0 0 20px !important;color:inherit !important;opacity:1 !important;visibility:visible !important;}} @media (max-width:1450px){:host header .links_menu lucide-icon svg,:host header .links_menu .login-icon svg{display:block !important;width:20px !important;height:20px !important;}} @media (max-width:1450px){:host header .links_menu a div,:host header .links_menu li > .nav-tab div,:host header .links_menu ul > button div{width:100% !important;max-width:100% !important;text-align:center !important;line-height:1.1 !important;}} :host header .search_clear,:host .search_clear{position:absolute!important;right:8px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:0 0 32px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(198,83,10,.12)!important;color:$cc-orange-800!important;font-size:13px!important;font-weight:800!important;line-height:1!important;box-shadow:none!important;cursor:pointer!important;z-index:3!important;box-sizing:border-box!important;} :host header .search_clear,:host .search_clear{-webkit-tap-highlight-color:transparent;touch-action:manipulation;} @media (max-width:1450px){:host-context(body.dark-mode) header .links_menu{background:$cc-brown-950!important;border-top-color:#543d28!important}} @media (max-width:1450px){:host-context(body.dark-mode) header .links_menu .nav-tab{color:$cc-cream-dark-text!important}} @media (max-width:1450px){:host-context(body.dark-mode) header .links_menu .nav-tab--active{color:$cc-white!important}} :host-context(body.dark-mode) header .links_menu .nav-tab,:host-context(body.dark-mode) header .links_menu button.nav-tab{color:$cc-cream-dark-text !important} :host-context(body.dark-mode) header .links_menu .nav-tab--active,:host-context(body.dark-mode) header .links_menu .nav-tab--active *{color:$cc-white !important} @media (min-width:1024px){:host header{min-height:64px !important;padding:8px 24px !important;}} @media (min-width:1024px){:host header .nav-logo{width:36px !important;height:36px !important;}} @media (min-width:1024px){:host header .brand-name{font-size:1.25rem !important;}} @media (min-width:1024px){:host header .links_menu .nav-tab{min-height:44px !important;font-size:.92rem !important;}} @media (max-width:1450px){:host header .links_menu a.nav-tab,:host header .links_menu li>.nav-tab,:host header .links_menu ul>button{padding:6px 1px!important;overflow:visible!important}}

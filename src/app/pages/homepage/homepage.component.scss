@@ -186,3 +186,10 @@ app-logo-and-greeting {
   color: $cc-white;
   text-decoration: none;
 }
+
+/* Suite3 : hiérarchie accueil — hero, slogan, action, secondaires */
+.home-secondary{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.home-secondary a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:999px;background:rgba(255,248,241,.92);color:$cc-brown-800;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s ease,background .2s ease}
+.home-secondary a:hover,.home-secondary a:focus-visible{background:$cc-cream;transform:translateY(-1px)}
+.home-secondary a:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.home-secondary a{transition:none}}

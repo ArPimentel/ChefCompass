@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 
@@ -11,18 +10,13 @@ import { LanguageService } from 'src/app/services/language/language.service';
 export class HomepageComponent {
   animationComplete = false;
 
-  constructor(private router: Router, private siteContent: SiteContentService, private language: LanguageService) {}
+  constructor(private siteContent: SiteContentService, private language: LanguageService) {}
   get home() { return this.siteContent.content.home[this.language.lang]; }
   get bannerImage(): string { return this.siteContent.content.bannerImage; }
 
   onAnimationComplete() {
+    // Hiérarchie accueil (suite3) : l'animation ne redirige plus d'office,
+    // l'utilisateur choisit recettes, communauté ou favoris.
     this.animationComplete = true;
-    this.navigateToRecipes();
-  }
-
-  private navigateToRecipes() {
-    if (this.animationComplete) {
-      this.router.navigate(['/recipes']);
-    }
   }
 }
