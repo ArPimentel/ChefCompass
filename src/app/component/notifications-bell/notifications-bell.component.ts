@@ -12,7 +12,9 @@ import { ConverterRecipesService } from '../../services/converter/converter-reci
  * (demandes reçues/approuvées/refusées/annulées, recette approuvée/
  * refusée, profil, compte vérifié), lu/non-lu, tout marquer lu.
  * Données réelles via GET /notifications (Neon), rafraîchi à
- * l'ouverture, à la connexion et toutes les 12 s. Invité : la cloche
+ * l'ouverture, à la connexion, toutes les 3 s page visible (30 s
+ * onglet masqué, pour ménager Render gratuit) et immédiatement au
+ * retour sur l'onglet. Invité : la cloche
  * reste visible et invite à se connecter, rien n'est simulé.
  */
 @Component({
@@ -48,6 +50,9 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   panelLeft: number | null = null;
   panelTop: number | null = null;
   private timer: any = null;
+  private refreshing = false;
+  private readonly onVisibility = () => { if (!document.hidden) void this.refresh(); this.schedule(); };
+  private readonly onFocusOnline = () => { void this.refresh(); this.schedule(); };
   private unlockListeners: (() => void) | null = null;
   private subs = new Subscription();
 
@@ -68,15 +73,21 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     document.addEventListener('pointerdown', unlock);
     document.addEventListener('keydown', unlock);
     this.unlockListeners = unlock;
-    this.refresh();
-    this.timer = setInterval(() => this.refresh(), 12000);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    window.addEventListener('focus', this.onFocusOnline);
+    window.addEventListener('online', this.onFocusOnline);
+    void this.refresh();
+    this.schedule();
     this.subs.add(this.auth.loginSuccessEvent.subscribe(() => this.refresh()));
     this.subs.add(this.auth.sessionEndedEvent.subscribe(() => {
       this.notifications = []; this.unreadCount = 0; this.open = false; this.knownIds = null;
     }));
   }
   ngOnDestroy(): void {
-    if (this.timer) clearInterval(this.timer);
+    if (this.timer) clearTimeout(this.timer);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    window.removeEventListener('focus', this.onFocusOnline);
+    window.removeEventListener('online', this.onFocusOnline);
     if (this.unlockListeners) {
       document.removeEventListener('pointerdown', this.unlockListeners);
       document.removeEventListener('keydown', this.unlockListeners);
@@ -87,8 +98,16 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   get loggedIn(): boolean { return this.auth.isLoggedIn(); }
   get badge(): string { return this.unreadCount > 9 ? '9+' : String(this.unreadCount); }
 
+  /** Page visible : 3 s (son quasi immédiat). Onglet masqué : 30 s. */
+  private schedule(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => { void this.refresh(); this.schedule(); }, document.hidden ? 30000 : 3000);
+  }
+
   async refresh(): Promise<void> {
+    if (this.refreshing) return; // jamais deux requêtes en parallèle
     if (!this.loggedIn) { this.notifications = []; this.unreadCount = 0; this.knownIds = null; return; }
+    this.refreshing = true;
     try {
       const data = await this.api.notifications();
       this.notifications = Array.isArray(data?.notifications) ? data.notifications : [];
@@ -100,6 +119,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       this.detectNew(this.notifications);
       this.error = '';
     } catch { /* veille réseau : on garde l'état connu, pas de faux zéro */ }
+    finally { this.refreshing = false; }
   }
 
   /** Desktop : overlay compact 340px ancré à la cloche, clampé dans l'écran
