@@ -94,6 +94,7 @@
 
     <div *ngIf="pasteMessage" class="demo-note demo-note--bottom" role="alert">{{ pasteMessage }}</div>
     <div *ngIf="demoMessage" class="demo-note demo-note--bottom" role="status">{{ demoMessage }}</div>
+    <div *ngIf="pausedPrompt" style="display:grid;gap:10px;padding:0 20px 20px"><button type="button" class="modal-action" [disabled]="busy" (click)="reactivateProfile()">{{ 'Reactivate my profile' | tr }}</button><button type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="stayPaused()">{{ 'Stay paused' | tr }}</button></div>
     <button *ngIf="isLoggedIn" type="button" class="modal-action modal-action--ghost" (click)="close()">{{ 'Continue' | tr }}</button>
   </div>
 </div>

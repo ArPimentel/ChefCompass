@@ -119,7 +119,7 @@
         <button type="button" class="btn btn--neutral" *ngIf="!profilePaused && !confirmPause" (click)="confirmPause = true">{{ 'Pause my profile' | tr }}</button>
         <button type="button" class="btn btn--primary" *ngIf="profilePaused" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Reactivate my profile' | tr }}</button>
         <div class="confirm-box" *ngIf="!profilePaused && confirmPause">
-          <p>{{ 'Pause your profile? You will disappear from the community, your recipes will be hidden and conversations will be paused. Nothing is deleted: you can reactivate whenever you want.' | tr }}</p>
+          <p>{{ 'Pause your profile? You will disappear completely from the community, your recipes will be hidden, conversations will be paused and you will be signed out everywhere, on all devices. Nothing is deleted: sign in again to reactivate.' | tr }}</p>
           <div class="actions-row">
             <button type="button" class="btn btn--danger" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Yes, pause my profile' | tr }}</button>
             <button type="button" class="btn btn--neutral" [disabled]="pauseBusy" (click)="confirmPause = false">{{ 'Keep my profile active' | tr }}</button>

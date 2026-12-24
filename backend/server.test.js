@@ -133,16 +133,19 @@ const server = require('./server');
     r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio']);
     r = await call('/profile', 'PUT', { firstName: '', lastName: '', bio: '', specialties: [] }, token); assert.strictEqual(r.status, 400); assert.deepStrictEqual(r.data.fields, ['firstName', 'lastName', 'bio', 'specialties']);
     // Pause profil : invisible, recettes/demandes bloquées, réactivation membre puis admin.
-    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.moderationStatus, 'approved');
+    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.signedOutAll, true); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
+    r = await call('/profile', 'GET', null, token); assert.strictEqual(r.status, 401); // déconnexion complète toutes sessions
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.profilePaused, true); token = r.data.token;
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.profileVisible, false);
     r = await call('/recipes', 'POST', { recipe_name: 'paused-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
     r = await call('/conversations/requests', 'POST', { userId: pendingId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.find((u) => u.id === pendingId).profilePaused, true);
     r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
-    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
+    r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.signedOutAll, true);
     r = await call('/admin/users/' + pendingId + '/resume', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); token = r.data.token;
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); assert.ok(r.data[0].bio.length >= 30); // rien écrasé
     r = await call('/community/profiles?limit=20&offset=0'); assert.ok(r.data.total >= 1 && r.data.profiles.length <= 20 && r.data.hasMore === (r.data.total > 20)); // pagination lots de 20
@@ -278,8 +281,9 @@ const server = require('./server');
     r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct
-    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, token); assert.strictEqual(r.status, 403);
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, token); assert.strictEqual(r.status, 401); // sessions révoquées par la pause
     r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 0); // approuvé en pause + pending incomplet exclus
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.data.user.profilePaused, true); token = r.data.token;
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
     r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement'));
     r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, false);

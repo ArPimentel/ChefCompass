@@ -64,7 +64,7 @@ export class AuthUserService {
         firstName: profile.firstName || user.firstName,
         lastName: profile.lastName || user.lastName,
         role: profile.role || user.role,
-        moderationStatus: profile.moderationStatus || user.moderationStatus,
+        moderationStatus: profile.moderationStatus || user.moderationStatus, profilePaused: profile.profilePaused === true,
         photo: profile.photo ?? null, bio: profile.bio || '',
         specialties: profile.specialties || [],
       });

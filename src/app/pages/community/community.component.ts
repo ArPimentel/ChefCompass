@@ -231,7 +231,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
     // 1) Profils approuvés réels de l'API, en premier.
-    const real = this.apiProfiles.map((profile) => {
+    const real = this.apiProfiles.filter((profile) => !profile.profilePaused || this.api.currentUser?.role === 'admin').map((profile) => {
       const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
       const id = String(profile.id || '');
       const conversation = this.conversationWith(id);

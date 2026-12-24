@@ -25,6 +25,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   confirmPassword = '';
   errorMessage = '';
   demoMessage = '';
+  pausedPrompt = false;
   pasteMessage = '';
   serverFields: string[] = [];
   touched: Record<string, boolean> = {};
@@ -252,6 +253,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       bannedLogin: { fr: 'Ton compte a été suspendu par l’administrateur : connexion impossible.', en: 'Your account was suspended by the administrator: sign-in is not possible.', es: 'Tu cuenta fue suspendida por el administrador: no es posible iniciar sesión.' },
       rejectedLogin: { fr: 'Ton profil a été refusé par l’administrateur : connexion impossible.', en: 'Your profile was rejected by the administrator: sign-in is not possible.', es: 'Tu perfil fue rechazado por el administrador: no es posible iniciar sesión.' },
       pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de conversation sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and conversation requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de conversación están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
+      pausedLogin: { fr: 'Ton profil est en pause et invisible dans la communauté. Veux-tu le réactiver ?', en: 'Your profile is paused and invisible in the community. Reactivate it?', es: 'Tu perfil está en pausa e invisible en la comunidad. ¿Quieres reactivarlo?' },
       approvedLogin: { fr: 'Bienvenue ! Tu es connecté.', en: 'Welcome! You are signed in.', es: '¡Bienvenido! Has iniciado sesión.' },
       working: { fr: 'Connexion…', en: 'Signing in…', es: 'Iniciando sesión…' },
       emailNotVerified: { fr: 'Vérifie ton e-mail', en: 'Check your email', es: 'Revisa tu correo' },
@@ -360,6 +362,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     } catch { /* navigateur sans Credential Management : prompt natif du formulaire */ }
     this.users.mergeGuestFavoritesIntoAccount(user.email || this.email);
     await this.users.syncFavoritesFromApi();
+    if ((user as any).profilePaused) { this.pausedPrompt = true; this.demoMessage = this.t('pausedLogin'); return; }
     if (user.moderationStatus === 'pending') {
       // Session ouverte mais profil non validé : on le dit et on laisse
       // l'écran ouvert pour que le message soit lu.
@@ -371,6 +374,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     setTimeout(() => this.close(), 600);
   }
 
+  async reactivateProfile(): Promise<void> { this.busy = true; try { await this.api.resumeProfile(); this.pausedPrompt = false; this.demoMessage = this.t('approvedLogin'); setTimeout(() => this.close(), 600); } catch { this.errorMessage = this.t('apiUnreachableLogin'); } finally { this.busy = false; } }
+  stayPaused(): void { this.pausedPrompt = false; this.close(); }
   async resendVerification(): Promise<void> {
     if (!this.emailValid || this.busy) return;
     this.busy = true;

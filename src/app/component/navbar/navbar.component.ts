@@ -163,8 +163,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
     onNavClick(event: Event, tab: string): void {
-    const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/profile'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
-    const active = (paths[tab] || []).includes(this.currentPath) || (tab === 'profile' && this.currentPath.startsWith('/profile/'));
+    const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/mon-profil'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
+    // Mon profil ne bloque la navigation que déjà sur /mon-profil :
+    // depuis le profil d'un autre membre (/profile/<autre>), le clic
+    // doit toujours mener à /mon-profil.
+    const active = (paths[tab] || []).includes(this.currentPath);
     if (!active) return;
     event.preventDefault();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

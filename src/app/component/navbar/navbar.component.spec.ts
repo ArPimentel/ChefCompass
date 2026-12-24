@@ -1,23 +1,35 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { NavbarComponent } from './navbar.component';
 
-describe('NavbarComponent', () => {
-  let component: NavbarComponent;
-  let fixture: ComponentFixture<NavbarComponent>;
+describe('NavbarComponent Mon profil', () => {
+  function make(path: string): NavbarComponent {
+    const auth: any = {
+      isLoggedIn: () => true,
+      currentUser: { firstName: 'Arturo', lastName: 'Pimentel' },
+      loginSuccessEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
+      getUserFirstName: () => 'Arturo',
+    };
+    const component = new NavbarComponent(
+      {} as any, {} as any, { url: path, events: { pipe: () => ({ subscribe: () => {} }) } } as any,
+      {} as any, {} as any, { nativeElement: document.createElement('div') } as any, auth,
+    );
+    component.currentPath = path;
+    return component;
+  }
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ NavbarComponent ]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(NavbarComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  it('profil autre membre : Communauté active, Mon profil inactif et clic non bloqué', () => {
+    const c = make('/profile/Camille%20R.');
+    expect(c.isOwnProfilePath).toBeFalse();
+    expect(c.isActiveTab('community')).toBeTrue();
+    const event = jasmine.createSpyObj('event', ['preventDefault']);
+    c.onNavClick(event, 'profile');
+    expect(event.preventDefault).not.toHaveBeenCalled();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('son profil : Mon profil actif, Communauté inactive', () => {
+    for (const path of ['/mon-profil', '/profile/Arturo%20Pimentel']) {
+      const c = make(path);
+      expect(c.isOwnProfilePath).toBeTrue();
+      expect(c.isActiveTab('community')).toBeFalse();
+    }
   });
 });

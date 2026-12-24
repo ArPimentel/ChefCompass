@@ -19,6 +19,7 @@ export interface SessionUser {
   lastName?: string;
   role?: string;
   moderationStatus?: string;
+  profilePaused?: boolean;
   photo?: string | null;
   bio?: string;
   specialties?: string[];

@@ -276,9 +276,11 @@ export class MyProfileComponent implements OnInit {
     if (this.pauseBusy) return;
     this.pauseBusy = true; this.error = '';
     try {
-      const r = this.profilePaused ? await this.api.resumeProfile() : await this.api.pauseProfile();
+      const wasPaused = this.profilePaused;
+      const r = wasPaused ? await this.api.resumeProfile() : await this.api.pauseProfile();
       this.profilePaused = r?.profilePaused === true;
       this.confirmPause = false;
+      if (!wasPaused && this.profilePaused) { this.auth.logout(); await this.router.navigate(['/']); return; }
       this.message = this.profilePaused ? 'Your profile is paused. It is hidden from the community and your recipes are hidden. You can reactivate it whenever you want.' : 'Your profile is active again and visible in the community.';
     } catch {
       this.error = 'Connection problem: nothing was changed. Please try again.';
