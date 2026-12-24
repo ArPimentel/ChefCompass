@@ -120,7 +120,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
         return path === '/favourites' || path.startsWith('/favourites/');
       case 'community':
         // Profil d'une autre personne = Communauté, jamais « Mi perfil ».
-        return path === '/community' || (path.startsWith('/profile/') && !this.isOwnProfilePath);
+        return path === '/community' || path === '/conversations' || (path.startsWith('/profile/') && !this.isOwnProfilePath);
       case 'recipes':
         return path === '/recipes' || path.startsWith('/recipes/');
     }

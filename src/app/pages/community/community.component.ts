@@ -36,6 +36,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
   openComments: Record<number, boolean> = {};
   private commentOverlays: Record<number, OverlayScrollHandle> = {};
   tab: 'chat' | 'recipes' = 'recipes';
+  /** Page /conversations à part : Mes conversations + Invitations. */
+  conversationsPage = false;
+  view: 'conversations' | 'invitations' = 'conversations';
   pendingRecipe: Recipe | null = null;
   /** Destinataire choisi explicitement pour la recette à partager. */
   recipientName = '';
@@ -73,6 +76,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
+    this.conversationsPage = this.route.snapshot.data['conversationsPage'] === true;
+    if (this.conversationsPage) this.tab = 'chat';
+    if (this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
     this.withName = this.route.snapshot.queryParamMap.get('with') || '';
     this.withConversationId = this.route.snapshot.queryParamMap.get('conversation') || '';
@@ -147,10 +153,27 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .filter((c) => !c.adminDirect && c.to === this.myId && c.status === 'pending')
       .map((c) => {
         const sender = this.apiProfiles.find((profile) => String(profile.id) === String(c.from));
-        const name = sender ? [sender.firstName, sender.lastName].filter(Boolean).join(' ').trim() : 'Approved member';
+        const name = sender ? [sender.firstName, sender.lastName].filter(Boolean).join(' ').trim() : (c.otherName || 'Approved member');
         const recipe = c.recipeId ? this.recipes.find((r) => (r.apiId || String(r.id)) === String(c.recipeId)) : null;
         return { id: String(c.id), name, recipeName: recipe ? this.converter.getFormattedRecipeName(recipe.recipeName) : '' };
       });
+  }
+  /** Invitations envoyées en attente (jamais le fil admin direct). */
+  get sentInvitations(): { id: string; name: string; recipeName: string; to: string }[] {
+    return this.conversationsList
+      .filter((c) => !c.adminDirect && c.from === this.myId && c.status === 'pending')
+      .map((c) => {
+        const recipe = c.recipeId ? this.recipes.find((r) => (r.apiId || String(r.id)) === String(c.recipeId)) : null;
+        return { id: String(c.id), name: c.otherName || 'Approved member', to: String(c.to || ''),
+          recipeName: recipe ? this.converter.getFormattedRecipeName(recipe.recipeName) : '' };
+      });
+  }
+  async cancelSentInvitation(inv: { name: string; to: string }): Promise<void> {
+    if (this.contactBusy) return;
+    this.contactBusy = true; this.contactError = '';
+    try { await this.api.deleteFriend(inv.to); await this.loadConversations(); }
+    catch { this.contactError = 'The request was not cancelled. Please try again.'; }
+    finally { this.contactBusy = false; }
   }
   async decideIncoming(id: string, approve: boolean): Promise<void> {
     if (this.contactBusy) return;
@@ -247,7 +270,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   openConversationById(c: any): void {
     this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass (admin)';
-    this.tab = 'chat'; this.messages = []; void this.loadMessages(true);
+    this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
   get canChat(): boolean {
     return !!this.withConversation && this.withConversation.status === 'approved' && (this.withIsAdminDirect || this.withIsReal || !!this.withConversationId) && !(this.withIsOwn && !this.withConversationId);
@@ -396,7 +419,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (name === this.recipientName) this.shareSent = false;
   }
 
-  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.messages = []; void this.loadMessages(true); }
+  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
 
 
 

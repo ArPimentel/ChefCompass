@@ -135,9 +135,14 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     this.close();
     const type = String(n.type || '');
     const conversation = n.conversationId ? { conversation: n.conversationId } : (n.actorName ? { with: n.actorName } : null);
-    // Message / annonce / demande : la conversation concernée.
-    if ((type === 'message-received' || type === 'admin-announcement' || type.startsWith('request-')) && conversation) {
-      await this.router.navigate(['/community'], { queryParams: conversation });
+    // Invitation reçue/refusée/annulée : onglet Invitations.
+    if (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled') {
+      await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
+      return;
+    }
+    // Message / annonce / demande acceptée : la conversation concernée.
+    if ((type === 'message-received' || type === 'admin-announcement' || type === 'request-approved') && conversation) {
+      await this.router.navigate(['/conversations'], { queryParams: conversation });
       return;
     }
     // Recette / commentaire : la recette concernée.
@@ -155,13 +160,11 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       await this.router.navigate(['/community']);
       return;
     }
-    // E-mail confirmé, profil refusé/banni/pause, photo, demandes
-    // sans conversation : Mon profil (section demandes si demande).
-    const fragment = type.startsWith('request-') ? 'demandes' : undefined;
-    await this.router.navigate(['/mon-profil'], { fragment });
-    if (fragment) {
-      setTimeout(() => document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    if (type.startsWith('request-')) {
+      await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
+      return;
     }
+    await this.router.navigate(['/mon-profil']);
   }
 
   async markAllRead(): Promise<void> {

@@ -19,6 +19,7 @@ const routes: Routes = [
   { path: 'favourites/:name', component: SingleRecipeComponent },
   { path: 'about', component: AboutComponent },
   { path: 'community', component: CommunityComponent },
+  { path: 'conversations', component: CommunityComponent, data: { conversationsPage: true } },
   { path: 'profile/:name', component: ProfileComponent },
   { path: 'favourites', component: FavoritesComponent },
   { path: 'add-recipe', component: RecipeFormComponent },

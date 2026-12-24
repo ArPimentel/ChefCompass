@@ -22,7 +22,7 @@
     </div>
   </section>
 
-  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/community">{{ 'Conversations and requests' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" routerLink="/admin" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>   <div class="demo-social" *ngIf="isDemoProfile"><span class="profile_demo-badge">{{ 'Example profile' | tr }}</span></div>   <section class="profile_connect" *ngIf="!isOwnProfile && !isCheckingSession">     <div class="guest-gate" *ngIf="isGuestOwnName">       <strong>🔒 {{ 'Log in to see and edit your profile.' | tr }}</strong>       <p>{{ 'Create an account to have your own profile.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>       <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="openLogin('signup')">{{ 'Create my account' | tr }}</button>     </div>     <div class="guest-gate" *ngIf="isGuest && !isGuestOwnName">       <strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
+  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Conversation' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" routerLink="/admin" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>   <div class="demo-social" *ngIf="isDemoProfile"><span class="profile_demo-badge">{{ 'Example profile' | tr }}</span></div>   <section class="profile_connect" *ngIf="!isOwnProfile && !isCheckingSession">     <div class="guest-gate" *ngIf="isGuestOwnName">       <strong>🔒 {{ 'Log in to see and edit your profile.' | tr }}</strong>       <p>{{ 'Create an account to have your own profile.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>       <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="openLogin('signup')">{{ 'Create my account' | tr }}</button>     </div>     <div class="guest-gate" *ngIf="isGuest && !isGuestOwnName">       <strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
     <p class="profile_demo-note" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
     <button type="button" class="profile_connect-btn" *ngIf="!isGuestOwnName && isRealProfile && apiProfile?.contactable !== false && !conversation && !blockedDone" [disabled]="contactBusy" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
     <p *ngIf="blockedDone" role="status">{{ 'This member is blocked. They can no longer contact you. You can unblock them in your profile privacy settings.' | tr }}</p>
@@ -50,13 +50,13 @@
     <p class="profile_lock" *ngIf="!isGuestOwnName">
       {{ '🔒 Private conversation and sending recipes unlock only after' | tr }} {{ name }} {{ 'approves your connection request.' | tr }}
     </p>
-    <a class="profile_message-btn" *ngIf="!isGuestOwnName && conversation?.status === 'approved'" [routerLink]="['/community']" [queryParams]="{ with: name }">
+    <a class="profile_message-btn" *ngIf="!isGuestOwnName && conversation?.status === 'approved'" [routerLink]="['/conversations']" [queryParams]="{ with: name }">
       {{ 'Message' | tr }} {{ name }}
     </a>
     <button type="button" class="profile_message-btn" *ngIf="!isGuestOwnName && conversation?.status !== 'approved'" disabled [attr.title]="'Available after connection approval' | tr">
       {{ 'Message' | tr }} {{ name }}
     </button>
-    <p *ngIf="!isGuestOwnName && (request || conversation)"><a [routerLink]="['/community']" [queryParams]="{ with: name }">{{ 'Open the conversation' | tr }}</a></p>
+    <p *ngIf="!isGuestOwnName && (request || conversation)"><a [routerLink]="['/conversations']" [queryParams]="{ with: name }">{{ 'Open the conversation' | tr }}</a></p>
   </section>
 
   <section class="profile_mine" *ngIf="isOwnProfile">
@@ -65,7 +65,7 @@
     <p *ngIf="sentRequests.length === 0">{{ 'No connection request sent yet.' | tr }}</p>
     <ul class="profile_mini-list">
       <li *ngFor="let req of sentRequests">
-        <a [routerLink]="['/community']" [queryParams]="{with: req.name}">{{ req.name }}</a>
+        <a [routerLink]="['/conversations']" [queryParams]="{ view: 'invitations' }">{{ req.name }}</a>
         <span *ngIf="req.recipeName"> · {{ 'Recipe attached:' | tr }} {{ req.recipeName }}</span>
         <span> · {{ 'waiting for approval' | tr }}</span>
         <button type="button" class="profile_cancel-btn profile_cancel-btn--small" (click)="cancelSentRequest(req.name)">{{ 'Cancel request' | tr }}</button>
@@ -76,7 +76,7 @@
       <h2>{{ 'Requests sent' | tr }} ({{ realSentRequests.length }})</h2>
       <ul class="profile_mini-list">
         <li *ngFor="let req of realSentRequests">
-          <a [routerLink]="['/community']" [queryParams]="{with: req.name}">{{ req.name }}</a>
+          <a [routerLink]="['/conversations']" [queryParams]="{ view: 'invitations' }">{{ req.name }}</a>
           <span> · {{ (req.status === 'approved' ? 'approved' : 'waiting for approval') | tr }}</span>
         </li>
       </ul>

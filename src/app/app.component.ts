@@ -75,6 +75,7 @@ export class AppComponent implements OnInit {
         '/': ['ChefCompass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
         '/recipes': ['Toutes les recettes | ChefCompass', 'Parcours les recettes ChefCompass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
         '/community': ['Communauté de chefs | ChefCompass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
+        '/conversations': ['Mes conversations | ChefCompass', 'Tes conversations privées et tes invitations ChefCompass.'],
         '/about': ['À propos | ChefCompass', 'ChefCompass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
       };
       const page = pages[path];

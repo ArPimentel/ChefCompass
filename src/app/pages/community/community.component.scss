@@ -381,3 +381,20 @@
   .community_comments-list{margin:0;padding:0;list-style:none}
   :host-context(body.dark-mode) .community_comments-panel{background:#2b2018;color:#f7ead9;border-color:rgba(255,179,122,.45)}
 }
+
+/* Page Conversation à part + Invitations bleues (Arturo 2026-12-24) */
+.conversations_head { text-align: center; margin: 12px auto 18px; h1 { margin: 0; font-size: clamp(1.8rem,6vw,2.6rem); } }
+.community_tabs-link {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
+  box-sizing: border-box; padding: 12px 18px; border: 2px solid $primaryColor; border-radius: 25px;
+  background: #fff; color: $primaryColor; font-weight: bold; text-decoration: none; text-align: center;
+}
+.community_tabs .tab-invitations {
+  border-color: #1d4ed8; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  &.active { background: #1d4ed8; color: #fff; }
+}
+.invitation_accept { width: auto; min-height: 48px; background: #1d4ed8; }
+:host-context(body.dark-mode) {
+  .community_tabs-link { background: #2b2018; }
+  .community_tabs .tab-invitations { border-color: #93c5fd; color: #93c5fd; &.active { background: #1d4ed8; color: #fff; } }
+}
