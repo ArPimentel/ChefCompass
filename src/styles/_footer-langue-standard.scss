@@ -227,3 +227,41 @@ body.dark-mode app-navbar header:not(.header--home) .nav-fav--active {
   background: rgba(198, 83, 10, .42) !important;
   color: #ffe1c2 !important;
 }
+
+/* --- Logo seul dans le header, toutes sections (Arturo 2026-12-24) ---
+   Même logique que Recettes : petit logo, pas le mot à côté.
+   Mobile et desktop : la place libérée garde la nav lisible.
+   Accueil inchangé : « Cook now » remplace le logo.
+   Nom complet gardé : aria-label/alt, footer, titres, e-mails. */
+body app-navbar header:not(.header--home) .chefs-compass {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+body app-navbar header:not(.header--home) .compass-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  gap: 0 !important;
+  text-decoration: none !important;
+}
+body app-navbar header:not(.header--home) .nav-logo {
+  display: block !important;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+/* Étoile, cloche, langue : même ligne, même marge haute standard. */
+body app-navbar header:not(.header--home) .nav-fav,
+body app-navbar header:not(.header--home) .nav-bell,
+body app-navbar header:not(.header--home) .nav-lang {
+  align-self: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}

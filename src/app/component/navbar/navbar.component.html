@@ -1,11 +1,10 @@
 <header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav" [class.header--recipes]="currentPath === '/recipes'">
   <div class="chefs-compass">
     <a routerLink="/" class="compass-link" aria-label="Chefs’ Compass">
+      <!-- Logo seul dans le header, partout comme sur Recettes.
+           Le nom complet reste dans aria-label/alt, le footer,
+           les titres de page et les e-mails. -->
       <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" width="40" height="40" decoding="async" />
-      <span class="brand-text">
-        <strong class="brand-name">Chefs’ Compass</strong>
-        <span class="slogan">{{ 'Global flavours from your kitchen' | tr }}</span>
-      </span>
     </a>
   </div>
 
