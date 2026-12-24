@@ -933,3 +933,76 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active svg {
   filter: none !important;
   text-shadow: none !important;
 }
+
+/* Accueil mobile : aucun dégradé blanc, photo plein écran.
+   Footer lettres blanches ombrées directement sur l'image,
+   nav basse crème lisible. Aucun autre changement. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body .wrapper--home app-footer,
+  body:not(.dark-mode) .wrapper--home app-footer,
+  body.dark-mode .wrapper--home app-footer,
+  body .wrapper--home app-footer footer,
+  body .wrapper--home app-footer .content,
+  body .wrapper--home app-footer .footer,
+  body .wrapper--home app-footer .about {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body .wrapper--home app-footer,
+  body .wrapper--home app-footer .footer p,
+  body .wrapper--home app-footer .about_logo,
+  body .wrapper--home app-footer .about_logo span,
+  body .wrapper--home app-footer a,
+  body .wrapper--home app-footer button {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.75) !important;
+  }
+  body .wrapper--home app-footer .about_logo fa-icon,
+  body .wrapper--home app-footer .about_logo svg,
+  body .wrapper--home app-footer lucide-icon,
+  body .wrapper--home app-footer lucide-icon svg {
+    color: #ffb37a !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) !important;
+  }
+  /* Nav basse : fond crème, inactifs brun quasi noir. */
+  body:not(.dark-mode) app-navbar header .links_menu.links_menu.links_menu {
+    background: #fff8f1 !important;
+    background-color: #fff8f1 !important;
+    background-image: none !important;
+    opacity: 1 !important;
+  }
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab.nav-tab.nav-tab:not(.nav-tab--active),
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab.nav-tab.nav-tab:not(.nav-tab--active) * {
+    color: #241610 !important;
+    -webkit-text-fill-color: #241610 !important;
+    opacity: 1 !important;
+  }
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab--active.nav-tab--active.nav-tab--active,
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab--active.nav-tab--active.nav-tab--active * {
+    background: #ffd9ae !important;
+    color: #7a2e00 !important;
+    -webkit-text-fill-color: #7a2e00 !important;
+    opacity: 1 !important;
+  }
+  body.dark-mode app-navbar header .links_menu.links_menu.links_menu {
+    background: #211914 !important;
+    background-color: #211914 !important;
+    background-image: none !important;
+    opacity: 1 !important;
+  }
+  body.dark-mode app-navbar header .links_menu .nav-tab.nav-tab.nav-tab:not(.nav-tab--active),
+  body.dark-mode app-navbar header .links_menu .nav-tab.nav-tab.nav-tab:not(.nav-tab--active) * {
+    color: #fff8f1 !important;
+    -webkit-text-fill-color: #fff8f1 !important;
+    opacity: 1 !important;
+  }
+}
