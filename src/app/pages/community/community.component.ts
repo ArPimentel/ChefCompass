@@ -732,6 +732,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (event.type === 'click' && Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
+  openMessageOptions(message: any, event: Event): void { event.preventDefault(); event.stopPropagation(); if (message?.moderationStatus !== 'approved') return; this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
   closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
   /** Descente douce 280ms puis retrait ; reduced-motion = retrait immédiat. */
   private animateMenuClose(done: () => void): void {
@@ -901,7 +902,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.closeMessageMenu();
     if (!message?.id || !this.isOwnMessage(message)) return;
     // Admin, propre message : confirmation simple directe, pas d'e-mail niveau 2.
-    if (this.isAdmin) {
+    if (true) {
       let confirmed = false;
       try { confirmed = window.confirm(this.language.t('Delete this message for everyone?')); } catch { confirmed = false; }
       if (!confirmed) return;

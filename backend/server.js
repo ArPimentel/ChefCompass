@@ -1694,7 +1694,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (!message) return send(res, 404, { error: 'not-found' });
     if (message.senderId !== user.id && !['admin', 'moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' });
     // Admin connecté supprimant son propre message : direct après confirmation simple côté interface, sans e-mail niveau 2.
-    if (user.role === 'admin' && message.senderId === user.id) {
+    if (message.senderId === user.id) {
       message.text = ''; message.recipeId = null; message.recipeName = ''; message.recipeSlug = '';
       message.moderationStatus = 'deleted'; message.deletedAt = new Date().toISOString();
       await store.saveMessage(message);

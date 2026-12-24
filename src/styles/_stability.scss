@@ -1187,3 +1187,70 @@ body app-login-modal .auth-close svg {
     padding-bottom: 24px !important;
   }
 }
+
+/* Accueil sombre : image de fond assombrie, clair inchangé */
+body.dark-mode app-homepage .home-banner {
+  filter: brightness(.52) saturate(.88) !important;
+}
+
+/* Favoris : recherche sous le texte de synchronisation */
+app-favorites .favorites-search { margin: 12px 16px 20px; }
+app-favorites .favorites-search input {
+  width: min(520px, 100%); height: 48px; padding: 0 18px;
+  border-radius: 999px; border: 1.5px solid rgba(154,61,0,.35);
+  background: #fff8f1; color: #3a2a20; font-size: 16px; box-sizing: border-box;
+}
+body.dark-mode app-favorites .favorites-search input {
+  background: #2a1d15; color: #f7ead9; border-color: rgba(255,207,158,.35);
+}
+@media (min-width: 761px) {
+  app-favorites .favorites-search { margin-inline: max(16px, calc((100% - 1180px)/2 + 16px)); }
+}
+
+/* Survol boutons : différence discrète, sans glow ni bordure */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover, a[class*="btn"]:hover, .nav-tab:hover {
+    filter: brightness(1.06);
+  }
+  body.dark-mode button:not(:disabled):hover,
+  body.dark-mode a[class*="btn"]:hover,
+  body.dark-mode .nav-tab:hover {
+    filter: brightness(1.14);
+  }
+}
+
+/* Chat : trois points visibles sur chaque message */
+.chat_bubble { position: relative; }
+.chat_msg-options {
+  position: absolute; top: 2px; right: 4px; width: 32px; height: 32px;
+  border: 0; border-radius: 999px; background: transparent;
+  color: inherit; opacity: .65; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.chat_msg-options:hover, .chat_msg-options:focus-visible { opacity: 1; background: rgba(154,61,0,.14); }
+
+/* Mobile : nav basse 5 entrées, header séparé 44px */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 768px) {
+  app-navbar .links_menu .nav-item--secondary,
+  app-navbar .nav-admin-gear { display: none !important; }
+  app-navbar header {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) 44px 44px auto !important;
+    align-items: center !important; column-gap: 4px !important;
+  }
+  app-navbar .nav-fav { grid-column: 2 !important; width: 44px !important; height: 44px !important; display: grid !important; place-items: center !important; position: static !important; }
+  app-navbar .nav-bell { grid-column: 3 !important; width: 44px !important; height: 44px !important; display: grid !important; place-items: center !important; position: static !important; }
+  app-navbar .nav-lang { grid-column: 4 !important; position: static !important; }
+  app-navbar .links_menu ul { display: flex !important; width: 100% !important; }
+  app-navbar .links_menu ul > li, app-navbar .links_menu ul > button { flex: 1 1 0 !important; min-width: 0 !important; }
+}
+
+/* Communauté : bannière stable, transition fondu simple */
+app-community .page-banner { min-height: 190px !important; height: 190px !important; margin-top: 12px !important; overflow: hidden !important; animation: none !important; transform: none !important; }
+app-community .page-banner__stats, app-community .community-stats { min-height: 24px !important; }
+@media (max-width: 760px) {
+  app-community .page-banner { margin: 12px 16px 16px !important; }
+  app-community .community-search, app-community .search-bar, app-community input[type="search"] { margin-bottom: 16px !important; }
+}
+main, .route-outlet, router-outlet + * { animation: cc-fade .18s ease both; }
+@keyframes cc-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { main, .route-outlet, router-outlet + * { animation: none; } }

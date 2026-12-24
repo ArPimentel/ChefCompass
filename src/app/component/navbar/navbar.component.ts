@@ -198,7 +198,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   get showRecipeSearch(): boolean {
     const path = this.currentPath;
     return path === '/recipes' || path.startsWith('/recipes/')
-      || path === '/favourites' || path.startsWith('/favourites/');
+      ;
   }
 
   get isAdminPath(): boolean { return this.currentPath === '/admin'; }
