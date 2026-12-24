@@ -169,6 +169,15 @@ const server = require('./server');
     assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'admin');
     assert.strictEqual(r.data.moderationStatus, 'approved'); assert.strictEqual(r.data.accountStatus, 'approved');
     r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
+    // Admin connecté voit tout (profils en attente, recettes en attente, commentaires), public inchangé
+    r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.moderationStatus === 'pending'));
+    r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.moderationStatus === 'pending'));
+    r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'pending-admin-dish', picture: undefined }, token);
+    assert.strictEqual(r.status, 201); const pendingRecipeId = r.data.id; assert.strictEqual(r.data.moderationStatus, 'pending');
+    r = await call('/recipes'); assert.ok(!r.data.some((x) => x.id === pendingRecipeId));
+    r = await call('/recipes', 'GET', null, bossToken); const seenPending = r.data.find((x) => x.id === pendingRecipeId); assert.ok(seenPending); assert.ok('ownerModerationStatus' in seenPending);
+    r = await call('/recipes/' + pendingRecipeId + '/comments'); assert.strictEqual(r.status, 404);
+    r = await call('/recipes/' + pendingRecipeId + '/comments', 'GET', null, bossToken); assert.strictEqual(r.status, 200);
     r = await call('/admin/users', 'GET', null, bossToken); assert.strictEqual(r.status, 200); const testUser = r.data.find((u) => u.email === 'test@example.com');
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'moderator' }, bossToken); assert.strictEqual(r.data.role, 'moderator');
     r = await call('/admin/moderation/queue', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'moderator'); assert.strictEqual(r.data.profiles.length, 0);

@@ -42,6 +42,8 @@ export interface Recipe {
   ownerId?: string | null;
   /** Statut de modération API (approved/pending/rejected), si connu. */
   moderationStatus?: string;
+  ownerModerationStatus?: string;
+  ownerProfilePaused?: boolean;
   /** Provenance affichée honnêtement : api, demo (fallback local) ou local. */
   source?: 'api' | 'demo' | 'local';
 }

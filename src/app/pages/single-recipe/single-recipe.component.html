@@ -20,7 +20,7 @@
       <button type="button" class="recipe_keep-btn" (click)="confirmAdminDelete = false">{{ 'Keep this recipe' | tr }}</button>
     </div>
     <div class="recipe_title-row">
-      <h1 class="title" appFirstWord>{{ displayTitle }}</h1>
+      <span *ngIf="isAdmin && recipe.moderationStatus === 'pending'" style="background:#5b4a8a;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Awaiting approval' | tr }}</span><span *ngIf="isAdmin && recipe.moderationStatus === 'rejected'" style="background:#6b7280;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Refused' | tr }}</span><span *ngIf="isAdmin && recipe.ownerProfilePaused" style="background:#2563eb;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Profile paused' | tr }}</span><span *ngIf="isAdmin && recipe.ownerModerationStatus === 'banned'" style="background:#b91c1c;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Banned' | tr }}</span><h1 class="title" appFirstWord>{{ displayTitle }}</h1>
     <button
       [ngClass]="{ 'recipe_fav--active': userService.isActive(recipe.id) }"
       class="recipe_fav"

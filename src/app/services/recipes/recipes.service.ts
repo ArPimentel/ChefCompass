@@ -368,6 +368,8 @@ export class RecipesService {
       apiId,
       ownerId,
       moderationStatus: raw.moderationStatus,
+      ownerModerationStatus: raw.ownerModerationStatus,
+      ownerProfilePaused: raw.ownerProfilePaused === true,
       source,
       recipeName: name,
       recipeSlug: raw.recipeSlug || name,
@@ -618,7 +620,7 @@ export class RecipesService {
 
     let filtered = all.filter((r) => {
       // Public/recherche : approuvées seulement. En attente = Mes recettes propriétaire.
-      if (r.moderationStatus && r.moderationStatus !== 'approved') return false;
+      if (!this.api.isAdmin && r.moderationStatus && r.moderationStatus !== 'approved') return false;
       if (tokens.length) {
         const haystack = haystackFor(r);
         if (!tokens.every((token) => haystack.includes(token))) return false;

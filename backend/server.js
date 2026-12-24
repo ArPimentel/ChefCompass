@@ -60,6 +60,8 @@ const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).incl
 const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBlocked(b, a.id));
 const isProfileVisible = (u) => u.moderationStatus === 'approved' && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
 // Recette visible publiquement : validée et auteur non banni.
+const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
+const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerModerationStatus: r.ownerId ? (userById(r.ownerId)?.moderationStatus || '') : '', ownerProfilePaused: r.ownerId ? isPaused(userById(r.ownerId)) : false } : r;
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
 function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: !u.hideOnline && Date.now() - (u.lastSeenAt || 0) < 5 * 60 * 1000 }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
@@ -92,7 +94,7 @@ function publicComment(comment) {
     authorPhoto: author ? (author.photo || null) : null,
     rating: Number(comment.rating) || 0, score: Number(comment.rating) || 0,
     comment: comment.comment || comment.content || '', content: comment.content || comment.comment || '',
-    moderationStatus: comment.moderationStatus || 'approved',
+    moderationStatus: comment.moderationStatus || 'approved', authorModerationStatus: author?.moderationStatus || '', authorProfilePaused: isPaused(author),
     createdAt: comment.createdAt || null, date: comment.createdAt || null,
   };
 }
@@ -311,7 +313,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
-  if (url.pathname === '/recipes' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, recipes.filter(isRecipePublic).filter((r) => !viewer || !r.ownerId || !eitherBlocked(viewer, userById(r.ownerId)))); }
+  if (url.pathname === '/recipes' && req.method === 'GET') { const viewer = auth(req); const admin = isAdminViewer(viewer); return send(res, 200, recipes.filter((r) => admin || isRecipePublic(r)).filter((r) => admin || !viewer || !r.ownerId || !eitherBlocked(viewer, userById(r.ownerId))).map((r) => recipeForViewer(r, viewer))); }
 
   // Traduction recette membre : original jamais écrasé, traduction séparée
   // mise en cache (Neon). Sans provider gratuit configuré : 501 honnête.
@@ -358,14 +360,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const publicComments = url.pathname.match(/^\/recipes\/([^/]+)\/(comments|reviews)$/);
   if (publicComments && req.method === 'GET') {
     const recipe = recipes.find((r) => String(r.id) === publicComments[1]);
-    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
+    const viewer = auth(req); const admin = isAdminViewer(viewer);
+    if (!recipe || (!admin && !isRecipePublic(recipe))) return send(res, 404, { error: 'not-found' });
     const list = reviews
-      .filter((r) => String(r.recipeId) === String(recipe.id) && (r.moderationStatus || 'approved') === 'approved' && !isBanned(userById(r.userId)) && !isPaused(userById(r.userId)) && !(auth(req) && eitherBlocked(auth(req), userById(r.userId))))
+      .filter((r) => String(r.recipeId) === String(recipe.id) && (admin || ((r.moderationStatus || 'approved') === 'approved' && !isBanned(userById(r.userId)) && !isPaused(userById(r.userId)) && !(viewer && eitherBlocked(viewer, userById(r.userId))))))
       .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
       .map(publicComment);
     return send(res, 200, list);
   }
-  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, [...users.values()].filter((u) => (viewer && viewer.role === 'admin' && u.verified) || isProfileVisible(u)).filter((u) => !viewer || viewer.role === 'admin' || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
+  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); return send(res, 200, [...users.values()].filter((u) => isAdminViewer(viewer) || isProfileVisible(u)).filter((u) => !viewer || isAdminViewer(viewer) || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
     const tokenAdmin = isAdmin(req) === true;

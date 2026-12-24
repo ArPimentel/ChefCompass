@@ -168,7 +168,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
    * Présence online/offline d'exemple, stable par profil, étiquetée démo :
    * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
    */
-  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string; moderationStatus?: string }[] {
+  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string; moderationStatus?: string; profilePaused?: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
@@ -182,7 +182,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         count: (id && id === this.myId && this.ownRecipeCount !== null ? this.ownRecipeCount : this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0),
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
-        online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '',
+        online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '', profilePaused: profile.profilePaused === true,
         requested: !!conversation && conversation.status !== 'rejected',
         requestStatus: conversation?.status || '',
         attachedRecipe: conversation?.recipeId
