@@ -7,7 +7,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
-import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft } from 'lucide-angular';
+import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft, Settings } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { AppRoutingModule } from './app-routing.module';
@@ -61,7 +61,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     FormsModule,
     ReactiveFormsModule,
     MatDialogModule,
-    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft }),
+    LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft, Settings }),
     CommonModule,
     NoopAnimationsModule,
     SharedModule,

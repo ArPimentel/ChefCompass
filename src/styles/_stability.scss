@@ -37,6 +37,7 @@ html { scrollbar-gutter: stable; }
       minmax(0, 1fr)
       var(--cc-header-search)
       44px
+      44px
       var(--cc-header-lang) !important;
     grid-template-rows: var(--cc-header-height) !important;
     align-items: center !important;
@@ -164,7 +165,7 @@ html { scrollbar-gutter: stable; }
      Sur l'accueil la cloche reste réservée mais invisible,
      comme avant, pour ne pas décaler la navigation. */
   body app-navbar header .nav-bell {
-    grid-column: 4 !important;
+    grid-column: 5 !important;
     grid-row: 1 !important;
     width: 44px !important;
     height: 44px !important;
@@ -183,7 +184,7 @@ html { scrollbar-gutter: stable; }
   }
   body app-navbar header .nav-fav { display: none !important; }
   body app-navbar header .nav-lang {
-    grid-column: 5 !important;
+    grid-column: 6 !important;
     grid-row: 1 !important;
     width: var(--cc-header-lang) !important;
     min-width: var(--cc-header-lang) !important;
@@ -867,4 +868,23 @@ body.dark-mode app-notifications-bell .bell-switch--on::before { color: #5c2a05;
     width: 24px !important;
     height: 24px !important;
   }
+}
+
+/* Admin desktop : écrou à droite, avant notifications.
+   Retiré de la navigation principale ordinateur seulement. */
+body app-navbar header .nav-admin-gear { display: none !important; }
+@media (min-width: 761px) and (pointer: fine) {
+  body app-navbar header .links_menu .nav-item--admin-main { display: none !important; }
+  body app-navbar header .nav-admin-gear {
+    grid-column: 4 !important; grid-row: 1 !important;
+    width: 44px !important; height: 44px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    justify-self: center !important; align-self: center !important;
+    border-radius: 14px !important; color: inherit !important; text-decoration: none !important;
+  }
+  body app-navbar header .nav-admin-gear lucide-icon,
+  body app-navbar header .nav-admin-gear svg { width: 24px !important; height: 24px !important; }
+  body:not(.dark-mode) app-navbar header .nav-admin-gear { color: #3a2a20 !important; background: rgba(255,233,214,.65) !important; border: 1.5px solid rgba(154,61,0,.35) !important; }
+  body.dark-mode app-navbar header .nav-admin-gear { color: #f7ead9 !important; background: rgba(74,44,20,.65) !important; border: 1.5px solid rgba(255,207,158,.35) !important; }
+  body app-navbar header .nav-admin-gear--active { background: #f59e4c !important; color: #3a1c00 !important; }
 }
