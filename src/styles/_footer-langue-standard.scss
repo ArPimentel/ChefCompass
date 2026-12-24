@@ -294,25 +294,26 @@ body.dark-mode app-navbar header:not(.header--home) .nav-fav--active lucide-icon
   stroke: #fff !important;
 }
 
-/* --- Logo seul dans le header, toutes sections (Arturo 2026-12-24) ---
-   Même logique que Recettes : petit logo, pas le mot à côté.
-   Mobile et desktop : la place libérée garde la nav lisible.
+/* --- Petit chapeau + nom en petit, toutes sections (Arturo 2026-12-24) ---
+   Logo seul = haut trop vide. Nom remis à côté, petit, une seule
+   ligne, sans slogan ni gros bloc. Mobile et desktop.
    Accueil inchangé : « Cook now » remplace le logo.
-   Nom complet gardé : aria-label/alt, footer, titres, e-mails. */
+   Logo + nom = lien accueil. */
 body app-navbar header:not(.header--home) .chefs-compass {
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
+  align-self: center !important;
 }
 body app-navbar header:not(.header--home) .compass-link {
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  width: 44px !important;
+  justify-content: flex-start !important;
+  width: auto !important;
   height: 44px !important;
   min-width: 44px !important;
   min-height: 44px !important;
-  gap: 0 !important;
+  gap: 8px !important;
   text-decoration: none !important;
 }
 body app-navbar header:not(.header--home) .nav-logo {
@@ -323,6 +324,42 @@ body app-navbar header:not(.header--home) .nav-logo {
   visibility: visible !important;
   opacity: 1 !important;
 }
+body app-navbar header:not(.header--home) .brand-name {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: .1px !important;
+  white-space: nowrap !important;
+  color: #3a2a20 !important;
+}
+body.dark-mode app-navbar header:not(.header--home) .brand-name {
+  color: #f7ead9 !important;
+}
+/* Desktop étroit : nom gardé, nav et recherche resserrées pour
+   que tout tienne sur la ligne sans déborder. */
+@media (min-width: 769px) and (max-width: 1023px) {
+  body app-navbar header:not(.header--home) .brand-name {
+    font-size: .95rem !important;
+  }
+  body app-navbar header:not(.header--home) .search {
+    flex-basis: 190px !important;
+    min-width: 170px !important;
+    max-width: 210px !important;
+  }
+}
+/* Très petit écran : nom un peu plus petit, tout reste sur la ligne
+   avec étoile, cloche et langue. */
+@media (max-width: 380px) {
+  body app-navbar header:not(.header--home) .brand-name {
+    font-size: .92rem !important;
+  }
+  body app-navbar header:not(.header--home) .compass-link {
+    gap: 6px !important;
+  }
+}
 /* Étoile, cloche, langue : même ligne, même marge haute standard. */
 body app-navbar header:not(.header--home) .nav-fav,
 body app-navbar header:not(.header--home) .nav-bell,
@@ -330,4 +367,250 @@ body app-navbar header:not(.header--home) .nav-lang {
   align-self: center !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+}
+
+/* --- « Se connecter » en deux lignes, nav basse mobile ---
+   FR « Se / connecter », ES « Iniciar / sesión » : deux mots,
+   deux lignes entières, jamais coupés ni tronqués.
+   EN « Login » : un mot, centré sur une ligne.
+   Aligné avec les autres libellés, toujours tout à droite
+   (order: 99 déjà en place). Desktop inchangé : une ligne. */
+@media (max-width: 900px) {
+  body app-navbar header .links_menu .nav-tab--login {
+    gap: 1px !important;
+    padding-inline: 2px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  /* Icône au-dessus, centrée, même taille que les autres icônes nav. */
+  body app-navbar header .links_menu .nav-tab--login .login-icon,
+  body app-navbar header .links_menu .nav-tab--login lucide-icon,
+  body app-navbar header .links_menu .nav-tab--login lucide-icon svg {
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    margin-inline: auto !important;
+  }
+  body app-navbar header .links_menu .nav-tab--login div {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-align: center !important;
+    line-height: 1.05 !important;
+    max-width: 64px !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+}
+
+/* --- Header compact + contenu remonté, toutes sections ---
+   Header trop haut / vide en haut (Arturo 2026-12-24), notamment
+   Profil et Communauté : hauteur compacte standard, marges
+   standardisées, contenu juste dessous le header.
+   Accueil immersif inchangé (Cook now + marge 24px). */
+body app-navbar header:not(.header--home) {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: 8px !important;
+  row-gap: 6px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+/* Desktop : une ligne compacte 56px (icônes 44px + respiration). */
+@media (min-width: 769px), (pointer: fine) and (hover: hover) {
+  body app-navbar header:not(.header--home) {
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+}
+/* Contenu juste dessous, même marge haute partout hors accueil. */
+.wrapper:not(.wrapper--home) main {
+  padding-top: 10px !important;
+}
+/* Premiers blocs Profil / Communauté / Favoris : pas de vide
+   supplémentaire au-dessus, ils remontent sous le header. */
+.wrapper:not(.wrapper--home) main .page-banner,
+.wrapper:not(.wrapper--home) main .community_hero,
+.wrapper:not(.wrapper--home) main .page-container {
+  margin-top: 0 !important;
+}
+
+/* --- Footer jamais au centre (bug Arturo 2026-12-24) ---
+   Passage Communauté -> Mon profil sur téléphone : pendant le
+   chargement (~2 s), la page ne contient que le titre et
+   « Chargement… ». Une ancienne règle (_desktop.scss) mettait
+   min-height: 0 sur .wrapper/.pages, donc le footer se collait
+   juste sous ce contenu presque vide, au centre de l'écran,
+   puis sautait en bas quand les données arrivaient.
+   Correctif structurel, toutes sections : la page fait toujours
+   au moins la hauteur de l'écran, le contenu s'étire, et le
+   footer reste en bas, jamais au centre, jamais en flash.
+   Accueil exclu : son plein écran a ses propres règles. */
+body .wrapper:not(.wrapper--home) {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+}
+body .wrapper:not(.wrapper--home) .pages {
+  flex: 1 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+body .wrapper:not(.wrapper--home) .pages main {
+  flex: 1 0 auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+}
+
+/* --- Nav desktop : liens texte propres (Arturo 2026-12-24) ---
+   Fini la petite maison rouge : sur ordinateur, plus d'icônes
+   dans la nav (la maison comprise), juste les mots, alignés,
+   beige/brun, actif discret orange marque. Texte et zones
+   agrandis proportionnellement, lisibles, sans déborder en
+   fenêtre étroite 769-1023. Mobile tactile inchangé. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body app-navbar header:not(.header--home) {
+    height: 76px !important; min-height: 76px !important; max-height: 76px !important;
+  }
+  body app-navbar header .links_menu lucide-icon,
+  body app-navbar header .links_menu .login-icon {
+    display: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    min-height: 64px !important;
+    height: 64px !important;
+    max-height: 64px !important;
+    padding: 14px 24px !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    color: #4a382a !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab div {
+    font-size: 19px !important;
+    line-height: 1.15 !important;
+  }
+  body app-navbar header .links_menu .nav-tab:hover {
+    background: #fff3e8 !important;
+    color: #b34700 !important;
+  }
+  /* Actif discret orange marque, accueil compris : jamais de
+     pilule rouge/orange brûlé, jamais de texte blanc sur rouge. */
+  body app-navbar header .links_menu .nav-tab--active,
+  body app-navbar header .links_menu .nav-tab--active *,
+  body .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active,
+  body .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active * {
+    background: #ffe9d6 !important;
+    color: #b34700 !important;
+    box-shadow: inset 0 -3px 0 #f96b11 !important;
+  }
+  body.dark-mode app-navbar header .links_menu .nav-tab { color: #f3e9df !important; }
+  body.dark-mode app-navbar header .links_menu .nav-tab:hover {
+    background: #3a2617 !important;
+    color: #ffab73 !important;
+  }
+  body.dark-mode app-navbar header .links_menu .nav-tab--active,
+  body.dark-mode app-navbar header .links_menu .nav-tab--active *,
+  body.dark-mode .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active,
+  body.dark-mode .wrapper--home app-navbar header.header--home .links_menu .nav-tab--active * {
+    background: #4a2c14 !important;
+    color: #ffcf9e !important;
+    box-shadow: inset 0 -3px 0 #f96b11 !important;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  body app-navbar header:not(.header--home) {
+    height: 68px !important; min-height: 68px !important; max-height: 68px !important;
+  }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    min-height: 54px !important;
+    height: 54px !important;
+    max-height: 54px !important;
+    padding: 10px 14px !important;
+    font-size: 16px !important;
+  }
+  body app-navbar header .links_menu .nav-tab div { font-size: 16px !important; }
+  /* Fenêtre réduite : nav haute gardée, recherche resserrée. */
+  body app-navbar header:not(.header--home) .brand-name { display: none !important; }
+  body app-navbar header:not(.header--home) .search {
+    flex-basis: 180px !important; min-width: 150px !important; max-width: 200px !important;
+  }
+}
+
+/* --- Accueil : Cook now + langue décollés du haut ---
+   24px ne suffisait pas (Arturo : hyper collés). Marge haute
+   nette et visible, safe-area comprise, mobile et desktop,
+   les deux alignés au centre. Le header compact des autres
+   sections ne doit pas écraser cette marge : règle en dernier. */
+body .wrapper--home app-navbar header.header--home {
+  padding-top: calc(40px + env(safe-area-inset-top, 0px)) !important;
+  align-items: center !important;
+}
+body .wrapper--home app-navbar header.header--home .home-cook-now,
+body .wrapper--home app-navbar header.header--home .nav-lang {
+  align-self: center !important;
+  margin-top: 0 !important;
+}
+@media (min-width: 1024px) {
+  body .wrapper--home app-navbar header.header--home {
+    padding-top: calc(36px + env(safe-area-inset-top, 0px)) !important;
+  }
+}
+
+/* --- Footer desktop plus grand (Arturo 2026-12-24) ---
+   Sur ordinateur le footer paraissait trop petit face au
+   smartphone : lettres, boutons et icônes agrandis en
+   proportion, toutes sections, toujours sans cadre. */
+@media (min-width: 1024px) {
+  body:not(.chat-open-mobile) .wrapper app-footer footer,
+  body:not(.chat-open-mobile) .wrapper app-footer .content {
+    min-height: 64px !important;
+    padding: 8px 16px !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer .content {
+    gap: 4px 20px !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer .footer p {
+    font-size: 1rem !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer .about_logo {
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 6px 12px !important;
+    gap: 8px !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer .about_logo span {
+    font-size: 1.05rem !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer .about_logo fa-icon {
+    flex-basis: 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 26px !important;
+  }
+  body .wrapper--home app-footer footer,
+  body .wrapper--home app-footer .content {
+    height: 64px !important;
+    max-height: 64px !important;
+  }
 }

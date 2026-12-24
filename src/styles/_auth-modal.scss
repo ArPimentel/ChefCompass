@@ -1,6 +1,6 @@
 /* Connexion / inscription / mot de passe oublié (Arturo 2026-12-24).
    Choix UX : mobile = page entière ras nav basse, même gabarit que les
-   notifications (retour ← 44px, titre gros deux lignes, bascule latérale douce) ;
+   notifications (retour ← 44px, X, bascule latérale douce) ;
    desktop = carte centrée sur fond flouté. Jamais une carte flottante
    avec marges sur mobile. Importé en dernier : gagne sur les couches
    historiques (.modal-dialog, paddings clavier, etc.).
@@ -22,9 +22,10 @@ modal-container.modal .modal-dialog > .modal-content {
 }
 app-login-modal .modal { pointer-events: auto; }
 
-/* En-tête commun : retour ← + titre, comme les notifications. */
+/* En-tête commun : retour ← + X, comme les notifications. */
 app-login-modal .auth-head {
-  display: flex; align-items: flex-start; gap: 6px; min-height: 52px; margin: 0 0 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; min-height: 44px; margin: 0 0 10px;
 }
 app-login-modal .auth-back {
   flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -43,24 +44,9 @@ app-login-modal .auth-close {
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 app-login-modal .auth-close:active { background: rgba(249,107,17,.16); }
-/* Titre gros, deux mots sur deux lignes (Arturo 2026-12-24) :
-   jamais minuscule, jamais tronqué. */
-/* Logo/chapeau juste au-dessus du titre, groupe compact
-   (Arturo 2026-12-24) : aucun écart logo → titre. */
-app-login-modal .auth-title-group {
-  flex: 1; min-width: 0; display: flex; flex-direction: column;
-  align-items: flex-start; gap: 2px; margin: 0;
-}
-app-login-modal .auth-logo {
-  width: 46px; height: 46px; display: block; margin: 0;
-  object-fit: contain;
-}
-app-login-modal .auth-title {
-  min-width: 0; margin: 0 !important; text-align: left !important;
-  font-size: clamp(34px, 9vw, 44px); line-height: 1.04; font-weight: 800;
-  letter-spacing: -.02em; overflow-wrap: break-word;
-}
-app-login-modal .auth-title-line { display: block; }
+/* Pas de bloc logo + titre au-dessus des champs (Arturo 2026-12-24) :
+   formulaire propre standard, retour ← à gauche, X à droite.
+   Le « Se / connecter » deux lignes, c'est uniquement la nav basse. */
 
 /* Champs et boutons standardisés (clair/sombre, toutes langues). */
 app-login-modal .modal-tabs { margin: 0 0 18px !important; }

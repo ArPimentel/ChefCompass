@@ -1,0 +1,137 @@
+/* Arturo 2026-12-24 : onglets Communauté desktop proportionnés,
+   recherche Communauté fixe pleine largeur (extensible = Recettes
+   seulement), boutons icônes transparents sans ombre, sombre
+   inclus. Importé en dernier. */
+
+/* --- Onglets Personnes et recettes / Discussions : desktop --- */
+@media (min-width: 769px) {
+  body .community_tabs {
+    width: min(520px, 100%) !important;
+    max-width: 520px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+  }
+  body .community_tabs > button,
+  body .community_tabs > a,
+  body .community_tabs > span {
+    min-height: 48px !important;
+    padding: 10px 22px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* --- Recherche Communauté : version précédente, fixe --- */
+/* Pleine largeur, aucune animation extensible, desktop + mobile.
+   Loupe à gauche, X si texte, séparateur, filtres à l'intérieur. */
+body .community_recipe-search {
+  width: 100% !important;
+  max-width: 100% !important;
+  transition: none !important;
+}
+body .community_recipe-search:focus-within { width: 100% !important; }
+body .people_search { width: 100% !important; max-width: 100% !important; }
+body .people_search input {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  padding: 0 20px !important;
+  font-size: 16px !important;
+  transition: none !important;
+}
+
+/* --- Boutons icônes : transparents, aucune ombre --- */
+/* Comme des PNG transparents : pas de fond sombre, pas d'ombre
+   derrière, icône seule lisible. Clair : brun/orange. */
+body app-navbar header .nav-fav,
+body app-navbar header .nav-bell button,
+body app-navbar header .nav-lang .lang-trigger,
+body .search_clear,
+body .community_search-clear,
+body .search_burger--button,
+body .conv_dots,
+body .conv_list .conv_dots,
+body .modal-close,
+body .password-eye,
+body .carousel-btn,
+body .scroll-btn,
+body .arrow-btn,
+body .carousel-arrow,
+body .scroll-arrow {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body app-navbar header .nav-fav { border: none !important; }
+body app-navbar header .nav-fav lucide-icon,
+body app-navbar header .nav-fav lucide-icon svg {
+  color: #c6530a !important;
+  fill: #c6530a !important;
+  stroke: #c6530a !important;
+}
+body app-navbar header .nav-fav--active lucide-icon,
+body app-navbar header .nav-fav--active lucide-icon svg {
+  color: #9a3d00 !important;
+  fill: #9a3d00 !important;
+  stroke: #9a3d00 !important;
+}
+
+/* Sombre : fond transparent, aucune ombre, icônes crème/orange. */
+body.dark-mode app-navbar header .nav-fav,
+body.dark-mode app-navbar header .nav-bell button,
+body.dark-mode app-navbar header .nav-lang .lang-trigger,
+body.dark-mode .search_clear,
+body.dark-mode .community_search-clear,
+body.dark-mode .search_burger--button,
+body.dark-mode .conv_dots,
+body.dark-mode .conv_list .conv_dots,
+body.dark-mode .modal-close,
+body.dark-mode .password-eye,
+body.dark-mode .carousel-btn,
+body.dark-mode .scroll-btn,
+body.dark-mode .arrow-btn,
+body.dark-mode .carousel-arrow,
+body.dark-mode .scroll-arrow {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  color: #ffc38a !important;
+}
+body.dark-mode app-navbar header .nav-fav lucide-icon,
+body.dark-mode app-navbar header .nav-fav lucide-icon svg {
+  color: #ffc38a !important;
+  fill: #ffc38a !important;
+  stroke: #ffc38a !important;
+}
+body.dark-mode app-navbar header .nav-fav--active lucide-icon,
+body.dark-mode app-navbar header .nav-fav--active lucide-icon svg {
+  color: #ffab73 !important;
+  fill: #ffab73 !important;
+  stroke: #ffab73 !important;
+}
+body.dark-mode app-navbar header .nav-bell lucide-icon,
+body.dark-mode app-navbar header .nav-bell svg,
+body.dark-mode app-navbar header .nav-lang .lang-trigger {
+  color: #f7ead9 !important;
+}
+
+/* --- Desktop : recherche fixe partout, pas extensible --- */
+/* Recettes, Favoris, Communauté : même barre fixe desktop.
+   Extensible réservée au mobile Recettes (gauche -> droite). */
+@media (min-width: 769px) {
+  body app-navbar header .search { justify-content: stretch !important; }
+  body app-navbar header .search-bar,
+  body app-navbar header.header--recipes .search-bar,
+  body app-navbar header.header--recipes .search-bar:focus-within,
+  body app-navbar header.header--recipes .search-bar--open {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    transition: none !important;
+  }
+}

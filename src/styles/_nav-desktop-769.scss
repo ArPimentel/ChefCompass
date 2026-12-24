@@ -1,9 +1,10 @@
-/* Desktop dès 769px OU pointeur fin + hover (Arturo 2026-12-24) :
-   fenêtre ordinateur ~900px = nav HAUTE complète, jamais nav basse.
-   La nav basse reste réservée au mobile tactile (<=768px coarse).
+/* Desktop dès 641px OU pointeur fin + hover (Arturo 2026-12-24) :
+   fenêtre ordinateur réduite = nav HAUTE complète, jamais nav basse
+   tant qu'il y a la place. Nav basse seulement vrai mobile
+   tactile étroit (<=640px coarse).
    Importé en tout dernier : gagne sur les cascades historiques
    900/1023/1450px qui mettaient le desktop étroit en mode mobile. */
-@media (min-width: 769px), (pointer: fine) and (hover: hover) {
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
   body { padding-bottom: 0 !important; }
   app-footer footer, footer { padding-bottom: 28px !important; }
   main { padding-top: 0 !important; }
@@ -131,7 +132,7 @@
 }
 
 /* Desktop étroit 769-1023 (fenêtre ~900px) : tout tient en haut. */
-@media (min-width: 769px) and (max-width: 1023px) {
+@media (min-width: 641px) and (max-width: 1023px) {
   app-navbar header:not(.header--home) { padding: 0 12px !important; gap: 6px !important; }
   app-navbar header:not(.header--home) .brand-name { display: none !important; }
   app-navbar header .links_menu .nav-tab, app-navbar header .links_menu ul > button.nav-tab {
@@ -146,13 +147,12 @@
   .wrapper--home app-navbar header.header--home .home-cook-now { padding-inline: 16px !important; }
 }
 
-/* Petit écran mais souris (fenêtre réduite) : nav haute icônes. */
+/* Petit écran mais souris (fenêtre réduite) : nav haute gardée
+   en liens texte, jamais bascule en bas (Arturo 2026-12-24). */
 @media (max-width: 768px) and (pointer: fine) and (hover: hover) {
-  app-navbar header:not(.header--home) .brand-name,
-  app-navbar header .links_menu .nav-tab div { display: none !important; }
+  app-navbar header:not(.header--home) .brand-name { display: none !important; }
   app-navbar header:not(.header--home) .nav-fav { display: inline-flex !important; }
-  app-navbar header:not(.header--home) .search { flex-basis: 220px !important; min-width: 160px !important; max-width: 220px !important; }
-  .wrapper--home app-navbar header.header--home .links_menu .nav-tab div { display: none !important; }
+  app-navbar header:not(.header--home) .search { flex-basis: 180px !important; min-width: 140px !important; max-width: 200px !important; }
 }
 
 /* Bio/spécialité membre : tronquée proprement, jamais coupée net. */

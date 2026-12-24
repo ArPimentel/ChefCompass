@@ -96,17 +96,6 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (this.mode === 'reset') return this.t('resetTitle');
     return this.language.t('Login');
   }
-  /** Titre en deux gros mots, une ligne par mot (Arturo 2026-12-24) :
-      « Se / connecter », « Iniciar / sesión », « Login ». */
-  get authTitleLines(): string[] {
-    if (this.mode === 'login') {
-      const lang = this.language.lang;
-      if (lang === 'es') return ['Iniciar', 'sesión'];
-      if (lang === 'en') return ['Login'];
-      return ['Se', 'connecter'];
-    }
-    return this.authTitle.split(/\s+/).filter(Boolean);
-  }
   get forgotButtonLabel(): string {
     if (this.forgotState === 'sending') return this.t('resetSending');
     if (this.forgotCooldownSeconds > 0) return this.t('resetResendIn').replace('{seconds}', String(this.forgotCooldownSeconds));

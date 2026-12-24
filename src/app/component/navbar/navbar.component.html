@@ -1,10 +1,11 @@
 <header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav" [class.header--recipes]="currentPath === '/recipes'">
   <div class="chefs-compass">
     <a routerLink="/" class="compass-link" aria-label="Chefs’ Compass">
-      <!-- Logo seul dans le header, partout comme sur Recettes.
-           Le nom complet reste dans aria-label/alt, le footer,
-           les titres de page et les e-mails. -->
-      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" width="40" height="40" decoding="async" />
+      <!-- Petit chapeau + nom en petit, une seule ligne : le haut
+           n'est plus vide, sans redevenir un gros bloc.
+           Accueil inchangé : « Cook now » remplace le logo. -->
+      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="" width="40" height="40" decoding="async" />
+      <strong class="brand-name">Chefs’ Compass</strong>
     </a>
   </div>
 
@@ -147,7 +148,7 @@
           <div>{{ 'Community' | tr }}</div>
         </a>
       </li>
-      <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()">
+      <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()" [attr.aria-label]="'Login' | tr">
         <lucide-icon name="chef-hat" class="login-icon"></lucide-icon>
         <div>{{ 'Login' | tr }}</div>
       </button>
