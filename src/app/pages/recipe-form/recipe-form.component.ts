@@ -34,10 +34,20 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   authorKnown = false;
   currentStep = 1; // parcours en 4 étapes, données conservées dans le FormGroup + brouillon
   readonly recipeStepLabels = ['Photo of your dish','About your recipe','Ingredients','Steps'];
-  goToStep(step:number):void{ if(step<1||step>4) return; if(step>this.currentStep && !this.canLeaveStep(this.currentStep)) return; this.currentStep=step; this.flushDraft(); window.scrollTo({top:0,behavior:'smooth'}); }
+  private swipeStart:{x:number;y:number}|null=null;
+  onFormTouchStart(e:TouchEvent):void{ const t=e.target as HTMLElement; if(t.closest('input,textarea,select,button,a,summary,label')){this.swipeStart=null;return;} const c=e.changedTouches[0]; this.swipeStart=c?{x:c.clientX,y:c.clientY}:null; }
+  onFormTouchEnd(e:TouchEvent):void{ if(!this.swipeStart) return; const c=e.changedTouches[0]; const dx=c.clientX-this.swipeStart.x, dy=c.clientY-this.swipeStart.y; this.swipeStart=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6) return; if(dx<0) this.nextStep(); else this.previousStep(); }
+  goToStep(step:number):void{ if(step<1||step>4) return; if(step>this.currentStep){ for(let s=this.currentStep;s<step;s++){ if(!this.canLeaveStep(s)){ this.currentStep=s; return; } } } this.currentStep=step; this.flushDraft(); window.scrollTo({top:0,behavior:'smooth'}); }
   nextStep():void{ this.goToStep(this.currentStep+1); }
   previousStep():void{ this.goToStep(this.currentStep-1); }
-  canLeaveStep(step:number):boolean{ if(step===1) return true; const fields=step===2?['names','author','categories','country','description','prepTime','cookTime','servings']:[]; fields.forEach(k=>this.recipeForm.get(k)?.markAsTouched()); if(step===2) return fields.every(k=>!this.recipeForm.get(k)?.invalid); if(step===3){ this.ingredients.markAllAsTouched(); return !this.ingredients.invalid && !this.duplicateIngredient; } return true; }
+  canLeaveStep(step:number):boolean{ if(step===1) return true; const fields=step===2?['names','author','categories','country','description','prepTime','cookTime','servings']:[]; fields.forEach(k=>this.recipeForm.get(k)?.markAsTouched()); if(step===2) return fields.every(k=>!this.recipeForm.get(k)?.invalid); if(step===3){ // Lignes entièrement vides ajoutées par erreur : retirées, elles ne bloquent plus l'étape 3.
+      for(let i=this.ingredients.length-1;i>0;i--){ const r=this.ingredients.at(i); if(!String(r.get('ingredient')?.value||'').trim() && !String(r.get('amount')?.value||'').trim()) this.ingredients.removeAt(i); }
+      if(!this.ingredients.invalid && !this.duplicateIngredient){ this.ingredientLineError=''; return true; }
+      this.ingredients.markAllAsTouched();
+      const bad=this.ingredients.controls.findIndex(r=>r.invalid);
+      this.ingredientLineError=this.duplicateIngredient?'This ingredient is already listed twice. Merge the lines or change the name.':'Complete this ingredient and its quantity before adding another one.';
+      if(bad>=0){ const field=this.ingredients.at(bad).get('ingredient')?.invalid?'ingredient':'amount'; this.focusField(`[data-ingredient-index="${bad}"] [data-field="${field}"]`); }
+      return false; } return true; }
   countryQuery = '';
   countrySuggestions: Country[] = [];
   showCountrySuggestions = false;

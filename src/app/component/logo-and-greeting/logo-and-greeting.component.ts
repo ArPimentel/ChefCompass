@@ -22,8 +22,6 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     if (this.overlayOpen && this.redirectTimer) {
       clearTimeout(this.redirectTimer);
       this.redirectTimer = null;
-    } else if (!this.overlayOpen && this.animationFinished) {
-      this.scheduleRedirect(500);
     }
   };
   @Output() animationComplete = new EventEmitter<void>();
@@ -52,7 +50,8 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // seulement la redirection douce vers Recettes.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.animationFinished = true;
-      if (!this.overlayOpen) this.scheduleRedirect(500);
+      // Accueil : aucune bascule automatique, l'utilisateur reste sur place.
+      this.animationComplete.emit();
       return;
     }
     // Chargé en différé : animejs ne pèse plus sur le bundle initial
@@ -188,19 +187,9 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     if (this.overlayOpen) this.animations.forEach((a) => { try { a.pause(); } catch { /* noop */ } });
     timeline2.finished.then(() => {
       this.animationFinished = true;
-      if (!this.overlayOpen) this.scheduleRedirect(500);
+      // Accueil : aucune bascule automatique, l'utilisateur reste sur place.
+      this.animationComplete.emit();
     });
   }
 
-  private scheduleRedirect(delayMs: number): void {
-    if (this.destroyed || this.overlayOpen || this.redirectTimer) { return; }
-    this.redirectTimer = setTimeout(() => {
-        // Redirection seulement si on est toujours sur l'accueil :
-        // un clic Favoris/Ajouter pendant l'intro gagne toujours.
-        const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
-        if (!this.destroyed && path === '/') {
-          this.router.navigate(['/recipes']);
-        }
-      }, delayMs);
-  }
 }

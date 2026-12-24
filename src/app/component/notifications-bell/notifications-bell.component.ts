@@ -8,7 +8,7 @@ import { LoginModalService } from '../../services/login-modal/login-modal.servic
 import { ConverterRecipesService } from '../../services/converter/converter-recipes.service';
 
 /**
- * Cloche de notifications du header : badge des non-lues, panneau
+ * Cloche de notifications du header : badge des non-lues, page plein écran
  * (demandes reçues/approuvées/refusées/annulées, recette approuvée/
  * refusée, profil, compte vérifié), lu/non-lu, tout marquer lu.
  * Données réelles via GET /notifications (Neon), rafraîchi à
@@ -24,6 +24,10 @@ import { ConverterRecipesService } from '../../services/converter/converter-reci
 })
 export class NotificationsBellComponent implements OnInit, OnDestroy {
   open = false;
+  closing = false;
+  private closeTimer: any = null;
+  private touchStartX: number | null = null;
+  private touchStartY: number | null = null;
   loading = false;
   error = '';
   notifications: any[] = [];
@@ -51,8 +55,6 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   private readonly soundUrl = 'assets/notification-sound.mp3';
   private soundAudio: HTMLAudioElement | null = null;
   private audioUnlocked = false;
-  panelLeft: number | null = null;
-  panelTop: number | null = null;
   private timer: any = null;
   private refreshing = false;
   private readonly onVisibility = () => { if (!document.hidden) void this.refresh(); this.schedule(); };
@@ -86,11 +88,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     this.schedule();
     this.subs.add(this.auth.loginSuccessEvent.subscribe(() => this.refresh()));
     this.subs.add(this.auth.sessionEndedEvent.subscribe(() => {
-      this.notifications = []; this.unreadCount = 0; this.open = false; this.knownIds = null;
+      this.notifications = []; this.unreadCount = 0; this.forceClose(); this.knownIds = null;
     }));
   }
   ngOnDestroy(): void {
     if (this.timer) clearTimeout(this.timer);
+    if (this.open) document.body.style.overflow = '';
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('focus', this.onFocusOnline);
     window.removeEventListener('online', this.onFocusOnline);
@@ -130,31 +133,47 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     finally { this.refreshing = false; }
   }
 
-  /** Desktop : overlay compact 340px ancré à la cloche, clampé dans l'écran
-   *  (jamais écrasé à droite ni hors écran, quelle que soit la grille header). */
-  private positionPanel(): void {
-    if (window.innerWidth <= 760) { this.panelLeft = null; this.panelTop = null; return; }
-    const rect = this.host.nativeElement.getBoundingClientRect();
-    const width = Math.min(340, window.innerWidth - 32);
-    this.panelLeft = Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16));
-    this.panelTop = rect.bottom + 10;
-  }
-  @HostListener('window:resize')
-  onResize(): void { if (this.open) this.positionPanel(); }
 
   async toggle(): Promise<void> {
     this.unlockAudio();
-    this.open = !this.open;
-    if (this.open) this.positionPanel();
-    if (this.open && this.loggedIn) {
+    if (this.open) { this.close(); return; }
+    this.open = true;
+    this.closing = false;
+    document.body.style.overflow = 'hidden';
+    if (this.loggedIn) {
       this.loading = true;
       await this.refresh();
       this.loading = false;
       if (!this.notifications.length && !this.error) this.error = '';
     }
   }
-  close(): void { this.open = false; }
-  openLogin(): void { this.close(); this.loginModal.open(); }
+  /** Fermeture en bascule latérale douce (glissement vers la droite). */
+  close(): void {
+    if (!this.open || this.closing) return;
+    this.closing = true;
+    if (this.closeTimer) clearTimeout(this.closeTimer);
+    this.closeTimer = setTimeout(() => this.forceClose(), 300);
+  }
+  private forceClose(): void {
+    if (this.closeTimer) clearTimeout(this.closeTimer);
+    this.open = false;
+    this.closing = false;
+    document.body.style.overflow = '';
+  }
+  /** Balayage vers la droite sur la page = retour, comme Instagram. */
+  onTouchStart(event: TouchEvent): void {
+    const t = event.changedTouches[0];
+    this.touchStartX = t.clientX; this.touchStartY = t.clientY;
+  }
+  onTouchEnd(event: TouchEvent): void {
+    if (this.touchStartX === null || this.touchStartY === null) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - this.touchStartX;
+    const dy = Math.abs(t.clientY - this.touchStartY);
+    this.touchStartX = null; this.touchStartY = null;
+    if (dx > 90 && dx > dy * 1.6) this.close();
+  }
+  openLogin(): void { this.forceClose(); this.loginModal.open(); }
 
   /** Texte simple, traduit FR/EN/ES, avec le nom de la personne/recette. */
   text(n: any): string {
@@ -292,7 +311,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       if (!this.isMuted(n)) this.unreadCount = Math.max(0, this.unreadCount - 1);
       this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
-    this.close();
+    this.forceClose();
     const type = String(n.type || '');
     // Notification admin seule : lue au clic, aucune conversation à ouvrir.
     if (type === 'admin-notification') return;
@@ -410,7 +429,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
-    if (this.open && !this.host.nativeElement.contains(event.target as Node)) this.close();
+    if (this.open && !this.closing && !this.host.nativeElement.contains(event.target as Node)) this.close();
   }
   @HostListener('document:keydown.escape')
   onEscape(): void { this.close(); }

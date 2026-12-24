@@ -68,3 +68,8 @@
   background: rgba(255,255,255,.24); color: $cc-white;
   font-size: 16px; font-weight: 900; line-height: 1;
 }
+
+/* Chips goût réduites, cible tactile conservée */
+.taste-chips{gap:8px!important}
+.taste-chip{padding:7px 13px!important;min-height:44px!important;font-size:.92rem!important;gap:6px!important;box-shadow:0 4px 12px rgba(122,61,18,.10)!important}
+.taste-chip__state{width:18px;height:18px;font-size:13px}

@@ -6,14 +6,18 @@
     <span class="bell-badge" *ngIf="loggedIn && unreadCount > 0" aria-hidden="true">{{ badge }}</span>
   </button>
 
-  <section class="bell-panel" *ngIf="open" role="dialog" [style.left.px]="panelLeft" [style.top.px]="panelTop" [attr.aria-label]="'Notifications' | tr">
+  <section class="bell-panel" *ngIf="open" [class.bell-panel--closing]="closing" role="dialog" aria-modal="true" [attr.aria-label]="'Notifications' | tr"
+    (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+    <div class="bell-page">
     <div class="bell-head">
+      <button type="button" class="bell-back" (click)="close()" [attr.aria-label]="'Back' | tr">
+        <lucide-icon name="arrow-left" aria-hidden="true"></lucide-icon>
+      </button>
       <strong>{{ 'Notifications' | tr }}</strong>
       <button type="button" class="bell-filter-btn" *ngIf="loggedIn" (click)="filterOpen = !filterOpen"
         [class.bell-filter-btn--on]="filterOpen" [attr.aria-expanded]="filterOpen">
         <lucide-icon name="sliders-horizontal" aria-hidden="true"></lucide-icon>{{ 'Filter' | tr }}
       </button>
-      <button type="button" class="bell-close" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>
     </div>
 
     <ng-container *ngIf="!loggedIn">
@@ -112,5 +116,6 @@
         {{ 'Mark all as read' | tr }}
       </button>
     </ng-container>
+    </div>
   </section>
 </div>

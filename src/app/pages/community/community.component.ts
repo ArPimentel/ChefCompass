@@ -36,7 +36,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   openComments: Record<number, boolean> = {};
   private commentOverlays: Record<number, OverlayScrollHandle> = {};
   tab: 'chat' | 'recipes' = 'recipes';
-  /** Page /conversations à part : Mes conversations + Invitations. */
+  /** Page /conversations à part : Mes discussions + Invitations. */
   conversationsPage = false;
   view: 'conversations' | 'invitations' = 'conversations';
   pendingRecipe: Recipe | null = null;
@@ -705,7 +705,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       } catch (e) {
         const err = e as ApiError;
         this.contactError = err?.status === 403
-          ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
+          ? 'Your profile is awaiting approval: discussion requests are blocked until an administrator approves it. Nothing was sent.'
           : 'Nothing has been sent. Please try again.';
       } finally { this.contactBusy = false; }
       return;
@@ -753,7 +753,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
-  /** Marche arrière du fil : retour à la liste Mes conversations. */
+  /** Marche arrière du fil : retour à la liste Mes discussions. */
   backToConversations(): void {
     this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = '';
     this.tab = 'chat'; this.view = 'conversations';

@@ -289,3 +289,13 @@
 .form_button--merge { display: block; width: min(100%, 320px); min-height: 48px; margin: 8px auto; }
 
 .page-banner__title { font-size: 2.2rem; font-weight: 700; line-height: 1.15; margin: 0 0 8px; }
+
+/* Captures 2026-12-24 : boutons compacts, bords allégés, swipe formulaire */
+.recipe-form{touch-action:pan-y}
+.recipe-step-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 16px 8px}
+.recipe-step-nav .form-button{min-height:48px;height:48px;padding:0 22px;font-size:1rem;border-radius:999px;flex:0 1 auto}
+.form-container,.form-section,.ingredient-row,.step-row{border-color:transparent!important;box-shadow:none!important}
+.form-section{padding-inline:4px}
+.ingredient-row{background:transparent!important;padding:10px 2px}
+.photo-drop{border-width:1.5px!important}
+@media(max-width:430px){.recipe-step-nav{margin-inline:12px}.recipe-step-nav .form-button{padding:0 18px}}

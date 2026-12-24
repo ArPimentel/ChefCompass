@@ -1,0 +1,40 @@
+/* Expérience tactile mobile (2026-12-24) — pas un bureau réduit :
+   grandes zones tactiles, icônes lisibles, texte détaillé allégé,
+   chemins courts. Importé en dernier : gagne sur les correctifs
+   historiques. Desktop (pointer fin / grand écran) intact. */
+@media (max-width: 900px) {
+  /* Zones tactiles : 48px minimum partout où l'on touche. */
+  button, .btn, a.btn, [role="button"] { min-height: 48px; }
+  input, select, textarea { min-height: 52px; font-size: 16px; } /* 16px = pas de zoom auto iOS */
+  .bell-btn, .nav-fav, .bell-back { width: 48px !important; height: 48px !important; min-width: 48px !important; }
+  .bell-icon, .nav-fav lucide-icon { width: 24px !important; height: 24px !important; }
+
+  /* Nav basse : icônes 24px, libellés entiers et lisibles, cible pleine hauteur. */
+  app-navbar header .links_menu .nav-tab {
+    min-height: 56px !important; font-size: 12.5px !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important; gap: 2px !important;
+  }
+  app-navbar header .links_menu .links_menu-icon,
+  app-navbar header .links_menu lucide-icon { width: 24px !important; height: 24px !important; }
+
+  /* Chips et filtres : touchables sans viser. */
+  .bell-chip, .taste-chip, .filter-chip, [class*="chip"] { min-height: 44px; }
+
+  /* Moins de texte détaillé : descriptions courtes, l'essentiel d'abord. */
+  .community_card-description, .profile_card-description,
+  .card-description, .recipe-card__description, .home-subtitle {
+    display: -webkit-box !important; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .form-hint, .photo-drop-hint, .video-subtitle, .danger-hint {
+    font-size: 13px !important; line-height: 1.35 !important; opacity: .82;
+  }
+  h1 { font-size: clamp(26px, 7vw, 32px) !important; line-height: 1.12 !important; }
+  h2 { font-size: clamp(20px, 5.5vw, 24px) !important; line-height: 1.18 !important; }
+
+  /* Retour tactile immédiat, aucun flash. */
+  button, a, .nav-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:active, .btn:active { transform: scale(.98); }
+  @media (prefers-reduced-motion: reduce) { button:active, .btn:active { transform: none; } }
+}

@@ -268,7 +268,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   }
   /** Coordonnées approximatives fournies par l'hébergeur (IP), jamais GPS. */
   sessionCoords(session: any): { latitude: number; longitude: number } | null {
-    if (session?.latitude == null || session?.latitude === '' || session?.longitude == null || session?.longitude === '') return null; const latitude = Number(session?.latitude); const longitude = Number(session?.longitude);
+    const latitude = Number(session?.latitude); const longitude = Number(session?.longitude);
     return Number.isFinite(latitude) && Number.isFinite(longitude)
       && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
       ? { latitude, longitude } : null;

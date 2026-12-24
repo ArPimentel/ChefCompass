@@ -12,6 +12,14 @@ import { SiteContentService } from './services/site-content/site-content.service
 import { LanguageService } from './services/language/language.service';
 import { PresenceService } from './services/presence/presence.service';
 import { ToastService } from './services/toast/toast.service';
+export const SECTION_ORDER = ['/', '/recipes', '/add-recipe', '/community', '/mon-profil'];
+/** Balayage de bord mobile : section suivante (gauche) ou précédente (droite). */
+export function sectionSwipeTarget(path: string, dx: number): string | null {
+  const i = SECTION_ORDER.indexOf(path);
+  if (i < 0 || Math.abs(dx) < 80) return null;
+  const next = dx < 0 ? i + 1 : i - 1;
+  return next >= 0 && next < SECTION_ORDER.length ? SECTION_ORDER[next] : null;
+}
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
@@ -26,6 +34,7 @@ export class AppComponent implements OnInit {
   closeMaintenance(): void { this.maintenanceClosedFor = this.maintenanceText; try { localStorage.setItem('chefcompass-maintenance-closed', this.maintenanceText); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
+  private edgeTouch: { x: number; y: number } | null = null;
   constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) {}
   ngOnInit(): void {
     this.siteContent.load();
@@ -79,7 +88,7 @@ export class AppComponent implements OnInit {
         '/': ['ChefCompass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
         '/recipes': ['Toutes les recettes | ChefCompass', 'Parcours les recettes ChefCompass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
         '/community': ['Communauté de chefs | ChefCompass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
-        '/conversations': ['Mes conversations | ChefCompass', 'Tes conversations privées et tes invitations ChefCompass.'],
+        '/conversations': ['Mes discussions | ChefCompass', 'Tes discussions privées et tes invitations ChefCompass.'],
         '/about': ['À propos | ChefCompass', 'ChefCompass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
       };
       const page = pages[path];
@@ -87,6 +96,33 @@ export class AppComponent implements OnInit {
     });
   }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }
+  /* Gestes mobile : balayage depuis le bord de l'écran = section
+     suivante/précédente (chemin court, pouce seul). Bord uniquement :
+     les swipes cartes/formulaire/chat au centre restent intacts. */
+  @HostListener('document:touchstart', ['$event'])
+  onEdgeTouchStart(event: TouchEvent): void {
+    if (window.innerWidth > 900 || !window.matchMedia('(pointer: coarse)').matches) { this.edgeTouch = null; return; }
+    const t = event.changedTouches[0];
+    const fromEdge = t.clientX <= 28 || t.clientX >= window.innerWidth - 28;
+    const target = event.target as HTMLElement;
+    const blocked = !!target.closest('input, textarea, select, .bell-panel, .chat, [contenteditable]');
+    this.edgeTouch = fromEdge && !blocked ? { x: t.clientX, y: t.clientY } : null;
+  }
+  @HostListener('document:touchend', ['$event'])
+  onEdgeTouchEnd(event: TouchEvent): void {
+    if (!this.edgeTouch) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - this.edgeTouch.x;
+    const dy = Math.abs(t.clientY - this.edgeTouch.y);
+    this.edgeTouch = null;
+    if (Math.abs(dx) < dy * 1.6) return;
+    const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
+    const dest = sectionSwipeTarget(path, dx);
+    if (dest) {
+      try { navigator.vibrate?.(10); } catch { /* non supporté */ }
+      void this.router.navigateByUrl(dest);
+    }
+  }
   /* Desktop immersif simplifié : parallaxe douce des bannières, révélation au
      scroll. Desktop uniquement, jamais si animations réduites. Aucun effet mobile. */
   private initImmersive(): void {

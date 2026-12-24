@@ -112,3 +112,45 @@
 
 .bell-test-sound{flex:0 0 auto;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid #c6530a;background:transparent;color:#b34700;font-size:13px;font-weight:700;cursor:pointer}
 :host-context(body.dark-mode) .bell-test-sound{color:#ffab73}
+
+/* Page notifications plein écran (2026-12-24) : clic cloche = page
+   entière, bascule latérale douce depuis la droite, retour par flèche,
+   Échap ou balayage droite. Contenu léger façon Instagram : colonne
+   centrée 640px max, grands espaces, aucune carte lourde. */
+@keyframes bell-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes bell-slide-out{from{transform:translateX(0)}to{transform:translateX(100%)}}
+.bell-panel{position:fixed;inset:0;top:0;right:0;left:0;bottom:0;width:100%;max-width:none;min-width:0;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none;padding:0;z-index:6000;overflow:hidden;animation:bell-slide-in .32s cubic-bezier(.32,.72,.24,1)}
+.bell-panel--closing{animation:bell-slide-out .3s cubic-bezier(.32,.72,.24,1) forwards}
+.bell-page{display:flex;flex-direction:column;width:100%;max-width:640px;height:100%;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;min-height:0}
+.bell-head{min-height:52px;margin:0 0 4px;padding:0;gap:6px}
+.bell-head strong{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.bell-back{flex:0 0 auto;width:44px;height:44px;min-height:44px;margin-left:-10px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.bell-back lucide-icon{width:25px;height:25px;display:inline-flex}
+.bell-back:hover,.bell-back:focus-visible{background:#ffedd5;outline:2px solid rgba(232,106,44,.5);outline-offset:1px}
+:host-context(body.dark-mode) .bell-back:hover,:host-context(body.dark-mode) .bell-back:focus-visible{background:#3a2617}
+.bell-filter-btn{min-height:40px;padding:7px 14px;font-size:14px}
+.bell-chips{flex-wrap:nowrap;overflow-x:auto;padding:8px 0 12px;gap:8px}
+.bell-chip{min-height:38px;padding:7px 15px;font-size:14px;white-space:nowrap}
+.bell-settings{max-height:none;overflow:visible;border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.bell-scroll{flex:1;min-height:0;margin:0 -6px;padding:0 6px 16px}
+.bell-group{margin:18px 2px 6px;font-size:15px}
+.bell-group:first-child{margin-top:6px}
+.bell-item{min-height:68px;padding:10px 8px;gap:13px;border-radius:14px}
+.bell-avatar{width:48px;height:48px}
+.bell-initials{font-size:16px}
+.bell-text{font-size:15px;line-height:1.4;-webkit-line-clamp:3}
+.bell-empty{margin:28px 4px;font-size:15.5px;line-height:1.5;text-align:center;opacity:.85}
+.bell-all{flex:0 0 auto;min-height:48px;margin-top:8px;background:transparent;color:#b34700;font-size:15px}
+:host-context(body.dark-mode) .bell-all{color:#ffab73}
+.bell-login{max-width:320px;margin:8px auto 0}
+@media(max-width:760px){
+  .bell-panel{width:100%;max-width:none;right:0;max-height:none;padding:0}
+  .bell-page{padding-left:14px;padding-right:14px}
+  .bell-item{min-height:64px;padding:9px 6px;gap:12px}
+  .bell-avatar{width:46px;height:46px}
+  .bell-text{font-size:14.5px;-webkit-line-clamp:3}
+  .bell-all{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bell-panel,.bell-panel--closing{animation:none}
+}

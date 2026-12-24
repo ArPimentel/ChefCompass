@@ -157,6 +157,7 @@
       </li>
     </ul>
   </nav>
+  <a routerLink="/favourites" class="nav-fav" [class.nav-fav--active]="isActiveTab('favourites')" [attr.aria-label]="'Favourites' | tr" [attr.title]="'Favourites' | tr"><lucide-icon name="star"></lucide-icon></a>
   <app-notifications-bell class="nav-bell"></app-notifications-bell>
   <app-language-switcher class="nav-lang"></app-language-switcher>
 </header>

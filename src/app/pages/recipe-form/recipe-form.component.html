@@ -14,7 +14,7 @@
       <p>{{ (draftRestored ? 'Draft restored — we kept what you had already filled in.' : 'Draft saved automatically on this device.') | tr }}<ng-container *ngIf="draftPhotoDropped"> {{ 'The photo was too large to keep in the draft, please choose it again.' | tr }}</ng-container></p>
       <button type="button" class="draft-clear" (click)="clearDraft()">{{ 'Clear draft' | tr }}</button>
     </div>
-    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate>
+    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate (touchstart)="onFormTouchStart($event)" (touchend)="onFormTouchEnd($event)">
       <ol class="recipe-progress" [attr.aria-label]="'Four easy steps · only * fields are required' | tr">
         <li *ngFor="let label of recipeStepLabels; let i = index" [class.is-current]="currentStep === i + 1" [class.is-done]="currentStep > i + 1">
           <button type="button" (click)="goToStep(i + 1)" [attr.aria-current]="currentStep === i + 1 ? 'step' : null">{{ i + 1 }}. {{ label | tr }}</button>
@@ -162,7 +162,7 @@
               <select appOverlayRestore class="form_select ingredient-unit" formControlName="unit" data-field="unit" [attr.aria-label]="'Unit' | tr">
                 <option *ngFor="let u of units" [value]="u">{{ u | tr }}</option>
               </select>
-              <p class="form_error" role="alert" *ngIf="(group.get('amount')?.invalid || group.get('unit')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.touched || isFormSubmitted)">{{ 'Enter a number above 0 and choose a unit from the list, e.g. 200 g or 1/2 cup.' | tr }}</p>
+              <p class="form_error" role="alert" *ngIf="(group.get('amount')?.invalid || group.get('unit')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.dirty || group.get('unit')?.dirty || isFormSubmitted)">{{ 'Enter a number above 0 and choose a unit from the list, e.g. 200 g or 1/2 cup.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>

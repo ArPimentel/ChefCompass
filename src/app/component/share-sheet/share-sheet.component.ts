@@ -164,7 +164,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       } catch (e) {
         const err = e as ApiError;
         this.sendError = err?.status === 403
-          ? 'Your profile is awaiting approval: conversation requests are blocked until an administrator approves it. Nothing was sent.'
+          ? 'Your profile is awaiting approval: discussion requests are blocked until an administrator approves it. Nothing was sent.'
           : 'Nothing has been sent. Please try again.';
       } finally { this.busy = false; }
       return;

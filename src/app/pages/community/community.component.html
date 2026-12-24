@@ -21,36 +21,36 @@
   </header>
 
 
-  <div class="guest-gate" *ngIf="isGuest"><strong>🔒 {{ 'Log in to unlock conversations' | tr }}</strong><p>{{ 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.' | tr }}</p><button type="button" class="guest-gate__btn" (click)="openLogin()">{{ 'Login' | tr }}</button></div>   <header class="conversations_head" *ngIf="conversationsPage && !withName">
-    <h1>{{ 'Conversation' | tr }}</h1>
+  <div class="guest-gate" *ngIf="isGuest"><strong>🔒 {{ 'Log in to unlock discussions' | tr }}</strong><p>{{ 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.' | tr }}</p><button type="button" class="guest-gate__btn" (click)="openLogin()">{{ 'Login' | tr }}</button></div>   <header class="conversations_head" *ngIf="conversationsPage && !withName">
+    <h1>{{ 'Discussions' | tr }}</h1>
     <p *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
   </header>
   <nav class="community_tabs" *ngIf="!conversationsPage" [attr.aria-label]="'Community sections' | tr">
     <span class="active" aria-current="page">{{ 'People & recipes' | tr }}</span>
-    <a class="community_tabs-link" routerLink="/conversations">{{ 'Conversation' | tr }}</a>
+    <a class="community_tabs-link" routerLink="/conversations">{{ 'Discussions' | tr }}</a>
   </nav>
-  <nav class="community_tabs" *ngIf="conversationsPage && !withName" [attr.aria-label]="'Conversation' | tr">
-    <button type="button" [class.active]="view === 'conversations'" (click)="view = 'conversations'">{{ 'My conversations' | tr }}</button>
+  <nav class="community_tabs" *ngIf="conversationsPage && !withName" [attr.aria-label]="'Discussions' | tr">
+    <button type="button" [class.active]="view === 'conversations'" (click)="view = 'conversations'">{{ 'My discussions' | tr }}</button>
     <button type="button" class="tab-invitations" *ngIf="!isAdmin" [class.active]="view === 'invitations'" (click)="view = 'invitations'">{{ 'Invitations' | tr }}<span class="unread_badge" *ngIf="incomingRequests.length">{{ incomingRequests.length }}</span></button>
   </nav>
 
-  <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
-    <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No conversation yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Conversation options' | tr">⋯</button></div></div></ng-container>
+  <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Discussion' | tr">
+    <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No discussion yet. Connect with a member from the community.' | tr }}</p>
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
     <div class="conv_menu-backdrop" *ngIf="menuConversation" (click)="closeConversationMenu()">
       <div class="conv_menu" role="menu" (click)="$event.stopPropagation()">
         <strong>{{ menuConversation.otherName }}</strong>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { pinned: !menuConversation.pinned })">{{ (menuConversation.pinned ? 'Unpin' : 'Pin') | tr }}</button>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { muted: !menuConversation.muted })">{{ (menuConversation.muted ? 'Unmute messages' : 'Mute messages') | tr }}</button>
-        <button type="button" role="menuitem" class="conv_menu-delete" (click)="askDeleteConversation()">{{ 'Delete conversation' | tr }}</button>
+        <button type="button" role="menuitem" class="conv_menu-delete" (click)="askDeleteConversation()">{{ 'Delete discussion' | tr }}</button>
         <button type="button" role="menuitem" (click)="closeConversationMenu()">{{ 'Cancel' | tr }}</button>
       </div>
     </div>
     <div class="conv_menu-backdrop" *ngIf="confirmDeleteConversation" (click)="closeConfirmDelete()">
       <div class="conv_menu" role="alertdialog" (click)="$event.stopPropagation()">
         <strong>{{ confirmDeleteConversation.otherName }}</strong>
-        <p>{{ 'Delete this conversation for you only? The other person keeps it.' | tr }}</p>
-        <button type="button" class="conv_menu-delete" (click)="setConversationPref(confirmDeleteConversation, { deleted: true })">{{ 'Delete conversation' | tr }}</button>
+        <p>{{ 'Delete this discussion for you only? The other person keeps it.' | tr }}</p>
+        <button type="button" class="conv_menu-delete" (click)="setConversationPref(confirmDeleteConversation, { deleted: true })">{{ 'Delete discussion' | tr }}</button>
         <button type="button" (click)="closeConfirmDelete()">{{ 'Cancel' | tr }}</button>
       </div>
     </div>
@@ -87,7 +87,7 @@
           <p class="chat_choose"><strong>{{ 'Step 2 — Send to' | tr }} {{ recipientName }}.</strong></p>
           <ol class="share_steps">
             <li>{{ recipientName }} {{ 'receives your connection request, with this recipe attached.' | tr }}</li>
-            <li>{{ 'If' | tr }} {{ recipientName }} {{ 'approves, your conversation opens and the recipe is sent in the thread.' | tr }}</li>
+            <li>{{ 'If' | tr }} {{ recipientName }} {{ 'approves, your discussion opens and the recipe is sent in the thread.' | tr }}</li>
             <li>{{ 'If' | tr }} {{ recipientName }} {{ 'refuses, nothing is sent.' | tr }}</li>
           </ol>
           <p class="share_demo" *ngIf="recipientRequested">{{ 'You already sent' | tr }} {{ recipientName }} {{ 'a connection request. This will attach the recipe to that request.' | tr }}</p>
@@ -102,7 +102,7 @@
         <ng-container *ngIf="recipientName && shareSent">
           <div class="share_done" role="status">
             <p><strong>{{ '✓ Request sent to' | tr }} {{ recipientName }} {{ '— waiting for approval.' | tr }}</strong></p>
-            <p>{{ 'The recipe' | tr }} <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}</strong> {{ 'is attached. If' | tr }} {{ recipientName }} {{ 'approves, the conversation opens and the recipe goes into the thread. If they refuse, nothing is sent.' | tr }}</p>
+            <p>{{ 'The recipe' | tr }} <strong>{{ converter.getFormattedRecipeName(pendingRecipe.recipeName) | tr }}</strong> {{ 'is attached. If' | tr }} {{ recipientName }} {{ 'approves, the discussion opens and the recipe goes into the thread. If they refuse, nothing is sent.' | tr }}</p>
             <p class="share_demo" *ngIf="recipientProfile?.isDemo">{{ 'Example saved here. You can cancel it below.' | tr }}</p>
             <p class="share_demo" *ngIf="recipientProfile && !recipientProfile.isDemo">{{ 'Request sent. Waiting for an answer. You can cancel it below.' | tr }}</p>
           </div>
@@ -133,15 +133,15 @@
     </ng-container>
 
     <ng-container *ngIf="view === 'conversations' && withName">
-      <div class="chat_handle" [attr.title]="'Swipe to resize the conversation' | tr" [attr.aria-label]="'Swipe to resize the conversation' | tr"
+      <div class="chat_handle" [attr.title]="'Swipe to resize the discussion' | tr" [attr.aria-label]="'Swipe to resize the discussion' | tr"
            (pointerdown)="onChatHandlePointerDown($event)" (pointermove)="onChatHandlePointerMove($event)"
            (pointerup)="onChatHandlePointerUp($event)" (pointercancel)="onChatHandlePointerCancel()">
         <span class="chat_handle-bar" aria-hidden="true"></span>
         <button type="button" class="chat_handle-btn" (pointerdown)="$event.stopPropagation()" (click)="stepChatWindow(chatWindowState === 'hidden' ? -1 : 1)"
-                [attr.aria-label]="(chatWindowState === 'expanded' ? 'Reduce conversation' : chatWindowState === 'compact' ? 'Hide conversation' : 'Expand conversation') | tr"
+                [attr.aria-label]="(chatWindowState === 'expanded' ? 'Reduce discussion' : chatWindowState === 'compact' ? 'Hide discussion' : 'Expand discussion') | tr"
                 [attr.aria-expanded]="chatWindowState !== 'hidden'">{{ chatWindowState === 'hidden' ? '⌃' : '⌄' }}</button>
       </div>
-      <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my conversations' | tr">← {{ 'Back' | tr }} · {{ 'My conversations' | tr }}</button>
+      <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr">← {{ 'Back' | tr }} · {{ 'My discussions' | tr }}</button>
       <header class="chat_with">
         <a class="chat_with-profile" *ngIf="!withIsBrand" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + withName">
           <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
@@ -165,10 +165,10 @@
       </div>
       <div class="chat_thread">
         <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
-          <p>{{ 'This is your own profile. Conversations here are with other community members, from their profile.' | tr }}</p>
+          <p>{{ 'This is your own profile. Discussions here are with other community members, from their profile.' | tr }}</p>
         </div>
         <div class="chat_bubble chat_bubble--system" *ngIf="!withIsOwn && !withIsAdminDirect && !withRequested">
-          <p>{{ '🔒 To talk with' | tr }} <strong>{{ withName }}</strong> {{ 'and send them recipes, first send a connection request from their profile. They approve it, then the conversation opens.' | tr }}</p>
+          <p>{{ '🔒 To talk with' | tr }} <strong>{{ withName }}</strong> {{ 'and send them recipes, first send a connection request from their profile. They approve it, then the discussion opens.' | tr }}</p>
           <p><a [routerLink]="['/profile', withName]">{{ 'Go to' | tr }} {{ withName }}{{ '\'s profile to connect' | tr }}</a></p>
         </div>
         <ng-container *ngIf="!withIsOwn && (withIsAdminDirect || withRequested)">
@@ -216,7 +216,7 @@
           <div class="chat_bubble chat_bubble--system" *ngIf="!withIsAdminDirect && withStatus !== 'approved'">
             <p><strong>{{ 'Connection request sent — waiting for' | tr }} {{ withName }} {{ 'to approve.' | tr }}</strong></p>
             <p *ngIf="!withIsReal">{{ 'Example: nothing has been sent to' | tr }} {{ withName }} {{ 'yet.' | tr }}</p>
-            <p *ngIf="withIsReal">{{ 'Request sent. The conversation opens if your request is accepted.' | tr }}</p>
+            <p *ngIf="withIsReal">{{ 'Request sent. The discussion opens if your request is accepted.' | tr }}</p>
           </div>
           <div class="chat_bubble chat_bubble--system" *ngIf="pendingRecipe && !canChat">
             <p><strong>{{ 'Recipe attached to your request to' | tr }} {{ withName }}:</strong></p>
@@ -228,7 +228,7 @@
               <a [routerLink]="['/recipes', pendingRecipe.recipeSlug]">{{ 'View the recipe' | tr }}</a>
               <a [routerLink]="['/profile', authorOf(pendingRecipe)]">{{ 'View the author\'s profile' | tr }}</a>
             </p>
-            <p>{{ 'If' | tr }} {{ withName }} {{ 'approves, this recipe will be sent in your conversation. If' | tr }} {{ withName }} {{ 'refuses, nothing is sent.' | tr }}</p>
+            <p>{{ 'If' | tr }} {{ withName }} {{ 'approves, this recipe will be sent in your discussion. If' | tr }} {{ withName }} {{ 'refuses, nothing is sent.' | tr }}</p>
             </div>
           <button type="button" class="share_back-btn" *ngIf="!withIsAdminDirect && withStatus !== 'approved'" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
         </ng-container>
@@ -268,7 +268,7 @@
         </ng-container>
         <ng-container *ngIf="forwardMessageTarget">
           <h3 class="chat_forward-title">{{ 'Forward to' | tr }}</h3>
-          <p class="chat_forward-empty" *ngIf="!forwardChoices.length">{{ 'No other approved conversation yet.' | tr }}</p>
+          <p class="chat_forward-empty" *ngIf="!forwardChoices.length">{{ 'No other approved discussion yet.' | tr }}</p>
           <label class="chat_forward-choice" *ngFor="let c of forwardChoices">
             <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /><span>{{ c.otherName }}</span>
           </label>
