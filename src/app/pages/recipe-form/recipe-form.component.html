@@ -139,23 +139,24 @@
 
       <section class="form-section">
         <h3 class="form-section-title"><span class="form-step">3</span> {{ 'Ingredients' | tr }}</h3>
-        <p class="form-hint">{{ 'Name, amount and unit. Examples: Meat — 200 g · Corn flour — 2 cups · Salt — 1 pinch. You can also type it all in the name: Meat 200g.' | tr }}</p>
+        <p class="form-hint">{{ 'Name, amount and unit in separate fields. Examples: Meat — 200 g · Corn flour — 2 cups · Salt — 1 pinch.' | tr }}</p>
         <div formArrayName="ingredients">
           <div class="ingredient-row" *ngFor="let group of ingredients.controls; let i = index" [formGroupName]="i" [appCardBounce]="i" [attr.data-ingredient-index]="i">
             <div class="ingredient-field">
-              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" [attr.aria-label]="'Ingredient' | tr" maxlength="60" (input)="autoGrow($event)" (blur)="parseFreeIngredient(group)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
-              <p class="form_error" *ngIf="group.get('ingredient')?.invalid && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write a real ingredient (60 characters maximum).' | tr }}</p>
+              <textarea class="form_textarea auto-grow ingredient-name" rows="1" formControlName="ingredient" data-field="ingredient" [attr.aria-label]="'Ingredient' | tr" maxlength="60" (input)="autoGrow($event)" [attr.placeholder]="'Ingredient, e.g. Corn flour' | tr"></textarea>
+              <p class="form_error" role="alert" *ngIf="group.get('ingredient')?.hasError('ingredientQuantityInName') && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write only the ingredient name here. Put the amount and unit in their own fields, e.g. Meat | 200 | g.' | tr }}</p>
+              <p class="form_error" *ngIf="group.get('ingredient')?.invalid && !group.get('ingredient')?.hasError('ingredientQuantityInName') && (group.get('ingredient')?.touched || isFormSubmitted)">{{ 'Write a real ingredient (60 characters maximum).' | tr }}</p>
             </div>
             <div class="ingredient-field ingredient-field--qty">
               <label class="ingredient-mini-label">{{ 'Quantity' | tr }}</label>
-              <input class="form_input ingredient-qty" type="text" inputmode="decimal" autocomplete="off" formControlName="amount" data-field="amount" [attr.aria-label]="'Quantity' | tr" maxlength="12" placeholder="200" (blur)="parseFreeAmount(group)" />
+              <input class="form_input ingredient-qty" type="text" inputmode="decimal" autocomplete="off" formControlName="amount" data-field="amount" [attr.aria-label]="'Quantity' | tr" maxlength="12" placeholder="200" />
             </div>
             <div class="ingredient-field ingredient-field--unit">
               <label class="ingredient-mini-label">{{ 'Unit' | tr }}</label>
               <select appOverlayRestore class="form_select ingredient-unit" formControlName="unit" data-field="unit" [attr.aria-label]="'Unit' | tr">
                 <option *ngFor="let u of units" [value]="u">{{ u | tr }}</option>
               </select>
-              <p class="form_error" *ngIf="(group.get('amount')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.touched || isFormSubmitted)">{{ 'Plausible quantity, e.g. 200 g, 1/2 cup or a pinch.' | tr }}</p>
+              <p class="form_error" role="alert" *ngIf="(group.get('amount')?.invalid || group.get('unit')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.touched || isFormSubmitted)">{{ 'Enter a number above 0 and choose a unit from the list, e.g. 200 g or 1/2 cup.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
           </div>

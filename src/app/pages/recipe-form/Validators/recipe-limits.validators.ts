@@ -38,56 +38,87 @@ export function integerBetween(min: number, max: number): ValidatorFn {
 }
 
 /**
- * Quantité plausible : un nombre (ou une fraction) positif suivi d'une
- * unité de cuisine connue, ou une mesure sans nombre (« une pincée »).
- * Les plafonds dépendent de l'unité : 5 000 g passe, 5 000 kg non.
+ * Règle stricte (Arturo, 2026-12-24) : nom, quantité et unité sont
+ * TOUJOURS séparés. « Viande 200g » ou « 200 g viande » dans le nom est
+ * refusé ; la quantité est un nombre > 0 (décimal ou fraction) et
+ * l'unité vient obligatoirement de la liste du formulaire.
  */
+export const INGREDIENT_UNITS = ['g', 'kg', 'ml', 'l', 'cup', 'tablespoon', 'piece', 'pinch'] as const;
+
+/** Plafonds plausibles par unité canonique : 5 000 g oui, 5 000 kg non. */
 const UNIT_CAPS: Record<string, number> = {
-  g: 10000, gramme: 10000, grammes: 10000, gramo: 10000, gramos: 10000,
-  kg: 50, kilo: 50, kilos: 50, kilogramme: 50, kilogrammes: 50,
-  mg: 100000,
-  ml: 10000, cl: 1000, l: 50, litre: 50, litres: 50, litro: 50, litros: 50,
-  cup: 50, cups: 50, tasse: 50, tasses: 50, taza: 50, tazas: 50,
-  tbsp: 100, tsp: 100, tablespoon: 100, tablespoons: 100,
-  teaspoon: 100, teaspoons: 100,
-  cuillere: 100, cuilleres: 100, cucharada: 100, cucharadas: 100,
-  cucharadita: 100, cucharaditas: 100, essloffel: 100, teeloffel: 100,
-  piece: 100, pieces: 100, pieza: 100, piezas: 100, stuck: 100,
-  tranche: 100, tranches: 100, slice: 100, slices: 100,
-  rodaja: 100, rodajas: 100, scheibe: 100,
-  gousse: 100, gousses: 100, clove: 100, cloves: 100,
-  diente: 100, dientes: 100, zehe: 100,
-  sachet: 50, sachets: 50, boite: 50, boites: 50, can: 50, cans: 50,
-  lata: 50, latas: 50, dose: 50,
-  pincee: 20, pincees: 20, pinch: 20, pinches: 20, pizca: 20, pizcas: 20,
+  g: 10000, kg: 50, ml: 10000, l: 50,
+  cup: 50, tablespoon: 100, piece: 100, pinch: 20,
 };
-const NUMBERLESS = new Set([
-  'pincee', 'pincees', 'pinch', 'pinches', 'pizca', 'pizcas',
-  'un peu', 'a little', 'un poco', 'au gout', 'to taste', 'al gusto',
-  'quelques', 'a few', 'unos', 'unas',
-  'une pincee', 'una pizca', 'a pinch',
-]);
+
+/** Libellés FR/EN/ES des unités de la liste → unité canonique. */
+const UNIT_ALIASES: Record<string, string> = {
+  g: 'g', gramme: 'g', grammes: 'g', gramo: 'g', gramos: 'g',
+  kg: 'kg', kilo: 'kg', kilos: 'kg', kilogramme: 'kg', kilogrammes: 'kg',
+  ml: 'ml', l: 'l', litre: 'l', litres: 'l', litro: 'l', litros: 'l',
+  cup: 'cup', cups: 'cup', tasse: 'cup', tasses: 'cup', taza: 'cup', tazas: 'cup',
+  tablespoon: 'tablespoon', tablespoons: 'tablespoon',
+  'cuillere a soupe': 'tablespoon', 'cuilleres a soupe': 'tablespoon',
+  cucharada: 'tablespoon', cucharadas: 'tablespoon',
+  piece: 'piece', pieces: 'piece', pieza: 'piece', piezas: 'piece',
+  pinch: 'pinch', pinches: 'pinch', pincee: 'pinch', pincees: 'pinch', pizca: 'pinch', pizcas: 'pinch',
+};
 
 function normalize(value: string): string {
-  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ');
 }
 
+const AMOUNT_RE = /^(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+)$/;
+function parseAmount(part: string): number {
+  const clean = part.replace(/\s+/g, '');
+  return clean.includes('/')
+    ? Number(clean.split('/')[0]) / Number(clean.split('/')[1])
+    : Number(clean.replace(',', '.'));
+}
+
+/** Nom seul : aucune quantité ni unité intégrée, dans aucun sens. */
+export const ingredientNameValidator: ValidatorFn = (control) => {
+  const raw = String(control.value || '').trim();
+  if (!raw) return null;
+  const text = normalize(raw);
+  const unitWords = Object.keys(UNIT_ALIASES).sort((a, b) => b.length - a.length).join('|');
+  const numberWords = 'un|une|deux|trois|quatre|cinq|one|two|three|four|five|uno|una|dos|tres|cuatro|cinco';
+  const embedded =
+    /\d/.test(text) // « Viande 200g », « 200 g viande », « Viande 200 »
+    || text.includes(':')
+    || new RegExp(`(^|\\s)(${unitWords})(\\s|$)`).test(text) // « Viande g », « g viande »
+    || new RegExp(`\\b(${numberWords})\\s+(${unitWords})\\b`).test(text); // « deux tasses de farine »
+  return embedded ? { ingredientQuantityInName: true } : null;
+};
+
+/** Quantité seule : nombre > 0, décimal ou fraction, sans lettre. */
+export const strictAmountValidator: ValidatorFn = (control) => {
+  const raw = String(control.value || '').trim();
+  if (!raw) return null;
+  return AMOUNT_RE.test(raw) && parseAmount(raw) > 0 ? null : { strictAmount: true };
+};
+
+/** Unité seule : obligatoirement une unité de la liste. */
+export const ingredientUnitValidator: ValidatorFn = (control) => {
+  const raw = String(control.value || '').trim();
+  if (!raw) return null;
+  return (INGREDIENT_UNITS as readonly string[]).includes(raw) ? null : { ingredientUnit: true };
+};
+
+/**
+ * Quantité complète « nombre + unité de la liste », plausible.
+ * Refuse : sans nombre (« une pincée »), sans unité (« 200 »),
+ * unité hors liste (« 2 gousses »), 0, négatif, plafond dépassé.
+ */
 export const plausibleQuantityValidator: ValidatorFn = (control) => {
   const raw = String(control.value || '').trim();
   if (!raw) return null;
   if (raw.length > RECIPE_LIMITS.quantityMaxLength) return { plausibleQuantity: true };
-  const text = normalize(raw).replace(/\s+/g, ' ');
-  if (NUMBERLESS.has(text)) return null;
-  // « 200 g », « 1,5 kg », « 1/2 tasse », « 2 », « 2-3 gousses ».
-  const match = text.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(?:de\s+|of\s+)?([a-z]+)?$/);
+  const text = normalize(raw);
+  const match = text.match(/^(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+)\s+([a-z ]+)$/);
   if (!match) return { plausibleQuantity: true };
-  const parse = (part: string): number => part.includes('/')
-    ? Number(part.split('/')[0]) / Number(part.split('/')[1])
-    : Number(part.replace(',', '.'));
-  const amount = Math.max(parse(match[1]), match[2] ? parse(match[2]) : 0);
-  if (!(amount > 0)) return { plausibleQuantity: true };
-  const unit = match[3] || '';
-  if (!unit) return amount <= 100 ? null : { plausibleQuantity: true };
-  const cap = UNIT_CAPS[unit];
-  return cap !== undefined && amount <= cap ? null : { plausibleQuantity: true };
+  const amount = parseAmount(match[1]);
+  const unit = UNIT_ALIASES[match[2].trim()];
+  if (!(amount > 0) || !unit) return { plausibleQuantity: true };
+  return amount <= UNIT_CAPS[unit] ? null : { plausibleQuantity: true };
 };

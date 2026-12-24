@@ -2031,3 +2031,15 @@ body app-recipe-form .step-field{min-width:0!important}
   body app-recipe-form .ingredient-field--unit{flex:1 1 0!important;min-width:0!important}
   body app-recipe-form .photo-url-row .form_input{flex:1 1 100%!important}
 }
+
+/* Arturo 2026-12-24 : pas de barre de recherche sur Mon profil
+   (/profile, /mon-profil, /profile/…), mobile et desktop.
+   La règle <=1450px « recherche toujours visible » est écrasée
+   par header--profile ; Recettes garde sa recherche. */
+app-navbar header.header--profile .search{display:none!important}
+@media(max-width:1450px){
+  app-navbar header.header--profile{
+    height:auto!important;min-height:68px!important;max-height:none!important;
+    grid-template-rows:48px!important;row-gap:0!important;
+  }
+}

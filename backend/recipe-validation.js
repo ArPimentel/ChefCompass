@@ -11,47 +11,49 @@ const LIMITS = {
   ingredientsMax: 50, stepsMax: 50,
 };
 
-const UNIT_CAPS = {
-  g: 10000, gramme: 10000, grammes: 10000, gramo: 10000, gramos: 10000,
-  kg: 50, kilo: 50, kilos: 50, kilogramme: 50, kilogrammes: 50, mg: 100000,
-  ml: 10000, cl: 1000, l: 50, litre: 50, litres: 50, litro: 50, litros: 50,
-  cup: 50, cups: 50, tasse: 50, tasses: 50, taza: 50, tazas: 50,
-  tbsp: 100, tsp: 100, tablespoon: 100, tablespoons: 100,
-  teaspoon: 100, teaspoons: 100, cuillere: 100, cuilleres: 100,
-  cucharada: 100, cucharadas: 100, cucharadita: 100, cucharaditas: 100,
-  essloffel: 100, teeloffel: 100,
-  piece: 100, pieces: 100, pieza: 100, piezas: 100, stuck: 100,
-  tranche: 100, tranches: 100, slice: 100, slices: 100,
-  rodaja: 100, rodajas: 100, scheibe: 100,
-  gousse: 100, gousses: 100, clove: 100, cloves: 100,
-  diente: 100, dientes: 100, zehe: 100,
-  sachet: 50, sachets: 50, boite: 50, boites: 50, can: 50, cans: 50,
-  lata: 50, latas: 50, dose: 50,
-  pincee: 20, pincees: 20, pinch: 20, pinches: 20, pizca: 20, pizcas: 20,
+// Règle stricte (Arturo, 2026-12-24) : nom, quantité et unité toujours
+// séparés. Unités = liste du formulaire (g, kg, ml, l, cup, tablespoon,
+// piece, pinch) et leurs libellés FR/EN/ES. Rien d'autre.
+const UNIT_CAPS = { g: 10000, kg: 50, ml: 10000, l: 50, cup: 50, tablespoon: 100, piece: 100, pinch: 20 };
+const UNIT_ALIASES = {
+  g: 'g', gramme: 'g', grammes: 'g', gramo: 'g', gramos: 'g',
+  kg: 'kg', kilo: 'kg', kilos: 'kg', kilogramme: 'kg', kilogrammes: 'kg',
+  ml: 'ml', l: 'l', litre: 'l', litres: 'l', litro: 'l', litros: 'l',
+  cup: 'cup', cups: 'cup', tasse: 'cup', tasses: 'cup', taza: 'cup', tazas: 'cup',
+  tablespoon: 'tablespoon', tablespoons: 'tablespoon',
+  'cuillere a soupe': 'tablespoon', 'cuilleres a soupe': 'tablespoon',
+  cucharada: 'tablespoon', cucharadas: 'tablespoon',
+  piece: 'piece', pieces: 'piece', pieza: 'piece', piezas: 'piece',
+  pinch: 'pinch', pinches: 'pinch', pincee: 'pinch', pincees: 'pinch', pizca: 'pinch', pizcas: 'pinch',
 };
-const NUMBERLESS = new Set([
-  'pincee', 'pincees', 'pinch', 'pinches', 'pizca', 'pizcas',
-  'une pincee', 'una pizca', 'a pinch', 'un peu', 'a little', 'un poco',
-  'au gout', 'to taste', 'al gusto', 'quelques', 'a few', 'unos', 'unas',
-]);
 
 const normalize = (value) => String(value || '').toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ');
 
+/** Nom seul : « Viande 200g », « 200 g viande », « Viande g » refusés. */
+function ingredientNameOk(raw) {
+  const text = normalize(raw);
+  if (!text || /\d/.test(text) || text.includes(':')) return false;
+  const unitWords = Object.keys(UNIT_ALIASES).sort((a, b) => b.length - a.length).join('|');
+  return !new RegExp(`(^|\\s)(${unitWords})(\\s|$)`).test(text);
+}
+
+/**
+ * Quantité complète stricte : nombre > 0 (décimal ou fraction) + unité
+ * de la liste, plafond plausible. Refuse « une pincée » (sans nombre),
+ * « 200 » (sans unité), « 2 gousses » (hors liste), 0 et négatifs.
+ */
 function plausibleQuantity(raw) {
   const text = normalize(raw);
   if (!text || text.length > LIMITS.quantityMaxLength) return false;
-  if (NUMBERLESS.has(text)) return true;
-  const match = text.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(?:de\s+|of\s+)?([a-z]+)?$/);
+  const match = text.match(/^(\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+)\s+([a-z ]+)$/);
   if (!match) return false;
-  const parse = (part) => part.includes('/')
-    ? Number(part.split('/')[0]) / Number(part.split('/')[1])
-    : Number(part.replace(',', '.'));
-  const amount = Math.max(parse(match[1]), match[2] ? parse(match[2]) : 0);
-  if (!(amount > 0)) return false;
-  if (!match[3]) return amount <= 100;
-  const cap = UNIT_CAPS[match[3]];
-  return cap !== undefined && amount <= cap;
+  const clean = match[1].replace(/\s+/g, '');
+  const amount = clean.includes('/')
+    ? Number(clean.split('/')[0]) / Number(clean.split('/')[1])
+    : Number(clean.replace(',', '.'));
+  const unit = UNIT_ALIASES[match[2].trim()];
+  return amount > 0 && !!unit && amount <= UNIT_CAPS[unit];
 }
 
 function integerBetween(value, min, max) {
@@ -66,9 +68,13 @@ function ingredientParts(item) {
       : { name: item.slice(0, at).trim(), quantity: item.slice(at + 1).trim() };
   }
   if (item && typeof item === 'object') {
+    const amount = item.amount ?? item.quantityAmount;
+    const unit = item.unit ?? item.quantityUnit;
     return {
       name: String(item.ingredient?.ingredientName || item.ingredientName || item.name || '').trim(),
-      quantity: String(item.quantity || '').trim(),
+      quantity: amount !== undefined || unit !== undefined
+        ? `${String(amount ?? '').trim()} ${String(unit ?? '').trim()}`.trim()
+        : String(item.quantity || '').trim(),
     };
   }
   return { name: '', quantity: '' };
@@ -117,7 +123,7 @@ function validateRecipePayload(body, { partial = false } = {}) {
     const noTriple = Object.values(counts).every((count) => count <= 2);
     const valid = list.length >= 1 && list.length <= LIMITS.ingredientsMax && noTriple && list.every((item) => {
       const { name, quantity } = ingredientParts(item);
-      return name.length >= 2 && name.length <= LIMITS.ingredientMax && plausibleQuantity(quantity);
+      return name.length >= 2 && name.length <= LIMITS.ingredientMax && ingredientNameOk(name) && plausibleQuantity(quantity);
     });
     if (!valid) fields.push('ingredients');
   }
@@ -132,4 +138,4 @@ function validateRecipePayload(body, { partial = false } = {}) {
   return { ok: fields.length === 0, fields };
 }
 
-module.exports = { LIMITS, plausibleQuantity, validateRecipePayload };
+module.exports = { LIMITS, plausibleQuantity, ingredientNameOk, validateRecipePayload };

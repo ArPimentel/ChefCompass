@@ -154,6 +154,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.currentPath === '/recipes' || this.currentPath.startsWith('/recipes/');
   }
 
+  /** Mon profil / profil membre : jamais de barre de recherche. */
+  get isProfilePath(): boolean {
+    return this.currentPath === '/profile' || this.currentPath === '/mon-profil'
+      || this.currentPath.startsWith('/profile/');
+  }
+
     onNavClick(event: Event, tab: string): void {
     const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/profile'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
     const active = (paths[tab] || []).includes(this.currentPath) || (tab === 'profile' && this.currentPath.startsWith('/profile/'));

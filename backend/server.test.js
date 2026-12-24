@@ -126,9 +126,15 @@ const server = require('./server');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
     const dishImage = 'data:image/png;base64,' + pngHeader.toString('base64');
     r = await call('/moderation/image', 'POST', { image: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') }, token); assert.strictEqual(r.status, 400);
-    const validRecipe = { recipe_name: 'test-dish', description: 'Une recette de test complète et réaliste.', prep_time: 15, cook_time: 20, servings: 4, ingredients: ['Farine: 200 g', 'Sel: une pincée'], steps: ['Mélanger la farine puis cuire doucement.'], picture: dishImage };
+    const validRecipe = { recipe_name: 'test-dish', description: 'Une recette de test complète et réaliste.', prep_time: 15, cook_time: 20, servings: 4, ingredients: ['Farine: 200 g', 'Sel: 1 pincée', 'Huile: 2 cuillères à soupe'], steps: ['Mélanger la farine puis cuire doucement.'], picture: dishImage };
     // Mêmes limites réalistes que le formulaire : chaque borne refuse.
-    for (const bad of [{ prep_time: 481 }, { cook_time: 1441 }, { servings: 0 }, { servings: 51 }, { recipe_name: 'x'.repeat(81) }, { description: 'trop court' }, { ingredients: ['Farine: 999 kg'] }, { ingredients: ['Farine:'] }, { steps: ['court'] }]) {
+    for (const bad of [{ prep_time: 481 }, { cook_time: 1441 }, { servings: 0 }, { servings: 51 }, { recipe_name: 'x'.repeat(81) }, { description: 'trop court' }, { ingredients: ['Farine: 999 kg'] }, { ingredients: ['Farine:'] },
+      // Nom/quantité/unité séparés : saisie libre et hors-liste refusées.
+      { ingredients: ['Viande 200g: 200 g'] }, { ingredients: ['200 g viande: 200 g'] },
+      { ingredients: ['Viande 200g'] }, { ingredients: ['Viande: 200'] },
+      { ingredients: ['Viande: 0 g'] }, { ingredients: ['Viande: -5 g'] },
+      { ingredients: ['Viande: abc g'] }, { ingredients: ['Viande: 200 parsecs'] },
+      { ingredients: ['Viande: une pincée'] }, { ingredients: ['Viande: 2 gousses'] }, { steps: ['court'] }]) {
       r = await call('/recipes', 'POST', { ...validRecipe, ...bad }, token);
       assert.strictEqual(r.status, 400, JSON.stringify(bad)); assert.strictEqual(r.data.error, 'invalid-recipe');
     }

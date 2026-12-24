@@ -12,7 +12,7 @@ import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes
 import { LanguageService } from 'src/app/services/language/language.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryStepValidator } from './Validators/culinary.validators';
-import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator } from './Validators/recipe-limits.validators';
+import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator, ingredientNameValidator, strictAmountValidator, ingredientUnitValidator, INGREDIENT_UNITS } from './Validators/recipe-limits.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 
@@ -23,7 +23,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   recipeForm!: FormGroup;
   countries: Country[] = []; allergensData: Allergen[] = []; dietsData: Diet[] = []; categories: Category[] = [];
   budgetOptions: string[] = ['Low', 'Medium', 'High'];
-  readonly units: string[] = ['g', 'kg', 'ml', 'l', 'cup', 'tablespoon', 'piece', 'pinch'];
+  readonly units: string[] = [...INGREDIENT_UNITS];
   photoPreview = '';
   photoName = '';
   photoError = ''; submitting = false; private photoRequestId = 0;
@@ -253,32 +253,17 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     ml: 'ml', l: 'l', litre: 'l', litres: 'l', litro: 'l', litros: 'l',
     cup: 'cup', cups: 'cup', tasse: 'cup', tasses: 'cup', taza: 'cup', tazas: 'cup',
     tbsp: 'tablespoon', tablespoon: 'tablespoon', tablespoons: 'tablespoon',
-    cuillere: 'tablespoon', cuilleres: 'tablespoon', cucharada: 'tablespoon', cucharadas: 'tablespoon',
+    'cuillere a soupe': 'tablespoon', 'cuilleres a soupe': 'tablespoon', cucharada: 'tablespoon', cucharadas: 'tablespoon',
     piece: 'piece', pieces: 'piece', pieza: 'piece', piezas: 'piece',
     pinch: 'pinch', pinches: 'pinch', pincee: 'pinch', pincees: 'pinch', pizca: 'pinch', pizcas: 'pinch',
   };
   /** « 200 g », « 1,5 kg », « 2 tazas », « 1/2 cup » → nombre + unité de la liste. */
   private parseQuantity(text: string): { amount: string; unit: string } {
     const clean = String(text || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const m = clean.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*([a-z]+)?\.?$/);
+    const m = clean.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s+([a-z ]+?)\.?$/);
     if (!m) return { amount: '', unit: 'g' };
-    return { amount: m[1].replace(/\s+/g, ''), unit: RecipeFormComponent.UNIT_ALIASES[m[2] || ''] || 'g' };
-  }
-  /** Saisie libre acceptée : « Carne 200g » dans le nom → nom Carne, 200, g. */
-  parseFreeIngredient(group: any): void {
-    const name = String(group.get('ingredient')?.value || '').trim();
-    const m = name.match(/^(.+?)\s*[-\u2014:]?\s*(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*([a-zA-Z\u00e0-\u00ff]+)\.?$/);
-    if (!m) return;
-    const unit = RecipeFormComponent.UNIT_ALIASES[m[3].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
-    if (!unit || !/[\p{L}]/u.test(m[1])) return;
-    group.patchValue({ ingredient: m[1].trim(), amount: m[2].replace(/\s+/g, ''), unit });
-  }
-  /** « 200g » tapé dans le champ nombre → 200 + g. */
-  parseFreeAmount(group: any): void {
-    const raw = String(group.get('amount')?.value || '').trim();
-    if (!/[a-zA-Z]/.test(raw)) return;
-    const parsed = this.parseQuantity(raw);
-    if (parsed.amount) group.patchValue(parsed);
+    const unit = RecipeFormComponent.UNIT_ALIASES[m[2].trim()];
+    return unit ? { amount: m[1].replace(/\s+/g, ''), unit } : { amount: '', unit: 'g' };
   }
   private unitLabel(unit: string, amount: string): string {
     const n = amount.includes('/') ? Number(amount.split('/')[0]) / Number(amount.split('/')[1]) : Number(amount.replace(',', '.'));
@@ -288,9 +273,9 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   private ingredientGroup(name = '', quantity = ''): FormGroup {
     const parsed = this.parseQuantity(quantity);
     const group = this.formBuilder.group({
-      ingredient: [name, [Validators.required, Validators.maxLength(RECIPE_LIMITS.ingredientMax), realText(2), culinaryIngredientValidator]],
-      amount: [parsed.amount, [Validators.required]],
-      unit: [parsed.unit, [Validators.required]],
+      ingredient: [name, [Validators.required, Validators.maxLength(RECIPE_LIMITS.ingredientMax), realText(2), culinaryIngredientValidator, ingredientNameValidator]],
+      amount: [parsed.amount, [Validators.required, strictAmountValidator]],
+      unit: [parsed.unit, [Validators.required, ingredientUnitValidator]],
     });
     // Quantité plausible selon l'unité choisie (5 000 g oui, 5 000 kg non).
     group.setValidators((g: any) => {
@@ -299,7 +284,6 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
       return plausibleQuantityValidator({ value: amount + ' ' + (g.get('unit')?.value || 'g') } as any)
         ? { plausibleQuantity: true } : null;
     });
-    if (name && !quantity) this.parseFreeIngredient(group);
     return group;
   }
   private stepControl(value = '') {
@@ -552,7 +536,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   }
   private async submitOnce(): Promise<void> {
     this.isFormSubmitted = true;
-    this.ingredients.controls.forEach((g) => { this.parseFreeIngredient(g as FormGroup); this.parseFreeAmount(g as FormGroup); });
+    // Nom, quantité et unité séparés : aucune saisie libre n'est découpée.
     // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
     if (this.recipeForm.invalid || this.duplicateIngredient) {
       this.recipeForm.markAllAsTouched();
