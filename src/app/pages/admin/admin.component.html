@@ -54,6 +54,30 @@
       <button type="button" [disabled]="busyId === 'report-' + r.id" (click)="keepReported(r.id)">{{ 'Keep content' | tr }}</button>
     </div>
 
+    <ng-container *ngIf="isAdmin && canMessage">
+      <h2>{{ 'Write to members' | tr }}</h2>
+      <div class="row">
+        <span class="member-main">
+          <label>{{ 'Private message to a member (no connection request needed)' | tr }}<br />
+            <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
+              <option value="">{{ 'Choose a member' | tr }}</option>
+              <option *ngFor="let u of users" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
+            </select>
+          </label><br />
+          <textarea [(ngModel)]="directText" rows="3" maxlength="2000" [placeholder]="'Your message…' | tr" style="width:100%"></textarea>
+        </span>
+        <button type="button" [disabled]="!directUserId || !directText.trim() || busyId === 'direct-message'" (click)="sendDirect()">{{ 'Send message' | tr }}</button>
+      </div>
+      <div class="row">
+        <span class="member-main">
+          <label>{{ 'Announcement to all members' | tr }}<br />
+            <textarea [(ngModel)]="announcementText" rows="3" maxlength="2000" [placeholder]="'Your announcement…' | tr" style="width:100%"></textarea>
+          </label>
+        </span>
+        <button type="button" [disabled]="!announcementText.trim() || busyId === 'announcement'" (click)="sendAnnouncement()">{{ 'Send to everyone' | tr }}</button>
+      </div>
+    </ng-container>
+
     <ng-container *ngIf="isAdmin">
       <h2>{{ 'Members' | tr }} ({{ users.length }})</h2>
       <div *ngFor="let u of users" class="row">

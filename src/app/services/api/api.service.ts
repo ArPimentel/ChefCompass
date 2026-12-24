@@ -226,6 +226,8 @@ export class ApiService {
   adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
+  adminMessageUser(id: string, text: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text }); }
+  adminAnnouncement(text: string) { return this.post('/admin/announcement', { text }); }
   adminBanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', {}, this.adminHeaders(adminToken)); }
   adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
   adminResumeUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}, this.adminHeaders(adminToken)); }

@@ -22,6 +22,9 @@ export class AdminComponent implements OnInit {
   message = '';
   loading = false;
   busyId = '';
+  directUserId = '';
+  directText = '';
+  announcementText = '';
 
   constructor(private api: ApiService, private language: LanguageService) {
     try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
@@ -125,6 +128,20 @@ export class AdminComponent implements OnInit {
       : u.moderationStatus === 'banned' ? 'Banned'
       : u.moderationStatus === 'approved' ? 'Approved'
       : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
+  }
+  get canMessage(): boolean { return this.api.currentUser?.role === 'admin'; }
+  sendDirect(): Promise<void> | void {
+    const target = this.users.find((u) => u.id === this.directUserId);
+    if (!target || !this.directText.trim()) return;
+    if (!this.confirmAction('Send this private message to this member, without a connection request?')) return;
+    const text = this.directText.trim();
+    return this.run('direct-message', async () => { const r = await this.api.adminMessageUser(target.id, text); this.directText = ''; return r; }, 'Message sent.');
+  }
+  sendAnnouncement(): Promise<void> | void {
+    if (!this.announcementText.trim()) return;
+    if (!this.confirmAction('Send this announcement to all members? Everyone will receive a notification and a message.')) return;
+    const text = this.announcementText.trim();
+    return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text); this.announcementText = ''; return r; }, 'Announcement sent to all members.');
   }
   setRole(id: string, role: string): Promise<void> {
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');

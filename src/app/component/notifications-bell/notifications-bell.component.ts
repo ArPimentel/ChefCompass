@@ -104,6 +104,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'profile-approved': return this.language.t('Your profile was approved: you are visible in the community.');
       case 'profile-rejected': return this.language.t('Your profile was refused by the administrator.');
       case 'account-verified': return this.language.t('Your email is confirmed. Welcome to ChefCompass!');
+      case 'admin-announcement': return this.language.t('Announcement from ChefCompass:') + ' ' + (n.text || '');
       case 'message-received': return actor + ' ' + this.language.t('sent you a private message.');
       case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
       case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
@@ -120,7 +121,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.close();
-    if (n.type === 'message-received' && n.actorName) {
+    if ((n.type === 'message-received' || n.type === 'admin-announcement') && n.actorName) {
       await this.router.navigate(['/community'], { queryParams: { with: n.actorName } });
       return;
     }
