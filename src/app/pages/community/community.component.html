@@ -1,5 +1,4 @@
 <section class="community">
-  <app-back-button *ngIf="!withName"></app-back-button>
   <header class="community_hero page-banner page-banner--communaute" *ngIf="!conversationsPage">
     <h1>{{ 'Our Community' | tr }}</h1>
     <p class="community_intro">
@@ -25,9 +24,9 @@
     <h1>{{ 'Discussions' | tr }}</h1>
     <p *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
   </header>
-  <nav class="community_tabs" *ngIf="!conversationsPage" [attr.aria-label]="'Community sections' | tr">
+  <nav class="community_tabs" [class.community_tabs--single]="isGuest" *ngIf="!conversationsPage" [attr.aria-label]="'Community sections' | tr">
     <span class="active" aria-current="page">{{ 'People & recipes' | tr }}</span>
-    <a class="community_tabs-link" routerLink="/conversations">{{ 'Discussions' | tr }}</a>
+    <a class="community_tabs-link" *ngIf="!isGuest" routerLink="/conversations">{{ 'Discussions' | tr }}</a>
   </nav>
   <nav class="community_tabs" *ngIf="conversationsPage && !withName" [attr.aria-label]="'Discussions' | tr">
     <button type="button" [class.active]="view === 'conversations'" (click)="view = 'conversations'">{{ 'My discussions' | tr }}</button>
@@ -37,8 +36,8 @@
   <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Discussion' | tr">
     <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No discussion yet. Connect with a member from the community.' | tr }}</p>
     <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
-    <div class="conv_menu-backdrop" *ngIf="menuConversation" (click)="closeConversationMenu()">
-      <div class="conv_menu" role="menu" (click)="$event.stopPropagation()">
+    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuConversation" (click)="closeConversationMenu()">
+      <div class="conv_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <strong>{{ menuConversation.otherName }}</strong>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { pinned: !menuConversation.pinned })">{{ (menuConversation.pinned ? 'Unpin' : 'Pin') | tr }}</button>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { muted: !menuConversation.muted })">{{ (menuConversation.muted ? 'Unmute messages' : 'Mute messages') | tr }}</button>
@@ -46,8 +45,8 @@
         <button type="button" role="menuitem" (click)="closeConversationMenu()">{{ 'Cancel' | tr }}</button>
       </div>
     </div>
-    <div class="conv_menu-backdrop" *ngIf="confirmDeleteConversation" (click)="closeConfirmDelete()">
-      <div class="conv_menu" role="alertdialog" (click)="$event.stopPropagation()">
+    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="confirmDeleteConversation" (click)="closeConfirmDelete()">
+      <div class="conv_menu" role="alertdialog" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <strong>{{ confirmDeleteConversation.otherName }}</strong>
         <p>{{ 'Delete this discussion for you only? The other person keeps it.' | tr }}</p>
         <button type="button" class="conv_menu-delete" (click)="setConversationPref(confirmDeleteConversation, { deleted: true })">{{ 'Delete discussion' | tr }}</button>
@@ -133,6 +132,7 @@
     </ng-container>
 
     <ng-container *ngIf="view === 'conversations' && withName">
+      <div class="chat_topbar">
       <div class="chat_handle" [attr.title]="'Swipe to resize the discussion' | tr" [attr.aria-label]="'Swipe to resize the discussion' | tr"
            (pointerdown)="onChatHandlePointerDown($event)" (pointermove)="onChatHandlePointerMove($event)"
            (pointerup)="onChatHandlePointerUp($event)" (pointercancel)="onChatHandlePointerCancel()">
@@ -141,29 +141,34 @@
                 [attr.aria-label]="(chatWindowState === 'expanded' ? 'Reduce discussion' : chatWindowState === 'compact' ? 'Hide discussion' : 'Expand discussion') | tr"
                 [attr.aria-expanded]="chatWindowState !== 'hidden'">{{ chatWindowState === 'hidden' ? '⌃' : '⌄' }}</button>
       </div>
-      <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr">← {{ 'Back' | tr }} · {{ 'My discussions' | tr }}</button>
+      <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr"><span class="chat_back-arrow" aria-hidden="true">←</span><span class="chat_back-label">{{ 'Back' | tr }} · {{ 'My discussions' | tr }}</span></button>
       <header class="chat_with">
-        <a class="chat_with-profile" *ngIf="!withIsBrand" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + withName">
-          <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-          <strong>{{ withName }}</strong>
-        </a>
-        <ng-container *ngIf="withIsBrand">
-          <img class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
-          <strong>ChefCompass</strong>
-        </ng-container>
+        <button type="button" class="chat_with-profile" (click)="openUserSheet()" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName">
+          <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
+          <img *ngIf="!withIsBrand && withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withIsBrand && !withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
+          <strong>{{ withIsBrand ? 'ChefCompass' : withName }}</strong>
+          <span class="chat_with-chevron" aria-hidden="true">›</span>
+        </button>
         <div>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
-          <small *ngIf="!withIsBrand"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
+      </div>
 
+      <div class="chat_search-bar" *ngIf="chatSearchOpen" role="search">
+        <input type="search" [(ngModel)]="chatSearchQuery" (ngModelChange)="onChatSearchChange()" [attr.placeholder]="'Search in this discussion…' | tr" [attr.aria-label]="'Search in this discussion' | tr" />
+        <span class="chat_search-count" *ngIf="chatSearchQuery.trim()">{{ chatSearchResults.length ? (chatSearchIndex + 1) + ' / ' + chatSearchResults.length : ('No result' | tr) }}</span>
+        <button type="button" (click)="stepChatSearch(-1)" [disabled]="!chatSearchResults.length" [attr.aria-label]="'Previous result' | tr">↑</button>
+        <button type="button" (click)="stepChatSearch(1)" [disabled]="!chatSearchResults.length" [attr.aria-label]="'Next result' | tr">↓</button>
+        <button type="button" (click)="closeChatSearch()" [attr.aria-label]="'Close search' | tr">✕</button>
+      </div>
       <div class="chat_pinned" *ngIf="pinnedMessage && canChat">
         <span aria-hidden="true">📌</span>
         <span class="chat_pinned-text"><strong>{{ 'Pinned' | tr }}</strong> {{ pinnedMessage.text || pinnedMessage.recipeName }}</span>
         <button type="button" (click)="togglePinMessage(pinnedMessage)" [attr.aria-label]="'Unpin' | tr">✕</button>
       </div>
-      <div class="chat_thread">
+      <div class="chat_thread" #chatThread (scroll)="onChatThreadScroll()">
         <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
           <p>{{ 'This is your own profile. Discussions here are with other community members, from their profile.' | tr }}</p>
         </div>
@@ -180,7 +185,7 @@
             <p class="chat_empty" *ngIf="!messagesLoading && !messages.length">{{ 'No private message yet. Write the first one below.' | tr }}</p>
             <ng-container *ngFor="let message of messages; let i = index">
             <div class="chat_time-separator" *ngIf="showTimeSeparator(i)"><span>{{ timeSeparatorLabel(message) }}</span></div>
-            <div class="chat_message" [class.chat_message--own]="isOwnMessage(message)" [ngClass]="messageGroupClass(i)">
+            <div class="chat_message" [attr.data-msg-id]="message.id" [class.chat_message--own]="isOwnMessage(message)" [class.chat_message--search-hit]="isSearchHit(message)" [class.chat_message--search-current]="isSearchCurrent(message)" [class.chat_message--search-dim]="chatSearchOpen && chatSearchQuery.trim() && !isSearchHit(message)" [ngClass]="messageGroupClass(i)">
               <span class="chat_avatar" [class.chat_avatar--brand]="messageIsBrand(message)" [attr.title]="messageAuthorName(message)" [attr.aria-label]="messageAuthorName(message)">
                 <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
                 <img *ngIf="!messageIsBrand(message) && messageAvatarPhoto(message)" [src]="messageAvatarPhoto(message)" [alt]="messageAuthorName(message)" loading="lazy" decoding="async" />
@@ -234,15 +239,22 @@
         </ng-container>
       </div>
 
-      <div class="chat_reply-bar" *ngIf="canChat && replyingTo">
+      <button type="button" class="chat_scroll-down" *ngIf="showChatScrollDown" (click)="scrollChatToBottom(true)" [attr.aria-label]="'Scroll to latest message' | tr" [attr.title]="'Scroll to latest message' | tr">↓</button>
+      <div class="chat_reply-bar" *ngIf="isAdmin && withIsAdminDirect">
+        <label><input type="checkbox" [checked]="withConversation?.replyable === true" [disabled]="replyableBusy" (change)="toggleReplyable()" /> {{ 'Moderator mode: allow replies in this discussion' | tr }}</label>
+      </div>
+      <div class="chat_reply-bar" *ngIf="canReply && replyingTo">
         <span>↩ <strong>{{ messageAuthorName(replyingTo) }}</strong> {{ replyingTo.text || replyingTo.recipeName }}</span>
         <button type="button" (click)="cancelReply()" [attr.aria-label]="'Cancel' | tr">✕</button>
       </div>
-      <form class="chat_composer" *ngIf="canChat" (ngSubmit)="sendMessage()">
+      <form class="chat_composer" *ngIf="canReply" (ngSubmit)="sendMessage()">
         <button type="button" class="chat_attach" [disabled]="!pendingRecipe || messageBusy" (click)="sendPendingRecipeMessage()" [attr.title]="(pendingRecipe ? 'Send this recipe' : 'Choose a recipe to share first') | tr" [attr.aria-label]="'Send a recipe' | tr">＋</button>
         <input type="text" name="message" [(ngModel)]="messageDraft" maxlength="2000" autocomplete="off" [attr.placeholder]="'Write a private message…' | tr" [attr.aria-label]="'Private message' | tr" />
         <button type="submit" class="chat_send" [disabled]="messageBusy || !messageDraft.trim()">{{ (messageBusy ? 'Sending…' : 'Send') | tr }}</button>
       </form>
+      <div class="chat_composer chat_composer--replies-disabled" *ngIf="canChat && repliesDisabled" role="note">
+        <p>{{ 'Replies are disabled in this ChefCompass discussion.' | tr }}</p>
+      </div>
       <div class="chat_composer" *ngIf="!canChat" aria-disabled="true">
         <button type="button" class="chat_attach" disabled [attr.title]="'Available after connection approval' | tr" [attr.aria-label]="'Send a recipe (available after approval)' | tr">＋</button>
         <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
@@ -250,8 +262,55 @@
       </div>
     </ng-container>
 
-    <div class="chat_menu-backdrop" *ngIf="menuMessage" (click)="closeMessageMenu()">
-      <div class="chat_menu" role="menu" (click)="$event.stopPropagation()">
+
+      <div class="user_sheet-backdrop" *ngIf="userSheetOpen" (click)="closeUserSheet()">
+        <section class="user_sheet" role="dialog" aria-modal="true" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName" (click)="$event.stopPropagation()">
+          <button type="button" class="user_sheet-back" (click)="closeUserSheet()" [attr.aria-label]="'Back to the discussion' | tr">←</button>
+          <div class="user_sheet-head">
+            <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/bimi-logo.svg" alt="ChefCompass" />
+            <img *ngIf="!withIsBrand && withPerson?.photo" class="user_sheet-avatar" [src]="withPerson?.photo" [alt]="withName" />
+            <span *ngIf="!withIsBrand && !withPerson?.photo" class="user_sheet-avatar user_sheet-avatar--initials" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
+            <h2>{{ withIsBrand ? 'ChefCompass' : withName }}</h2>
+            <p *ngIf="!withIsBrand"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></p>
+            <p *ngIf="withIsBrand">{{ 'Official ChefCompass account' | tr }}</p>
+          </div>
+          <div class="user_sheet-actions">
+            <a *ngIf="!withIsBrand" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
+            <button type="button" class="user_sheet-action" (click)="openChatSearch()"><span aria-hidden="true">🔍</span>{{ 'Search' | tr }}</button>
+            <button type="button" class="user_sheet-action" *ngIf="withConversation && !withIsBrand" [disabled]="sheetBusy" (click)="toggleSheetMute()" [attr.aria-pressed]="withMuted"><span aria-hidden="true">{{ withMuted ? '🔕' : '🔔' }}</span>{{ (withMuted ? 'Unmute' : 'Mute') | tr }}</button>
+            <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><span aria-hidden="true">•••</span>{{ 'Options' | tr }}</button>
+          </div>
+          <p class="user_sheet-notice" *ngIf="sheetNotice" role="status">{{ sheetNotice | tr }}</p>
+          <div class="user_sheet-options" *ngIf="sheetOptionsOpen && !withIsBrand && !withIsOwn">
+            <button type="button" class="user_sheet-row user_sheet-row--danger" *ngIf="!sheetConfirmBlock" [disabled]="sheetBusy || !withOtherId" (click)="sheetConfirmBlock = true"><span aria-hidden="true">🚫</span>{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
+            <div class="user_sheet-confirm" *ngIf="sheetConfirmBlock">
+              <p>{{ (withBlocked ? 'Unblock this member?' : 'Block this member? They will no longer be able to contact you.') | tr }}</p>
+              <div><button type="button" class="user_sheet-confirm-yes" [disabled]="sheetBusy" (click)="toggleSheetBlock()">{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
+              <button type="button" (click)="sheetConfirmBlock = false">{{ 'Cancel' | tr }}</button></div>
+            </div>
+            <button type="button" class="user_sheet-row user_sheet-row--danger" [disabled]="sheetBusy || !lastOtherMessage || reportedMessages.has(lastOtherMessage.id)" (click)="reportFromSheet()"><span aria-hidden="true">⚠</span>{{ 'Report' | tr }}<small *ngIf="!lastOtherMessage">{{ 'No message to report yet' | tr }}</small><small *ngIf="lastOtherMessage && reportedMessages.has(lastOtherMessage.id)">{{ 'Reported. Thank you.' | tr }}</small></button>
+          </div>
+          <button type="button" class="user_sheet-row" (click)="sheetPrivacyOpen = !sheetPrivacyOpen" [attr.aria-expanded]="sheetPrivacyOpen"><span aria-hidden="true">🔒</span>{{ 'Privacy and security' | tr }}<span class="user_sheet-row-chevron" aria-hidden="true">{{ sheetPrivacyOpen ? '⌄' : '›' }}</span></button>
+          <div class="user_sheet-privacy" *ngIf="sheetPrivacyOpen">
+            <p>{{ 'Only you two can read this discussion. Muting stops notifications for this discussion; blocking stops all contact; reporting sends the last message received to moderation.' | tr }}</p>
+            <a routerLink="/mon-profil">{{ 'Manage blocked members' | tr }}</a>
+          </div>
+          <div class="user_sheet-tabs" role="tablist">
+            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'media'" [class.user_sheet-tab--active]="sheetTab === 'media'" (click)="sheetTab = 'media'">🖼 {{ 'Shared media & recipes' | tr }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'links'" [class.user_sheet-tab--active]="sheetTab === 'links'" (click)="sheetTab = 'links'">🔗 {{ 'Links' | tr }}</button>
+          </div>
+          <div class="user_sheet-media" *ngIf="sheetTab === 'media'">
+            <p class="chat_empty" *ngIf="!sharedRecipes.length">{{ 'No recipe shared in this discussion yet.' | tr }}</p>
+            <a class="user_sheet-recipe" *ngFor="let m of sharedRecipes" [routerLink]="['/recipes', m.recipeSlug || m.recipeName]" [queryParams]="{ recipeId: m.recipeId }">🍽 {{ m.recipeName ? (converter.getFormattedRecipeName(m.recipeName) | tr) : ('Shared recipe' | tr) }}</a>
+          </div>
+          <div class="user_sheet-links" *ngIf="sheetTab === 'links'">
+            <p class="chat_empty" *ngIf="!sharedLinks.length">{{ 'No link shared in this discussion yet.' | tr }}</p>
+            <a class="user_sheet-link" *ngFor="let l of sharedLinks" [href]="l.url" target="_blank" rel="noopener noreferrer">🔗 {{ l.url }}</a>
+          </div>
+        </section>
+      </div>
+    <div class="chat_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuMessage" (click)="closeMessageMenu()">
+      <div class="chat_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <div class="chat_menu-reactions">
           <button type="button" *ngFor="let e of reactionEmojis" (click)="reactToMessage(menuMessage, e)" [attr.aria-label]="e">{{ e }}</button>
         </div>

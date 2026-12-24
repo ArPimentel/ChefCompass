@@ -46,4 +46,7 @@ export interface Recipe {
   ownerProfilePaused?: boolean;
   /** Provenance affichée honnêtement : api, demo (fallback local) ou local. */
   source?: 'api' | 'demo' | 'local';
+  /** Dates réelles API (jamais inventées) pour JSON-LD. */
+  createdAt?: string;
+  updatedAt?: string;
 }

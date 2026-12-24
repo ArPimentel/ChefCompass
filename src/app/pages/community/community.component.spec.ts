@@ -177,3 +177,109 @@ describe('CommunityComponent — fenêtre chat flottante swipe', () => {
     expect(c.chatWindowState).toBe('compact');
   });
 });
+
+describe('CommunityComponent — navigation fil mobile plein écran', () => {
+  function make() {
+    return new CommunityComponent({} as any, {} as any, {} as any, {} as any,
+      { navigate: jasmine.createSpy('navigate').and.resolveTo(true) } as any,
+      {} as any, {} as any, { hasToken: false } as any, {} as any);
+  }
+  it('bouton descendre seulement si remonté, clic revient en bas', () => {
+    const c: any = make();
+    const el = { scrollHeight: 2000, scrollTop: 2000, clientHeight: 600, scrollTo: jasmine.createSpy('scrollTo') };
+    c.chatThread = { nativeElement: el };
+    c.onChatThreadScroll();
+    expect(c.showChatScrollDown).toBeFalse();
+    el.scrollTop = 500; c.onChatThreadScroll();
+    expect(c.showChatScrollDown).toBeTrue();
+    spyOn(window, 'requestAnimationFrame').and.callFake((cb: any) => { cb(0); return 1; });
+    c.scrollChatToBottom(true);
+    expect(c.showChatScrollDown).toBeFalse();
+    expect(el.scrollTo).toHaveBeenCalledWith(jasmine.objectContaining({ top: 2000 }));
+  });
+  it('swipe bas poignée en mobile ferme le fil, desktop réduit', () => {
+    const c: any = make();
+    const ev = (clientY: number) => ({ clientY, pointerId: 1, currentTarget: { setPointerCapture: () => {} } } as any);
+    spyOn(c, 'isMobileChat').and.returnValue(true);
+    spyOn(c, 'backToConversations');
+    c.onChatHandlePointerDown(ev(100)); c.onChatHandlePointerUp(ev(180));
+    expect(c.backToConversations).toHaveBeenCalled();
+    expect(c.chatWindowState).toBe('expanded');
+  });
+});
+
+describe('CommunityComponent — fiche utilisateur discussion', () => {
+  function make(api: any) {
+    return new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, api, {} as any);
+  }
+  it('recherche : résultats, liens et recettes partagées extraits des messages', () => {
+    const c = make({ hasToken: true, currentUser: { id: 'me' } });
+    c.messages = [
+      { id: '1', senderId: 'other', text: 'Hola chef https://example.com/receta' },
+      { id: '2', senderId: 'me', text: 'hola otra vez', recipeId: 'r1', recipeName: 'Arepa', moderationStatus: 'approved' },
+      { id: '3', senderId: 'other', text: 'Gracias' },
+    ];
+    c.chatSearchQuery = 'HOLA';
+    expect(c.chatSearchResults.map((m: any) => m.id)).toEqual(['1', '2']);
+    expect(c.isSearchHit(c.messages[0])).toBeTrue();
+    expect(c.isSearchCurrent(c.messages[0])).toBeTrue();
+    expect(c.sharedLinks.map((l) => l.url)).toEqual(['https://example.com/receta']);
+    expect(c.sharedRecipes.length).toBe(1);
+    expect(c.lastOtherMessage.id).toBe('3');
+  });
+  it('sourdine depuis la fiche appelle les préférences de la discussion', async () => {
+    const prefs = jasmine.createSpy('prefs').and.resolveTo({});
+    const c = make({ hasToken: true, currentUser: { id: 'me' }, conversationPreferences: prefs, conversations: async () => [] });
+    c.conversationsList = [{ id: '9', otherId: 'other', otherName: 'Arturo Dev', status: 'approved', muted: false }];
+    c.withConversationId = '9'; c.withName = 'Arturo Dev';
+    await c.toggleSheetMute();
+    expect(prefs).toHaveBeenCalledWith('9', { muted: true });
+  });
+});
+
+describe('CommunityComponent — menu discussion animé', () => {
+  it('fermeture douce : menu présent pendant 280ms puis retiré, swipe bas ferme', () => {
+    jasmine.clock().install();
+    try {
+      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
+      c.menuMessage = { id: '1' };
+      c.closeMessageMenu();
+      expect(c.menuClosing).toBeTrue();
+      expect(c.menuMessage).not.toBeNull();
+      jasmine.clock().tick(280);
+      expect(c.menuMessage).toBeNull();
+      expect(c.menuClosing).toBeFalse();
+      c.menuConversation = { id: '9' };
+      c.onMenuGrabDown({ clientY: 100, pointerId: 1, currentTarget: {} } as any);
+      c.onMenuGrabMove({ clientY: 160 } as any);
+      expect(c.menuClosing).toBeTrue();
+      jasmine.clock().tick(280);
+      expect(c.menuConversation).toBeNull();
+    } finally { jasmine.clock().uninstall(); }
+  });
+});
+
+describe('CommunityComponent — fil ChefCompass non répondable par défaut', () => {
+  function make(role: string, apiExtra: any = {}) {
+    const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      { hasToken: true, currentUser: { id: role + '-1', role }, ...apiExtra } as any, {} as any);
+    c.conversationsList = [{ id: '9', adminDirect: true, replyable: false, status: 'approved', otherName: role === 'admin' ? 'Arturo Pimentel' : 'ChefCompass', otherRole: role === 'admin' ? 'user' : 'admin' }];
+    c.withConversationId = '9'; c.withName = c.conversationsList[0].otherName;
+    return c;
+  }
+  it('membre : composer masqué (canReply false) tant que replyable absent/false', () => {
+    const c = make('user');
+    expect(c.canChat).toBeTrue(); expect(c.repliesDisabled).toBeTrue(); expect(c.canReply).toBeFalse();
+    c.conversationsList[0].replyable = true;
+    expect(c.repliesDisabled).toBeFalse(); expect(c.canReply).toBeTrue();
+  });
+  it('admin : peut toujours écrire et basculer le mode modérateur', async () => {
+    const setConversationReplyable = jasmine.createSpy('setConversationReplyable').and.resolveTo({ replyable: true });
+    const c = make('admin', { setConversationReplyable });
+    expect(c.repliesDisabled).toBeFalse(); expect(c.canReply).toBeTrue();
+    await c.toggleReplyable();
+    expect(setConversationReplyable).toHaveBeenCalledWith('9', true);
+    expect(c.withConversation.replyable).toBeTrue();
+  });
+});

@@ -13,12 +13,12 @@ export interface SiteContent {
 /** Valeurs actuelles du site : fallback si l'API est absente/injoignable. */
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   home: {
-    fr: { title: "Bienvenue sur Chef's Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Bienvenue sur Chef’s Compass. Explore les saveurs et l’inspiration du bout des doigts' },
-    en: { title: "Welcome to Chef's Compass", slogan: 'Global flavours from your kitchen', subtitle: "Welcome to Chef's Compass. Explore flavors and inspiration at your fingertips" },
-    es: { title: "Bienvenido a Chef's Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Bienvenido a Chef’s Compass. Explora sabores e inspiración al alcance de tu mano' },
+    fr: { title: "Bienvenue sur Chef's Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Explore les saveurs et l’inspiration du bout des doigts' },
+    en: { title: "Welcome to Chef's Compass", slogan: 'Global flavours from your kitchen', subtitle: 'Explore flavors and inspiration at your fingertips' },
+    es: { title: "Bienvenido a Chef's Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Explora sabores e inspiración al alcance de tu mano' },
   },
   maintenance: {
-    enabled: true,
+    enabled: false,
     text: {
       fr: 'Nous améliorons ChefCompass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.',
       en: 'We are improving ChefCompass. If something does not work, please reload in a few minutes.',

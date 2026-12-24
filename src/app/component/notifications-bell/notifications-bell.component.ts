@@ -86,7 +86,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     window.addEventListener('online', this.onFocusOnline);
     void this.refresh();
     this.schedule();
-    this.subs.add(this.auth.loginSuccessEvent.subscribe(() => this.refresh()));
+    this.subs.add(this.auth.loginSuccessEvent.subscribe(() => { this.knownIds = null; void this.refresh(); }));
     this.subs.add(this.auth.sessionEndedEvent.subscribe(() => {
       this.notifications = []; this.unreadCount = 0; this.forceClose(); this.knownIds = null;
     }));
@@ -351,8 +351,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   /** Nouvelle notification (site ouvert) : son court si activé et catégorie non en sourdine. */
   private detectNew(list: any[]): void {
     const ids = new Set(list.map((n) => String(n.id)));
-    if (this.knownIds === null) { this.knownIds = ids; return; } // premier chargement : pas de son
-    const fresh = list.filter((n) => !this.knownIds!.has(String(n.id)) && !n.read && !this.isMuted(n));
+    // Premier chargement réussi : anciennes notifications silencieuses,
+    // mais une notification toute récente (arrivée pendant le chargement
+    // ou le réveil Render) doit quand même sonner/vibrer.
+    const fresh = this.knownIds === null
+      ? list.filter((n) => !n.read && !this.isMuted(n) && Date.now() - new Date(n.createdAt).getTime() < 120000)
+      : list.filter((n) => !this.knownIds!.has(String(n.id)) && !n.read && !this.isMuted(n));
     this.knownIds = ids;
     if (!fresh.length) return;
     if (this.soundEnabled) this.playSound();

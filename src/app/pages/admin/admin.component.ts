@@ -30,6 +30,9 @@ export class AdminComponent implements OnInit, OnDestroy {
      e-mail en option séparée (site / site+e-mail / e-mail seul). */
   sendTarget: 'one' | 'all' = 'one';
   sendMode: 'chat' | 'notification' = 'chat';
+  /* Mode modérateur : exception explicite, discussion répondable.
+     Défaut false = membre ne peut pas répondre au fil ChefCompass. */
+  sendReplyable = false;
   sendChannel = 'site';
   emailTemplates: any = null;
   siteContent: any = null;
@@ -303,6 +306,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (u?.verified === false) reasons.push('email-unverified');
     if (u?.profilePaused) reasons.push('profile-paused');
     if (String(u?.bio || '').trim().length < 30) reasons.push('bio-too-short');
+    if (!Array.isArray(u?.specialties) || !u.specialties.some((x: any) => String(x || '').trim())) reasons.push('specialty-missing');
     return reasons;
   }
   communityVisible(u: any): boolean {
@@ -316,6 +320,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       'email-unverified': 'email not verified',
       'profile-paused': 'profile paused',
       'bio-too-short': 'bio too short',
+      'specialty-missing': 'specialty missing',
     } as Record<string, string>)[reason] || reason;
   }
   bioLength(u: any): number { return Number(u?.bioLength ?? String(u?.bio || '').trim().length); }
@@ -342,23 +347,24 @@ export class AdminComponent implements OnInit, OnDestroy {
       : u.moderationStatus === 'approved' ? 'badge--approved'
       : u.moderationStatus === 'rejected' ? 'badge--refused' : 'badge--pending';
   }
+  get messageRecipients(): any[] { return this.users.filter((u) => u.id !== this.api.currentUser?.id); }
   get canSendAdmin(): boolean {
     return !!this.directText.trim() && (this.sendTarget === 'all' || !!this.directUserId);
   }
   sendAdminMessage(): Promise<void> | void {
     if (!this.canSendAdmin) return;
     const question = this.sendTarget === 'all'
-      ? (this.sendMode === 'chat' ? 'Send this message in chat to all members? They can reply.' : 'Send this notification to all members? They cannot reply.')
-      : (this.sendMode === 'chat' ? 'Send this message in chat to this member? They can reply.' : 'Send this notification to this member? They cannot reply.');
+      ? (this.sendMode === 'chat' && this.sendReplyable ? 'Send this message in chat to all members? They can reply.' : this.sendMode === 'chat' ? 'Send this message to all members? Replies will be disabled.' : 'Send this notification to all members? They cannot reply.')
+      : (this.sendMode === 'chat' && this.sendReplyable ? 'Send this message in chat to this member? They can reply.' : this.sendMode === 'chat' ? 'Send this message to this member? Replies will be disabled.' : 'Send this notification to this member? They cannot reply.');
     if (!this.confirmAction(question)) return;
-    const text = this.directText.trim(); const mode = this.sendMode; const channel = this.sendChannel;
+    const text = this.directText.trim(); const mode = this.sendMode; const channel = this.sendChannel; const replyable = mode === 'chat' && this.sendReplyable;
     const success = mode === 'chat' ? 'Message sent.' : 'Notification sent.';
     if (this.sendTarget === 'all') {
-      return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel, mode); this.directText = ''; return r; }, success);
+      return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel, mode, replyable); this.directText = ''; return r; }, success);
     }
     const target = this.users.find((u) => u.id === this.directUserId);
     if (!target) return;
-    return this.run('direct-message', async () => { const r = await this.api.adminMessageUser(target.id, text, mode, channel); this.directText = ''; return r; }, success);
+    return this.run('direct-message', async () => { const r = await this.api.adminMessageUser(target.id, text, mode, channel, replyable); this.directText = ''; return r; }, success);
   }
   get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
   private fillEmailPreview(text: string): string {

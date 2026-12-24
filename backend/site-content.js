@@ -9,7 +9,7 @@ const DEFAULTS = {
     es: { title: "Bienvenido a Chef's Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Bienvenido a Chef’s Compass. Explora sabores e inspiración al alcance de tu mano' },
   },
   maintenance: {
-    enabled: true,
+    enabled: false,
     text: {
       fr: 'Nous améliorons ChefCompass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.',
       en: 'We are improving ChefCompass. If something does not work, please reload in a few minutes.',

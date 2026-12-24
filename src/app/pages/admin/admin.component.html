@@ -141,16 +141,18 @@
         <label class="field" *ngIf="sendTarget === 'one'">{{ 'Member' | tr }}
           <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
             <option value="">{{ 'Choose a member' | tr }}</option>
-            <option *ngFor="let u of users" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
+            <option *ngFor="let u of messageRecipients" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}{{ u.role === 'admin' ? ' (admin)' : '' }}</option>
           </select>
         </label>
         <label class="field">{{ 'How should they receive it?' | tr }}
           <select [(ngModel)]="sendMode">
-            <option value="chat">{{ 'Chat: they can reply' | tr }}</option>
+            <option value="chat">{{ 'Discussion with ChefCompass' | tr }}</option>
             <option value="notification">{{ 'Notification only: they cannot reply' | tr }}</option>
           </select>
         </label>
-        <p class="member_bio" *ngIf="sendMode === 'chat'">{{ 'The message opens a chat with ChefCompass and the member can answer.' | tr }}</p>
+        <p class="member_bio" *ngIf="sendMode === 'chat' && !sendReplyable">{{ 'The message appears in a ChefCompass discussion. Replies are disabled for the member.' | tr }}</p>
+        <label class="field" *ngIf="sendMode === 'chat'"><input type="checkbox" [(ngModel)]="sendReplyable" /> {{ 'Moderator mode: allow replies in this discussion' | tr }}</label>
+        <p class="member_bio" *ngIf="sendMode === 'chat' && sendReplyable">{{ 'Moderator mode is on: the member can reply in this discussion.' | tr }}</p>
         <p class="member_bio" *ngIf="sendMode === 'notification'">{{ 'The message only appears in the bell at the top right. No chat is created and the member cannot answer.' | tr }}</p>
         <label class="field">{{ 'Email (separate option)' | tr }}
           <select [(ngModel)]="sendChannel">

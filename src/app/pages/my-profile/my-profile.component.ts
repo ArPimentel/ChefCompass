@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { Subscription } from 'rxjs';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -39,8 +38,6 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   revokingSessionId: string | null = null;
   confirmRevokeOthers = false;
   revokingOthers = false;
-  private openDeviceMaps = new Set<string>();
-  private deviceMapUrls = new Map<string, SafeResourceUrl>();
   private sessionsTimer: any = null;
   private authSubscriptions = new Subscription();
   private loadedUserId = '';
@@ -85,7 +82,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   passwordMessage = '';
   passwordError = '';
 
-  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService, private sanitizer: DomSanitizer) {}
+  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService) {}
 
   async ngOnInit(): Promise<void> {
     // Connexion depuis cette page invitée (ex. après révocation sur un
@@ -265,31 +262,6 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   sessionPlace(session: any): string {
     const country = session.country ? this.countryName(session.country) : '';
     return [session.city, country].filter(Boolean).join(', ');
-  }
-  /** Coordonnées approximatives fournies par l'hébergeur (IP), jamais GPS. */
-  sessionCoords(session: any): { latitude: number; longitude: number } | null {
-    const latitude = Number(session?.latitude); const longitude = Number(session?.longitude);
-    return Number.isFinite(latitude) && Number.isFinite(longitude)
-      && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
-      ? { latitude, longitude } : null;
-  }
-  isDeviceMapOpen(session: any): boolean { return this.openDeviceMaps.has(String(session.id)); }
-  toggleDeviceMap(session: any): void {
-    const id = String(session.id);
-    if (this.openDeviceMaps.has(id)) this.openDeviceMaps.delete(id); else this.openDeviceMaps.add(id);
-  }
-  /** Carte OpenStreetMap intégrée, chargée seulement à la demande. */
-  deviceMapUrl(session: any): SafeResourceUrl | null {
-    const coords = this.sessionCoords(session); if (!coords) return null;
-    const key = session.id + '|' + coords.latitude + '|' + coords.longitude;
-    const cached = this.deviceMapUrls.get(key); if (cached) return cached;
-    const bbox = [coords.longitude - 0.08, coords.latitude - 0.05, coords.longitude + 0.08, coords.latitude + 0.05]
-      .map((n) => n.toFixed(4)).join(',');
-    const url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox)
-      + '&layer=mapnik&marker=' + encodeURIComponent(coords.latitude + ',' + coords.longitude);
-    const safe = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-    this.deviceMapUrls.set(key, safe);
-    return safe;
   }
   private countryName(code: string): string {
     try {

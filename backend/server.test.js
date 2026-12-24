@@ -200,7 +200,7 @@ const server = require('./server');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);
     const pendingId = r.data.profiles[0].id;
-    assert.strictEqual(r.data.profiles[0].communityVisible, false); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('not-approved')); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('bio-too-short')); assert.strictEqual(r.data.profiles[0].hasSpecialty, false); assert.strictEqual(r.data.profiles[0].hasPhoto, false);
+    assert.strictEqual(r.data.profiles[0].communityVisible, false); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('not-approved')); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('bio-too-short')); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('specialty-missing')); assert.strictEqual(r.data.profiles[0].hasSpecialty, false); assert.strictEqual(r.data.profiles[0].hasPhoto, false);
     // Approbation refusée tant que bio < 30 ou spécialité absente (409 + champs).
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio', 'specialties']);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
@@ -366,10 +366,13 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required'); // code seul sans session
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.text, 'Bonjour du boss');
     const adminConvId = r.data.conversationId;
-    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && inboxAdmin.otherOnline === false && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
-    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass'));
+    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.replyable === false && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && inboxAdmin.otherOnline === false && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
+    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass' && n.replyable === false));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass' && m.senderRole === 'admin' && m.senderPhoto === null));
-    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'replies-disabled'); // défaut non répondable membre
+    r = await call('/conversations/' + adminConvId + '/replyable', 'PATCH', { replyable: true }, token); assert.strictEqual(r.status, 403); // membre ne bascule pas
+    r = await call('/conversations/' + adminConvId + '/replyable', 'PATCH', { replyable: true }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.replyable, true); // mode modérateur admin
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // exception répondable
     r = await call('/conversations', 'GET', null, bossToken); const bossInbox = r.data.find((c) => c.id === adminConvId); assert.ok(bossInbox && bossInbox.adminDirect === true && bossInbox.isConnectionRequest === false && bossInbox.direction === 'sent'); // admin: conversation, pas demande envoyée
     assert.ok(bossInbox.otherName !== 'ChefCompass' && bossInbox.otherRole !== 'admin' && 'otherPhoto' in bossInbox); // côté admin, l'autre = le membre (photo/initiales), pas le logo
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken); assert.ok(r.data.messages.some((m) => m.text === 'Merci boss' && m.senderName !== 'ChefCompass' && m.senderRole !== 'admin')); // message membre jamais brandé ChefCompass
@@ -435,12 +438,24 @@ const server = require('./server');
     assert.ok(r.data.notifications.some((n) => n.type === 'admin-notification' && n.text === 'Notif a tous sans reponse' && !n.conversationId));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(!r.data.messages.some((m) => m.text === 'Notif a tous sans reponse'));
-    r = await call('/admin/announcement', 'POST', { text: 'Chat a tous repondable', mode: 'chat' }, bossToken);
-    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'chat');
+    r = await call('/admin/announcement', 'POST', { text: 'Chat a tous repondable', mode: 'chat', replyable: true }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'chat'); assert.strictEqual(r.data.replyable, true);
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(r.data.messages.some((m) => m.text === 'Chat a tous repondable')); // chat = fil répondable
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Mode invalide', mode: 'sms' }, bossToken);
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-mode');
+    // Régression Arturo : même si le membre a mis le fil ChefCompass en
+    // sourdine, un message admin direct doit créer notification + non-lu.
+    r = await call('/conversations/' + adminConvId + '/preferences', 'POST', { muted: true }, token); assert.strictEqual(r.status, 200);
+    r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Hola admin malgre sourdine' }, bossToken); assert.strictEqual(r.status, 201);
+    r = await call('/notifications', 'GET', null, token);
+    assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass' && !n.read));
+    assert.ok(r.data.unreadCount >= 1);
+    r = await call('/conversations', 'GET', null, token);
+    assert.ok(r.data.find((c) => c.id === adminConvId).unreadCount >= 1);
+    r = await call('/conversations/' + adminConvId + '/preferences', 'POST', { muted: false }, token); assert.strictEqual(r.status, 200);
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Reponse apres envoi admin defaut' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'replies-disabled'); // envoi admin sans mode modérateur referme
+    r = await call('/conversations/' + adminConvId + '/replyable', 'PATCH', { replyable: true }, bossToken); assert.strictEqual(r.status, 200);
     r = await call('/admin/announcement', 'POST', { text: 'Canal invalide', channel: 'sms' }, bossToken);
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-channel');
     // Chat style Instagram : réactions, réponse citation, épingle, masquer, transfert

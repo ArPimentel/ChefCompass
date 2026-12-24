@@ -91,3 +91,12 @@ main { min-width: 0; }
     .demo-banner-text { color: #f3d9b8; }
   }
 }
+
+/* Bascule de section au swipe mobile : entrée douce directionnelle */
+@keyframes swipe-enter-next { from { opacity: .35; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes swipe-enter-prev { from { opacity: .35; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+main.swipe-enter-next { animation: swipe-enter-next .28s ease-out; }
+main.swipe-enter-prev { animation: swipe-enter-prev .28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  main.swipe-enter-next, main.swipe-enter-prev { animation: none; }
+}

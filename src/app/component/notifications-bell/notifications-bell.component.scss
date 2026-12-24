@@ -154,3 +154,28 @@
 @media(prefers-reduced-motion:reduce){
   .bell-panel,.bell-panel--closing{animation:none}
 }
+
+/* Desktop Arturo 2026-12-24 : panneau latéral droit ~400px comme
+   avant, pas plein écran. Mobile tactile <=768 : page entière conservée.
+   Cloche : un seul cercle centré, aucun double contour décalé. */
+.bell-btn { outline: none; box-shadow: none; }
+.bell-btn:focus-visible { outline: 2px solid rgba(232,106,44,.65); outline-offset: 0; }
+@media (min-width: 769px), (pointer: fine) and (hover: hover) {
+  .bell-panel {
+    position: fixed; top: 72px; right: 16px; left: auto; bottom: auto;
+    width: 400px; max-width: calc(100vw - 32px); height: auto;
+    max-height: calc(100dvh - 88px); border-radius: 20px;
+    border: 1px solid rgba(198,83,10,.3); box-shadow: 0 18px 48px rgba(58,42,32,.28);
+    overflow: hidden; animation: bell-slide-in .26s cubic-bezier(.32,.72,.24,1);
+  }
+  .bell-page { max-width: none; height: auto; max-height: calc(100dvh - 88px); padding: 12px 14px 14px; }
+  .bell-head { min-height: 44px; margin: 0 0 2px; }
+  .bell-head strong { font-size: 19px; }
+  .bell-back { width: 40px; height: 40px; min-height: 40px; margin-left: -6px; }
+  .bell-chips { padding: 6px 0 10px; }
+  .bell-item { min-height: 60px; padding: 8px 6px; gap: 11px; }
+  .bell-avatar { width: 44px; height: 44px; }
+  .bell-text { font-size: 14.5px; }
+  .bell-empty { margin: 18px 4px; font-size: 15px; }
+  .bell-all { min-height: 44px; }
+}

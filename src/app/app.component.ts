@@ -12,8 +12,33 @@ import { SiteContentService } from './services/site-content/site-content.service
 import { LanguageService } from './services/language/language.service';
 import { PresenceService } from './services/presence/presence.service';
 import { ToastService } from './services/toast/toast.service';
+export function isHomePath(url: string | null | undefined): boolean {
+  return ((url || '/').split(/[?#]/)[0] || '/') === '/';
+}
 export const SECTION_ORDER = ['/', '/recipes', '/add-recipe', '/community', '/mon-profil'];
-/** Balayage de bord mobile : section suivante (gauche) ou précédente (droite). */
+/** Zones où le swipe de section ne doit jamais partir : interactif,
+ *  formulaires, cartes/carrousels swipe, chat, modales, nav, chips. */
+export const SECTION_SWIPE_BLOCKED =
+  'a, button, input, textarea, select, label, summary, form, ' +
+  '[role="button"], [role="tab"], [role="dialog"], [aria-modal="true"], [contenteditable], ' +
+  'app-navbar, app-footer, app-card-recipes, app-recipesdisplay, app-login-modal, app-share-sheet, ' +
+  '.bell-panel, .chat, .modal, .sheet, .sheet-backdrop, .error-modal, ' +
+  '.conv_menu-backdrop, .chat_menu-backdrop, .taste-chips, .community_tabs, .admin_tabs, .cc-toasts';
+export function isSectionSwipeBlocked(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.closest !== 'function') return true;
+  if (el.closest(SECTION_SWIPE_BLOCKED)) return true;
+  // Tout conteneur qui défile horizontalement (chips, carrousels, onglets…)
+  // garde son geste : on remonte les ancêtres, hors html/body.
+  for (let node: HTMLElement | null = el; node && node !== document.body; node = node.parentElement) {
+    if (node.scrollWidth > node.clientWidth + 4) {
+      const overflowX = getComputedStyle(node).overflowX;
+      if (overflowX === 'auto' || overflowX === 'scroll') return true;
+    }
+  }
+  return false;
+}
+/** Balayage mobile : section suivante (gauche) ou précédente (droite). */
 export function sectionSwipeTarget(path: string, dx: number): string | null {
   const i = SECTION_ORDER.indexOf(path);
   if (i < 0 || Math.abs(dx) < 80) return null;
@@ -23,19 +48,24 @@ export function sectionSwipeTarget(path: string, dx: number): string | null {
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
+  isHome = true;
   flashMessage = '';
   private maintenanceClosedFor = '';
   get maintenanceText(): string { return this.siteContent.content.maintenance.text[this.language.lang]; }
   get maintenanceVisible(): boolean {
     if (!this.siteContent.content.maintenance.enabled) return false;
+    // Bandeau générique permanent retiré (Arturo 2026-12-24) : seul un
+    // texte de maintenance personnalisé dans l'admin s'affiche.
+    if (/Nous améliorons ChefCompass|We are improving ChefCompass|Estamos mejorando ChefCompass/.test(this.maintenanceText)) return false;
     if (this.maintenanceClosedFor === this.maintenanceText) return false;
     try { return localStorage.getItem('chefcompass-maintenance-closed') !== this.maintenanceText; } catch { return true; }
   }
   closeMaintenance(): void { this.maintenanceClosedFor = this.maintenanceText; try { localStorage.setItem('chefcompass-maintenance-closed', this.maintenanceText); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  private edgeTouch: { x: number; y: number } | null = null;
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) {}
+  private sectionTouch: { x: number; y: number } | null = null;
+  private pendingSwipeDirection: 'next' | 'prev' | null = null;
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); }
   ngOnInit(): void {
     this.siteContent.load();
     this.presence.start(); // heartbeat présence + session 12 s, tous appareils
@@ -72,6 +102,7 @@ export class AppComponent implements OnInit {
     // ramène à cette page (accueil, communauté, favoris, profil...).
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
       const path = ((e as NavigationEnd).urlAfterRedirects || '/').split(/[?#]/)[0] || '/';
+      this.isHome = path === '/';
       try {
         if (path === '/add-recipe' && this.lastPath !== '/add-recipe') {
           sessionStorage.setItem('chefcompass-before-add', this.lastPath);
@@ -84,6 +115,17 @@ export class AppComponent implements OnInit {
         }
       } catch { /* stockage indisponible */ }
       this.lastPath = path;
+      if (this.pendingSwipeDirection) {
+        const direction = this.pendingSwipeDirection;
+        this.pendingSwipeDirection = null;
+        const main = document.querySelector('main');
+        if (main) {
+          main.classList.remove('swipe-enter-next', 'swipe-enter-prev');
+          void (main as HTMLElement).offsetWidth;
+          main.classList.add(direction === 'next' ? 'swipe-enter-next' : 'swipe-enter-prev');
+          setTimeout(() => main.classList.remove('swipe-enter-next', 'swipe-enter-prev'), 340);
+        }
+      }
       const pages: Record<string, [string, string]> = {
         '/': ['ChefCompass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
         '/recipes': ['Toutes les recettes | ChefCompass', 'Parcours les recettes ChefCompass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
@@ -96,37 +138,44 @@ export class AppComponent implements OnInit {
     });
   }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }
-  /* Gestes mobile : balayage depuis le bord de l'écran = section
-     suivante/précédente (chemin court, pouce seul). Bord uniquement :
-     les swipes cartes/formulaire/chat au centre restent intacts. */
+  /* Gestes mobile : balayage latéral franc sur le fond / les zones non
+     interactives de toute la page (pas seulement le bord) = section
+     suivante (gauche) ou précédente (droite), dans l'ordre de la nav
+     basse Accueil ↔ Recettes ↔ Ajouter ↔ Communauté ↔ Profil.
+     Seuil 80 px et geste nettement horizontal : le scroll vertical,
+     les cartes swipe, formulaires, chat, chips défilantes, sliders et
+     modales gardent leur geste (zones bloquées ci-dessus). Admin et
+     détail recette exclus : seules les 5 sections répondent. */
   @HostListener('document:touchstart', ['$event'])
-  onEdgeTouchStart(event: TouchEvent): void {
-    if (window.innerWidth > 900 || !window.matchMedia('(pointer: coarse)').matches) { this.edgeTouch = null; return; }
+  onSectionTouchStart(event: TouchEvent): void {
+    if (window.innerWidth > 900 || !window.matchMedia('(pointer: coarse)').matches || event.touches.length > 1) { this.sectionTouch = null; return; }
+    const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
+    if (!SECTION_ORDER.includes(path) || isSectionSwipeBlocked(event.target)) { this.sectionTouch = null; return; }
     const t = event.changedTouches[0];
-    const fromEdge = t.clientX <= 28 || t.clientX >= window.innerWidth - 28;
-    const target = event.target as HTMLElement;
-    const blocked = !!target.closest('input, textarea, select, .bell-panel, .chat, [contenteditable]');
-    this.edgeTouch = fromEdge && !blocked ? { x: t.clientX, y: t.clientY } : null;
+    this.sectionTouch = { x: t.clientX, y: t.clientY };
   }
   @HostListener('document:touchend', ['$event'])
-  onEdgeTouchEnd(event: TouchEvent): void {
-    if (!this.edgeTouch) return;
+  onSectionTouchEnd(event: TouchEvent): void {
+    if (!this.sectionTouch) return;
     const t = event.changedTouches[0];
-    const dx = t.clientX - this.edgeTouch.x;
-    const dy = Math.abs(t.clientY - this.edgeTouch.y);
-    this.edgeTouch = null;
+    const dx = t.clientX - this.sectionTouch.x;
+    const dy = Math.abs(t.clientY - this.sectionTouch.y);
+    this.sectionTouch = null;
     if (Math.abs(dx) < dy * 1.6) return;
     const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
     const dest = sectionSwipeTarget(path, dx);
     if (dest) {
+      this.pendingSwipeDirection = dx < 0 ? 'next' : 'prev';
       try { navigator.vibrate?.(10); } catch { /* non supporté */ }
       void this.router.navigateByUrl(dest);
     }
   }
+  @HostListener('document:touchcancel')
+  onSectionTouchCancel(): void { this.sectionTouch = null; }
   /* Desktop immersif simplifié : parallaxe douce des bannières, révélation au
      scroll. Desktop uniquement, jamais si animations réduites. Aucun effet mobile. */
   private initImmersive(): void {
-    const fine = window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
+    const fine = window.matchMedia("(min-width: 769px) and (pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!fine || reduced) return;
     document.body.classList.add("immersive");

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
@@ -25,7 +25,7 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.scss'],
 })
-export class CommunityComponent implements OnInit, OnDestroy {
+export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   recipes: Recipe[] = [];
   filter = '';
   shownCount = 8;
@@ -87,6 +87,61 @@ export class CommunityComponent implements OnInit, OnDestroy {
   chatDragDelta = 0;
   private chatDragStartY: number | null = null;
   private chatDragMoved = false;
+  @ViewChild('chatThread') private chatThread?: ElementRef<HTMLElement>;
+  /** Bouton flottant ↓ visible seulement quand on a remonté le fil. */
+  showChatScrollDown = false;
+  /** Fiche utilisateur de la discussion (façon Instagram). */
+  userSheetOpen = false;
+  sheetTab: 'media' | 'links' = 'media';
+  sheetOptionsOpen = false;
+  sheetPrivacyOpen = false;
+  sheetConfirmBlock = false;
+  sheetBusy = false;
+  sheetNotice = '';
+  withBlocked = false;
+  /** Recherche dans la discussion : surlignage + navigation entre résultats. */
+  chatSearchOpen = false;
+  chatSearchQuery = '';
+  chatSearchIndex = 0;
+  /** Fermeture animée des menus discussion (280ms, sans clignotement). */
+  menuClosing = false;
+  private menuCloseTimer: any = null;
+  private menuDragStartY: number | null = null;
+  private chatStickToBottom = true;
+  private chatBodyClassOn = false;
+
+  ngAfterViewChecked(): void { this.syncChatBodyClass(); }
+  /** Fil ouvert = page figée en mobile (CSS plein écran), footer masqué. */
+  private syncChatBodyClass(): void {
+    const on = !!this.withName;
+    if (on === this.chatBodyClassOn) return;
+    this.chatBodyClassOn = on;
+    try { document.body.classList.toggle('chat-open-mobile', on); } catch { /* tests */ }
+  }
+  private isMobileChat(): boolean {
+    try { return window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches; } catch { return false; }
+  }
+  onChatThreadScroll(): void {
+    const el = this.chatThread?.nativeElement;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    this.chatStickToBottom = distance <= 80;
+    this.showChatScrollDown = distance > 160;
+  }
+  scrollChatToBottom(smooth = false): void {
+    this.chatStickToBottom = true;
+    this.showChatScrollDown = false;
+    const run = () => {
+      const el = this.chatThread?.nativeElement;
+      if (!el) return;
+      const reduced = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+      this.showChatScrollDown = false;
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(run));
+    else setTimeout(run, 0);
+  }
+  private resetChatScroll(): void { this.chatStickToBottom = true; this.showChatScrollDown = false; }
 
   /** Swipe bas = réduire puis masquer ; swipe haut = rouvrir puis agrandir. */
   stepChatWindow(direction: 1 | -1): void {
@@ -112,6 +167,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (this.chatDragStartY === null) return;
     const delta = event.clientY - this.chatDragStartY;
     this.chatDragStartY = null; this.chatDragDelta = 0;
+    if (delta >= 44 && this.isMobileChat()) { this.chatDragMoved = false; this.backToConversations(); return; }
     if (delta >= 44) this.stepChatWindow(1);
     else if (delta <= -44) this.stepChatWindow(-1);
     else if (!this.chatDragMoved) this.toggleChatWindow();
@@ -169,7 +225,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -354,6 +410,18 @@ export class CommunityComponent implements OnInit, OnDestroy {
     return !!this.withPerson?.isOwn;
   }
   get withIsAdminDirect(): boolean { return !!this.withConversation?.adminDirect; }
+  /** Fil ChefCompass : non répondable membre par défaut ; exception
+      seulement si l'admin a activé le mode modérateur (replyable). */
+  get repliesDisabled(): boolean { return this.withIsAdminDirect && !this.isAdmin && this.withConversation?.replyable !== true; }
+  get canReply(): boolean { return this.canChat && !this.repliesDisabled; }
+  replyableBusy = false;
+  async toggleReplyable(): Promise<void> {
+    const c = this.withConversation; if (!c || !this.isAdmin || !c.adminDirect || this.replyableBusy) return;
+    const next = c.replyable !== true; this.replyableBusy = true;
+    try { const r = await this.api.setConversationReplyable(String(c.id), next); c.replyable = r?.replyable === true; }
+    catch { this.messageError = 'Nothing was changed. Please try again.'; }
+    finally { this.replyableBusy = false; }
+  }
   /** Logo seulement si l'AUTRE est l'admin (membre -> ChefCompass), jamais
       quand l'admin parle à un membre : l'autre garde photo/initiales. */
   get withIsBrand(): boolean {
@@ -404,28 +472,28 @@ export class CommunityComponent implements OnInit, OnDestroy {
       return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d);
     } catch { return this.language.formatDate(raw); }
   }
-  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
-  cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
+  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
+  cancelLongPress(): void { clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
   openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.showConversationMenu(c); }
   /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
-  showConversationMenu(c: any): void { this.menuConversation = c; this.syncMenuOverlay(); }
-  closeConversationMenu(): void { this.menuConversation = null; this.syncMenuOverlay(); }
+  showConversationMenu(c: any): void { this.cancelMenuClose(); this.menuConversation = c; this.syncMenuOverlay(); }
+  closeConversationMenu(): void { this.animateMenuClose(() => { this.menuConversation = null; }); }
   askDeleteConversation(): void { this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
-  closeConfirmDelete(): void { this.confirmDeleteConversation = null; this.syncMenuOverlay(); }
+  closeConfirmDelete(): void { this.animateMenuClose(() => { this.confirmDeleteConversation = null; }); }
   private syncMenuOverlay(): void {
     const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
     if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: true });
     if (!open && this.menuOverlay) { this.menuOverlay.release(); this.menuOverlay = null; }
   }
   async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {
-    this.menuConversation = null; this.confirmDeleteConversation = null; this.syncMenuOverlay();
+    this.animateMenuClose(() => { this.menuConversation = null; this.confirmDeleteConversation = null; });
     try { await this.api.conversationPreferences(String(c.id), prefs); await this.loadConversations(); }
     catch { this.contactError = 'Nothing was changed. Please try again.'; }
   }
   openConversationById(c: any): void {
     if (this.longPressFired) { this.longPressFired = false; return; }
     this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass';
-    this.chatWindowState = 'expanded';
+    this.chatWindowState = 'expanded'; this.resetChatScroll();
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
   get canChat(): boolean {
@@ -434,6 +502,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   async loadMessages(markRead: boolean): Promise<void> {
     const conversation = this.withConversation;
     if (!conversation || conversation.status !== 'approved') { this.messages = []; return; }
+    const stick = markRead || this.chatStickToBottom;
     if (markRead) this.messagesLoading = true;
     try {
       const data = await this.api.messages(String(conversation.id));
@@ -445,16 +514,23 @@ export class CommunityComponent implements OnInit, OnDestroy {
       }
     } catch {
       if (markRead) this.messageError = 'Messages could not be loaded. Please try again.';
-    } finally { this.messagesLoading = false; }
+    } finally {
+      this.messagesLoading = false;
+      /* Ouverture = dernier message ; polling = suivre seulement si
+         déjà en bas, sinon le bouton ↓ signale les nouveautés. */
+      if (stick) this.scrollChatToBottom(false);
+      else setTimeout(() => this.onChatThreadScroll(), 0);
+    }
   }
   async sendMessage(): Promise<void> {
     const conversation = this.withConversation;
     const text = this.messageDraft.trim();
-    if (!conversation || !this.canChat || !text || this.messageBusy) return;
+    if (!conversation || !this.canReply || !text || this.messageBusy) return;
     this.messageBusy = true; this.messageError = '';
     try {
       const sent = await this.api.sendMessage(String(conversation.id), { text, ...(this.replyingTo ? { replyToId: String(this.replyingTo.id) } : {}) });
       this.messages = [...this.messages, sent];
+      this.scrollChatToBottom(true);
       this.messageDraft = ''; this.replyingTo = null;
       await this.loadConversations();
     } catch {
@@ -463,13 +539,14 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   async sendPendingRecipeMessage(): Promise<void> {
     const conversation = this.withConversation;
-    if (!conversation || !this.canChat || !this.pendingRecipe || this.messageBusy) return;
+    if (!conversation || !this.canReply || !this.pendingRecipe || this.messageBusy) return;
     this.messageBusy = true; this.messageError = '';
     try {
       const sent = await this.api.sendMessage(String(conversation.id), {
         recipeId: this.recipesService.apiIdFor(this.pendingRecipe.id),
       });
       this.messages = [...this.messages, sent];
+      this.scrollChatToBottom(true);
       this.pendingRecipe = null;
       await this.loadConversations();
     } catch {
@@ -534,14 +611,31 @@ export class CommunityComponent implements OnInit, OnDestroy {
   startMessagePress(message: any, event: Event): void {
     if (message?.moderationStatus !== 'approved') return;
     clearTimeout(this.messagePressTimer);
-    this.messagePressTimer = setTimeout(() => { this.menuMessage = message; this.syncMenuOverlay(); }, 650);
+    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.menuMessage = message; this.syncMenuOverlay(); }, 650);
   }
   cancelMessagePress(): void { clearTimeout(this.messagePressTimer); }
   openMessageMenu(message: any, event: Event): void {
     event.preventDefault(); event.stopPropagation();
-    if (message?.moderationStatus === 'approved') { this.menuMessage = message; this.syncMenuOverlay(); }
+    if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
-  closeMessageMenu(): void { this.menuMessage = null; this.forwardMessageTarget = null; this.syncMenuOverlay(); }
+  closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
+  /** Descente douce 280ms puis retrait ; reduced-motion = retrait immédiat. */
+  private animateMenuClose(done: () => void): void {
+    if (this.menuClosing) return;
+    const reduced = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+    if (reduced) { done(); this.syncMenuOverlay(); return; }
+    this.menuClosing = true;
+    clearTimeout(this.menuCloseTimer);
+    this.menuCloseTimer = setTimeout(() => { this.menuClosing = false; done(); this.syncMenuOverlay(); }, 280);
+  }
+  private cancelMenuClose(): void { clearTimeout(this.menuCloseTimer); this.menuClosing = false; }
+  /** Swipe bas sur la poignée du menu = fermeture douce. */
+  onMenuGrabDown(event: PointerEvent): void { this.menuDragStartY = event.clientY; (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId); }
+  onMenuGrabMove(event: PointerEvent): void {
+    if (this.menuDragStartY === null) return;
+    if (event.clientY - this.menuDragStartY >= 44) { this.menuDragStartY = null; if (this.menuMessage) this.closeMessageMenu(); else if (this.confirmDeleteConversation) this.closeConfirmDelete(); else this.closeConversationMenu(); }
+  }
+  onMenuGrabUp(): void { this.menuDragStartY = null; }
   messageMenuDate(message: any): string {
     const d = new Date(message?.createdAt); if (isNaN(d.getTime())) return '';
     try { return new Intl.DateTimeFormat(this.language.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d); }
@@ -752,10 +846,80 @@ export class CommunityComponent implements OnInit, OnDestroy {
     void this.router.navigate(person.isOwn ? ['/mon-profil'] : ['/profile', person.name]);
   }
 
-  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
+  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.resetChatScroll(); this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
   /** Marche arrière du fil : retour à la liste Mes discussions. */
+  get withOtherId(): string { return String(this.withConversation?.otherId || this.withPerson?.id || ''); }
+  get withMuted(): boolean { return !!this.withConversation?.muted; }
+  async openUserSheet(): Promise<void> {
+    this.userSheetOpen = true; this.sheetOptionsOpen = false; this.sheetPrivacyOpen = false;
+    this.sheetConfirmBlock = false; this.sheetNotice = ''; this.sheetTab = 'media';
+    if (this.withOtherId && !this.withIsBrand && this.api.hasToken) {
+      try { const list: any[] = await this.api.blockedUsers(); this.withBlocked = (list || []).some((u: any) => String(u.id) === this.withOtherId); } catch { /* état inconnu */ }
+    }
+  }
+  closeUserSheet(): void { this.userSheetOpen = false; }
+  async toggleSheetMute(): Promise<void> {
+    const c = this.withConversation; if (!c || this.sheetBusy) return;
+    this.sheetBusy = true;
+    try { await this.api.conversationPreferences(String(c.id), { muted: !c.muted }); await this.loadConversations(); }
+    catch { this.sheetNotice = 'Nothing was changed. Please try again.'; }
+    finally { this.sheetBusy = false; }
+  }
+  async toggleSheetBlock(): Promise<void> {
+    if (!this.withOtherId || this.sheetBusy) return;
+    this.sheetBusy = true;
+    try {
+      if (this.withBlocked) { await this.api.unblockUser(this.withOtherId); this.withBlocked = false; this.sheetNotice = 'Member unblocked.'; }
+      else { await this.api.blockUser(this.withOtherId); this.withBlocked = true; this.sheetNotice = 'Member blocked. They can no longer contact you.'; await this.loadConversations(); }
+      this.sheetConfirmBlock = false;
+    } catch { this.sheetNotice = 'Nothing was changed. Please try again.'; }
+    finally { this.sheetBusy = false; }
+  }
+  /** Signaler = signaler le dernier message reçu de cette personne (endpoint existant). */
+  get lastOtherMessage(): any | null {
+    const others = this.messages.filter((m) => !this.isOwnMessage(m) && m.moderationStatus !== 'deleted');
+    return others.length ? others[others.length - 1] : null;
+  }
+  async reportFromSheet(): Promise<void> {
+    const m = this.lastOtherMessage; if (!m || this.sheetBusy) return;
+    this.sheetBusy = true;
+    try { await this.api.reportMessage(String(m.id)); this.reportedMessages.add(String(m.id)); this.sheetNotice = 'Reported. Thank you.'; }
+    catch { this.sheetNotice = 'The report was not sent. Please try again.'; }
+    finally { this.sheetBusy = false; }
+  }
+  get sharedRecipes(): any[] { return this.messages.filter((m) => m.recipeId && m.moderationStatus === 'approved'); }
+  get sharedLinks(): Array<{ url: string; message: any }> {
+    const out: Array<{ url: string; message: any }> = [];
+    const re = /https?:\/\/[^\s<>"')\]]+/gi;
+    for (const m of this.messages) { const found = String(m.text || '').match(re) || []; for (const url of found) out.push({ url, message: m }); }
+    return out;
+  }
+  openChatSearch(): void { this.userSheetOpen = false; this.chatSearchOpen = true; this.chatSearchIndex = 0; }
+  closeChatSearch(): void { this.chatSearchOpen = false; this.chatSearchQuery = ''; this.chatSearchIndex = 0; }
+  get chatSearchResults(): any[] {
+    const q = this.chatSearchQuery.trim().toLowerCase(); if (!q) return [];
+    return this.messages.filter((m) => String(m.text || '').toLowerCase().includes(q) || String(m.recipeName || '').toLowerCase().includes(q));
+  }
+  isSearchHit(message: any): boolean { return !!this.chatSearchQuery.trim() && this.chatSearchResults.some((m) => String(m.id) === String(message.id)); }
+  isSearchCurrent(message: any): boolean { const r = this.chatSearchResults; return !!r.length && String(r[Math.min(this.chatSearchIndex, r.length - 1)].id) === String(message.id); }
+  onChatSearchChange(): void { this.chatSearchIndex = 0; if (this.chatSearchResults.length) this.jumpToSearchResult(0); }
+  stepChatSearch(direction: 1 | -1): void {
+    const n = this.chatSearchResults.length; if (!n) return;
+    this.chatSearchIndex = (this.chatSearchIndex + direction + n) % n;
+    this.jumpToSearchResult(this.chatSearchIndex);
+  }
+  private jumpToSearchResult(index: number): void {
+    const target = this.chatSearchResults[index]; if (!target) return;
+    const run = () => {
+      const thread = this.chatThread?.nativeElement; if (!thread) return;
+      const el = thread.querySelector(`[data-msg-id="${String(target.id)}"]`) as HTMLElement | null;
+      if (el) { this.chatStickToBottom = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 0);
+  }
   backToConversations(): void {
-    this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = '';
+    this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = ''; this.userSheetOpen = false; this.chatSearchOpen = false; this.chatSearchQuery = '';
+    this.resetChatScroll(); this.syncChatBodyClass();
     this.tab = 'chat'; this.view = 'conversations';
     void this.loadConversations();
     void this.router.navigate([], { relativeTo: this.route, queryParams: { with: null, conversation: null }, queryParamsHandling: 'merge' });

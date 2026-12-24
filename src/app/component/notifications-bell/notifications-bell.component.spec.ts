@@ -23,6 +23,26 @@ describe('NotificationsBellComponent — page plein écran', () => {
   const touch = (x: number, y: number): TouchEvent =>
     ({ changedTouches: [{ clientX: x, clientY: y }] } as unknown as TouchEvent);
 
+  it('premier polling : notification récente sonne et vibre, ancienne silencieuse', async () => {
+    const recent = { id: 'n1', type: 'message-received', actorName: 'ChefCompass', read: false, createdAt: new Date().toISOString() };
+    const old = { id: 'n0', type: 'message-received', actorName: 'ChefCompass', read: false, createdAt: new Date(Date.now() - 3600000).toISOString() };
+    const cmp = new NotificationsBellComponent(
+      { currentUser: null, notifications: async () => ({ notifications: [recent, old], unreadCount: 2, preferences: {} }) } as unknown as ApiService,
+      { isLoggedIn: () => true } as unknown as AuthUserService,
+      { lang: 'fr', t: (x: string) => x } as unknown as LanguageService,
+      { open: () => undefined } as unknown as LoginModalService,
+      { navigate: () => Promise.resolve(true) } as unknown as Router,
+      { nativeElement: document.createElement('div') } as ElementRef<HTMLElement>,
+      { getFormattedRecipeName: (x: string) => x } as unknown as ConverterRecipesService,
+    );
+    const play = spyOn(cmp, 'playSound');
+    const vibrate = spyOn(navigator, 'vibrate').and.returnValue(true);
+    await cmp.refresh();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(vibrate).toHaveBeenCalled();
+    expect(cmp.unreadCount).toBe(2);
+  });
+
   it('ferme en bascule latérale : closing puis disparition après 300 ms', fakeAsync(() => {
     const cmp = make();
     cmp.open = true;

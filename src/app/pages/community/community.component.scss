@@ -263,6 +263,8 @@
 @media (max-width: 430px) {
   .community_tabs { gap: 8px; button { padding: 12px 10px; font-size: .98rem; } }
 }
+/* Invité : onglet Discussions masqué, Personnes et recettes pleine largeur */
+.community_tabs--single { grid-template-columns: minmax(0, 1fr); }
 
 /* Hero Communauté : la règle globale desktop header height 75px (barre de navigation) écrasait ce hero et superposait CTA, note, stats et onglets. Hauteur automatique, flux normal. */
 .community_hero {
@@ -340,6 +342,7 @@
   .chat_attach { width: 52px; flex: 0 0 52px; border: 2px solid #e8c9ae; background: $cc-white; }
   .chat_send { flex: 0 0 auto; padding: 12px 20px; border: 0; background: $cc-orange-600; color: $cc-white; }
   button:disabled { opacity: .55; cursor: not-allowed; } }
+.chat_composer--replies-disabled { justify-content: center; text-align: center; opacity: .8; font-weight: 600; p { margin: 8px 0; } }
 .unread_badge { flex: 0 0 auto; min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #c62828; color: $cc-white; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
 @media (max-width: 430px) { .chat_bubble { max-width: 92%; } .chat_composer .chat_send { padding-inline: 14px; } }
 
@@ -392,8 +395,9 @@
 .invitation_accept { width: auto; min-height: 48px; background: #1d4ed8; }
 /* Marche arrière du fil vers la liste Mes conversations (Arturo 2026-12-24) */
 .chat_back {
-  display: inline-flex; align-items: center; min-height: 52px; margin: 4px 0 2px;
-  padding: 12px 20px; border: 2px solid $primaryColor; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  width: fit-content; max-width: 100%; min-height: 44px; height: 44px; margin: 4px 0 2px;
+  padding: 8px 16px; border: 2px solid $primaryColor; border-radius: 999px;
   background: $cc-white; color: $primaryColor; font: inherit; font-weight: 800; cursor: pointer;
 }
 :host-context(body.dark-mode) .chat_back { background: $cc-brown-900; color: $cc-peach-300; border-color: $cc-peach-300; }
@@ -637,4 +641,10 @@
   background: rgba(198,83,10,.12); color: inherit; opacity: .85; text-align: center;
 }
 :host-context(body.dark-mode) .chat_time-separator span { background: rgba(255,179,122,.16); }
+
+
+/* En-tête fil : desktop inchangé (display contents), mobile plein
+   écran dans styles/_chat-mobile-fullscreen.scss. */
+.chat_topbar { display: contents; }
+.chat_scroll-down { display: none; }
 

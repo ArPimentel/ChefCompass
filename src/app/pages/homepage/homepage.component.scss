@@ -78,7 +78,7 @@
 /* Hero plein écran : image entière derrière, aucune bande noire.
    Le voile blanc clair devient voile sombre en mode sombre. */
 :host::before { background-position: center center; }
-.page-container { min-height: calc(100dvh - 150px); align-items: center; background: transparent; }
+.page-container { min-height: 100svh; align-items: center; background: transparent; }
 .contents { background: transparent; margin-top: auto; margin-bottom: auto; }
 :host-context(body.dark-mode)::before {
 }
@@ -105,7 +105,7 @@
   }
   /* svh stable : dvh change quand la barre d'adresse se replie au
      scroll et faisait sauter la hauteur du hero. */
-  .page-container { min-height: calc(100svh - 260px); }
+  .page-container { min-height: calc(100svh - 68px); }
   .contents { transform: none; }
 }
 
@@ -176,3 +176,76 @@ app-logo-and-greeting {
 .home-secondary a:hover,.home-secondary a:focus-visible{background:$cc-cream;transform:translateY(-1px)}
 .home-secondary a:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.home-secondary a{transition:none}}
+
+/* Accueil immersif (Arturo 2026-12-24) : la photo démarre au tout
+   premier pixel et remplit l'écran au-dessus de la nav basse mobile.
+   Logo animé, titre Bienvenue, slogan et sous-titre en overlay centré
+   et lisible ; l'action « Book now » est en haut à gauche (navbar).
+   Aucun espace réservé à un header. */
+:host {
+  display: block;
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+:host::before {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: scroll !important;
+}
+.page-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100svh;
+  margin: 0;
+  padding: 92px 20px 48px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.contents {
+  width: min(760px, 100%);
+  max-width: 760px;
+  margin: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+app-logo-and-greeting { width: min(620px, 92vw); }
+/* Bienvenue : titre overlay au-dessus du slogan (plus un bouton). */
+.home-welcome {
+  margin: 10px 0 0;
+  color: #fff8f1;
+  font-size: clamp(1.55rem, 5.2vw, 2.35rem);
+  line-height: 1.15;
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .95);
+}
+.home-slogan, .home-subtitle { text-align: center; }
+.home-subtitle { max-width: 620px; }
+@media (max-width: 1023px) {
+  :host, .page-container {
+    min-height: calc(100svh - 68px - env(safe-area-inset-bottom, 0px));
+  }
+  .page-container {
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 18px 28px;
+  }
+  .contents { width: 100%; }
+  app-logo-and-greeting { width: min(540px, 94vw); }
+}

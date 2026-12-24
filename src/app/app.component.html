@@ -1,5 +1,5 @@
 <a class="cc-skip-link" href="#contenu">{{ 'Skip to content' | tr }}</a>
-<div class="wrapper">
+<div class="wrapper" [class.wrapper--home]="isHome">
   <section class="pages">
     <ng-container *ngIf="isNavbarAbove">
       <app-navbar></app-navbar>

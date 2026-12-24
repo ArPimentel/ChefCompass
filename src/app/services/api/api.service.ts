@@ -223,7 +223,7 @@ export class ApiService {
   forwardMessage(id: string, userIds: string[]) { return this.post('/messages/' + encodeURIComponent(id) + '/forward', { userIds }); }
   translateMessage(id: string, targetLang: string) { return this.post('/messages/' + encodeURIComponent(id) + '/translate', { targetLang }); }
   cancelConversation(id: string) { return this.request('/conversations/' + encodeURIComponent(id), { method: 'DELETE' }); }
-  notifications() { return this.request('/notifications'); }
+  notifications() { return this.request('/notifications', {}, 8000); }
   markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
   markAllNotificationsRead() { return this.post('/notifications/read-all', {}); }
   saveNotificationPreferences(prefs: { mutedCategories?: string[]; soundEnabled?: boolean; soundVolume?: number; vibrationEnabled?: boolean }) { return this.post('/notifications/preferences', prefs); }
@@ -245,8 +245,9 @@ export class ApiService {
   adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
-  adminMessageUser(id: string, text: string, mode: string = 'chat', channel: string = 'site') { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text, mode, channel }); }
-  adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat') { return this.post('/admin/announcement', { text, channel, mode }); }
+  adminMessageUser(id: string, text: string, mode: string = 'chat', channel: string = 'site', replyable: boolean = false) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text, mode, channel, replyable }); }
+  adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat', replyable: boolean = false) { return this.post('/admin/announcement', { text, channel, mode, replyable }); }
+  setConversationReplyable(id: string, replyable: boolean) { return this.request('/conversations/' + encodeURIComponent(id) + '/replyable', { method: 'PATCH', body: JSON.stringify({ replyable }) }); }
   siteContent() { return this.request('/site-content', {}, 8000); }
   adminSiteContent() { return this.request('/admin/site-content'); }
   adminSaveSiteContent(content: any) { return this.request('/admin/site-content', { method: 'PUT', body: JSON.stringify({ content }) }); }

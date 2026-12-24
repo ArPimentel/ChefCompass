@@ -15,7 +15,7 @@ export class SeoService {
   constructor(private title: Title, private meta: Meta) {}
 
   /** Page générique (accueil, recettes, communauté…). */
-  setPage(opts: { title: string; description: string; path: string; image?: string }): void {
+  setPage(opts: { title: string; description: string; path: string; image?: string; type?: string }): void {
     const url = SITE_URL + opts.path;
     const image = opts.image || `${SITE_URL}/assets/banners/hero-accueil.webp`;
     this.title.setTitle(opts.title);
@@ -27,12 +27,14 @@ export class SeoService {
     this.meta.updateTag({ name: 'twitter:title', content: opts.title });
     this.meta.updateTag({ name: 'twitter:description', content: opts.description });
     this.meta.updateTag({ name: 'twitter:image', content: image });
+    this.meta.updateTag({ property: 'og:type', content: opts.type || 'website' });
     this.setCanonical(url);
+    this.setHreflang(url);
     this.setJsonLd('chefcompass-page-jsonld', null);
   }
 
   /** Fiche recette : schema.org/Recipe complet depuis les vraies données. */
-  setRecipe(recipe: Recipe, displayName: string, description: string, lang: string): void {
+  setRecipe(recipe: Recipe, displayName: string, description: string, lang: string, rating?: { value: number; count: number }): void {
     const path = `/recipes/${encodeURIComponent(recipe.recipeSlug || recipe.recipeName)}`;
     const image = recipe.imageUrl
       ? (recipe.imageUrl.startsWith('http') ? recipe.imageUrl : `${SITE_URL}/${recipe.imageUrl.replace(/^\//, '')}`)
@@ -42,7 +44,9 @@ export class SeoService {
       description: description || displayName,
       path,
       image,
+      type: 'article',
     });
+    const validDate = (d?: string) => (d && !Number.isNaN(Date.parse(d)) ? new Date(d).toISOString() : undefined);
     const iso = (min: number) => (min > 0 ? `PT${Math.floor(min / 60) ? Math.floor(min / 60) + 'H' : ''}${min % 60 ? (min % 60) + 'M' : ''}` : undefined);
     const jsonLd: Record<string, unknown> = {
       '@context': 'https://schema.org',
@@ -62,13 +66,37 @@ export class SeoService {
       recipeIngredient: (recipe.ingredientRecipes || []).map(
         (i) => `${i.quantity || ''} ${i.ingredient?.ingredientName || ''}`.trim()
       ).filter(Boolean),
-      recipeInstructions: (recipe.steps || []).map((s) => ({
+      recipeInstructions: (recipe.steps || []).map((s, i) => ({
         '@type': 'HowToStep',
+        position: i + 1,
+        name: s.stepDescription.slice(0, 80),
         text: s.stepDescription,
-      })),
+        url: `${SITE_URL}${path}#etape-${i + 1}`,
+      })).filter((s) => s.text),
+      keywords: [recipe.category?.categoryName, recipe.country?.countryName,
+        ...(recipe.ingredientRecipes || []).slice(0, 6).map((i) => i.ingredient?.ingredientName)]
+        .filter(Boolean).join(', ') || undefined,
+      datePublished: validDate(recipe.createdAt),
+      dateModified: validDate(recipe.updatedAt || recipe.createdAt),
+      // Note réelle uniquement : avis serveur comptés, jamais les exemples.
+      aggregateRating: rating && rating.count > 0 && rating.value > 0 ? {
+        '@type': 'AggregateRating',
+        ratingValue: Math.round(rating.value * 10) / 10,
+        ratingCount: rating.count,
+        bestRating: 5,
+        worstRating: 1,
+      } : undefined,
     };
     Object.keys(jsonLd).forEach((k) => jsonLd[k] === undefined && delete jsonLd[k]);
     this.setJsonLd('chefcompass-page-jsonld', jsonLd);
+  }
+
+  private setHreflang(url: string): void {
+    for (const lang of ['fr', 'en', 'es', 'x-default']) {
+      let link = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${lang}"]`);
+      if (!link) { link = document.createElement('link'); link.rel = 'alternate'; link.hreflang = lang; document.head.appendChild(link); }
+      link.href = lang === 'x-default' ? url : `${url}${url.includes('?') ? '&' : '?'}lang=${lang}`;
+    }
   }
 
   private setCanonical(url: string): void {

@@ -28,7 +28,7 @@
         <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
         <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
         <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
-        <button type="button" class="modal-action modal-action--ghost" (click)="switchMode('forgot')">{{ t('forgot') }}</button><button type="button" class="modal-action modal-action--ghost" (click)="switchMode('signup')">{{ 'New here? Create account' | tr }}</button>
+        <button type="button" class="modal-forgot" (click)="switchMode('forgot')">{{ t('forgot') }}</button>
         <a href="#" class="modal-continue" (click)="close(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>
       </form>
     </ng-container>

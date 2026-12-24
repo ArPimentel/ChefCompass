@@ -37,7 +37,10 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   private swipeStart:{x:number;y:number}|null=null;
   onFormTouchStart(e:TouchEvent):void{ const t=e.target as HTMLElement; if(t.closest('input,textarea,select,button,a,summary,label')){this.swipeStart=null;return;} const c=e.changedTouches[0]; this.swipeStart=c?{x:c.clientX,y:c.clientY}:null; }
   onFormTouchEnd(e:TouchEvent):void{ if(!this.swipeStart) return; const c=e.changedTouches[0]; const dx=c.clientX-this.swipeStart.x, dy=c.clientY-this.swipeStart.y; this.swipeStart=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6) return; if(dx<0) this.nextStep(); else this.previousStep(); }
-  goToStep(step:number):void{ if(step<1||step>4) return; if(step>this.currentStep){ for(let s=this.currentStep;s<step;s++){ if(!this.canLeaveStep(s)){ this.currentStep=s; return; } } } this.currentStep=step; this.flushDraft(); window.scrollTo({top:0,behavior:'smooth'}); }
+  // Navigation libre (Arturo 2026-12-24) : clic, swipe et Suivant
+  // changent d'étape sans blocage silencieux, même champs vides.
+  // Validation complète seulement à l'envoi final (focus + message).
+  goToStep(step:number):void{ if(step<1||step>4) return; this.currentStep=step; this.flushDraft(); this.host.nativeElement.querySelector('.recipe-progress')?.scrollIntoView({behavior:'smooth',block:'start'}); }
   nextStep():void{ this.goToStep(this.currentStep+1); }
   previousStep():void{ this.goToStep(this.currentStep-1); }
   canLeaveStep(step:number):boolean{ if(step===1) return true; const fields=step===2?['names','author','categories','country','description','prepTime','cookTime','servings']:[]; fields.forEach(k=>this.recipeForm.get(k)?.markAsTouched()); if(step===2) return fields.every(k=>!this.recipeForm.get(k)?.invalid); if(step===3){ // Lignes entièrement vides ajoutées par erreur : retirées, elles ne bloquent plus l'étape 3.
@@ -435,7 +438,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     if (index > 0) this.steps.removeAt(index);
   }
   private focusField(selector: string): void {
-    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: false }), 0);
+    setTimeout(() => { const el=this.host.nativeElement.querySelector<HTMLElement>(selector); el?.scrollIntoView({behavior:'smooth',block:'center'}); el?.focus({ preventScroll: true }); }, 80);
   }
 
   private normalizeSearch(value: string): string {
@@ -552,8 +555,11 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   }
   private async submitOnce(): Promise<void> {
     this.isFormSubmitted = true;
-    // Nom, quantité et unité séparés : aucune saisie libre n'est découpée.
-    // Aucune ligne vide n'est supprimée en silence : la validation bloque et montre l'erreur.
+    // Lignes entièrement vides ajoutées en trop : retirées à l'envoi,
+    // elles ne bloquent pas. Toute ligne commencée reste validée.
+    for(let i=this.ingredients.length-1;i>0;i--){ const r=this.ingredients.at(i); if(!String(r.get('ingredient')?.value||'').trim() && !String(r.get('amount')?.value||'').trim()) this.ingredients.removeAt(i); }
+    for(let i=this.steps.length-1;i>0;i--){ if(!String(this.steps.at(i).value||'').trim()) this.steps.removeAt(i); }
+    this.ingredientLineError=''; this.stepLineError='';
     if (this.recipeForm.invalid || this.duplicateIngredient) {
       this.recipeForm.markAllAsTouched();
       if (this.duplicateIngredient) this.ingredientLineError = 'This ingredient is already listed twice. Merge the lines or change the name.';

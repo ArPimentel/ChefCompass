@@ -156,6 +156,11 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
         score: Number(c.score ?? c.rating) || 0, date: c.date || c.createdAt || '',
         author: c.authorName || 'Approved member', server: true,
       }));
+      const scored = this.serverComments.filter((c: any) => c.score > 0);
+      if (scored.length) {
+        const value = scored.reduce((s: number, c: any) => s + c.score, 0) / scored.length;
+        this.seo.setRecipe(this.recipe, this.language.t(this.converter.getFormattedRecipeName(this.recipe.recipeName)), this.language.t(this.recipe.description), this.language.lang, { value, count: scored.length });
+      }
     } catch {
       this.commentError = 'Comments could not be loaded. Please try again.';
     } finally { this.commentsLoading = false; }

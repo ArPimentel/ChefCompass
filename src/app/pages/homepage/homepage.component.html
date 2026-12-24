@@ -1,12 +1,11 @@
-<h1 class="sr-only">{{ 'Home' | tr }}</h1>
-<!-- Arturo 2026-12-22 : pas de petit logo doublon au-dessus de l'animation, le logo de la barre suffit. -->
+<!-- Arturo 2026-12-24 : Bienvenue en titre overlay au-dessus du slogan ;
+     l'action principale « Book now » vit en haut à gauche (navbar home). -->
 <div class="page-container">
   <div class="contents">
-    <!--  <img class="contents_img" src="assets/chefcompass-logo.svg" alt="" />-->
     <app-logo-and-greeting (animationComplete)="onAnimationComplete()"></app-logo-and-greeting>
     <img *ngIf="bannerImage" class="home-banner" [src]="bannerImage" alt="" loading="lazy" decoding="async" />
+    <h1 class="home-welcome">{{ home.title }}</h1>
     <p class="home-slogan">{{ home.slogan }}</p>
-    <p class="home-subtitle">{{ home.subtitle }}</p>
-    <a class="button home-cta" routerLink="recipes">{{ home.title }}</a>
+    <p class="home-subtitle">{{ subtitle }}</p>
   </div>
 </div>
