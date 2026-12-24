@@ -19,7 +19,7 @@
   </header>
 
 
-  <div class="guest-gate" *ngIf="isGuest"><strong>🔒 {{ 'Log in to unlock discussions' | tr }}</strong><p>{{ 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.' | tr }}</p><button type="button" class="guest-gate__btn" (click)="openLogin()">{{ 'Login' | tr }}</button></div>   <header class="conversations_head" *ngIf="conversationsPage && !withName">
+  <div class="guest-gate" *ngIf="isGuest"><strong>🔒 {{ 'Log in to unlock discussions' | tr }}</strong><p>{{ 'Explore profiles and recipes as a guest. To chat, log in, then send a connection request that must be approved.' | tr }}</p><button type="button" class="guest-gate__btn" (click)="openLogin()">{{ 'Login' | tr }}</button></div>   <header class="conversations_head" [class.conversations_head--thread-open]="!!withName" *ngIf="conversationsPage">
     <a class="conversations_back" [routerLink]="conversationsBackLink" [attr.aria-label]="'Back' | tr">←</a>
     <h1>{{ 'Discussions' | tr }}</h1>
     <p *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
@@ -28,14 +28,14 @@
     <span class="active" aria-current="page">{{ 'People & recipes' | tr }}</span>
     <a class="community_tabs-link" *ngIf="!isGuest" routerLink="/conversations">{{ 'Discussions' | tr }}</a>
   </nav>
-  <nav class="community_tabs" *ngIf="conversationsPage && !withName" [attr.aria-label]="'Discussions' | tr">
+  <nav class="community_tabs community_tabs--discussions" [class.community_tabs--thread-open]="!!withName" *ngIf="conversationsPage" [attr.aria-label]="'Discussions' | tr">
     <button type="button" [class.active]="view === 'conversations'" (click)="view = 'conversations'">{{ 'My discussions' | tr }}</button>
     <button type="button" class="tab-invitations" *ngIf="!isAdmin" [class.active]="view === 'invitations'" (click)="view = 'invitations'">{{ 'Invitations' | tr }}<span class="unread_badge" *ngIf="incomingRequests.length">{{ incomingRequests.length }}</span></button>
   </nav>
 
   <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Discussion' | tr">
     <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No discussion yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (contextmenu)="$event.preventDefault()"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ convDisplayName(c) }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
+    <ng-container *ngIf="view === 'conversations' && inboxConversations.length"><div class="conv_list"><div class="conv_row" [class.conv_row--active]="withConversationId && c.id === withConversationId" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (contextmenu)="$event.preventDefault()"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/chefcompass-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ convDisplayName(c) }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
     <div class="conv_menu-backdrop" *ngIf="menuConversation" (click)="onConversationMenuBackdropClick($event)">
       <div class="conv_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <button type="button" class="menu_close" (click)="closeConversationMenu()" [attr.aria-label]="'Close' | tr">✕</button>
@@ -132,7 +132,12 @@
       </div>
     </ng-container>
 
-    <ng-container *ngIf="view === 'conversations' && withName">
+    <div class="chat_placeholder" *ngIf="view === 'conversations' && !withName && !pendingRecipe" aria-hidden="true">
+      <img src="assets/chefcompass-logo.svg" alt="" />
+      <strong>{{ 'My discussions' | tr }}</strong>
+      <span>{{ 'Choose a discussion on the left.' | tr }}</span>
+    </div>
+    <div class="chat_pane" *ngIf="view === 'conversations' && withName">
       <div class="chat_topbar">
       <div class="chat_handle" [attr.title]="'Swipe to resize the discussion' | tr" [attr.aria-label]="'Swipe to resize the discussion' | tr"
            (pointerdown)="onChatHandlePointerDown($event)" (pointermove)="onChatHandlePointerMove($event)"
@@ -145,12 +150,13 @@
       <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr"><span class="chat_back-arrow" aria-hidden="true">←</span><span class="chat_back-label">{{ 'Back' | tr }} · {{ 'My discussions' | tr }}</span></button>
       <header class="chat_with">
         <button type="button" class="chat_with-profile" [disabled]="withOtherDeleted" (click)="openUserSheet()" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withDisplayName">
-          <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
+          <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
           <img *ngIf="!withIsBrand && withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withIsBrand && !withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
           <strong>{{ withIsBrand ? 'Chefs’ Compass' : withDisplayName }}</strong>
           <span class="chat_with-chevron" aria-hidden="true">›</span>
         </button>
         <div>
+          <small *ngIf="withOtherDeleted">{{ 'This person is no longer part of the community.' | tr }}</small>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
         </div>
@@ -173,11 +179,14 @@
         <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
           <p>{{ 'This is your own profile. Discussions here are with other community members, from their profile.' | tr }}</p>
         </div>
-        <div class="chat_bubble chat_bubble--system" *ngIf="!withIsOwn && !withIsAdminDirect && !withRequested">
+        <div class="chat_bubble chat_bubble--system" *ngIf="withOtherDeleted">
+          <p>{{ 'This person is no longer part of the community.' | tr }}</p>
+        </div>
+        <div class="chat_bubble chat_bubble--system" *ngIf="!withOtherDeleted && !withIsOwn && !withIsAdminDirect && !withRequested">
           <p>{{ '🔒 To talk with' | tr }} <strong>{{ withName }}</strong> {{ 'and send them recipes, first send a connection request from their profile. They approve it, then the discussion opens.' | tr }}</p>
           <p><a [routerLink]="['/profile', withName]">{{ 'Go to' | tr }} {{ withName }}{{ '\'s profile to connect' | tr }}</a></p>
         </div>
-        <ng-container *ngIf="!withIsOwn && (withIsAdminDirect || withRequested)">
+        <ng-container *ngIf="!withIsOwn && (withOtherDeleted || withIsAdminDirect || withRequested)">
           <div class="chat_bubble chat_bubble--system" *ngIf="withStatus === 'approved' && !canChat">
             <p><strong>{{ 'Request approved by' | tr }} {{ withName }}.</strong></p>
           </div>
@@ -188,7 +197,7 @@
             <div class="chat_time-separator" *ngIf="showTimeSeparator(i)"><span>{{ timeSeparatorLabel(message) }}</span></div>
             <div class="chat_message" [attr.data-msg-id]="message.id" [class.chat_message--own]="isOwnMessage(message)" [class.chat_message--search-hit]="isSearchHit(message)" [class.chat_message--search-current]="isSearchCurrent(message)" [class.chat_message--search-dim]="chatSearchOpen && chatSearchQuery.trim() && !isSearchHit(message)" [ngClass]="messageGroupClass(i)">
               <span class="chat_avatar" [class.chat_avatar--brand]="messageIsBrand(message)" [attr.title]="messageAuthorName(message)" [attr.aria-label]="messageAuthorName(message)">
-                <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
+                <img *ngIf="messageIsBrand(message)" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
                 <img *ngIf="!messageIsBrand(message) && messageAvatarPhoto(message)" [src]="messageAvatarPhoto(message)" [alt]="messageAuthorName(message)" loading="lazy" decoding="async" />
                 <span *ngIf="!messageIsBrand(message) && !messageAvatarPhoto(message)" class="chat_avatar-initials" [style.background]="messageAvatarColor(message)" aria-hidden="true">{{ messageAvatarInitials(message) }}</span>
               </span>
@@ -253,20 +262,20 @@
         <button type="submit" class="chat_send" [disabled]="messageBusy || !messageDraft.trim()">{{ (messageBusy ? 'Sending…' : 'Send') | tr }}</button>
       </form>
       <div class="chat_composer chat_composer--replies-disabled" *ngIf="canChat && repliesDisabled" role="note">
-        <p>{{ (withOtherDeleted ? 'This person is inactive' : 'Replies are disabled in this Chefs’ Compass discussion.') | tr }}</p>
+        <p>{{ (withOtherDeleted ? 'This person is no longer part of the community.' : 'Replies are disabled in this Chefs’ Compass discussion.') | tr }}</p>
       </div>
       <div class="chat_composer" *ngIf="!canChat" aria-disabled="true">
-        <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
+        <input type="text" disabled [attr.placeholder]="(withOtherDeleted ? 'This person is no longer part of the community.' : withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
         <button type="button" class="chat_send" disabled>{{ 'Send' | tr }}</button>
       </div>
-    </ng-container>
+    </div>
 
 
       <div class="user_sheet-backdrop" *ngIf="userSheetOpen" (click)="closeUserSheet()">
         <section class="user_sheet" role="dialog" aria-modal="true" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withDisplayName" (click)="$event.stopPropagation()">
           <button type="button" class="user_sheet-back" (click)="closeUserSheet()" [attr.aria-label]="'Back to the discussion' | tr">←</button>
           <div class="user_sheet-head">
-            <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" />
+            <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" />
             <img *ngIf="!withIsBrand && withPerson?.photo" class="user_sheet-avatar" [src]="withPerson?.photo" [alt]="withName" />
             <span *ngIf="!withIsBrand && !withPerson?.photo" class="user_sheet-avatar user_sheet-avatar--initials" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
             <h2>{{ withIsBrand ? 'Chefs’ Compass' : withDisplayName }}</h2>

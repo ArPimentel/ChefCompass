@@ -187,3 +187,7 @@
 .bell-head strong{min-width:0;overflow-wrap:anywhere}
 .bell-filter-btn{min-height:44px!important;margin:0!important;white-space:nowrap}
 .bell-panel{z-index:6000!important}
+
+.bell-avatar:has(.bell-avatar-brand){background:#fff3e6!important;border:1px solid rgba(198,83,10,.28);box-sizing:border-box}
+.bell-avatar .bell-avatar-brand{width:100%!important;height:100%!important;object-fit:contain!important;padding:6px;box-sizing:border-box}
+:host-context(body.dark-mode) .bell-avatar:has(.bell-avatar-brand){background:#fff3e6!important}

@@ -225,7 +225,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     return 'account';
   }
   iconOf(n: any): string { return this.categories.find((c) => c.id === this.categoryOf(n))?.icon || 'bell'; }
-  isChefCompass(n: any): boolean { return isBrandName(n.actorName) || /\(admin\)\s*$/i.test(String(n.actorName || '')); }
+  isChefCompass(n: any): boolean {
+    return n?.actorRole === 'admin' || n?.type === 'admin-announcement' || n?.type === 'admin-notification'
+      || isBrandName(n?.actorName) || /\(admin\)\s*$/i.test(String(n?.actorName || ''));
+  }
   initials(n: any): string {
     return String(n.actorName || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
   }
@@ -308,30 +311,35 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   }
 
   async openNotification(n: any): Promise<void> {
-    // Marquer lu + fermer le panneau, toujours, avant de naviguer.
+    // Lu d'abord, panneau fermé, puis destination d'origine exacte.
     if (!n.read) {
       n.read = true;
       if (!this.isMuted(n)) this.unreadCount = Math.max(0, this.unreadCount - 1);
-      this.api.markNotificationRead(n.id).catch(() => this.refresh());
+      await this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.forceClose();
     const type = String(n.type || '');
-    // Notification admin seule : lue au clic, aucune conversation à ouvrir.
-    if (type === 'admin-notification') return;
-    const conversation = n.conversationId ? { conversation: n.conversationId } : (n.actorName ? { with: n.actorName } : null);
-    // Invitation reçue/refusée/annulée : onglet Invitations.
+    const conversation = n.conversationId
+      ? { conversation: String(n.conversationId) }
+      : (n.actorId ? { withId: String(n.actorId) } : (n.actorName ? { with: normalizeBrandName(n.actorName) } : null));
+    if ((type === 'message-received' || type === 'admin-announcement' || type === 'request-approved' || type === 'message-hidden') && conversation) {
+      await this.router.navigate(['/conversations'], { queryParams: conversation });
+      return;
+    }
+    if (type === 'admin-notification') {
+      await this.router.navigate(['/conversations'], { queryParams: conversation || { with: 'Chefs’ Compass' } });
+      return;
+    }
     if (!this.isAdmin && (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled')) {
       await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
       return;
     }
-    // Message / annonce / demande acceptée : la conversation concernée.
-    if ((type === 'message-received' || type === 'admin-announcement' || type === 'request-approved') && conversation) {
+    if (type === 'comment-hidden' && conversation) {
       await this.router.navigate(['/conversations'], { queryParams: conversation });
       return;
     }
-    // Recette / commentaire : la recette concernée.
-    if ((type.startsWith('recipe-') || type === 'comment-created' || type === 'comment-hidden') && n.recipeSlug) {
-      await this.router.navigate(['/recipes', n.recipeSlug]);
+    if ((type.startsWith('recipe-') || type.startsWith('comment-')) && n.recipeSlug) {
+      await this.router.navigate(['/recipes', n.recipeSlug], n.recipeId ? { queryParams: { recipeId: String(n.recipeId) } } : {});
       return;
     }
     if (type === 'recipe-approved' || type === 'recipe-rejected') {
@@ -339,7 +347,6 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       setTimeout(() => document.getElementById('mes-recettes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       return;
     }
-    // Profil approuvé : la communauté, là où il est maintenant visible.
     if (type === 'profile-approved') {
       await this.router.navigate(['/community']);
       return;
@@ -365,7 +372,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     if (this.soundEnabled) this.playSound();
     if (this.vibrationEnabled && 'vibrate' in navigator) { try { navigator.vibrate([120, 60, 120]); } catch { /* non supporté */ } }
     if (document.hidden && this.browserPermission === 'granted') {
-      try { new Notification('Chefs’ Compass', { body: this.text(fresh[0]), icon: 'assets/bimi-logo.svg' }); } catch { /* navigateur sans support */ }
+      try { new Notification('Chefs’ Compass', { body: this.text(fresh[0]), icon: 'assets/chefcompass-logo.svg' }); } catch { /* navigateur sans support */ }
     }
   }
   private audio(): HTMLAudioElement {

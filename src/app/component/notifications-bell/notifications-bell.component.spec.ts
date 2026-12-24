@@ -9,13 +9,13 @@ import { LoginModalService } from '../../services/login-modal/login-modal.servic
 import { NotificationsBellComponent } from './notifications-bell.component';
 
 describe('NotificationsBellComponent — page plein écran', () => {
-  function make(): NotificationsBellComponent {
+  function make(apiOverrides:any={}, navigate:any=()=>Promise.resolve(true)): NotificationsBellComponent {
     return new NotificationsBellComponent(
-      { currentUser: null } as unknown as ApiService,
+      { currentUser: null, markNotificationRead: async()=>({}), ...apiOverrides } as unknown as ApiService,
       { isLoggedIn: () => true } as unknown as AuthUserService,
       { lang: 'fr', t: (s: string) => s } as unknown as LanguageService,
       { open: () => undefined } as unknown as LoginModalService,
-      { navigate: () => Promise.resolve(true) } as unknown as Router,
+      { navigate } as unknown as Router,
       { nativeElement: document.createElement('div') } as ElementRef<HTMLElement>,
       { getFormattedRecipeName: (s: string) => s } as unknown as ConverterRecipesService,
     );
@@ -74,5 +74,41 @@ describe('NotificationsBellComponent — page plein écran', () => {
     cmp.onTouchEnd(touch(250, 205));
     expect(cmp.closing).toBeFalse();
     expect(cmp.open).toBeTrue();
+  });
+});
+
+describe('NotificationsBellComponent — destinations et logo marque', () => {
+  function make2(navigate:any) {
+    return new NotificationsBellComponent(
+      { currentUser:null, markNotificationRead:async()=>({}) } as unknown as ApiService,
+      { isLoggedIn:()=>true } as unknown as AuthUserService,
+      { lang:'fr', t:(s:string)=>s } as unknown as LanguageService,
+      { open:()=>undefined } as unknown as LoginModalService,
+      { navigate } as unknown as Router,
+      { nativeElement:document.createElement('div') } as ElementRef<HTMLElement>,
+      { getFormattedRecipeName:(s:string)=>s } as unknown as ConverterRecipesService,
+    );
+  }
+  it('message Chefs’ Compass ouvre conversation exacte et marque lu', async () => {
+    const navigate=jasmine.createSpy('navigate').and.resolveTo(true);
+    const c=make2(navigate); c.open=true; c.unreadCount=1;
+    const n:any={id:'n1',type:'message-received',actorName:"Chefs' Compass",actorPhoto:'cc-orange.png',conversationId:'conv-42',read:false};
+    expect(c.isChefCompass(n)).toBeTrue();
+    await c.openNotification(n);
+    expect(n.read).toBeTrue(); expect(c.unreadCount).toBe(0); expect(c.open).toBeFalse();
+    expect(navigate).toHaveBeenCalledWith(['/conversations'],{queryParams:{conversation:'conv-42'}});
+  });
+  it('destinations recette, invitation, profil et admin seule', async () => {
+    const navigate=jasmine.createSpy('navigate').and.resolveTo(true); const c=make2(navigate);
+    await c.openNotification({id:'1',type:'comment-created',recipeSlug:'arepa',recipeId:'7',read:true});
+    await c.openNotification({id:'2',type:'request-received',read:true});
+    await c.openNotification({id:'3',type:'profile-photo-rejected',read:true});
+    await c.openNotification({id:'4',type:'admin-notification',actorName:'Chef Compass',read:true});
+    expect(navigate.calls.allArgs()).toEqual([
+      [['/recipes','arepa'],{queryParams:{recipeId:'7'}}],
+      [['/conversations'],{queryParams:{view:'invitations'}}],
+      [['/mon-profil']],
+      [['/conversations'],{queryParams:{with:'Chefs’ Compass'}}],
+    ]);
   });
 });

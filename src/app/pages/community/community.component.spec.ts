@@ -22,7 +22,7 @@ describe('CommunityComponent — retour du fil vers la liste', () => {
     expect(component.view).toBe('conversations');
     expect(component.tab).toBe('chat');
     expect(navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
-      queryParams: { with: null, conversation: null },
+      queryParams: { with: null, conversation: null, withId: null },
       queryParamsHandling: 'merge',
     }));
   });
@@ -313,5 +313,18 @@ describe('CommunityComponent — retour « Tout » recherche/filtres', () => {
     expect(c.hasRecipeFilter).toBeFalse();
     expect(c.recipeFilterOpen).toBeFalse();
     expect(c.visibleRecipes.length).toBe(2);
+  });
+});
+
+describe('CommunityComponent — replyable synchronisé en direct', () => {
+  it('polling messages applique replyable sans recharger', async () => {
+    const conv:any={id:'admin-1',status:'approved',adminDirect:true,replyable:false,otherName:'Chefs’ Compass',otherRole:'admin'};
+    const api:any={hasToken:true,currentUser:{id:'member-1',role:'user'},messages:async()=>({messages:[],replyable:true,adminDirect:true,otherName:'Chefs’ Compass'}),markConversationRead:async()=>({})};
+    const c=new CommunityComponent({} as any,{} as any,{} as any,{} as any,{} as any,{} as any,{} as any,api,{} as any);
+    c.conversationsList=[conv]; c.withConversationId='admin-1'; c.withName='Chefs’ Compass';
+    expect(c.canReply).toBeFalse();
+    await c.loadMessages(false);
+    expect(conv.replyable).toBeTrue();
+    expect(c.canReply).toBeTrue();
   });
 });

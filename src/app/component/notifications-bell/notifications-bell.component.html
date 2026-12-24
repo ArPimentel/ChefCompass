@@ -94,10 +94,10 @@
             <li *ngFor="let n of g.items">
               <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
                 <span class="bell-avatar" aria-hidden="true">
-                  <img decoding="async" loading="lazy" *ngIf="n.actorPhoto" [src]="n.actorPhoto" alt="">
-                  <img decoding="async" loading="lazy" *ngIf="!n.actorPhoto && isChefCompass(n)" src="assets/bimi-logo.svg" alt="">
-                  <span *ngIf="!n.actorPhoto && !isChefCompass(n) && initials(n)" class="bell-initials">{{ initials(n) }}</span>
-                  <lucide-icon *ngIf="!n.actorPhoto && !isChefCompass(n) && !initials(n)" [name]="iconOf(n)"></lucide-icon>
+                  <img decoding="async" loading="lazy" *ngIf="isChefCompass(n)" class="bell-avatar-brand" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass">
+                  <img decoding="async" loading="lazy" *ngIf="!isChefCompass(n) && n.actorPhoto" [src]="n.actorPhoto" alt="">
+                  <span *ngIf="!isChefCompass(n) && !n.actorPhoto && initials(n)" class="bell-initials">{{ initials(n) }}</span>
+                  <lucide-icon *ngIf="!isChefCompass(n) && !n.actorPhoto && !initials(n)" [name]="iconOf(n)"></lucide-icon>
                 </span>
                 <span class="bell-body">
                   <span class="bell-text">{{ text(n) }} <span class="bell-time">{{ relative(n) }}</span></span>

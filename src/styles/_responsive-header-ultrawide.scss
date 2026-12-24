@@ -1,0 +1,199 @@
+/* Règle finale responsive (Arturo 2026-12-24).
+   Téléphone <=640px : nav basse.
+   Dès 641px (tablette, fenêtre ordinateur étroite ou large) :
+   nav regroupée en haut, actions regroupées à droite, mêmes
+   espacements à toutes les largeurs. Ultrawide : colonne
+   lisible centrée, jamais formulaire étiré. */
+@media (min-width: 641px) {
+  body { padding-bottom: 0 !important; }
+  body main { padding-top: 28px !important; box-sizing: border-box !important; }
+
+  body app-navbar header.header,
+  body .wrapper--home app-navbar header.header--home.header--home {
+    position: sticky !important;
+    top: 0 !important; left: auto !important; right: auto !important; bottom: auto !important;
+    z-index: 500 !important;
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important; max-width: 100% !important;
+    height: 64px !important; min-height: 64px !important; max-height: 64px !important;
+    margin: 0 !important;
+    padding: 0 max(16px, calc((100vw - 1680px) / 2)) !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    grid-template-columns: none !important; grid-template-rows: none !important;
+  }
+  body .wrapper--home app-navbar header.header--home.header--home {
+    position: fixed !important;
+    height: 72px !important; min-height: 72px !important; max-height: 72px !important;
+    padding-top: 8px !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+  }
+
+  body app-navbar header .chefs-compass.chefs-compass,
+  body app-navbar header .home-cook-now.home-cook-now {
+    order: 1 !important; flex: 0 0 auto !important;
+    grid-column: auto !important; grid-row: auto !important;
+    margin: 0 8px 0 0 !important; transform: none !important;
+  }
+  body app-navbar header .compass-link { display: flex !important; align-items: center !important; gap: 8px !important; }
+  body app-navbar header .nav-logo { width: 36px !important; height: 36px !important; flex: 0 0 36px !important; }
+  body app-navbar header .brand-name { display: block !important; white-space: nowrap !important; }
+
+  /* Nav haute regroupée juste après la marque, jamais étirée. */
+  body app-navbar header .links_menu.links_menu.links_menu,
+  body .wrapper--home app-navbar header.header--home .links_menu.links_menu.links_menu {
+    order: 2 !important;
+    position: static !important;
+    left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
+    flex: 0 1 auto !important;
+    width: auto !important; min-width: 0 !important; max-width: none !important;
+    height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+    margin: 0 auto 0 0 !important; padding: 0 !important;
+    display: flex !important; align-items: center !important; justify-content: flex-start !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    overflow: visible !important; z-index: auto !important;
+    grid-column: auto !important; grid-row: auto !important;
+  }
+  body app-navbar header .links_menu ul {
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: flex-start !important;
+    gap: 4px !important; width: auto !important; margin: 0 !important; padding: 0 !important;
+  }
+  body app-navbar header .links_menu li,
+  body app-navbar header .links_menu ul > button {
+    flex: 0 0 auto !important; min-width: 0 !important; margin: 0 !important;
+  }
+  body app-navbar header .links_menu li.nav-item--secondary.nav-item--secondary {
+    display: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    display: inline-flex !important; flex-direction: row !important;
+    align-items: center !important; justify-content: center !important; gap: 6px !important;
+    width: auto !important; min-width: 0 !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 12px !important;
+    border-radius: 14px !important; white-space: nowrap !important;
+    font-size: 14px !important; font-weight: 700 !important;
+    transform: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab div {
+    width: auto !important; font-size: 14px !important; line-height: 1.1 !important;
+    white-space: nowrap !important; text-align: left !important;
+  }
+
+  /* Recherche Recettes avant le groupe d'actions, largeur bornée. */
+  body app-navbar header .search.search.search {
+    order: 3 !important; flex: 0 1 300px !important;
+    width: 300px !important; min-width: 180px !important; max-width: 300px !important;
+    margin: 0 !important; padding: 0 !important;
+    grid-column: auto !important; grid-row: auto !important;
+    transform: none !important;
+  }
+  body app-navbar header.header--no-search .search,
+  body app-navbar header.header--home .search { display: none !important; }
+
+  /* Groupe droite : étoile, écrou, thème, cloche, langue.
+     Cases fixes et gap constant de 8px, toutes largeurs. */
+  body app-navbar header .nav-fav.nav-fav.nav-fav { order: 4 !important; }
+  body app-navbar header .nav-admin-gear.nav-admin-gear { order: 5 !important; }
+  body app-navbar header .nav-theme.nav-theme { order: 6 !important; }
+  body app-navbar header .nav-bell.nav-bell.nav-bell { order: 7 !important; }
+  body app-navbar header .nav-lang.nav-lang.nav-lang { order: 8 !important; }
+  body app-navbar header .nav-fav.nav-fav.nav-fav,
+  body app-navbar header .nav-admin-gear.nav-admin-gear,
+  body app-navbar header .nav-theme.nav-theme,
+  body app-navbar header .nav-bell.nav-bell.nav-bell {
+    position: relative !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    grid-column: auto !important; grid-row: auto !important;
+    transform: none !important; visibility: visible !important; opacity: 1 !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang {
+    position: relative !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    flex: 0 0 64px !important;
+    width: 64px !important; min-width: 64px !important; max-width: 64px !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    grid-column: auto !important; grid-row: auto !important;
+    transform: none !important;
+  }
+  body app-navbar header .nav-lang .lang-trigger {
+    width: 64px !important; min-width: 64px !important; max-width: 64px !important;
+    height: 44px !important; min-height: 44px !important; margin: 0 !important;
+  }
+
+  /* Profil : titre entièrement sous le header, colonne lisible. */
+  body app-my-profile { padding-top: 32px !important; }
+  body app-my-profile .my-profile {
+    width: min(920px, calc(100vw - 48px)) !important;
+    max-width: 920px !important;
+    margin-inline: auto !important;
+  }
+  body app-my-profile .my-profile > h1 {
+    margin: 0 0 4px !important; line-height: 1.15 !important;
+    overflow: visible !important;
+  }
+}
+
+/* Tablette / fenêtre étroite : mêmes groupes, libellés gardés,
+   icônes nav retirées seulement pour que tout tienne en haut. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  body app-navbar header.header,
+  body .wrapper--home app-navbar header.header--home.header--home {
+    gap: 6px !important; padding-inline: 12px !important;
+  }
+  body app-navbar header .brand-name { display: none !important; }
+  body app-navbar header .chefs-compass.chefs-compass,
+  body app-navbar header .home-cook-now.home-cook-now { margin-right: 2px !important; }
+  body app-navbar header .links_menu ul { gap: 2px !important; }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    padding: 0 8px !important; font-size: 13px !important;
+  }
+  body app-navbar header .links_menu .nav-tab div { font-size: 13px !important; }
+  body app-navbar header .links_menu lucide-icon,
+  body app-navbar header .links_menu .login-icon { display: none !important; }
+  body app-navbar header .search.search.search {
+    flex-basis: 190px !important; width: 190px !important;
+    min-width: 150px !important; max-width: 190px !important;
+  }
+}
+
+/* Ultrawide 2560x1080 : contenu centré lisible, proportions
+   desktop normales, aucun étirement du formulaire. */
+@media (min-width: 2100px) {
+  body app-navbar header.header,
+  body .wrapper--home app-navbar header.header--home.header--home {
+    height: 68px !important; min-height: 68px !important; max-height: 68px !important;
+    padding-inline: max(48px, calc((100vw - 1680px) / 2)) !important;
+  }
+  body main { padding-top: 36px !important; }
+  body app-my-profile { padding-top: 40px !important; padding-inline: 48px !important; }
+  body app-my-profile .my-profile {
+    width: min(1080px, calc(100vw - 96px)) !important;
+    max-width: 1080px !important;
+    gap: 22px !important;
+  }
+  body app-my-profile .my-profile > h1 { font-size: 2.5rem !important; }
+  body app-my-profile .card { padding: 28px !important; gap: 18px !important; }
+  body app-my-profile .fields-grid { gap: 18px !important; }
+  body app-my-profile input,
+  body app-my-profile select { min-height: 54px !important; }
+  body app-my-profile textarea { min-height: 128px !important; }
+  body app-about .container,
+  body app-single-recipe .recipe,
+  body app-recipe-form .form-container,
+  body app-recipe-form .recipe-form {
+    width: min(1240px, calc(100vw - 96px)) !important;
+    max-width: 1240px !important;
+    margin-inline: auto !important;
+  }
+}

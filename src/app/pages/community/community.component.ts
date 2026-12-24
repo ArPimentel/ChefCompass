@@ -1,5 +1,6 @@
 import { AfterViewChecked, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
@@ -51,6 +52,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   shareSent = false;    
   withName = '';
   withConversationId = '';
+  withId = '';
+  private routeSub: Subscription | null = null;
+  private routeReady = false;
+  private pollTick = 0;
   private pendingShareSlug = '';
   /** Profils approuvés renvoyés par l'API (vide si aucun / injoignable). */
   apiProfiles: any[] = [];
@@ -211,19 +216,18 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       || this.route.parent?.snapshot.data['conversationsPage'] === true;
     if (this.conversationsPage) this.tab = 'chat';
     if (this.route.snapshot.queryParamMap.get('from') === 'profile') this.conversationsBackLink = '/mon-profil';
-    if (!this.isAdmin && this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
-    this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
-    this.withName = this.route.snapshot.queryParamMap.get('with') || '';
-    this.withConversationId = this.route.snapshot.queryParamMap.get('conversation') || '';
-    const authorParam = this.route.snapshot.queryParamMap.get('author') || '';
-    if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
-    if (this.withName || this.withConversationId || this.pendingShareSlug) this.tab = 'chat';
+    this.applyRouteParams(this.route.snapshot.queryParamMap, false);
+    this.routeReady = true;
+    this.routeSub = this.route.queryParamMap.subscribe((params) => {
+      if (this.routeReady) this.applyRouteParams(params, true);
+    });
     void this.loadApiCommunity();
     this.messageTimer = setInterval(() => {
-      void this.refreshPresence();
-      if (this.tab === 'chat' && this.canChat) void this.loadMessages(false);
-      else if (this.api.hasToken) void this.loadConversations();
-    }, 12000);
+      this.pollTick++;
+      if (this.pollTick % 4 === 0) void this.refreshPresence();
+      if (this.tab === 'chat' && this.withName && this.withConversation) void this.loadMessages(false);
+      else if (this.pollTick % 4 === 0 && this.api.hasToken) void this.loadConversations();
+    }, 3000);
     this.recipesService.getAllRecipes().subscribe((all) => {
       // Les recettes ajoutées depuis ce navigateur d'abord (id = Date.now()).
       this.recipes = [...all].sort((a, b) => Number(this.isLocal(b)) - Number(this.isLocal(a)));
@@ -233,6 +237,38 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         // Aucun destinataire deviné : Arturo doit choisir à qui envoyer.
       }
     });
+  }
+
+  private applyRouteParams(params: ParamMap, reload: boolean): void {
+    if (!this.isAdmin && params.get('view') === 'invitations') this.view = 'invitations';
+    else if (params.get('conversation') || params.get('with') || params.get('withId')) this.view = 'conversations';
+    this.pendingShareSlug = params.get('share') || '';
+    const nextName = params.get('with') || '';
+    const nextConversationId = params.get('conversation') || '';
+    const nextId = params.get('withId') || '';
+    const changed = nextName !== this.withName || nextConversationId !== this.withConversationId || nextId !== this.withId;
+    this.withName = nextName;
+    this.withConversationId = nextConversationId;
+    this.withId = nextId;
+    const authorParam = params.get('author') || '';
+    if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
+    if (this.withName || this.withConversationId || this.withId || this.pendingShareSlug) this.tab = 'chat';
+    if (reload && changed) {
+      this.chatWindowState = 'expanded'; this.resetChatScroll(); this.messages = []; this.messageError = '';
+      void this.loadConversations().then(() => this.resolveRouteConversation()).then(() => this.loadMessages(true));
+    }
+  }
+  private resolveRouteConversation(): void {
+    const c = this.withConversation;
+    if (c) {
+      this.withConversationId = String(c.id);
+      this.withName = c.otherName || this.withName || 'Chefs’ Compass';
+    } else if (this.withId && !this.withName) {
+      const person = this.apiProfiles.find((x: any) => String(x.id) === this.withId);
+      if (person) this.withName = [person.firstName, person.lastName].filter(Boolean).join(' ').trim();
+    } else if (this.withConversationId && !this.withName) {
+      this.withName = 'Chefs’ Compass';
+    }
   }
 
   /** Pastilles vertes synchronisées sans recharger : lecture légère backend. */
@@ -248,7 +284,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.routeSub?.unsubscribe(); this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -277,8 +313,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.ownRecipeCount = Array.isArray(mine) ? mine.length : null;
       } catch { this.ownRecipeCount = null; }
     }
-    if (this.withConversationId) { const c = this.conversationsList.find((x) => String(x.id) === this.withConversationId); if (c) this.withName = c.otherName || this.withName; }
-    if (this.withName || this.withConversationId) await this.loadMessages(true);
+    this.resolveRouteConversation();
+    if (this.withName || this.withConversationId || this.withId) await this.loadMessages(true);
   }
   async loadPeople(reset: boolean): Promise<void> {
     if (this.peopleLoading) return;
@@ -462,6 +498,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get withStatus(): string { return this.withIsAdminDirect ? 'approved' : (this.withPerson?.requestStatus || ''); }
   get withConversation(): any | null {
     if (this.withConversationId) return this.conversationsList.find((c) => String(c.id) === this.withConversationId) || null;
+    if (this.withId) return this.conversationWith(this.withId);
+    if (isBrandName(this.withName)) return this.conversationsList.find((c) => this.convIsBrand(c)) || null;
     const person = this.withPerson;
     return person?.id ? this.conversationWith(person.id) : null;
   }
@@ -550,12 +588,19 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {
     this.menuConversation = null; this.confirmDeleteConversation = null;
     this.menuClosing = false; this.menuReleaseGuard = false; this.syncMenuOverlay();
-    try { await this.api.conversationPreferences(String(c.id), prefs); await this.loadConversations(); }
+    try {
+      await this.api.conversationPreferences(String(c.id), prefs);
+      if (prefs.deleted === true) {
+        this.conversationsList = this.conversationsList.filter((x) => String(x.id) !== String(c.id));
+        if (this.withConversationId === String(c.id)) this.backToConversations();
+      }
+      await this.loadConversations();
+    }
     catch { this.contactError = 'Nothing was changed. Please try again.'; }
   }
   openConversationById(c: any): void {
     if (this.longPressFired) { this.longPressFired = false; return; }
-    this.withConversationId = String(c.id); this.withName = c.otherName || 'Chefs’ Compass';
+    this.withConversationId = String(c.id); this.withId = ''; this.withName = c.otherName || 'Chefs’ Compass';
     this.chatWindowState = 'expanded'; this.resetChatScroll();
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
@@ -569,6 +614,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (markRead) this.messagesLoading = true;
     try {
       const data = await this.api.messages(String(conversation.id));
+      if (typeof data?.replyable === 'boolean') conversation.replyable = data.replyable;
+      if (typeof data?.adminDirect === 'boolean') conversation.adminDirect = data.adminDirect;
+      if (data?.otherName) conversation.otherName = data.otherName;
+      if ('otherPhoto' in (data || {})) conversation.otherPhoto = data.otherPhoto;
       const nextMessages = Array.isArray(data?.messages) ? data.messages : [];
       if (!this.sameData(nextMessages, this.messages)) this.messages = nextMessages;
       const nextPinned = data?.pinnedMessage || null;
@@ -1049,7 +1098,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     void this.router.navigate(person.isOwn ? ['/mon-profil'] : ['/profile', person.name]);
   }
 
-  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.resetChatScroll(); this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
+  openConversation(name: string): void { this.withConversationId = ''; this.withId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.resetChatScroll(); this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
   /** Marche arrière du fil : retour à la liste Mes discussions. */
   get withOtherId(): string { return String(this.withConversation?.otherId || this.withPerson?.id || ''); }
   get withMuted(): boolean { return !!this.withConversation?.muted; }
@@ -1151,11 +1200,11 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 0);
   }
   backToConversations(): void {
-    this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = ''; this.userSheetOpen = false; this.chatSearchOpen = false; this.chatSearchQuery = '';
+    this.withName = ''; this.withConversationId = ''; this.withId = ''; this.messages = []; this.messageError = ''; this.userSheetOpen = false; this.chatSearchOpen = false; this.chatSearchQuery = '';
     this.resetChatScroll(); this.syncChatBodyClass();
     this.tab = 'chat'; this.view = 'conversations';
     void this.loadConversations();
-    void this.router.navigate([], { relativeTo: this.route, queryParams: { with: null, conversation: null }, queryParamsHandling: 'merge' });
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { with: null, conversation: null, withId: null }, queryParamsHandling: 'merge' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

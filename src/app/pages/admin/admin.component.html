@@ -54,8 +54,8 @@
       <p class="empty" *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
       <article *ngFor="let u of profiles" class="member_card">
         <a class="member_head member_head--link" [routerLink]="['/profile', profileName(u)]" [attr.aria-label]="('View full profile' | tr) + ' — ' + profileName(u)">
-          <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="thumb" />
+          <img *ngIf="u.role !== 'admin' && u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" class="thumb thumb--brand" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <strong>{{ u.firstName }} {{ u.lastName }}</strong>
@@ -472,8 +472,8 @@
         <div class="member_head">
           <label class="select-check" *ngIf="isSelectableUser(u)" [attr.aria-label]="'Select' | tr"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" [attr.aria-label]="'Select' | tr" /></label>
 
-          <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="thumb" />
+          <img *ngIf="u.role !== 'admin' && u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" class="thumb thumb--brand" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <a class="member_name-link" [routerLink]="['/profile', profileName(u)]"><strong>{{ u.firstName }} {{ u.lastName }}</strong></a>

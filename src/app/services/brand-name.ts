@@ -1,11 +1,20 @@
 /* Nom visible de la marque : toujours « Chefs’ Compass » (pluriel).
    Les anciennes données peuvent contenir « Chef Compass »,
-   « ChefCompass » ou « Chef’s Compass » : on normalise à l'affichage,
-   sans toucher au domaine ni aux identifiants techniques. */
-const OLD_BRAND_NAMES = ['chefcompass', 'chef compass', 'chef’s compass', "chef's compass", 'chefs compass', 'chefs’ compass (admin)', 'chefcompass (admin)'];
+   « ChefCompass », « Chefs' Compass » ou un suffixe « (admin) » :
+   on normalise à l'affichage, sans toucher au domaine ni aux
+   identifiants techniques. */
+function compactBrandName(name: unknown): string {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\(admin\)\s*$/i, '')
+    .replace(/\badmin\s*$/i, '')
+    .replace(/[^a-z0-9]/g, '');
+}
 
 export function isBrandName(name: unknown): boolean {
-  return OLD_BRAND_NAMES.includes(String(name || '').trim().toLowerCase());
+  return ['chefcompass', 'chefscompass'].includes(compactBrandName(name));
 }
 
 export function normalizeBrandName(name: unknown): string {

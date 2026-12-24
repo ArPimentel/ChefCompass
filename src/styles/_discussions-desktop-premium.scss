@@ -1,0 +1,405 @@
+/* Discussions ordinateur premium (2026-12-24) : liste + fil côte à côte,
+   hiérarchie claire, surfaces mates, aucun glow. Mobile/tablette
+   <=1023px : comportement précédent conservé (liste masquée fil ouvert). */
+
+body app-community .chat_pane { display: contents; }
+body app-community .chat_placeholder { display: none; }
+
+@media (max-width: 1023px) {
+  body app-community .conversations_head--thread-open,
+  body app-community .community_tabs--thread-open,
+  body app-community .chat--open .conv_list { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+  body app-community .conversations_head,
+  body app-community .community_tabs--discussions {
+    width: min(1440px, calc(100% - 48px)) !important;
+    max-width: min(1440px, calc(100% - 48px)) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .conversations_head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 26px 4px 10px !important;
+  }
+  body app-community .conversations_head h1 {
+    margin: 0 !important;
+    font-size: 2rem !important;
+    line-height: 1.1 !important;
+    letter-spacing: -.02em !important;
+  }
+  body app-community .community_tabs--discussions {
+    width: min(420px, calc(100% - 48px)) !important;
+    max-width: min(420px, calc(100% - 48px)) !important;
+    margin: 4px auto 16px calc((100% - min(1440px, calc(100% - 48px))) / 2) !important;
+  }
+
+  body app-community .chat:has(.conv_list),
+  body app-community .chat:has(.chat_pane),
+  body app-community .chat:has(.chat_placeholder) {
+    display: grid !important;
+    grid-template-columns: 380px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    gap: 18px !important;
+    width: min(1440px, calc(100% - 48px)) !important;
+    max-width: min(1440px, calc(100% - 48px)) !important;
+    height: clamp(560px, calc(100dvh - 252px), 880px) !important;
+    min-height: 560px !important;
+    margin: 0 auto 28px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-items: stretch !important;
+  }
+  body app-community .chat .share_flow,
+  body app-community .chat .people_title,
+  body app-community .chat .people_list { grid-column: 1 / -1 !important; }
+
+  /* Liste : panneau calme, lignes lisibles, actif évident. */
+  body app-community .chat .conv_list,
+  body app-community .chat .chat_empty {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin !important;
+    background: #fffaf3 !important;
+    border: 1px solid rgba(154, 92, 43, .16) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 18px 44px rgba(84, 49, 20, .08) !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .conv_list { display: flex !important; flex-direction: column !important; gap: 6px !important; }
+  body app-community .chat .conv_row {
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
+    transition: background-color .16s ease, border-color .16s ease !important;
+  }
+  body app-community .chat .conv_row:hover { background: #fff1df !important; box-shadow: none !important; transform: none !important; }
+  body app-community .chat .conv_row--active {
+    background: #ffe7cf !important;
+    border-color: rgba(198, 83, 10, .28) !important;
+  }
+  body app-community .chat .conv_main {
+    min-height: 72px !important;
+    padding: 10px 8px 10px 10px !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+  }
+  body app-community .chat .conv_main:hover,
+  body app-community .chat .conv_main:focus-visible { background: transparent !important; }
+  body app-community .chat .conv_avatar-wrap { flex: 0 0 52px !important; width: 52px !important; height: 52px !important; }
+  body app-community .chat .conv_avatar { width: 52px !important; height: 52px !important; object-fit: cover !important; }
+  body app-community .chat .conv_avatar--brand,
+  body app-community .chat .people_avatar[src$="chefcompass-logo.svg"],
+  body app-community .chat .user_sheet-avatar[src$="chefcompass-logo.svg"],
+  body app-community .chat .chat_avatar--brand img {
+    object-fit: contain !important;
+    padding: 7px !important;
+    background: #fff3e6 !important;
+    border: 1px solid rgba(198, 83, 10, .25) !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .conv_text { min-width: 0 !important; gap: 3px !important; }
+  body app-community .chat .conv_text strong {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 1rem !important;
+    line-height: 1.25 !important;
+  }
+  body app-community .chat .conv_preview {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: .9rem !important;
+    line-height: 1.35 !important;
+  }
+  body app-community .chat .conv_dots {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    opacity: .72 !important;
+  }
+  body app-community .chat .conv_row:hover .conv_dots,
+  body app-community .chat .conv_dots:focus-visible { opacity: 1 !important; background: rgba(154, 61, 0, .10) !important; }
+
+  /* Fil / placeholder : même panneau, lecture centrée et respirante. */
+  body app-community .chat .chat_pane,
+  body app-community .chat .chat_placeholder {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    background: #fffaf3 !important;
+    border: 1px solid rgba(154, 92, 43, .16) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 18px 44px rgba(84, 49, 20, .08) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  body app-community .chat .chat_pane { display: flex !important; flex-direction: column !important; position: relative !important; }
+  body app-community .chat .chat_placeholder {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 40px !important;
+    text-align: center !important;
+    color: #7a5a3d !important;
+  }
+  body app-community .chat .chat_placeholder img { width: 92px !important; height: 92px !important; object-fit: contain !important; }
+  body app-community .chat .chat_placeholder strong { color: #3a2a20 !important; font-size: 1.35rem !important; }
+  body app-community .chat .chat_placeholder span { font-size: 1rem !important; }
+
+  body app-community .chat .chat_topbar {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 76px !important;
+    padding: 12px 18px !important;
+    background: rgba(255, 253, 248, .96) !important;
+    border-bottom: 1px solid rgba(154, 92, 43, .14) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .chat_handle { display: none !important; }
+  body app-community .chat .chat_back {
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    background: #fff1df !important;
+    color: #7a2a00 !important;
+    box-shadow: none !important;
+  }
+  body app-community .chat header.chat_with {
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body app-community .chat .chat_with-profile { min-height: 52px !important; gap: 13px !important; }
+  body app-community .chat .chat_with .people_avatar { width: 52px !important; height: 52px !important; flex: 0 0 52px !important; }
+  body app-community .chat .chat_with strong { font-size: 1.12rem !important; line-height: 1.2 !important; }
+  body app-community .chat .chat_with small { font-size: .9rem !important; color: #8a6a4d !important; }
+
+  body app-community .chat .chat_thread {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin !important;
+    padding: 26px clamp(24px, 4vw, 56px) 22px !important;
+    background: linear-gradient(180deg, #fffaf3 0%, #fff5e8 100%) !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .chat_message { margin-block: 5px !important; gap: 10px !important; }
+  body app-community .chat .chat_message-main { max-width: min(72%, 640px) !important; }
+  body app-community .chat .chat_message .chat_bubble {
+    max-width: 100% !important;
+    border-radius: 21px !important;
+    padding: 11px 58px 11px 16px !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    box-shadow: 0 4px 14px rgba(84, 49, 20, .06) !important;
+  }
+  body app-community .chat .chat_message:not(.chat_message--own) .chat_bubble {
+    background: #ffffff !important;
+    color: #3a2a20 !important;
+    border: 1px solid rgba(154, 92, 43, .12) !important;
+    border-bottom-left-radius: 7px !important;
+  }
+  body app-community .chat .chat_message--own .chat_bubble {
+    background: #f2b47e !important;
+    color: #3a2110 !important;
+    border: 1px solid rgba(154, 61, 0, .16) !important;
+    border-bottom-right-radius: 7px !important;
+  }
+  body app-community .chat .chat_avatar { width: 38px !important; height: 38px !important; flex: 0 0 38px !important; }
+  body app-community .chat .chat_time-separator { margin: 22px 0 14px !important; }
+  body app-community .chat .chat_time-separator span {
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: #f3e2cf !important;
+    color: #7a4b21 !important;
+    font-size: .82rem !important;
+    font-weight: 700 !important;
+  }
+  body app-community .chat .chat_search-bar,
+  body app-community .chat .chat_pinned,
+  body app-community .chat .chat_reply-bar {
+    flex: 0 0 auto !important;
+    margin: 12px 18px 0 !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .chat_composer {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 14px 18px 18px !important;
+    background: rgba(255, 253, 248, .96) !important;
+    border-top: 1px solid rgba(154, 92, 43, .14) !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat .chat_composer input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 19px !important;
+    border: 1px solid rgba(154, 92, 43, .24) !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #3a2a20 !important;
+    font-size: 1rem !important;
+    box-shadow: none !important;
+  }
+  body app-community .chat .chat_composer input:focus-visible {
+    outline: 3px solid rgba(232, 106, 44, .28) !important;
+    outline-offset: 1px !important;
+    border-color: #c6530a !important;
+  }
+  body app-community .chat .chat_send,
+  body app-community .chat .chat_attach {
+    min-height: 52px !important;
+    padding-inline: 22px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  body app-community .chat .chat_scroll-down { right: 28px !important; bottom: 96px !important; }
+
+  /* Sombre : même géométrie, surfaces mates. */
+  body.dark-mode app-community .chat .conv_list,
+  body.dark-mode app-community .chat .chat_empty,
+  body.dark-mode app-community .chat .chat_pane,
+  body.dark-mode app-community .chat .chat_placeholder {
+    background: #241a12 !important;
+    border-color: rgba(255, 179, 122, .16) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .24) !important;
+  }
+  body.dark-mode app-community .chat .conv_row:hover { background: #33241a !important; }
+  body.dark-mode app-community .chat .conv_row--active { background: #4a2c14 !important; border-color: rgba(255, 179, 122, .30) !important; }
+  body.dark-mode app-community .chat .chat_placeholder { color: #c9a87f !important; }
+  body.dark-mode app-community .chat .chat_placeholder strong { color: #f7ead9 !important; }
+  body.dark-mode app-community .chat .chat_topbar,
+  body.dark-mode app-community .chat .chat_composer {
+    background: #2b2018 !important;
+    border-color: rgba(255, 179, 122, .14) !important;
+  }
+  body.dark-mode app-community .chat .chat_back { background: #3a2617 !important; color: #ffcf9e !important; }
+  body.dark-mode app-community .chat .chat_with small { color: #c9a87f !important; }
+  body.dark-mode app-community .chat .chat_thread { background: linear-gradient(180deg, #241a12 0%, #20160f 100%) !important; }
+  body.dark-mode app-community .chat .chat_message:not(.chat_message--own) .chat_bubble {
+    background: #34251a !important;
+    color: #f7ead9 !important;
+    border-color: rgba(255, 179, 122, .14) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .20) !important;
+  }
+  body.dark-mode app-community .chat .chat_message--own .chat_bubble {
+    background: #d98a45 !important;
+    color: #2b1708 !important;
+    border-color: rgba(255, 207, 158, .22) !important;
+  }
+  body.dark-mode app-community .chat .chat_time-separator span { background: #3a2617 !important; color: #ffcf9e !important; }
+  body.dark-mode app-community .chat .chat_composer input {
+    background: #1d140e !important;
+    color: #f7ead9 !important;
+    border-color: rgba(255, 179, 122, .26) !important;
+  }
+}
+
+@media (min-width: 2100px) {
+  body app-community .conversations_head,
+  body app-community .chat:has(.conv_list),
+  body app-community .chat:has(.chat_pane),
+  body app-community .chat:has(.chat_placeholder) {
+    width: min(1680px, calc(100% - 72px)) !important;
+    max-width: min(1680px, calc(100% - 72px)) !important;
+  }
+  body app-community .community_tabs--discussions {
+    margin-left: calc((100% - min(1680px, calc(100% - 72px))) / 2) !important;
+  }
+  body app-community .chat:has(.conv_list),
+  body app-community .chat:has(.chat_pane),
+  body app-community .chat:has(.chat_placeholder) {
+    grid-template-columns: 420px minmax(0, 1fr) !important;
+    gap: 22px !important;
+  }
+  body app-community .chat .chat_thread { padding-inline: clamp(56px, 6vw, 120px) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body app-community .chat .conv_row { transition: none !important; }
+}
+
+/* Options du fil toujours à droite, y compris chef introuvable. */
+body app-community .chat_thread-options {
+  flex: 0 0 44px !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  margin: 12px 0 0 auto !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border: 0 !important; border-radius: 50% !important;
+  background: rgba(154, 61, 0, .10) !important; color: #7a2a00 !important;
+  font-size: 1.35rem !important; font-weight: 800 !important; cursor: pointer !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  box-shadow: none !important;
+}
+body.dark-mode app-community .chat_thread-options { background: rgba(255,207,158,.16) !important; color: #ffcf9e !important; }
+@media (min-width: 1024px) {
+  body app-community .chat .chat_topbar { grid-template-columns: auto minmax(0, 1fr) 44px !important; }
+  body app-community .chat_thread-options { margin: 0 !important; }
+}
+
+/* Trois points existants de la liste : clic franc, jamais couvert,
+   liste d'options immédiatement visible et cliquable. */
+body app-community .conv_list .conv_row { position: relative !important; }
+body app-community .conv_list .conv_main { position: relative !important; z-index: 1 !important; }
+body app-community .conv_list .conv_dots {
+  position: relative !important; z-index: 5 !important;
+  flex: 0 0 44px !important; width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  touch-action: manipulation !important; cursor: pointer !important;
+}
+body app-community .conv_menu-backdrop {
+  position: fixed !important; inset: 0 !important; z-index: 10000 !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  animation: none !important; transform: none !important;
+}
+body app-community .conv_menu,
+body app-community .conv_menu button {
+  opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;
+  animation: none !important; transform: none !important;
+}

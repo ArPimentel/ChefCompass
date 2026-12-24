@@ -361,3 +361,5 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 }
 .recipe-countries-list input { width: 18px; height: 18px; min-height: 18px; flex: 0 0 auto; }
 .recipe-detail { margin-top: 6px; }
+
+.thumb--brand{object-fit:contain!important;padding:5px;background:#fff3e6!important;border:1px solid rgba(198,83,10,.28);box-sizing:border-box}
