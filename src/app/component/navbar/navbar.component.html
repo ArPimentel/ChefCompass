@@ -39,17 +39,17 @@
             <button type="button" class="filters_close" (click)="closeFilters()" [attr.aria-label]="'Close filters' | tr">✕</button>
           </div>
           <div class="search_burger--selected">
-            <select [(ngModel)]="selectedCountries" (ngModelChange)="countriesSelected(selectedCountries)">
+            <select [attr.aria-label]="'pays' | tr" [(ngModel)]="selectedCountries" (ngModelChange)="countriesSelected(selectedCountries)">
               <option value="" disabled selected hidden>{{ 'pays' | tr }}</option>
               <option *ngFor="let country of countries" [value]="country.countryName">{{ country.countryName | tr }}</option>
             </select>
-            <select place [(ngModel)]="selectedAllergens" (ngModelChange)="allergensSelected(selectedAllergens)">
+            <select [attr.aria-label]="'allergens' | tr" [(ngModel)]="selectedAllergens" (ngModelChange)="allergensSelected(selectedAllergens)">
               <option value="" disabled selected hidden>{{ 'allergens' | tr }}</option>
               <option *ngFor="let allergen of allergens" [value]="allergen.allergenName">
                 {{ allergen.allergenName | tr }}
               </option>
             </select>
-            <select [(ngModel)]="selectedDiets" (ngModelChange)="dietsSelected(selectedDiets)">
+            <select [attr.aria-label]="'diets' | tr" [(ngModel)]="selectedDiets" (ngModelChange)="dietsSelected(selectedDiets)">
               <option value="" disabled selected hidden>{{ 'diets' | tr }}</option>
               <option *ngFor="let diet of diets" [ngValue]="diet.dietName">{{ diet.dietName | tr }}</option>
             </select>
@@ -78,22 +78,22 @@
             </select>
           </div>
           <div class="search_burger--unselected">
-            <button (click)="countriesSelected(countries)" *ngFor="let countries of countriesList">
+            <button type="button" (click)="countriesSelected(countries)" *ngFor="let countries of countriesList">
               {{ countries | tr }}
               <b>x</b>
             </button>
-            <button (click)="allergensSelected(allergens)" *ngFor="let allergens of allergensList">
+            <button type="button" (click)="allergensSelected(allergens)" *ngFor="let allergens of allergensList">
               {{ allergens | tr }}
               <b>x</b>
             </button>
-            <button (click)="dietsSelected(diets)" *ngFor="let diets of dietsList">
+            <button type="button" (click)="dietsSelected(diets)" *ngFor="let diets of dietsList">
               {{ diets | tr }}
               <b>x</b>
             </button>
-            <button *ngIf="selectedMaxTime" (click)="selectedMaxTime=''; searchRecipes()">{{ 'Up to' | tr }} {{ selectedMaxTime }} min <b>x</b></button>
-            <button *ngIf="selectedDifficulty" (click)="selectedDifficulty=''; searchRecipes()">{{ selectedDifficulty | tr }} <b>x</b></button>
-            <button *ngIf="selectedMaxPrice" (click)="selectedMaxPrice=''; searchRecipes()">{{ 'Up to' | tr }} €{{ selectedMaxPrice }} <b>x</b></button>
-            <button *ngIf="selectedMainIngredient" (click)="selectedMainIngredient=''; searchRecipes()">{{ selectedMainIngredient | tr }} <b>x</b></button>
+            <button type="button" *ngIf="selectedMaxTime" (click)="selectedMaxTime=''; searchRecipes()">{{ 'Up to' | tr }} {{ selectedMaxTime }} min <b>x</b></button>
+            <button type="button" *ngIf="selectedDifficulty" (click)="selectedDifficulty=''; searchRecipes()">{{ selectedDifficulty | tr }} <b>x</b></button>
+            <button type="button" *ngIf="selectedMaxPrice" (click)="selectedMaxPrice=''; searchRecipes()">{{ 'Up to' | tr }} €{{ selectedMaxPrice }} <b>x</b></button>
+            <button type="button" *ngIf="selectedMainIngredient" (click)="selectedMainIngredient=''; searchRecipes()">{{ selectedMainIngredient | tr }} <b>x</b></button>
           </div>
           <div class="filters_actions">
             <button type="button" class="filters_clear" (click)="clearFilters()">{{ 'Clear all' | tr }}</button>
@@ -108,9 +108,6 @@
 
   <nav class="links_menu">
     <ul>
-      <ng-template #loginButton>
-        <button (click)="showLoginModal()">{{ 'Login' | tr }}</button>
-      </ng-template>
       <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()">
         <lucide-icon name="chef-hat" class="login-icon"></lucide-icon>
         <div>{{ 'Login' | tr }}</div>
@@ -124,7 +121,7 @@
       </li>
       <li *ngIf="authUserService.currentUser?.role === 'admin'">
         <a routerLink="/admin" class="nav-tab" [class.nav-tab--active]="currentPath === '/admin'">
-          <lucide-icon class="links_menu-icon" name="users"></lucide-icon>
+          <lucide-icon class="links_menu-icon" name="shield"></lucide-icon>
           <div>Admin</div>
         </a>
       </li>

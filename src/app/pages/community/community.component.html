@@ -25,7 +25,7 @@
     <p *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
   </header>
   <nav class="community_tabs" *ngIf="!conversationsPage" [attr.aria-label]="'Community sections' | tr">
-    <button type="button" class="active">{{ 'People & recipes' | tr }}</button>
+    <span class="active" aria-current="page">{{ 'People & recipes' | tr }}</span>
     <a class="community_tabs-link" routerLink="/conversations">{{ 'Conversation' | tr }}</a>
   </nav>
   <nav class="community_tabs" *ngIf="conversationsPage" [attr.aria-label]="'Conversation' | tr">
@@ -35,7 +35,7 @@
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
     <p class="chat_empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No conversation yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><h2 class="people_title">{{ 'My conversations' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let c of inboxConversations" (click)="openConversationById(c)"><span class="people_text"><strong>{{ c.otherName }}</strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="people_list"><button type="button" class="people_item" *ngFor="let c of inboxConversations" (click)="openConversationById(c)"><span class="people_text"><strong>{{ c.otherName }}</strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
     <!-- Parcours d'envoi d'une recette : choisir le destinataire d'abord -->
     <ng-container *ngIf="view === 'conversations' && pendingRecipe && !withName">
       <div class="share_flow">
