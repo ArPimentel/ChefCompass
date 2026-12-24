@@ -13,6 +13,8 @@ type LoginInitialState = Partial<LoginModalComponent>;
  */
 @Injectable({ providedIn: 'root' })
 export class LoginModalService {
+  private currentRef: BsModalRef<LoginModalComponent> | null = null;
+
   constructor(
     private modalService: BsModalService,
     private overlayScroll: OverlayScrollService,
@@ -20,8 +22,9 @@ export class LoginModalService {
 
   open(initialState: LoginInitialState = {}, opener?: HTMLElement | null): BsModalRef<LoginModalComponent> {
     const handle = this.overlayScroll.acquire({ lockPage: true, opener });
-    // Pendant la connexion, le fond est inerte : la nav basse mobile
-    // est masquée et non touchable (pas de double barre derrière).
+    // Connexion mobile : la nav basse reste visible et touchable
+    // au-dessus de la modale (une seule barre, jamais de doublon) ;
+    // toucher une section ferme la connexion puis navigue.
     document.body.classList.add('login-modal-open');
 
     let ref: BsModalRef<LoginModalComponent>;
@@ -45,10 +48,12 @@ export class LoginModalService {
       throw error;
     }
 
+    this.currentRef = ref;
     let released = false;
     const release = () => {
       if (released) return;
       released = true;
+      if (this.currentRef === ref) this.currentRef = null;
       document.body.classList.remove('login-modal-open');
       handle.release(true);
     };
@@ -57,5 +62,14 @@ export class LoginModalService {
     if (ref.onHide) ref.onHide.pipe(take(1)).subscribe(release);
     if (ref.onHidden) ref.onHidden.pipe(take(1)).subscribe(release);
     return ref;
+  }
+
+  get isOpen(): boolean { return !!this.currentRef; }
+
+  /** Ferme la connexion si elle est ouverte (tap nav basse mobile). */
+  close(): void {
+    const ref = this.currentRef;
+    this.currentRef = null;
+    if (ref) ref.hide();
   }
 }

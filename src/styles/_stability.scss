@@ -1025,3 +1025,165 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active svg {
     pointer-events: auto !important;
   }
 }
+
+/* Favoris desktop : étoile en haut à droite seulement.
+   Arturo 2026-12-24 : pas de doublon avec la barre nav
+   principale. Ordre à droite : étoile Favoris, écrou Admin
+   (si admin), cloche, langue. Mobile inchangé : ce bloc ne
+   vise que le desktop pointeur fin, comme l'écrou Admin. */
+@media (min-width: 761px) and (pointer: fine) {
+  /* Grille : marque | nav | recherche | étoile | écrou | cloche | langue. */
+  body app-navbar header.header--home,
+  body app-navbar header:not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home) {
+    grid-template-columns:
+      var(--cc-header-brand)
+      minmax(0, 1fr)
+      var(--cc-header-search)
+      44px
+      44px
+      44px
+      var(--cc-header-lang) !important;
+  }
+
+  /* Favoris retiré de la navigation principale desktop. */
+  body app-navbar header .links_menu li:has(> a.nav-tab--favourites),
+  body .wrapper--home app-navbar header.header--home .links_menu li:has(> a.nav-tab--favourites) {
+    display: none !important;
+  }
+
+  /* Étoile seule en haut à droite, avant écrou/cloche/langue. */
+  body app-navbar header .nav-fav.nav-fav,
+  body .wrapper--home app-navbar header.header--home .nav-fav.nav-fav {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: center !important;
+    align-self: center !important;
+    position: relative !important;
+    transform: none !important;
+    border-radius: 14px !important;
+    text-decoration: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  body app-navbar header .nav-fav lucide-icon,
+  body app-navbar header .nav-fav lucide-icon svg {
+    width: 24px !important; height: 24px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    opacity: 1 !important;
+  }
+  body:not(.dark-mode) app-navbar header .nav-fav.nav-fav {
+    color: #3a2a20 !important;
+    background: rgba(255, 233, 214, .65) !important;
+    border: 1.5px solid rgba(154, 61, 0, .35) !important;
+    box-shadow: none !important;
+  }
+  body.dark-mode app-navbar header .nav-fav.nav-fav {
+    color: #f7ead9 !important;
+    background: rgba(74, 44, 20, .65) !important;
+    border: 1.5px solid rgba(255, 207, 158, .35) !important;
+    box-shadow: none !important;
+  }
+  /* Actif : plat, étoile remplie, aucun halo. */
+  body app-navbar header .nav-fav--active.nav-fav--active {
+    background: #f59e4c !important;
+    color: #3a1c00 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .nav-fav--active lucide-icon svg,
+  body app-navbar header .nav-fav--active lucide-icon svg * {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+  }
+  body app-navbar header .nav-fav:focus-visible {
+    outline: 2px solid #c6530a !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Écrou, cloche et langue décalés d'une case, ordre gardé. */
+  body app-navbar header .nav-admin-gear { grid-column: 5 !important; grid-row: 1 !important; }
+  body app-navbar header .nav-bell.nav-bell { grid-column: 6 !important; grid-row: 1 !important; }
+  body app-navbar header .nav-lang.nav-lang { grid-column: 7 !important; grid-row: 1 !important; }
+}
+
+/* Accueil grand écran : même ordre à droite, recherche absente. */
+@media (min-width: 1024px) and (pointer: fine) {
+  body .wrapper--home app-navbar header.header--home.header--home {
+    grid-template-columns: 352px minmax(0, 1fr) 0 44px 44px 44px var(--cc-header-lang) !important;
+  }
+  body .wrapper--home app-navbar header.header--home .nav-fav.nav-fav { grid-column: 4 !important; }
+  body .wrapper--home app-navbar header.header--home .nav-admin-gear { grid-column: 5 !important; }
+  body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell {
+    grid-column: 6 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  body .wrapper--home app-navbar header.header--home .nav-lang.nav-lang { grid-column: 7 !important; }
+}
+
+/* Connexion : retour et X nets, même gabarit 44x44 alignés.
+   Flèche SVG 24px jamais déformée (avant : glyphe texte écrasé). */
+body app-login-modal .auth-head.auth-head {
+  display: flex !important; align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 44px !important; height: 44px !important;
+}
+body app-login-modal .auth-back.auth-back,
+body app-login-modal .auth-close.auth-close {
+  flex: 0 0 44px !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  max-width: 44px !important; max-height: 44px !important;
+  margin: 0 !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important;
+  justify-content: center !important;
+  transform: none !important; box-sizing: border-box !important;
+}
+body app-login-modal .auth-back svg,
+body app-login-modal .auth-close svg {
+  width: 24px !important; height: 24px !important;
+  min-width: 24px !important; min-height: 24px !important;
+  flex: 0 0 24px !important; display: block !important;
+  transform: none !important;
+}
+
+/* Connexion mobile : nav basse visible et touchable au-dessus
+   de la modale, une seule barre. La modale, son conteneur et
+   le fond s'arrêtent juste au-dessus de la nav (64px + safe
+   area) ; toucher une section ferme la connexion (Navbar
+   closeLogin) puis navigue. X / retour ferment aussi. */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 768px) and (hover: none) {
+  body.login-modal-open {
+    --cc-bottom-nav-h: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  body.login-modal-open app-navbar header .links_menu.links_menu {
+    visibility: visible !important;
+    pointer-events: auto !important;
+    z-index: 1000 !important;
+  }
+  body.login-modal-open modal-container.modal,
+  body.login-modal-open .modal-backdrop {
+    bottom: var(--cc-bottom-nav-h) !important;
+    height: auto !important;
+  }
+  body.login-modal-open app-login-modal .modal.modal {
+    inset: 0 0 var(--cc-bottom-nav-h) 0 !important;
+    bottom: var(--cc-bottom-nav-h) !important;
+    height: auto !important;
+  }
+  body.login-modal-open app-login-modal .modal .modal-content {
+    padding-bottom: 24px !important;
+  }
+}

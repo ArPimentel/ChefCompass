@@ -129,8 +129,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   showLoginModal(): void {
+    // Nav basse mobile visible pendant la connexion : retoucher
+    // « Se connecter » referme, comme X / retour.
+    if (this.loginModal.isOpen) { this.loginModal.close(); return; }
     this.loginModal.open();
   }
+
+  /** Tap section nav : ferme la connexion ouverte, puis navigation. */
+  closeLogin(): void { this.loginModal.close(); }
 
   onLoginSuccess(users: Users): void {
     this.userFirstName = users.firstname;
@@ -209,6 +215,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
     onNavClick(event: Event, tab: string): void {
+    this.closeLogin();
     const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/mon-profil'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
     // Mon profil ne bloque la navigation que déjà sur /mon-profil :
     // depuis le profil d'un autre membre (/profile/<autre>), le clic
