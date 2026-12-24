@@ -32,6 +32,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   faSliders = faSliders;
   faUser = faUser;
   searchQuery = '';
+  // Croix de la barre Recettes : sortie forcée même si des filtres
+  // sont actifs. Rouvrir (focus, filtres) remet ce drapeau à false.
+  searchClosed = false;
   bsModalRef?: BsModalRef;
 
   countries!: Country[];
@@ -201,6 +204,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 toggleNav() {
     if (this.showNav && !this.filtersClosing) this.closeFilters(true);
     else if (!this.showNav) {
+      this.searchClosed = false;
       this.filtersOverlay = this.overlayScroll.acquire({
         opener: this.host.nativeElement.querySelector('.search_burger--button') as HTMLElement | null,
       });
@@ -263,12 +267,26 @@ toggleNav() {
         .filter(Boolean).length;
   }
 
-  /** X recherche : vide le texte et restaure la liste complète. */
-  clearSearch(): void {
-    if (!this.searchQuery) return;
-    this.searchQuery = '';
-    this.searchRecipes();
-    this.host.nativeElement.querySelector<HTMLInputElement>('.search_module--input')?.focus();
+  /** Croix dans la barre Recettes ouverte : sortir sans appuyer
+   *  dehors. Texte présent : premier appui efface et reste ouvert,
+   *  focus dans le champ. Vide : referme directement (retour au
+   *  repos animé), panneau filtres fermé, clavier baissé. Les
+   *  filtres actifs sont gardés, leur badge reste visible. */
+  onSearchClose(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const input = this.host.nativeElement
+      .querySelector<HTMLInputElement>('.search_module--input');
+    if (this.searchQuery) {
+      this.searchQuery = '';
+      this.searchRecipes();
+      input?.focus();
+      return;
+    }
+    this.searchClosed = true;
+    this.closeFilters(false, false);
+    input?.blur();
+    (event.currentTarget as HTMLElement | null)?.blur();
   }
 
   searchRecipes(): void {

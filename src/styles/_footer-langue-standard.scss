@@ -118,6 +118,38 @@ body.dark-mode:not(.chat-open-mobile) .wrapper app-footer .about_logo fa-icon {
   flex-wrap: nowrap !important;
   overflow: hidden !important;
 }
+/* Accueil : aucun cadre, même léger — ni fond, ni bord, ni arrondi,
+   ni ombre, ni flou, ni pilule autour des liens. Lettres et logo
+   seuls, posés sur la photo. */
+body .wrapper--home app-footer,
+body .wrapper--home app-footer footer,
+body .wrapper--home app-footer .content,
+body .wrapper--home app-footer .footer,
+body .wrapper--home app-footer .about,
+body .wrapper--home app-footer .about a,
+body .wrapper--home app-footer .about button,
+body .wrapper--home app-footer .about_logo {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Lettres lisibles sur la photo sans cadre : léger halo de texte. */
+body .wrapper--home app-footer .footer p,
+body .wrapper--home app-footer .about_logo,
+body .wrapper--home app-footer .about_logo span {
+  text-shadow: 0 1px 3px rgba(255, 248, 241, .8) !important;
+}
+body.dark-mode .wrapper--home app-footer .footer p,
+body.dark-mode .wrapper--home app-footer .about_logo,
+body.dark-mode .wrapper--home app-footer .about_logo span {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8) !important;
+}
 @media (max-width: 1023px) {
   .wrapper--home app-footer {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
@@ -153,7 +185,10 @@ body app-navbar header {
   box-sizing: border-box !important;
 }
 .wrapper--home app-navbar header.header--home {
-  padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+  /* « Cook now » jamais collé en haut : marge nette, même
+     respiration que la langue à droite, safe-area comprise.
+     Overlay sur la photo : plein écran et footer inchangés. */
+  padding-top: calc(24px + env(safe-area-inset-top, 0px)) !important;
   align-items: center !important;
 }
 body app-navbar header .nav-fav,
@@ -190,20 +225,25 @@ body app-navbar header .lang-trigger {
   }
 }
 
-/* --- Étoile Favoris clairement visible à côté de la cloche --- */
+/* --- Étoile Favoris clairement visible à côté de la cloche ---
+   Étoile pleine (fill), grande et contrastée : un simple contour
+   fin sur fond pâle ne se voyait pas sur mobile. */
 body app-navbar header:not(.header--home) .nav-fav {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  position: relative !important;
+  z-index: 2 !important;
   flex: 0 0 44px !important;
   width: 44px !important;
   height: 44px !important;
   min-width: 44px !important;
   min-height: 44px !important;
+  margin: 0 2px !important;
   border-radius: 50% !important;
-  border: 1.5px solid rgba(198, 83, 10, .55) !important;
-  background: #fff3e6 !important;
-  color: #b34700 !important;
+  border: 2px solid #c6530a !important;
+  background: #ffe3c2 !important;
+  color: #9a3d00 !important;
   opacity: 1 !important;
   visibility: visible !important;
   text-decoration: none !important;
@@ -212,27 +252,46 @@ body app-navbar header:not(.header--home) .nav-fav {
 body app-navbar header:not(.header--home) .nav-fav lucide-icon,
 body app-navbar header:not(.header--home) .nav-fav lucide-icon svg {
   display: block !important;
-  width: 24px !important;
-  height: 24px !important;
-  color: #b34700 !important;
+  width: 27px !important;
+  height: 27px !important;
+  color: #9a3d00 !important;
+  fill: #9a3d00 !important;
+  stroke: #9a3d00 !important;
+  stroke-width: 2.4 !important;
   opacity: 1 !important;
 }
 body app-navbar header:not(.header--home) .nav-fav--active {
-  background: #ffe1c2 !important;
-  color: #8f3800 !important;
+  background: #c6530a !important;
+  border-color: #c6530a !important;
+  color: #fff !important;
+}
+body app-navbar header:not(.header--home) .nav-fav--active lucide-icon,
+body app-navbar header:not(.header--home) .nav-fav--active lucide-icon svg {
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
 }
 body.dark-mode app-navbar header:not(.header--home) .nav-fav {
-  border-color: rgba(255, 171, 115, .65) !important;
-  background: rgba(58, 38, 23, .96) !important;
-  color: #ffcf9e !important;
+  border-color: #ffab73 !important;
+  background: #4a2c14 !important;
+  color: #ffc38a !important;
 }
 body.dark-mode app-navbar header:not(.header--home) .nav-fav lucide-icon,
 body.dark-mode app-navbar header:not(.header--home) .nav-fav lucide-icon svg {
-  color: #ffcf9e !important;
+  color: #ffc38a !important;
+  fill: #ffc38a !important;
+  stroke: #ffc38a !important;
 }
 body.dark-mode app-navbar header:not(.header--home) .nav-fav--active {
-  background: rgba(198, 83, 10, .42) !important;
-  color: #ffe1c2 !important;
+  background: #c6530a !important;
+  border-color: #ffab73 !important;
+  color: #fff !important;
+}
+body.dark-mode app-navbar header:not(.header--home) .nav-fav--active lucide-icon,
+body.dark-mode app-navbar header:not(.header--home) .nav-fav--active lucide-icon svg {
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
 }
 
 /* --- Logo seul dans le header, toutes sections (Arturo 2026-12-24) ---

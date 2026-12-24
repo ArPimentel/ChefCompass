@@ -47,7 +47,9 @@
   min-height: 0 !important;
   max-height: none !important;
   margin: 0 !important;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0 !important;
+  /* Marge haute nette (24px + safe-area) : « Cook now » et la
+     langue respirent, alignés, sans casser le plein écran. */
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 0 !important;
   box-sizing: border-box !important;
   overflow: visible !important;
   background: transparent !important;
@@ -134,7 +136,7 @@
 @media (min-width: 1024px) {
   .wrapper--home app-navbar header.header--home {
     height: auto !important;
-    padding: 14px 20px 0 !important;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 20px 0 !important;
     align-items: center !important;
   }
   .wrapper--home app-navbar header.header--home .nav-lang { margin-top: 0 !important; }
@@ -337,13 +339,15 @@ html:has(.wrapper--home), body:has(.wrapper--home) {
   left: 0 !important; right: 0 !important; bottom: 0 !important;
   z-index: 1000 !important;
   width: 100% !important; margin: 0 !important; padding: 0 !important;
-  background: rgba(255, 248, 241, .92) !important;
-  border-top: 1px solid rgba(198, 83, 10, .22) !important;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  /* Arturo : footer accueil sans cadre ni fond, lettres/logo seuls. */
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 body.dark-mode .wrapper--home app-footer {
-  background: rgba(35, 24, 16, .92) !important;
-  border-top-color: rgba(245, 158, 76, .30) !important;
+  background: transparent !important;
+  border: 0 !important;
 }
 .wrapper--home app-footer footer,
 .wrapper--home app-footer .content {

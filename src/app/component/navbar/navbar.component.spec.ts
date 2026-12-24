@@ -94,3 +94,63 @@ describe('NavbarComponent filtres gabarit notifications', () => {
     expect(c.filtersClosing).toBeFalse();
   });
 });
+
+describe('NavbarComponent croix de sortie barre Recettes', () => {
+  function make() {
+    const host = document.createElement('div');
+    const input = document.createElement('input');
+    input.className = 'search_module--input';
+    host.appendChild(input);
+    document.body.appendChild(host);
+    const auth: any = {
+      isLoggedIn: () => false, currentUser: null,
+      loginSuccessEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
+      sessionEndedEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
+      getUserFirstName: () => '',
+    };
+    const component = new NavbarComponent(
+      { setSearchQuery: () => {}, loadRecipes: () => {} } as any, {} as any,
+      { url: '/recipes', events: { pipe: () => ({ subscribe: () => {} }) }, navigate: () => {} } as any,
+      {} as any, { acquire: () => ({ release: () => {} }) } as any,
+      { nativeElement: host } as any, auth,
+    );
+    const button = document.createElement('button');
+    host.appendChild(button);
+    const press = () => component.onSearchClose({
+      preventDefault: () => {}, stopPropagation: () => {}, currentTarget: button,
+    } as any);
+    return { component, input, button, press, host };
+  }
+
+  it('texte présent : premier appui efface et reste ouvert, focus champ', () => {
+    const { component, input, press, host } = make();
+    component.searchQuery = 'poulet';
+    press();
+    expect(component.searchQuery).toBe('');
+    expect(component.searchClosed).toBeFalse();
+    expect(document.activeElement).toBe(input);
+    host.remove();
+  });
+
+  it('vide : appui referme directement, clavier baissé', () => {
+    const { component, input, button, press, host } = make();
+    input.focus();
+    button.focus();
+    press();
+    expect(component.searchClosed).toBeTrue();
+    expect(document.activeElement).not.toBe(input);
+    expect(document.activeElement).not.toBe(button);
+    host.remove();
+  });
+
+  it('vide avec filtres actifs : referme quand même, filtres gardés', () => {
+    const { component, press, host } = make();
+    component.selectedMaxTime = '30';
+    component.showNav = true;
+    press();
+    expect(component.searchClosed).toBeTrue();
+    expect(component.showNav).toBeFalse();
+    expect(component.activeFilterCount).toBe(1);
+    host.remove();
+  });
+});

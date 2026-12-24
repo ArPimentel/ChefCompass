@@ -13,18 +13,23 @@
          dès qu'on écrit ou qu'un filtre est actif. L'emplacement
          (.search) garde sa taille, donc rien ne saute autour. -->
     <div class="search-bar"
-      [class.search-bar--open]="!!searchQuery || activeFilterCount > 0 || showNav">
+      [class.search-bar--open]="!searchClosed && (!!searchQuery || activeFilterCount > 0 || showNav)">
     <div class="search_module">
       <input
         class="search_module--input" data-no-clear
         type="text" inputmode="search"
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
+        (focus)="searchClosed = false"
         [attr.placeholder]="searchPlaceholder | tr"
         [attr.aria-label]="'Search recipes' | tr"
       />
-      <button type="button" class="search_clear" *ngIf="searchQuery" (click)="clearSearch()"
-        [attr.aria-label]="'Clear search' | tr" [attr.title]="'Clear search' | tr">✕</button>
+      <!-- Croix de sortie, visible dès que la barre est ouverte,
+           même sans texte : pas besoin d'appuyer dehors au risque
+           de toucher un lien. Texte présent : 1er appui efface,
+           2e referme. Vide : referme directement. -->
+      <button type="button" class="search_clear" (click)="onSearchClose($event)"
+        [attr.aria-label]="'Close search' | tr" [attr.title]="'Close search' | tr">✕</button>
       <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
     </div>
     <div class="search_burger">

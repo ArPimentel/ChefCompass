@@ -34,8 +34,9 @@ body.dark-mode app-navbar header .lang-switch .lang-menu button { color:$cc-crea
 app-footer { display:block !important; padding:0 24px 18px !important; background:transparent !important; }
 app-footer footer {
   width:760px !important;max-width:100% !important; margin:0 auto !important; padding:10px 18px !important;
-  border:1px solid rgba(214,138,69,.22) !important; border-radius:18px !important;
-  background:$cc-cream !important;  
+  /* Arturo : aucun cadre arrondi autour du footer, lettres/logo seuls. */
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important;
 }
 /* important retire, specificite compensee x2 */
 :root:root body app-footer footer { box-shadow:0 8px 24px rgba(60,30,5,.06); box-sizing:border-box; }

@@ -354,16 +354,15 @@
   </div>
   <div #peopleEnd *ngIf="peopleHasMore" aria-hidden="true"></div>
   <button type="button" class="community_more people_more" *ngIf="peopleHasMore" [disabled]="peopleLoading" (click)="loadMorePeople()">{{ peopleLoading ? ('Loading profiles…' | tr) : ('Show more' | tr) }}</button>
-  <!-- Même barre extensible que Recettes : moitié au repos, pleine
-       largeur dès qu'on écrit ou qu'un filtre est actif. -->
-  <div class="community_recipe-search-slot">
-  <div class="community_recipe-search"
-    [class.community_recipe-search--open]="!!filter || !!recipeCategory || !!recipeCountry || recipeFilterOpen">
+  <!-- Barre Communauté : pleine largeur fixe, pas d'animation
+       extensible (celle-ci est réservée à la section Recettes).
+       Loupe à gauche, X si texte, filtres à l'intérieur. -->
+  <div class="community_filter community_recipe-search">
     <span class="community_search-icon" aria-hidden="true">⌕</span>
     <input #communitySearchInput
       type="text" inputmode="search"
       [(ngModel)]="filter" (ngModelChange)="onFilterChange()"
-      [attr.placeholder]="'Dish…' | tr"
+      [attr.placeholder]="'Filter community recipes, countries...' | tr"
       [attr.aria-label]="'Filter community recipes' | tr"
     />
     <button type="button" class="community_search-clear" *ngIf="filter"
@@ -374,7 +373,7 @@
       [class.community_filter-btn--active]="!!recipeCategory || !!recipeCountry"
       (click)="recipeFilterOpen = !recipeFilterOpen"
       [attr.aria-expanded]="recipeFilterOpen" [attr.aria-label]="'Filters' | tr" [attr.title]="'Filters' | tr">
-      <span aria-hidden="true">⚙</span>
+      <span aria-hidden="true">⚙</span>{{ 'Filter' | tr }}
       <span class="community_filter-badge" *ngIf="recipeCategory || recipeCountry">{{ (recipeCategory ? 1 : 0) + (recipeCountry ? 1 : 0) }}</span>
     </button>
   </div>
@@ -391,7 +390,6 @@
           <option *ngFor="let c of recipeCountries" [value]="c">{{ c | tr }}</option>
         </select>
       </label>
-  </div>
   </div>
 
   <p class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">
