@@ -49,6 +49,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   selectedMainIngredient = '';
   readonly mainIngredients = ['Chicken', 'Beef', 'Eggs', 'Chocolate', 'Potatoes', 'Spinach', 'Salmon', 'Shrimp', 'Cheese', 'Tomatoes', 'Mussels', 'Corn'];
   showNav = false;
+  filtersClosing = false;
+  private filtersCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private filtersTouchStart: { x: number; y: number } | null = null;
   private filtersOverlay: OverlayScrollHandle | null = null;
   currentPath = '/';
 
@@ -70,7 +73,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.currentPath = this.pathOf(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.closeFilters(false);
+        this.closeFilters(false, false);
         this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
       });
     this.isLoggedIn = this.authUserService.isLoggedIn();
@@ -101,7 +104,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.loginSuccessSubscription.unsubscribe();
     this.sessionEndedSubscription.unsubscribe();
-    this.closeFilters(false);
+    this.closeFilters(false, false);
   }
 
   showLoginModal(): void {
@@ -193,8 +196,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
 toggleNav() {
-    if (this.showNav) this.closeFilters(true);
-    else {
+    if (this.showNav && !this.filtersClosing) this.closeFilters(true);
+    else if (!this.showNav) {
       this.filtersOverlay = this.overlayScroll.acquire({
         opener: this.host.nativeElement.querySelector('.search_burger--button') as HTMLElement | null,
       });
@@ -202,17 +205,45 @@ toggleNav() {
     }
   }
 
-  closeFilters(restore = true): void {
-    this.showNav = false;
-    this.filtersOverlay?.release(restore);
-    this.filtersOverlay = null;
+  /** Fermeture latérale douce (gabarit notifications) ; immédiate si
+   *  navigation/destruction/appliquer. */
+  closeFilters(restore = true, animate = true): void {
+    if (!this.showNav || this.filtersClosing) return;
+    const finish = () => {
+      this.showNav = false;
+      this.filtersClosing = false;
+      this.filtersCloseTimer = null;
+      this.filtersOverlay?.release(restore);
+      this.filtersOverlay = null;
+    };
+    const reduced = typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reduced) { finish(); return; }
+    this.filtersClosing = true;
+    this.filtersCloseTimer = setTimeout(finish, 300);
+  }
+
+  onFiltersTouchStart(event: TouchEvent): void {
+    const t = event.changedTouches[0];
+    this.filtersTouchStart = t ? { x: t.clientX, y: t.clientY } : null;
+  }
+
+  /** Balayage droite franc = retour, comme les notifications. */
+  onFiltersTouchEnd(event: TouchEvent): void {
+    const start = this.filtersTouchStart;
+    this.filtersTouchStart = null;
+    const t = event.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) this.closeFilters(true);
   }
 
   applyFilters(): void {
     // Fermer d'abord : searchRecipes navigue vers /recipes seulement
     // panneau fermé (voir ci-dessous), donc Appliquer = fermer + aller
     // voir les recettes filtrées.
-    this.closeFilters(false);
+    this.closeFilters(false, false);
     this.searchRecipes();
   }
 
@@ -254,7 +285,7 @@ toggleNav() {
     // Panneau filtres ouvert : ne pas naviguer, sinon NavigationEnd
     // referme le panneau dès le premier filtre choisi (impossible
     // d'en cumuler). La navigation se fait à « Appliquer ».
-    if (!this.showNav) this.router.navigate(['/recipes']);
+    if (!this.showNav || this.filtersClosing) this.router.navigate(['/recipes']);
   }
 
   countriesSelected(countries: string) {

@@ -1,0 +1,163 @@
+/* Gabarit feuilles mobiles standardisé (Arturo 2026-12-24).
+   Même concept que les notifications : page entière jusqu'à ras de la
+   nav basse, retour ← 44px, titre 21px, chips, boutons bas fixes,
+   bascule latérale douce depuis la droite. Desktop/souris inchangés :
+   panneaux latéraux et modales centrées conservés. */
+@keyframes cc-sheet-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes cc-sheet-slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 768px) and (hover: none) {
+  :root { --cc-sheet-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+
+  /* --- Filtres / tri recherche : plein écran ras nav basse --- */
+  .search_burger--nav.cc-mobile-sheet {
+    position: fixed !important; top: 0 !important; right: 0 !important;
+    bottom: var(--cc-sheet-bottom) !important; left: 0 !important;
+    width: 100% !important; max-width: none !important; max-height: none !important;
+    margin: 0 !important; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    background: #fffaf3 !important; color: #33261d !important;
+    display: flex !important; flex-direction: column !important;
+    overflow: hidden !important; box-sizing: border-box !important; z-index: 6000 !important;
+    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1);
+  }
+  .search_burger--nav.cc-mobile-sheet--closing {
+    animation: cc-sheet-slide-out .3s cubic-bezier(.32,.72,.24,1) forwards;
+  }
+  body.dark-mode .search_burger--nav.cc-mobile-sheet { background: #241b15 !important; color: #f7ead9 !important; }
+  .cc-sheet-head {
+    flex: 0 0 auto !important; display: flex !important; align-items: center !important;
+    gap: 6px !important; min-height: 52px !important; margin: 0 0 4px !important; padding: 0 !important;
+    background: transparent !important;
+  }
+  .cc-sheet-head strong { flex: 1; min-width: 0; font-size: 21px !important; font-weight: 800; letter-spacing: -.01em; }
+  .cc-sheet-back {
+    flex: 0 0 44px !important; width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important; margin-left: -10px !important;
+    padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+    background: transparent !important; color: inherit !important; font-size: 25px !important;
+    line-height: 1 !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer;
+  }
+  .cc-sheet-back:active { background: rgba(249,107,17,.16) !important; }
+  .filters_count {
+    flex: 0 0 auto; min-width: 38px; min-height: 38px; padding: 0 12px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: #c6530a; color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .cc-sheet-body {
+    flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important;
+    overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 2px 16px;
+  }
+  .search_burger--nav .search_burger--selected { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; }
+  .search_burger--nav .search_burger--selected select {
+    width: 100% !important; min-height: 56px !important; height: 56px !important;
+    padding: 0 44px 0 16px !important; border-radius: 16px !important; font-size: 16px !important;
+    box-sizing: border-box !important;
+  }
+  /* Chips sélectionnées : même esthétique que les chips notifications. */
+  .search_burger--nav .search_burger--unselected {
+    display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin-top: 14px !important;
+  }
+  .search_burger--nav .search_burger--unselected button {
+    min-height: 38px !important; padding: 7px 15px !important; border-radius: 999px !important;
+    border: 1.5px solid #c6530a !important; background: #c6530a !important; color: #fff !important;
+    font-size: 14px !important; font-weight: 700 !important; cursor: pointer;
+  }
+  .cc-sheet-actions {
+    flex: 0 0 auto !important; display: flex !important; flex-direction: row !important;
+    gap: 10px !important; margin: 0 !important; padding: 12px 0 2px !important;
+    border-top: 1px solid rgba(198,83,10,.22) !important; background: transparent !important;
+  }
+  .cc-sheet-actions .filters_clear, .cc-sheet-actions .filters_apply {
+    flex: 1 1 0 !important; width: auto !important; max-width: none !important;
+    min-height: 52px !important; height: 52px !important; border-radius: 999px !important;
+    font-size: 15px !important; font-weight: 800 !important; box-sizing: border-box !important;
+  }
+
+  /* --- Fiche utilisateur discussion : même page entière --- */
+  .user_sheet-backdrop { background: transparent !important; z-index: 7000 !important; }
+  .user_sheet {
+    width: 100% !important; max-width: none !important;
+    height: calc(100dvh - var(--cc-sheet-bottom)) !important;
+    margin-bottom: var(--cc-sheet-bottom) !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 16px !important;
+    border-radius: 0 !important; box-shadow: none !important; box-sizing: border-box !important;
+    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1) !important;
+  }
+  .user_sheet-back {
+    width: 44px !important; height: 44px !important; margin-left: -10px !important;
+    background: transparent !important; color: inherit !important; font-size: 25px !important;
+  }
+  .user_sheet-tabs { position: sticky; bottom: 0; background: inherit; }
+
+  /* --- Partage recette : page entière, en-tête notifications --- */
+  .sheet-backdrop {
+    align-items: stretch !important; justify-content: stretch !important;
+    padding: 0 0 var(--cc-sheet-bottom) !important; box-sizing: border-box !important;
+    background: transparent !important; backdrop-filter: none !important;
+  }
+  .sheet {
+    width: 100% !important; max-width: none !important;
+    height: 100% !important; max-height: none !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 16px !important;
+    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1) !important;
+  }
+  .sheet_head { min-height: 52px; }
+  .sheet_head h2 { font-size: 21px !important; font-weight: 800; letter-spacing: -.01em; }
+  .sheet_icon { background: transparent !important; color: inherit !important; font-size: 22px !important; }
+  .sheet_send-selected, .sheet_confirm .sheet_send {
+    position: sticky; bottom: 0;
+  }
+
+  /* --- Connexion : page entière ras nav, onglets en chips --- */
+  app-login-modal .modal {
+    padding: 0 0 var(--cc-sheet-bottom) !important; align-items: stretch !important;
+    justify-content: stretch !important; background: transparent !important;
+  }
+  app-login-modal .modal .modal-content {
+    width: 100% !important; max-width: none !important; height: 100% !important;
+    max-height: none !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 20px !important;
+    overflow-y: auto !important; box-sizing: border-box !important;
+    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1);
+  }
+  app-login-modal .modal-tabs button { min-height: 44px !important; border-radius: 999px !important; }
+  app-login-modal .modal-action { min-height: 52px !important; border-radius: 999px !important; }
+
+  /* --- Menus discussion/message : pleine largeur, ras nav basse,
+         montée douce conservée, aucun flottement avec marges. --- */
+  .chat_menu-backdrop, .conv_menu-backdrop {
+    padding: 0 0 var(--cc-sheet-bottom) !important; align-items: flex-end !important;
+  }
+  .chat_menu, .conv_menu {
+    width: 100% !important; max-width: none !important;
+    max-height: calc(100dvh - var(--cc-sheet-bottom) - 24px) !important;
+    border-radius: 24px 24px 0 0 !important; border-left: 0 !important; border-right: 0 !important;
+    border-bottom: 0 !important; box-sizing: border-box !important;
+    padding-left: 16px !important; padding-right: 16px !important;
+  }
+  .chat_menu > button, .conv_menu > button { min-height: 52px !important; }
+
+  /* --- Menu langue : chips tactiles standardisées --- */
+  .lang-menu { border-radius: 20px !important; padding: 8px !important; }
+  .lang-menu button { height: 48px !important; min-height: 48px !important; border-radius: 999px !important; }
+
+  /* --- Porte invité / recadrage photo : même fond plein écran --- */
+  .guest-gate-overlay, .crop-overlay {
+    padding: 0 0 var(--cc-sheet-bottom) !important; box-sizing: border-box !important;
+  }
+  .guest-gate-card {
+    width: 100% !important; max-width: none !important; height: 100% !important;
+    max-height: none !important; border-radius: 0 !important; box-sizing: border-box !important;
+    overflow-y: auto !important; animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search_burger--nav.cc-mobile-sheet, .search_burger--nav.cc-mobile-sheet--closing,
+  .user_sheet, .sheet, app-login-modal .modal .modal-content, .guest-gate-card {
+    animation: none !important;
+  }
+}

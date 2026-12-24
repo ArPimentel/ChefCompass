@@ -33,11 +33,14 @@
             [icon]="faBars"
           ></fa-icon>
         </button>
-        <div class="search_burger--nav" *ngIf="showNav" role="dialog" [attr.aria-label]="'Recipe filters' | tr">
-          <div class="filters_head">
+        <div class="search_burger--nav cc-mobile-sheet" *ngIf="showNav" [class.cc-mobile-sheet--closing]="filtersClosing" role="dialog" aria-modal="true" [attr.aria-label]="'Recipe filters' | tr"
+            (touchstart)="onFiltersTouchStart($event)" (touchend)="onFiltersTouchEnd($event)">
+          <div class="filters_head cc-sheet-head">
+            <button type="button" class="filters_close cc-sheet-back" (click)="closeFilters()" [attr.aria-label]="'Back' | tr">←</button>
             <strong>{{ 'Filters' | tr }}</strong>
-            <button type="button" class="filters_close" (click)="closeFilters()" [attr.aria-label]="'Close filters' | tr">✕</button>
+            <span class="filters_count" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
           </div>
+          <div class="filters_body cc-sheet-body">
           <div class="search_burger--selected">
             <select [attr.aria-label]="'pays' | tr" [(ngModel)]="selectedCountries" (ngModelChange)="countriesSelected(selectedCountries)">
               <option value="" disabled selected hidden>{{ 'pays' | tr }}</option>
@@ -95,7 +98,8 @@
             <button type="button" *ngIf="selectedMaxPrice" (click)="selectedMaxPrice=''; searchRecipes()">{{ 'Up to' | tr }} €{{ selectedMaxPrice }} <b>x</b></button>
             <button type="button" *ngIf="selectedMainIngredient" (click)="selectedMainIngredient=''; searchRecipes()">{{ selectedMainIngredient | tr }} <b>x</b></button>
           </div>
-          <div class="filters_actions">
+          </div>
+          <div class="filters_actions cc-sheet-actions">
             <button type="button" class="filters_clear" (click)="clearFilters()">{{ 'Clear all' | tr }}</button>
             <button type="button" class="filters_apply" (click)="applyFilters()">
               {{ 'Apply filters' | tr }}{{ activeFilterCount ? ' (' + activeFilterCount + ')' : '' }}
