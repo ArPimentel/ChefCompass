@@ -80,10 +80,7 @@ export class MyProfileComponent implements OnInit {
   deletingAccount = false;
   deleteError = '';
   pasteMessage = '';
-  currentPassword = '';
-  newPassword = '';
-  confirmNewPassword = '';
-  changingPassword = false;
+  requestingPasswordChange = false;
   passwordMessage = '';
   passwordError = '';
 
@@ -99,7 +96,7 @@ export class MyProfileComponent implements OnInit {
     this.prefillLocal();
     await this.load();
     // Liens directs Mon profil : Mes recettes après publication, zone danger suppression.
-    if (!this.needsLogin && (window.location.hash === '#danger-zone' || window.location.hash === '#mes-recettes')) {
+    if (!this.needsLogin && (['#danger-zone','#mes-recettes','#confidentialite'].includes(window.location.hash))) {
       const target = window.location.hash.slice(1);
       if (target === 'danger-zone') this.dangerOpen = true;
       setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 50);
@@ -164,6 +161,7 @@ export class MyProfileComponent implements OnInit {
     this.role = profile.role || '';
     this.status = profile.moderationStatus || '';
     this.profilePaused = profile.profilePaused === true;
+    this.hideOnline = profile.hideOnline === true;
     // Serveur non vide = vérité. Serveur vide : on garde le brouillon
     // local/session au lieu d'afficher 0/30 et de perdre le texte.
     const draft = this.readDraft();
@@ -268,7 +266,18 @@ export class MyProfileComponent implements OnInit {
   }
 
   hideOnline = false;
-  async togglePresence(): Promise<void> { try { const r = await this.api.setPresence(!this.hideOnline); this.hideOnline = r?.hideOnline === true; this.message = this.hideOnline ? 'You now appear offline.' : 'You now appear online when you are active.'; } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; } }
+  async togglePresence(): Promise<void> {
+    const previous = this.hideOnline;
+    this.hideOnline = !previous; // point vert/gris et texte : mise à jour immédiate
+    try {
+      const r = await this.api.setPresence(this.hideOnline);
+      this.hideOnline = r?.hideOnline === true;
+      this.message = this.hideOnline ? 'You now appear offline.' : 'You now appear online when you are active.';
+    } catch {
+      this.hideOnline = previous;
+      this.error = 'Connection problem: nothing was changed. Please try again.';
+    }
+  }
   async togglePause(): Promise<void> {
     if (this.pauseBusy) return;
     this.pauseBusy = true; this.error = '';
@@ -504,22 +513,19 @@ export class MyProfileComponent implements OnInit {
   rejectRequest(r: any): Promise<void> { return this.actOnRequest(r, 'reject'); }
   cancelRequest(r: any): Promise<void> { return this.actOnRequest(r, 'cancel'); }
 
-  async changePassword(): Promise<void> {
-    if (this.changingPassword) return;
+  async requestPasswordChange(): Promise<void> {
+    if (this.requestingPasswordChange) return;
     this.passwordMessage = ''; this.passwordError = '';
-    if (!this.currentPassword) { this.passwordError = 'Enter your current password.'; return; }
-    if (this.newPassword.length < 8) { this.passwordError = 'New password: 8 characters minimum.'; return; }
-    if (this.newPassword !== this.confirmNewPassword) { this.passwordError = 'The two new passwords do not match.'; return; }
-    this.changingPassword = true;
+    this.requestingPasswordChange = true;
     try {
-      await this.api.changePassword(this.currentPassword, this.newPassword);
-      this.currentPassword = ''; this.newPassword = ''; this.confirmNewPassword = '';
-      this.passwordMessage = 'Password changed. Other devices have been signed out.';
-      void this.loadSessions();
+      await this.api.requestPasswordChange(this.language.lang);
+      this.passwordMessage = 'Secure link sent. Check your email: it is valid for 1 hour.';
     } catch (e) {
       const err = e as ApiError;
-      this.passwordError = err?.code === 'invalid-password' ? 'Wrong current password. Nothing was changed.' : 'Connection problem: password was not changed. Please try again.';
-    } finally { this.changingPassword = false; }
+      this.passwordError = err?.code === 'password-change-email-cooldown'
+        ? 'A secure link was just sent. Wait a minute before asking for another one.'
+        : 'The secure link could not be sent. Please try again.';
+    } finally { this.requestingPasswordChange = false; }
   }
 
   // ---- Zone danger : suppression définitive du compte ----

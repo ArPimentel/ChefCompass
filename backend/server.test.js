@@ -197,7 +197,7 @@ const server = require('./server');
     r = await call('/auth/verify-email?token=' + bossVerifyToken);
     assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'admin');
     assert.strictEqual(r.data.moderationStatus, 'approved'); assert.strictEqual(r.data.accountStatus, 'approved');
-    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); const bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
+    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); let bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
     // Admin connecté voit tout (profils en attente, recettes en attente, commentaires), public inchangé
     r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin', bio: 'Profil administrateur privé de ChefCompass, invisible pour les membres.', specialties: ['Modération'] }, bossToken); assert.strictEqual(r.status, 200);
     r = await call('/profile', 'GET', null, bossToken); assert.strictEqual(r.data.profileVisible, false); // admin jamais public
@@ -206,10 +206,20 @@ const server = require('./server');
     r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin' }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.bio, ''); assert.strictEqual(r.data.photo, null); assert.deepStrictEqual(r.data.specialties, []);
     r = await call('/admin/users/' + bossId + '/role', 'PATCH', { role: 'user' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-demote-admin');
     r = await call('/admin/users/' + bossId, 'DELETE', { force: true }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-delete-admin');
-    r = await call('/auth/change-password', 'POST', { currentPassword: 'mauvais', newPassword: 'nouveaumdp1' }, bossToken); assert.strictEqual(r.status, 401);
-    r = await call('/auth/change-password', 'POST', { currentPassword: 'motdepasse1', newPassword: 'court' }, bossToken); assert.strictEqual(r.status, 400);
-    r = await call('/auth/change-password', 'POST', { currentPassword: 'motdepasse1', newPassword: 'nouveaumdp1' }, bossToken); assert.strictEqual(r.status, 200);
-    r = await call('/auth/change-password', 'POST', { currentPassword: 'nouveaumdp1', newPassword: 'motdepasse1' }, bossToken); assert.strictEqual(r.status, 200); // restauré pour la suite
+    // Changement mot de passe depuis Mon profil : aucun champ direct, lien e-mail 1h seulement
+    r = await call('/auth/request-password-change', 'POST', { lang: 'fr' }); assert.strictEqual(r.status, 401);
+    r = await call('/auth/change-password', 'POST', { currentPassword: 'motdepasse1', newPassword: 'nouveaumdp1' }, bossToken); assert.strictEqual(r.status, 404);
+    const mailsBeforePwChange = earlyEmails.length;
+    r = await call('/auth/request-password-change', 'POST', { lang: 'fr' }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.email, 'boss@example.com'); assert.strictEqual(r.data.expiresInMinutes, 60);
+    assert.strictEqual(earlyEmails.length, mailsBeforePwChange + 1);
+    const pwChangeMail = earlyEmails.at(-1); assert.ok(pwChangeMail.to.includes('boss@example.com'));
+    const pwChangeToken = pwChangeMail.text.match(/reset-password-token=([a-f0-9]+)/)[1]; assert.ok(pwChangeToken);
+    r = await call('/auth/request-password-change', 'POST', { lang: 'fr' }, bossToken);
+    assert.strictEqual(r.status, 429); assert.strictEqual(r.data.error, 'password-change-email-cooldown'); assert.ok(r.data.cooldownSeconds > 0);
+    r = await call('/auth/reset-password', 'POST', { token: pwChangeToken, password: 'nouveaumdp1', lang: 'fr' }); assert.strictEqual(r.status, 200);
+    r = await call('/auth/session', 'GET', null, bossToken); assert.strictEqual(r.status, 401); // sessions révoquées après changement
+    r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'nouveaumdp1' }); assert.strictEqual(r.status, 200); bossToken = r.data.token;
     r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.id === bossId)); // seul lui-même se voit
     r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === bossId)); // public: admin invisible
     r = await call('/community/profiles', 'GET', null, token); assert.ok(!r.data.some((x) => x.id === bossId)); // membre: admin invisible

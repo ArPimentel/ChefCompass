@@ -39,6 +39,7 @@ import { TranslatePipe } from './pipes/translate.pipe';
 import { CardBounceDirective } from './directives/card-bounce.directive';
 import { CardSwipeDirective } from './directives/card-swipe.directive';
 import { OverlayRestoreDirective } from './directives/overlay-restore.directive';
+import { ClearFieldDirective } from './directives/clear-field.directive';
 import { ShareSheetComponent } from './component/share-sheet/share-sheet.component';
 import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
 import { PhotoPickerComponent } from './component/photo-picker/photo-picker.component';
@@ -72,6 +73,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     CardBounceDirective,
     CardSwipeDirective,
     OverlayRestoreDirective,
+    ClearFieldDirective,
     ShareSheetComponent,
     PhotoPickerComponent,
     NotificationsBellComponent,

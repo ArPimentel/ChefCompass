@@ -12,7 +12,7 @@
   <div class="search">
     <div class="search_module">
       <input
-        class="search_module--input"
+        class="search_module--input" data-no-clear
         type="text"
         [(ngModel)]="searchQuery"
         (input)="searchRecipes()"
@@ -111,7 +111,7 @@
       <ng-template #loginButton>
         <button (click)="showLoginModal()">{{ 'Login' | tr }}</button>
       </ng-template>
-      <button *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()">
+      <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()">
         <lucide-icon name="chef-hat" class="login-icon"></lucide-icon>
         <div>{{ 'Login' | tr }}</div>
       </button>

@@ -1,23 +1,30 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { AllRecipesComponent } from './all-recipes.component';
 
-describe('AllRecipesComponent', () => {
+describe('AllRecipesComponent taste filters', () => {
   let component: AllRecipesComponent;
-  let fixture: ComponentFixture<AllRecipesComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ AllRecipesComponent ]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(AllRecipesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  beforeEach(() => {
+    component = new AllRecipesComponent({} as any);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('starts on Everything', () => {
+    expect(component.taste).toBe('');
+  });
+
+  it('selects a taste, then re-clicking it returns to Everything', () => {
+    component.chooseTaste('spicy');
+    expect(component.taste).toBe('spicy');
+    component.chooseTaste('spicy');
+    expect(component.taste).toBe('');
+  });
+
+  it('switches directly between tastes and Everything stays Everything', () => {
+    component.chooseTaste('spicy');
+    component.chooseTaste('sweet');
+    expect(component.taste).toBe('sweet');
+    component.chooseTaste('');
+    expect(component.taste).toBe('');
+    component.chooseTaste('');
+    expect(component.taste).toBe('');
   });
 });

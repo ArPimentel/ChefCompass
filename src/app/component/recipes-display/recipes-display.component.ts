@@ -1,9 +1,10 @@
-import { AfterViewInit, Component, ElementRef, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { optimizedRecipeImage } from 'src/app/services/recipes/recipes.service';
 import { ActivatedRoute } from '@angular/router';
 import { Recipes } from 'src/app/models/modelRecipe/recipes.model';
 type CategoryKey = 'desserts' | 'mainDishes' | 'appetizers' | 'breakfasts' | 'sideDishes';
 @Component({ selector: 'app-recipesdisplay', templateUrl: './recipes-display.component.html', styleUrls: ['./recipes-display.component.scss'] })
-export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy {
+export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   @Input() recipes!: Recipes;
   isPageLoaded = false;
   /** Message vide Favoris : basé sur les recettes réellement affichées
@@ -29,6 +30,24 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
   constructor(private route: ActivatedRoute, private host: ElementRef<HTMLElement>) {}
   trackRecipe(_i: number, recipe: any): string { return String(recipe?.recipeSlug || recipe?.id || recipe?.recipeName || _i); }
   ngOnInit(): void { setTimeout(() => (this.isPageLoaded = true), 1500); }
+  ngOnChanges(): void { this.preloadNeighbours(); }
+  private preloaded = new Set<string>();
+  /** Précharge les images des cartes voisines (±2) de chaque
+   *  carrousel : au swipe, la carte suivante est déjà décodée,
+   *  aucun flash blanc ni attente réseau. */
+  private preloadNeighbours(): void {
+    if (!this.recipes || typeof Image === 'undefined') return;
+    (Object.keys(this.activeIndex) as CategoryKey[]).forEach((category) => {
+      const list = this.recipes[category] || [];
+      const centre = this.activeIndex[category] || 0;
+      for (let i = Math.max(0, centre - 2); i <= Math.min(list.length - 1, centre + 2); i++) {
+        const src = optimizedRecipeImage(list[i]?.imageUrl, 800);
+        if (!src || this.preloaded.has(src)) continue;
+        this.preloaded.add(src);
+        const img = new Image(); img.decoding = 'async'; img.src = src;
+      }
+    });
+  }
   @HostListener('window:resize') onResize(): void { this.screenWidth = window.innerWidth; }
   move(category: CategoryKey, direction: number, event?: Event): void {
     // Défilement réel du conteneur (mobile + desktop) : le bouton
@@ -50,7 +69,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     const step = this.carouselStep(scroller);
     const count = this.recipes?.[category]?.length || 1;
     const index = Math.max(0, Math.min(count - 1, Math.round(scroller.scrollLeft / step)));
-    if (this.activeIndex[category] !== index) this.activeIndex[category] = index;
+    if (this.activeIndex[category] !== index) { this.activeIndex[category] = index; this.preloadNeighbours(); }
   }
   goTo(category: CategoryKey, index: number, event: Event): void {
     const container = (event.currentTarget as HTMLElement).closest('.allrecipes_container') as HTMLElement | null;
@@ -223,8 +242,18 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     }
     e.preventDefault();
     // La carte suit le doigt, bornée aux extrémités du rail.
+    // Écriture scrollLeft throttlée en rAF : un seul repaint par
+    // frame, swipe fluide sans saccades ni flash.
     const max = Math.max(0, swipe.scroller.scrollWidth - swipe.scroller.clientWidth);
-    swipe.scroller.scrollLeft = Math.max(0, Math.min(max, swipe.startScroll - dx));
+    const target = Math.max(0, Math.min(max, swipe.startScroll - dx));
+    const scroller = swipe.scroller as any;
+    scroller._ccDragTarget = target;
+    if (!scroller._ccDragRaf) {
+      scroller._ccDragRaf = requestAnimationFrame(() => {
+        scroller._ccDragRaf = 0;
+        scroller.scrollLeft = scroller._ccDragTarget;
+      });
+    }
   };
   private endTouchSwipe(e: PointerEvent, cancelled: boolean): void {
     const swipe = this.touchSwipe;
@@ -250,6 +279,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
   /* Pas de dérive automatique : elle déplaçait la carte entre
      pointerdown et click, rendant le clic recette impossible. */
   ngAfterViewInit(): void {
+    this.preloadNeighbours();
     const el = this.host.nativeElement;
     el.addEventListener('click', this.onImageClick, true);
     el.addEventListener('pointerdown', this.onPointerDown, true);

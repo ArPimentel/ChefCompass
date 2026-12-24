@@ -4,8 +4,8 @@
 
   <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
   <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
-  <button type="button" class="login-button" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
-  <button type="button" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
+  <button type="button" class="btn btn--primary" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
+  <button type="button" class="btn btn--neutral" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
 
   <ng-container *ngIf="!loading && !needsLogin">
     <p class="status" *ngIf="role !== 'admin' && status === 'pending'">
@@ -26,89 +26,123 @@
     <p class="status" *ngIf="role !== 'admin' && status === 'rejected'">
       {{ 'Your profile was rejected by the administrator.' | tr }}
     </p>
-    <p *ngIf="email">{{ email }}</p>
-    <p *ngIf="role"><strong>{{ 'Role' | tr }} :</strong> {{ role }}</p>
-    <section class="pause-profile" *ngIf="role !== 'admin'"><button type="button" (click)="togglePresence()">{{ (hideOnline ? 'Show me online' : 'Appear offline') | tr }}</button></section>
-    <section class="pause-profile" *ngIf="role !== 'admin' && status !== 'rejected'">
-      <button type="button" *ngIf="!profilePaused && !confirmPause" (click)="confirmPause = true">{{ 'Pause my profile' | tr }}</button>
-      <ng-container *ngIf="!profilePaused && confirmPause">
-        <p>{{ 'Pause your profile? You will disappear from the community, your recipes will be hidden and conversations will be paused. Nothing is deleted: you can reactivate whenever you want.' | tr }}</p>
-        <button type="button" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Yes, pause my profile' | tr }}</button>
-        <button type="button" [disabled]="pauseBusy" (click)="confirmPause = false">{{ 'Keep my profile active' | tr }}</button>
-      </ng-container>
-      <button type="button" *ngIf="profilePaused" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Reactivate my profile' | tr }}</button>
-    </section>
-    <p *ngIf="role === 'admin' || role === 'moderator'"><a routerLink="/admin" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#f96b11;color:#fff;font-weight:700;text-decoration:none">{{ 'Open moderation' | tr }}</a></p>
 
-    <img *ngIf="role !== 'admin' && (photo || currentPhoto || pendingPhoto)" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
-    <span *ngIf="role === 'admin' || !(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span>
-    <p *ngIf="role !== 'admin' && photoPending && !currentPhoto">{{ 'Your new photo is waiting for moderation. Only you can see it here for now.' | tr }}</p>
-    <p *ngIf="role !== 'admin' && photoPending && currentPhoto">{{ 'Photo pending moderation, current photo stays visible' | tr }}</p>
+    <!-- 1. Profil -->
+    <section class="card" aria-labelledby="profile-card-title">
+      <h2 id="profile-card-title" class="card__title">{{ 'Profile' | tr }}</h2>
+      <div class="identity">
+        <span class="avatar-wrap">
+          <img *ngIf="role !== 'admin' && (photo || currentPhoto || pendingPhoto)" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
+          <span *ngIf="role === 'admin' || !(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span>
+          <span *ngIf="role !== 'admin'" class="presence-dot" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline" aria-hidden="true"></span>
+        </span>
+        <div class="identity__text">
+          <strong class="identity__name">{{ firstName }} {{ lastName }}</strong>
+          <span *ngIf="email" class="identity__email">{{ email }}</span>
+          <span *ngIf="role" class="identity__role"><strong>{{ 'Role' | tr }} :</strong> {{ role }}</span>
+          <span *ngIf="role !== 'admin'" class="presence-label" [class.presence-label--online]="!hideOnline" aria-live="polite">
+            <span class="presence-dot presence-dot--inline" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline" aria-hidden="true"></span>
+            {{ (hideOnline ? 'Offline' : 'Online') | tr }}
+          </span>
+        </div>
+      </div>
+      <p *ngIf="role !== 'admin' && photoPending && !currentPhoto">{{ 'Your new photo is waiting for moderation. Only you can see it here for now.' | tr }}</p>
+      <p *ngIf="role !== 'admin' && photoPending && currentPhoto">{{ 'Photo pending moderation, current photo stays visible' | tr }}</p>
+      <p *ngIf="role === 'admin' || role === 'moderator'"><a class="btn btn--primary" routerLink="/admin">{{ 'Open moderation' | tr }}</a></p>
 
-    <label [class.field--error]="fieldInvalid('firstName')">{{ 'First name' | tr }}
-      <input id="profile-first-name" [(ngModel)]="firstName" maxlength="60" autocomplete="given-name"
-        [attr.aria-invalid]="fieldInvalid('firstName') ? 'true' : null" />
-    </label>
-    <label [class.field--error]="fieldInvalid('lastName')">{{ 'Last name' | tr }}
-      <input id="profile-last-name" [(ngModel)]="lastName" maxlength="60" autocomplete="family-name"
-        [attr.aria-invalid]="fieldInvalid('lastName') ? 'true' : null" />
-    </label>
-    <div class="photo-upload" *ngIf="role !== 'admin'">
-      <span class="photo-upload__label">{{ 'Profile photo' | tr }}</span>
-      <app-photo-picker [aspect]="1" (fileSelected)="onPhotoFile($event)"></app-photo-picker>
-      <span class="photo-upload__state" aria-live="polite">{{ photoProcessing ? ('Saving…' | tr) : (photoFileName || ('No photo selected' | tr)) }}</span>
-    </div>
-    <label *ngIf="role !== 'admin'" [class.field--error]="fieldInvalid('bio')">{{ 'Description (at least 30 characters)' | tr }}
-      <textarea id="profile-bio" [(ngModel)]="bio" (ngModelChange)="onProfileDraftChange()" maxlength="500" rows="4"
-        aria-describedby="profile-bio-help" [attr.aria-invalid]="fieldInvalid('bio') ? 'true' : null"></textarea>
-    </label>
-    <p *ngIf="role !== 'admin'" id="profile-bio-help" class="bio-help" [class.bio-help--error]="bioSaveAttempted && !bioValid">
-      {{ bioLength }} / {{ bioMinLength }} {{ 'characters minimum' | tr }} —
-      {{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}
-    </p>
-    <label *ngIf="role !== 'admin'" [class.field--error]="fieldInvalid('specialties')">{{ 'Specialties' | tr }}
-      <input id="profile-specialties" [(ngModel)]="specialties" (ngModelChange)="onProfileDraftChange()" [attr.placeholder]="'Example: Venezuelan home cooking' | tr"
-        [attr.aria-invalid]="fieldInvalid('specialties') ? 'true' : null" />
-    </label>
-    <div class="missing-fields" *ngIf="shownMissingFields.length" role="alert">
-      <p>{{ 'Complete your profile before saving. Still missing:' | tr }}</p>
-      <ul><li *ngFor="let field of shownMissingFields">{{ missingLabel(field) | tr }}</li></ul>
-    </div>
-    <button type="button" class="save-button" (pointerdown)="onSavePointerDown($event)" (click)="save()"
-      [disabled]="saving || photoProcessing" [attr.aria-busy]="saving">
-      {{ (saving || photoProcessing ? 'Saving…' : 'Save profile') | tr }}
-    </button>
-    <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
-    <section class="change-password" *ngIf="hasPassword" aria-labelledby="change-password-title">
-      <h2 id="change-password-title">{{ 'Change password' | tr }}</h2>
-      <label>{{ 'Current password' | tr }}
-        <input type="password" [(ngModel)]="currentPassword" autocomplete="current-password" />
+      <div class="fields-grid">
+        <label [class.field--error]="fieldInvalid('firstName')">{{ 'First name' | tr }}
+          <input id="profile-first-name" [(ngModel)]="firstName" maxlength="60" autocomplete="given-name"
+            [attr.aria-invalid]="fieldInvalid('firstName') ? 'true' : null" />
+        </label>
+        <label [class.field--error]="fieldInvalid('lastName')">{{ 'Last name' | tr }}
+          <input id="profile-last-name" [(ngModel)]="lastName" maxlength="60" autocomplete="family-name"
+            [attr.aria-invalid]="fieldInvalid('lastName') ? 'true' : null" />
+        </label>
+      </div>
+      <div class="photo-upload" *ngIf="role !== 'admin'">
+        <span class="photo-upload__label">{{ 'Profile photo' | tr }}</span>
+        <app-photo-picker [aspect]="1" (fileSelected)="onPhotoFile($event)"></app-photo-picker>
+        <span class="photo-upload__state" aria-live="polite">{{ photoProcessing ? ('Saving…' | tr) : (photoFileName || ('No photo selected' | tr)) }}</span>
+      </div>
+      <label *ngIf="role !== 'admin'" [class.field--error]="fieldInvalid('bio')">{{ 'Description (at least 30 characters)' | tr }}
+        <textarea id="profile-bio" [(ngModel)]="bio" (ngModelChange)="onProfileDraftChange()" maxlength="500" rows="4"
+          aria-describedby="profile-bio-help" [attr.aria-invalid]="fieldInvalid('bio') ? 'true' : null"></textarea>
       </label>
-      <label>{{ 'New password (8 characters minimum)' | tr }}
-        <input type="password" [(ngModel)]="newPassword" autocomplete="new-password" />
+      <p *ngIf="role !== 'admin'" id="profile-bio-help" class="bio-help" [class.bio-help--error]="bioSaveAttempted && !bioValid">
+        {{ bioLength }} / {{ bioMinLength }} {{ 'characters minimum' | tr }} —
+        {{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}
+      </p>
+      <label *ngIf="role !== 'admin'" [class.field--error]="fieldInvalid('specialties')">{{ 'Specialties' | tr }}
+        <input id="profile-specialties" [(ngModel)]="specialties" (ngModelChange)="onProfileDraftChange()" [attr.placeholder]="'Example: Venezuelan home cooking' | tr"
+          [attr.aria-invalid]="fieldInvalid('specialties') ? 'true' : null" />
       </label>
-      <label>{{ 'Confirm new password' | tr }}
-        <input type="password" [(ngModel)]="confirmNewPassword" autocomplete="new-password" />
-      </label>
-      <button type="button" [disabled]="changingPassword" (click)="changePassword()">{{ (changingPassword ? 'Saving…' : 'Change password') | tr }}</button>
-      <p class="success" *ngIf="passwordMessage" role="status">{{ passwordMessage | tr }}</p>
-      <p class="error" *ngIf="passwordError" role="alert">{{ passwordError | tr }}</p>
+      <div class="missing-fields" *ngIf="shownMissingFields.length" role="alert">
+        <p>{{ 'Complete your profile before saving. Still missing:' | tr }}</p>
+        <ul><li *ngFor="let field of shownMissingFields">{{ missingLabel(field) | tr }}</li></ul>
+      </div>
+      <button type="button" class="btn btn--primary save-button" (pointerdown)="onSavePointerDown($event)" (click)="save()"
+        [disabled]="saving || photoProcessing" [attr.aria-busy]="saving">
+        {{ (saving || photoProcessing ? 'Saving…' : 'Save profile') | tr }}
+      </button>
+      <p class="success" *ngIf="message" role="status">{{ message | tr }}</p>
+
+      <div class="subcard change-password" *ngIf="hasPassword" aria-labelledby="change-password-title">
+        <h3 id="change-password-title">{{ 'Change password' | tr }}</h3>
+        <p class="password-change-help">{{ 'For your security, we will email a secure link to' | tr }} <strong>{{ email }}</strong>. {{ 'The link is valid for 1 hour and opens the password change screen.' | tr }}</p>
+        <button type="button" class="btn btn--neutral" [disabled]="requestingPasswordChange" [attr.aria-busy]="requestingPasswordChange" (click)="requestPasswordChange()">{{ (requestingPasswordChange ? 'Sending…' : 'Change my password') | tr }}</button>
+        <p class="success" *ngIf="passwordMessage" role="status">{{ passwordMessage | tr }}</p>
+        <p class="error" *ngIf="passwordError" role="alert">{{ passwordError | tr }}</p>
+      </div>
     </section>
 
-    <section class="privacy" *ngIf="role !== 'admin'" aria-labelledby="privacy-title">
-      <h2 id="privacy-title">{{ 'Privacy' | tr }}</h2>
-      <h3>{{ 'Blocked members' | tr }}</h3>
-      <p *ngIf="!blockedUsers.length">{{ 'You have not blocked anyone.' | tr }}</p>
-      <article *ngFor="let u of blockedUsers">
-        <strong>{{ u.firstName }} {{ u.lastName }}</strong>
-        <button type="button" (click)="unblock(u)">{{ 'Unblock' | tr }}</button>
-      </article>
+    <!-- 2. Confidentialité -->
+    <section id="confidentialite" class="card privacy" *ngIf="role !== 'admin'" aria-labelledby="privacy-title">
+      <h2 id="privacy-title" class="card__title">{{ 'Privacy' | tr }}</h2>
+
+      <div class="setting-row">
+        <div class="setting-row__text">
+          <strong>{{ 'Online visibility' | tr }}</strong>
+          <span class="presence-label" [class.presence-label--online]="!hideOnline" aria-live="polite">
+            <span class="presence-dot presence-dot--inline" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline" aria-hidden="true"></span>
+            {{ (hideOnline ? 'Offline' : 'Online') | tr }}
+          </span>
+        </div>
+        <button type="button" class="btn btn--neutral" (click)="togglePresence()">{{ (hideOnline ? 'Show me online' : 'Appear offline') | tr }}</button>
+      </div>
+
+      <div class="setting-row" *ngIf="status !== 'rejected'">
+        <div class="setting-row__text">
+          <strong>{{ 'Pause my profile' | tr }}</strong>
+          <span *ngIf="profilePaused">{{ 'Your profile is paused. It is hidden from the community and your recipes are hidden. You can reactivate it whenever you want.' | tr }}</span>
+        </div>
+        <button type="button" class="btn btn--neutral" *ngIf="!profilePaused && !confirmPause" (click)="confirmPause = true">{{ 'Pause my profile' | tr }}</button>
+        <button type="button" class="btn btn--primary" *ngIf="profilePaused" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Reactivate my profile' | tr }}</button>
+        <div class="confirm-box" *ngIf="!profilePaused && confirmPause">
+          <p>{{ 'Pause your profile? You will disappear from the community, your recipes will be hidden and conversations will be paused. Nothing is deleted: you can reactivate whenever you want.' | tr }}</p>
+          <div class="actions-row">
+            <button type="button" class="btn btn--danger" [disabled]="pauseBusy" (click)="togglePause()">{{ 'Yes, pause my profile' | tr }}</button>
+            <button type="button" class="btn btn--neutral" [disabled]="pauseBusy" (click)="confirmPause = false">{{ 'Keep my profile active' | tr }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <h3>{{ 'Blocked members' | tr }}</h3>
+        <p *ngIf="!blockedUsers.length" class="empty">{{ 'You have not blocked anyone.' | tr }}</p>
+        <article class="list-row" *ngFor="let u of blockedUsers">
+          <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+          <button type="button" class="btn btn--neutral" (click)="unblock(u)">{{ 'Unblock' | tr }}</button>
+        </article>
+      </div>
     </section>
-    <section class="connection-settings" id="parametres-connexion" aria-labelledby="connection-settings-title">
-      <h2 id="connection-settings-title">{{ 'Connection settings' | tr }}</h2>
+
+    <!-- 3. Appareils connectés -->
+    <section class="card connection-settings" id="parametres-connexion" aria-labelledby="connection-settings-title">
+      <h2 id="connection-settings-title" class="card__title">{{ 'Connected devices' | tr }}</h2>
       <p *ngIf="sessionsLoading">{{ 'Loading…' | tr }}</p>
       <p class="error" *ngIf="sessionsError" role="alert">{{ sessionsError | tr }}
-        <button type="button" class="connection-settings__retry" (click)="loadSessions()">{{ 'Try again' | tr }}</button>
+        <button type="button" class="btn btn--neutral connection-settings__retry" (click)="loadSessions()">{{ 'Try again' | tr }}</button>
       </p>
       <p class="success" *ngIf="sessionsMessage" role="status">{{ sessionsMessage | tr }}</p>
       <ng-container *ngIf="!sessionsLoading && deviceSessions.length">
@@ -120,35 +154,39 @@
             <span>{{ 'Last activity:' | tr }} {{ lastActivity(session) }}</span>
             <span>{{ sessionPlace(session) || ('Unknown location' | tr) }}</span>
           </div>
-          <button type="button" class="device-session__revoke" *ngIf="!session.current"
+          <button type="button" class="btn btn--neutral device-session__revoke" *ngIf="!session.current"
             [disabled]="revokingSessionId === '' + session.id" (click)="revokeSession(session)">
             {{ (revokingSessionId === '' + session.id ? 'Signing out…' : 'Sign out this device') | tr }}
           </button>
         </article>
         <ng-container *ngIf="otherSessionsCount">
-          <button type="button" class="connection-settings__revoke-others" *ngIf="!confirmRevokeOthers"
+          <button type="button" class="btn btn--danger connection-settings__revoke-others" *ngIf="!confirmRevokeOthers"
             (click)="confirmRevokeOthers = true">{{ 'Sign out other devices' | tr }}</button>
-          <ng-container *ngIf="confirmRevokeOthers">
+          <div class="confirm-box" *ngIf="confirmRevokeOthers">
             <p>{{ 'Sign out all other devices? Only this device will stay connected.' | tr }}</p>
-            <button type="button" class="connection-settings__revoke-others" [disabled]="revokingOthers"
-              (click)="revokeOtherSessions()">{{ (revokingOthers ? 'Signing out…' : 'Yes, sign out other devices') | tr }}</button>
-            <button type="button" class="connection-settings__keep" [disabled]="revokingOthers"
-              (click)="confirmRevokeOthers = false">{{ 'Keep them connected' | tr }}</button>
-          </ng-container>
+            <div class="actions-row">
+              <button type="button" class="btn btn--danger connection-settings__revoke-others" [disabled]="revokingOthers"
+                (click)="revokeOtherSessions()">{{ (revokingOthers ? 'Signing out…' : 'Yes, sign out other devices') | tr }}</button>
+              <button type="button" class="btn btn--neutral connection-settings__keep" [disabled]="revokingOthers"
+                (click)="confirmRevokeOthers = false">{{ 'Keep them connected' | tr }}</button>
+            </div>
+          </div>
         </ng-container>
       </ng-container>
     </section>
-    <section class="my-recipes" *ngIf="role !== 'admin'" id="mes-recettes" aria-labelledby="my-recipes-title">
-      <h2 id="my-recipes-title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
+
+    <!-- 4. Mes recettes -->
+    <section class="card my-recipes" *ngIf="role !== 'admin'" id="mes-recettes" aria-labelledby="my-recipes-title">
+      <h2 id="my-recipes-title" class="card__title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
       <p *ngIf="recipesLoading">{{ 'Loading…' | tr }}</p>
       <p class="error" *ngIf="recipesError" role="alert">{{ recipesError | tr }}</p>
-      <button type="button" *ngIf="recipesError" (click)="loadMyRecipes()">{{ 'Try again' | tr }}</button>
+      <button type="button" class="btn btn--neutral" *ngIf="recipesError" (click)="loadMyRecipes()">{{ 'Try again' | tr }}</button>
       <p class="success" *ngIf="recipeMessage" role="status">{{ recipeMessage | tr }}</p>
-      <p *ngIf="!recipesLoading && !recipesError && !myRecipes.length">{{ 'You have not published any recipe yet.' | tr }}</p>
+      <p *ngIf="!recipesLoading && !recipesError && !myRecipes.length" class="empty">{{ 'You have not published any recipe yet.' | tr }}</p>
       <div class="my-recipes__toolbar" *ngIf="myRecipes.length > 1">
         <label class="my-recipes__search">
           <span class="sr-only">{{ 'Search my recipes…' | tr }}</span>
-          <input type="search" [(ngModel)]="recipeSearch" (ngModelChange)="onRecipeFilterChange()"
+          <input type="search" data-no-clear [(ngModel)]="recipeSearch" (ngModelChange)="onRecipeFilterChange()"
             [attr.placeholder]="'Search my recipes…' | tr" autocomplete="off" />
         </label>
         <label class="my-recipes__filter">
@@ -166,7 +204,7 @@
       </p>
       <p *ngIf="myRecipes.length && !filteredMyRecipes.length">
         {{ 'No recipe matches your search.' | tr }}
-        <button type="button" class="my-recipes__clear" (click)="clearRecipeSearch()">{{ 'Clear search' | tr }}</button>
+        <button type="button" class="btn btn--neutral my-recipes__clear" (click)="clearRecipeSearch()">{{ 'Clear search' | tr }}</button>
       </p>
       <div class="my-recipes__grid">
         <article class="my-recipe" *ngFor="let recipe of visibleMyRecipes">
@@ -175,30 +213,32 @@
             <strong>{{ recipeTitle(recipe) | tr }}</strong>
             <span class="my-recipe__status">{{ recipeStatus(recipe) | tr }}</span>
             <div class="my-recipe__actions" *ngIf="confirmDeleteRecipeId !== '' + recipe.id">
-              <a class="my-recipe__edit" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit' | tr }}</a>
-              <button type="button" class="my-recipe__delete" (click)="askDeleteRecipe(recipe)">{{ '🗑 Delete' | tr }}</button>
+              <a class="btn btn--neutral my-recipe__edit" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit' | tr }}</a>
+              <button type="button" class="btn btn--danger my-recipe__delete" (click)="askDeleteRecipe(recipe)">{{ '🗑 Delete' | tr }}</button>
             </div>
             <div class="my-recipe__confirm" *ngIf="confirmDeleteRecipeId === '' + recipe.id" role="alert">
               <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
-              <button type="button" class="my-recipe__delete" [disabled]="deletingRecipeId === '' + recipe.id" (click)="deleteRecipe(recipe)">{{ (deletingRecipeId === '' + recipe.id ? 'Deleting…' : 'Yes, delete my recipe') | tr }}</button>
-              <button type="button" class="my-recipe__keep" (click)="cancelDeleteRecipe()">{{ 'Keep my recipe' | tr }}</button>
+              <button type="button" class="btn btn--danger my-recipe__delete" [disabled]="deletingRecipeId === '' + recipe.id" (click)="deleteRecipe(recipe)">{{ (deletingRecipeId === '' + recipe.id ? 'Deleting…' : 'Yes, delete my recipe') | tr }}</button>
+              <button type="button" class="btn btn--neutral my-recipe__keep" (click)="cancelDeleteRecipe()">{{ 'Keep my recipe' | tr }}</button>
             </div>
           </div>
         </article>
       </div>
-      <button type="button" class="my-recipes__more" *ngIf="hasMoreMyRecipes" (click)="showMoreMyRecipes()">
+      <button type="button" class="btn btn--neutral my-recipes__more" *ngIf="hasMoreMyRecipes" (click)="showMoreMyRecipes()">
         {{ 'Show more' | tr }} ({{ filteredMyRecipes.length - visibleMyRecipes.length }})
       </button>
     </section>
-    <section class="my-requests" *ngIf="role !== 'admin'" id="demandes" aria-labelledby="my-requests-title">
-      <h2 id="my-requests-title">{{ 'Connection requests' | tr }}</h2>
+
+    <!-- 5. Demandes de connexion -->
+    <section class="card my-requests" *ngIf="role !== 'admin'" id="demandes" aria-labelledby="my-requests-title">
+      <h2 id="my-requests-title" class="card__title">{{ 'Connection requests' | tr }}</h2>
       <p *ngIf="requestsLoading">{{ 'Loading…' | tr }}</p>
       <p class="error" *ngIf="requestsError" role="alert">{{ requestsError | tr }}</p>
-      <button type="button" *ngIf="requestsError" (click)="loadRequests()">{{ 'Try again' | tr }}</button>
+      <button type="button" class="btn btn--neutral" *ngIf="requestsError" (click)="loadRequests()">{{ 'Try again' | tr }}</button>
       <p class="success" *ngIf="requestMessage" role="status">{{ requestMessage | tr }}</p>
 
       <h3>{{ 'Requests received' | tr }}</h3>
-      <p *ngIf="!requestsLoading && !receivedRequests.length">{{ 'No request received yet. When a member asks to connect with you, it will appear here and in the bell.' | tr }}</p>
+      <p *ngIf="!requestsLoading && !receivedRequests.length" class="empty">{{ 'No request received yet. When a member asks to connect with you, it will appear here and in the bell.' | tr }}</p>
       <article class="my-request" *ngFor="let r of receivedRequests">
         <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" loading="lazy" decoding="async" />
         <div class="my-request__body">
@@ -206,14 +246,14 @@
           <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>
           <span class="my-request__state" [class.my-request__state--ok]="r.status === 'approved'">{{ requestState(r) | tr }}</span>
           <div class="my-request__actions" *ngIf="r.status === 'pending'">
-            <button type="button" class="my-request__accept" [disabled]="actingRequestId === '' + r.id" (click)="approveRequest(r)">{{ 'Accept' | tr }}</button>
-            <button type="button" class="my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="rejectRequest(r)">{{ 'Decline' | tr }}</button>
+            <button type="button" class="btn btn--success my-request__accept" [disabled]="actingRequestId === '' + r.id" (click)="approveRequest(r)">{{ 'Accept' | tr }}</button>
+            <button type="button" class="btn btn--neutral my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="rejectRequest(r)">{{ 'Decline' | tr }}</button>
           </div>
         </div>
       </article>
 
       <h3>{{ 'Requests sent' | tr }}</h3>
-      <p *ngIf="!requestsLoading && !sentRequests.length">{{ 'You have not sent any connection request yet. Find members in Community.' | tr }}</p>
+      <p *ngIf="!requestsLoading && !sentRequests.length" class="empty">{{ 'You have not sent any connection request yet. Find members in Community.' | tr }}</p>
       <article class="my-request" *ngFor="let r of sentRequests">
         <img *ngIf="r.otherPhoto" [src]="r.otherPhoto" alt="" class="my-request__img" loading="lazy" decoding="async" />
         <div class="my-request__body">
@@ -221,17 +261,18 @@
           <span *ngIf="r.recipeName">{{ 'Recipe attached:' | tr }} {{ r.recipeName | tr }}</span>
           <span class="my-request__state" [class.my-request__state--ok]="r.status === 'approved'">{{ requestState(r) | tr }}</span>
           <div class="my-request__actions" *ngIf="r.status === 'pending'">
-            <button type="button" class="my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="cancelRequest(r)">{{ 'Cancel my request' | tr }}</button>
+            <button type="button" class="btn btn--neutral my-request__decline" [disabled]="actingRequestId === '' + r.id" (click)="cancelRequest(r)">{{ 'Cancel my request' | tr }}</button>
           </div>
         </div>
       </article>
     </section>
 
-    <button type="button" class="logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
+    <button type="button" class="btn btn--neutral logout-button" (click)="logout()">{{ 'Logout' | tr }}</button>
 
-    <section class="danger-zone" id="danger-zone" aria-labelledby="danger-zone-title">
-      <h2 id="danger-zone-title">{{ 'Danger zone' | tr }}</h2>
-      <button type="button" class="danger-open" *ngIf="!dangerOpen" (pointerdown)="openDangerZone($event)" (click)="dangerOpen = true">{{ 'Delete my account' | tr }}</button>
+    <!-- 6. Zone danger -->
+    <section class="card danger-zone" id="danger-zone" aria-labelledby="danger-zone-title">
+      <h2 id="danger-zone-title" class="card__title">{{ 'Danger zone' | tr }}</h2>
+      <button type="button" class="btn btn--danger danger-open" *ngIf="!dangerOpen" (pointerdown)="openDangerZone($event)" (click)="dangerOpen = true">{{ 'Delete my account' | tr }}</button>
       <ng-container *ngIf="dangerOpen">
         <p>{{ 'Deleting your account is permanent: your profile, sign-in, favourites, connection requests and reviews are erased. It cannot be undone.' | tr }}</p>
         <fieldset class="danger-choice" *ngIf="role !== 'admin'">
@@ -249,11 +290,11 @@
         <label>{{ 'Type the confirmation word to confirm:' | tr }} <strong>{{ confirmWord }}</strong>
           <input id="delete-confirmation" [(ngModel)]="deleteConfirmation" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" [attr.placeholder]="confirmWord" />
         </label>
-        <button type="button" class="danger-delete" [class.danger-delete--incomplete]="!canDeleteAccount"
+        <button type="button" class="btn btn--danger danger-delete" [class.danger-delete--incomplete]="!canDeleteAccount"
           [disabled]="deletingAccount" [attr.aria-busy]="deletingAccount" (click)="deleteAccount()">{{ (deletingAccount ? 'Deleting…' : 'Delete my account forever') | tr }}</button>
         <p class="danger-hint" *ngIf="!canDeleteAccount && !deletingAccount">{{ 'Enter your password and type the confirmation word above, then tap Delete.' | tr }}</p>
         <p class="error danger-error" *ngIf="deleteError" role="alert" aria-live="assertive">{{ deleteError | tr }}</p>
-        <button type="button" class="danger-cancel" (click)="cancelDeleteAccount()">{{ 'Cancel' | tr }}</button>
+        <button type="button" class="btn btn--neutral danger-cancel" (click)="cancelDeleteAccount()">{{ 'Cancel' | tr }}</button>
       </ng-container>
     </section>
   </ng-container>

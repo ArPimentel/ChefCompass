@@ -109,30 +109,51 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
       case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
       case 'message-hidden': return this.language.t('Your message was hidden after moderation.');
+      case 'profile-banned': return this.language.t('Your account was suspended by the administrator.');
+      case 'profile-unbanned': return this.language.t('Your account is active again.');
+      case 'profile-resumed': return this.language.t('Your profile is active again.');
+      case 'profile-photo-removed': return this.language.t('Your profile photo was removed by the administrator.');
       default: return this.language.t('New notification');
     }
   }
   date(n: any): string { return this.language.formatDate(n.createdAt); }
 
   async openNotification(n: any): Promise<void> {
+    // Marquer lu + fermer le panneau, toujours, avant de naviguer.
     if (!n.read) {
       n.read = true;
       this.unreadCount = Math.max(0, this.unreadCount - 1);
       this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.close();
-    if ((n.type === 'message-received' || n.type === 'admin-announcement') && n.actorName) {
-      await this.router.navigate(['/community'], { queryParams: n.conversationId ? { conversation: n.conversationId } : { with: n.actorName } });
+    const type = String(n.type || '');
+    const conversation = n.conversationId ? { conversation: n.conversationId } : (n.actorName ? { with: n.actorName } : null);
+    // Message / annonce / demande : la conversation concernée.
+    if ((type === 'message-received' || type === 'admin-announcement' || type.startsWith('request-')) && conversation) {
+      await this.router.navigate(['/community'], { queryParams: conversation });
       return;
     }
-    if (n.type === 'comment-created' && n.recipeSlug) {
+    // Recette / commentaire : la recette concernée.
+    if ((type.startsWith('recipe-') || type === 'comment-created' || type === 'comment-hidden') && n.recipeSlug) {
       await this.router.navigate(['/recipes', n.recipeSlug]);
       return;
     }
-    const target = '/mon-profil';
-    await this.router.navigate([target], { fragment: String(n.type || '').startsWith('request-') ? 'demandes' : undefined });
-    if (String(n.type || '').startsWith('request-')) {
-      setTimeout(() => document.getElementById('demandes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    if (type === 'recipe-approved' || type === 'recipe-rejected') {
+      await this.router.navigate(['/mon-profil'], { fragment: 'mes-recettes' });
+      setTimeout(() => document.getElementById('mes-recettes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      return;
+    }
+    // Profil approuvé : la communauté, là où il est maintenant visible.
+    if (type === 'profile-approved') {
+      await this.router.navigate(['/community']);
+      return;
+    }
+    // E-mail confirmé, profil refusé/banni/pause, photo, demandes
+    // sans conversation : Mon profil (section demandes si demande).
+    const fragment = type.startsWith('request-') ? 'demandes' : undefined;
+    await this.router.navigate(['/mon-profil'], { fragment });
+    if (fragment) {
+      setTimeout(() => document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     }
   }
 

@@ -17,5 +17,5 @@ export class AllRecipesComponent implements OnInit {
   removeFilter(key: string, value: string): void { const p = new URLSearchParams(window.location.search); const vals = (p.get(key) || '').split(',').filter(x => x && x !== value); if (vals.length) p.set(key, vals.join(',')); else p.delete(key); window.location.href = window.location.pathname + (p.toString() ? '?' + p.toString() : ''); }
   get isEmpty(): boolean { const d = this.displayedRecipes; return !!d && !([d.desserts, d.mainDishes, d.appetizers, d.breakfasts].some(list => list && list.length)); }
   clearFilters(): void { this.taste = ''; window.location.href = window.location.pathname; }
-  chooseTaste(key: string): void { this.taste = key; }
+  chooseTaste(key: string): void { this.taste = key && this.taste === key ? '' : key; }
 }

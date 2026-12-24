@@ -249,4 +249,17 @@
    seulement sous certaines catégories. Cartes hors écran non rendues. */
 .carousel-counter{display:none}
 @media (max-width:900px){.carousel-counter{display:block;width:fit-content;margin:10px auto 4px;padding:4px 14px;border-radius:999px;background:rgba(154,52,18,.12);text-align:center;font-weight:800;font-size:14px;letter-spacing:.04em}}
-.infinite-scroll app-card-recipes{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* Swipe fluide sans flash (Arturo 2026-12-24) : les cartes hors
+   écran restent rendues (content-visibility provoquait un blanc
+   au swipe), rail et cartes sur couche GPU. */
+.infinite-scroll{transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.allrecipes_container--card{transform:translate3d(0,0,0);will-change:transform}
+.infinite-scroll app-card-recipes{transform:translate3d(0,0,0);backface-visibility:hidden}
+/* Flèches centrées sur la photo, jamais sur le titre : la carte
+   fait ~78vw, photo 4/3 en haut, titre dessous. */
+@media (max-width:900px){
+  .allrecipes_container{padding-inline:50px}
+  .allrecipes_container--buttons--left,.allrecipes_container--buttons--right{top:34% !important}
+  .allrecipes_container--buttons--left{left:2px !important}
+  .allrecipes_container--buttons--right{right:2px !important}
+}
