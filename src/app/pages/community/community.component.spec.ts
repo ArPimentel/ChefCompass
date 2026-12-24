@@ -348,3 +348,20 @@ describe('CommunityComponent — polling sans clignotement', () => {
     expect(c.conversationsList).toBe(first);
   });
 });
+
+describe('CommunityComponent — retour « Tout » recherche/filtres', () => {
+  it('dessert + Japon sans résultat, un geste ramène toutes les recettes', () => {
+    const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+    c.recipes = [
+      { id: 1, recipeName: 'sushi', description: '', category: { categoryName: 'Plat' }, country: { countryName: 'Japon' } },
+      { id: 2, recipeName: 'tiramisu', description: '', category: { categoryName: 'Dessert' }, country: { countryName: 'Italie' } },
+    ] as any;
+    c.filter = 'dessert'; c.recipeCountry = 'Japon'; c.recipeFilterOpen = true;
+    expect(c.hasRecipeFilter).toBeTrue();
+    expect(c.visibleRecipes.length).toBe(0);
+    c.clearRecipeFilters();
+    expect(c.hasRecipeFilter).toBeFalse();
+    expect(c.recipeFilterOpen).toBeFalse();
+    expect(c.visibleRecipes.length).toBe(2);
+  });
+});

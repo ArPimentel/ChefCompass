@@ -226,3 +226,40 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .bulk-preview{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow-wrap:anywhere}
 .bulk-preview h4{margin:0 0 8px}.bulk-preview article{padding:10px 0;border-top:1px solid var(--line)}
 .bulk-preview ul{margin:6px 0 0;padding-left:20px;line-height:1.5}
+
+/* Aperçu e-mail isolé : toujours le design clair envoyé, même en mode
+   sombre du site (sinon header 75px + titres crème = illisible). */
+.email_preview-card{background:#fffaf4!important;color:#33261d!important;color-scheme:light}
+.email_preview-card .email_preview-subject{background:#fff1e5!important;color:#6b4a35!important}
+.email_preview-card .email_preview-head{position:static!important;height:auto!important;min-height:0!important;max-height:none!important;background:linear-gradient(135deg,#241812,#4a2412 58%,#9a3412)!important;color:#fff7ed!important;border:0!important;box-shadow:none!important}
+.email_preview-card .email_preview-head::after{display:none!important}
+.email_preview-card .email_preview-head strong{color:#fff7ed!important}
+.email_preview-card .email_preview-head strong span{color:#fb923c!important}
+.email_preview-card .email_preview-head small{color:#fed7aa!important}
+.email_preview-card .email_preview-body{background:#fffaf4!important}
+.email_preview-card .email_preview-body h3{color:#2b1b12!important}
+.email_preview-card .email_preview-text{color:#5b4232!important}
+.email_preview-card .email_preview-eyebrow{background:#fff1e5!important;color:#c2410c!important}
+.email_preview-card .email_preview-button{color:#fff!important}
+.email_preview-steps{list-style:none;margin:24px 0 4px;padding:0;display:grid;gap:8px}
+.email_preview-steps li{display:flex;align-items:center;gap:12px;color:#4a3426!important;font-size:1rem;line-height:1.45}
+.email_preview-steps li span{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#fff1e5;color:#c2410c;font-weight:800;display:grid;place-items:center}
+.email_preview-note{background:#fff4e8;border:1px solid #fed7aa;border-radius:18px;padding:17px 19px;margin:0 0 22px}
+.email_preview-note strong{color:#9a3412!important}
+.email_preview-note p{margin:5px 0 0;color:#6b4a35!important;line-height:1.55}
+.email_preview-fallback{color:#8a6a55!important;font-size:.85rem;line-height:1.55;overflow-wrap:anywhere}
+.email_preview-fallback a{color:#c2410c!important}
+.email_preview-card .email_preview-foot{position:static!important;height:auto!important;background:#fffaf4!important;color:#6b4a35!important;border-top:1px solid #f1dfcf!important}
+.email_preview-card .email_preview-foot strong{color:#4a3426!important}
+.email_preview-card .email_preview-foot span{color:#6b4a35!important}
+.email_preview-card .email_preview-foot a{color:#c2410c!important}
+/* Classification Admin recettes : chips de groupes + méta lisible. */
+.recipe-groups{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.recipe-chip{min-height:44px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:800;cursor:pointer}
+.recipe-chip--active{background:#e85d04;color:$cc-white;border-color:#e85d04}
+.recipe-admin-id{flex:1}
+.recipe-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.recipe-meta>span{padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:.88rem;font-weight:700}
+.recipe-actions{margin-top:10px}
+.recipe-edit{margin-top:14px;width:100%}
+.recipe-edit>.bulk-field{margin-top:12px}

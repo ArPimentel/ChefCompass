@@ -3,6 +3,7 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
 import { normalizeBrandName } from 'src/app/services/brand-name';
+import { matchingSuggestions } from 'src/app/services/autocomplete';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -29,10 +30,31 @@ export class AdminComponent implements OnInit, OnDestroy {
   importPayload: any = null;
   importPreview: any = null;
   bulkJournal: any = null;
+  /* Repérage rapide des recettes : filtres sur les champs réels
+     (type, pays, prix, temps, allergènes, régime, statut, étiquettes).
+     Sucré/salé et difficulté sont estimés comme dans Recettes, car
+     aucun champ dédié n'existe pour toutes les recettes. */
+  recipeFilters = { search: '', taste: '', category: '', country: '', difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+  recipeSort = 'title';
+  editingRecipeId = '';
+  editValues: Record<string, string> = {};
+  editPreview: any = null;
+  editPayload: any = null;
+  /* Cache léger : options, compteurs et liste filtrée ne sont
+     recalculés que si les recettes ou les filtres changent. */
+  private recipeOptionsCache: { source: any[]; values: Record<string, string[]> } | null = null;
+  private recipeCountCache: { source: any[]; values: Map<string, number> } | null = null;
+  private filteredCache: { source: any[]; key: string; values: any[] } | null = null;
   error = '';
   message = '';
   loading = false;
   busyId = '';
+  /* Profil test simple : peu de champs, pas l'interface client. */
+  testFirstName = '';
+  testProfileEmail = '';
+  testPassword = '';
+  testSpecialty = '';
+  testApprove = false;
   directUserId = '';
   directText = '';
   /* Envoi admin : destinataire (une personne / tous) × mode
@@ -72,7 +94,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
     { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre header footer haut bas pied en-tete onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
-    { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo' },
+    { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test depannage debogage prueba crear perfil' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
   adminSearchSuggestions = ['Buttons', 'Home', 'Community', 'Recipes and favorites', 'User profile', 'Notifications', 'Members', 'Emails'];
@@ -114,11 +136,27 @@ export class AdminComponent implements OnInit, OnDestroy {
     const labels = [tab.label, this.language.t(tab.label)].map((label) => this.searchWords(label));
     if (labels.some((words) => words.join(' ') === tokens.join(' '))) return 100;
     if (labels.some((words) => tokens.every((token) => words.includes(token)))) return 80;
+    /* Préfixe du libellé (« mem » -> Membres) gagne sur un simple
+       mot-clé de Communauté/Profil, sinon Entrée ouvre Communauté. */
+    if (labels.some((words) => tokens.every((token) =>
+      words.some((word) => word.startsWith(token))))) return 60;
     const keywords = this.searchWords(tab.keywords);
-    return tokens.reduce((score, token) => score + (keywords.includes(token) ? 10 : 1), 0);
+    return tokens.reduce((score, token) => score
+      + (keywords.includes(token) ? 10
+        : keywords.some((word) => word.startsWith(token)) ? 5 : 1), 0);
   }
   applySearchSuggestion(label: string): void {
     this.adminSearch = this.language.t(label);
+    this.searchFirstTab();
+  }
+  showAdminSuggestions = false;
+  get visibleAdminSuggestions(): string[] {
+    return this.showAdminSuggestions
+      ? matchingSuggestions(this.adminSearch, this.autocompleteWords) : [];
+  }
+  pickAdminSuggestion(word: string): void {
+    this.adminSearch = word;
+    this.showAdminSuggestions = false;
     this.searchFirstTab();
   }
   get autocompleteWords(): string[] {
@@ -134,6 +172,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   /* Entrée (ou suggestion) : ouvrir directement la section la plus
      pertinente et l'afficher, pas seulement filtrer les onglets. */
   searchFirstTab(): void {
+    this.showAdminSuggestions = false;
     const tokens = this.searchWords(this.adminSearch);
     const tabs = this.visibleTabs;
     if (!tabs.length) return;
@@ -267,6 +306,28 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
   }
 
+  fillTestProfileExample(): void {
+    const stamp = Date.now().toString(36);
+    this.testFirstName = this.testFirstName || 'Test';
+    this.testProfileEmail = 'test-' + stamp + '@example.com';
+    this.testPassword = 'Test-' + stamp + '-chef';
+    this.testSpecialty = this.testSpecialty || 'Cuisine de test';
+  }
+  createTestProfile(): Promise<void> | void {
+    const email = this.testProfileEmail.trim().toLowerCase();
+    const domain = email.split('@')[1] || '';
+    const testDomain = ['example.com', 'example.org', 'example.net'].includes(domain) || /\.(test|invalid|example)$/.test(domain);
+    if (!this.testFirstName.trim() || !testDomain || this.testPassword.length < 8) {
+      this.error = 'Test profile: first name, a test email (example.com, .test…) and a password of 8 characters minimum.';
+      return;
+    }
+    const data = { firstName: this.testFirstName.trim(), email, password: this.testPassword, specialty: this.testSpecialty.trim(), approve: this.testApprove };
+    return this.run('member-test-profile', async () => {
+      const r = await this.api.adminCreateTestProfile(data, this.token || undefined);
+      this.testPassword = '';
+      return r;
+    }, 'Test profile created. It is marked TEST in the member list.');
+  }
   approveProfile(id: string): Promise<void> {
     return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve', this.token || undefined), 'Profile approved.');
   }
@@ -331,7 +392,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (checked && this.selectedRecipeIds.size >= 50 && !this.selectedRecipeIds.has(id)) { this.error = 'Maximum 50 recipes at a time.'; return; }
     checked ? this.selectedRecipeIds.add(id) : this.selectedRecipeIds.delete(id);
   }
-  selectAllRecipes(): void { this.selectedRecipeIds = new Set(this.allRecipes.slice(0, 50).map((r) => String(r.id))); if (this.allRecipes.length > 50) this.error = 'Maximum 50 recipes at a time.'; }
+  selectAllRecipes(): void { this.selectFilteredRecipes(); }
   deleteSelectedRecipes(): Promise<void> | void {
     const ids = [...this.selectedRecipeIds]; if (!ids.length) return;
     if (!this.confirmAction('Request deletion of the selected recipes? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
@@ -404,6 +465,215 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.importPreview = null; this.importPayload = null; this.message = 'JSON import applied.';
       await this.load();
     } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'Import refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+
+  private recipeText(r: any, ...keys: string[]): string {
+    for (const key of keys) {
+      const value = r?.[key];
+      if (typeof value === 'string' && value.trim()) return value.trim();
+      if (value && typeof value === 'object' && String(value.categoryName || value.countryName || value.name || '').trim()) {
+        return String(value.categoryName || value.countryName || value.name).trim();
+      }
+    }
+    return '';
+  }
+  private recipeList(r: any, ...keys: string[]): string[] {
+    for (const key of keys) {
+      if (Array.isArray(r?.[key])) return r[key].map((x: any) =>
+        String(typeof x === 'string' ? x : x?.allergenName || x?.dietName || x?.name || '').trim()).filter(Boolean);
+    }
+    return [];
+  }
+  recipeCategory(r: any): string {
+    const raw = this.recipeText(r, 'recipe_type', 'category');
+    const key = raw.toLowerCase().replace(/[^a-z]/g, '');
+    return ({ maindish: 'MainDish', sidedish: 'SideDish', dessert: 'Dessert', desserts: 'Dessert',
+      appetizer: 'Appetizer', appetizers: 'Appetizer', breakfast: 'Breakfast', breakfasts: 'Breakfast' } as Record<string, string>)[key] || raw;
+  }
+  recipeCountry(r: any): string { return this.recipeText(r, 'country_of_origin', 'country'); }
+  recipeAllergens(r: any): string[] { return this.recipeList(r, 'allergens'); }
+  recipeDiets(r: any): string[] { return this.recipeList(r, 'diet', 'diets'); }
+  recipeTags(r: any): string[] { return this.recipeList(r, 'tags'); }
+  recipeOwnerLabel(r: any): string {
+    if (!r?.ownerId) return 'Reference recipe';
+    const owner = this.users.find((u) => String(u.id) === String(r.ownerId));
+    return owner ? (this.profileName(owner) || owner.email || 'Member recipe') : 'Member recipe';
+  }
+  private recipeMinutes(value: any): number | null {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    const match = String(value || '').trim().toLowerCase().match(/^(\d+)\s*(minutes?|mins?|h|hours?|heures?)?/);
+    if (!match) return null;
+    return Number(match[1]) * (/^(h|hours?|heures?)$/.test(match[2] || '') ? 60 : 1);
+  }
+  recipeTotalMinutes(r: any): number | null {
+    const prep = this.recipeMinutes(r?.prep_time ?? r?.prepTime);
+    const cook = this.recipeMinutes(r?.cook_time ?? r?.cookTime);
+    return prep === null && cook === null ? null : (prep || 0) + (cook || 0);
+  }
+  recipePrice(r: any): number | null {
+    const value = Number(String(r?.price ?? r?.budget ?? '').replace(',', '.'));
+    return Number.isFinite(value) && String(r?.price ?? r?.budget ?? '') !== '' ? value : null;
+  }
+  /* Même estimation honnête que la page Recettes. */
+  recipeTaste(r: any): string {
+    const text = this.normalizeSearch(this.recipeTitle(r) + ' ' + String(r?.description || ''));
+    const category = this.normalizeSearch(this.recipeCategory(r));
+    if (/spicy|piment|chili|harissa|curry|jalapeno/.test(text)) return 'spicy';
+    if (category.includes('dessert') || /tiramisu|chocolate|chocolat|cake|gateau|sweet|miel|honey|caramel|vanille|vanilla|fraise|strawberry/.test(text)) return 'sweet';
+    if (/salad|salade|lemon|citron|mint|menthe|cucumber|concombre|fresh|frais|guacamole|ceviche/.test(text) || category.includes('appetizer')) return 'fresh';
+    return 'savoury';
+  }
+  recipeDifficultyValue(r: any): string {
+    if (['easy', 'medium', 'hard'].includes(r?.difficulty)) return r.difficulty;
+    const steps = Array.isArray(r?.steps) ? r.steps.length : 0;
+    const ingredients = Array.isArray(r?.ingredients) ? r.ingredients.length
+      : Array.isArray(r?.ingredientRecipes) ? r.ingredientRecipes.length : 0;
+    const score = steps + ingredients / 2 + (this.recipeTotalMinutes(r) || 0) / 45;
+    return score <= 11 ? 'easy' : score <= 17 ? 'medium' : 'hard';
+  }
+  private uniqueRecipeValues(values: string[]): string[] {
+    return [...new Set(values.map((x) => x.trim()).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }
+  private recipeOptions(kind: string): string[] {
+    if (!this.recipeOptionsCache || this.recipeOptionsCache.source !== this.allRecipes) {
+      this.recipeOptionsCache = { source: this.allRecipes, values: {
+        category: this.uniqueRecipeValues(this.allRecipes.map((r) => this.recipeCategory(r))),
+        country: this.uniqueRecipeValues(this.allRecipes.map((r) => this.recipeCountry(r))),
+        diet: this.uniqueRecipeValues(this.allRecipes.flatMap((r) => this.recipeDiets(r))),
+        allergen: this.uniqueRecipeValues(this.allRecipes.flatMap((r) => this.recipeAllergens(r))),
+        tag: this.uniqueRecipeValues(this.allRecipes.flatMap((r) => this.recipeTags(r))),
+        owner: this.uniqueRecipeValues(this.allRecipes.map((r) => this.recipeOwnerLabel(r))),
+        status: this.uniqueRecipeValues(this.allRecipes.map((r) => String(r.moderationStatus || ''))),
+      } };
+    }
+    return this.recipeOptionsCache.values[kind];
+  }
+  get recipeCategoryOptions(): string[] { return this.recipeOptions('category'); }
+  get recipeCountryOptions(): string[] { return this.recipeOptions('country'); }
+  get recipeDietOptions(): string[] { return this.recipeOptions('diet'); }
+  get recipeAllergenOptions(): string[] { return this.recipeOptions('allergen'); }
+  get recipeTagOptions(): string[] { return this.recipeOptions('tag'); }
+  get recipeOwnerOptions(): string[] { return this.recipeOptions('owner'); }
+  get recipeStatusOptions(): string[] { return this.recipeOptions('status'); }
+  recipeGroupCount(kind: string, value: string): number {
+    if (!this.recipeCountCache || this.recipeCountCache.source !== this.allRecipes) {
+      const values = new Map<string, number>();
+      for (const r of this.allRecipes) {
+        for (const key of ['taste:' + this.recipeTaste(r), 'category:' + this.recipeCategory(r),
+          'status:' + String(r.moderationStatus || '')]) values.set(key, (values.get(key) || 0) + 1);
+      }
+      this.recipeCountCache = { source: this.allRecipes, values };
+    }
+    return this.recipeCountCache.values.get(kind + ':' + value) || 0;
+  }
+  setRecipeGroupFilter(kind: string, value: string): void {
+    if (kind === 'taste') this.recipeFilters.taste = this.recipeFilters.taste === value ? '' : value;
+    if (kind === 'category') this.recipeFilters.category = this.recipeFilters.category === value ? '' : value;
+    if (kind === 'status') this.recipeFilters.status = this.recipeFilters.status === value ? '' : value;
+  }
+  clearRecipeFilters(): void {
+    this.recipeFilters = { search: '', taste: '', category: '', country: '', difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+  }
+  get filteredRecipes(): any[] {
+    const cacheKey = JSON.stringify(this.recipeFilters) + '|' + this.recipeSort;
+    if (this.filteredCache?.source === this.allRecipes && this.filteredCache.key === cacheKey) return this.filteredCache.values;
+    const f = this.recipeFilters;
+    const tokens = this.searchWords(f.search);
+    const list = this.allRecipes.filter((r) => {
+      const price = this.recipePrice(r);
+      const total = this.recipeTotalMinutes(r);
+      const haystack = this.normalizeSearch([this.recipeTitle(r), r.description, this.recipeCategory(r),
+        this.recipeCountry(r), this.recipeOwnerLabel(r), ...this.recipeTags(r)].join(' '));
+      return (!tokens.length || tokens.every((token) => haystack.includes(token)))
+        && (!f.taste || this.recipeTaste(r) === f.taste)
+        && (!f.category || this.recipeCategory(r) === f.category)
+        && (!f.country || this.recipeCountry(r) === f.country)
+        && (!f.difficulty || this.recipeDifficultyValue(r) === f.difficulty)
+        && (!f.budget || (f.budget === 'unknown' ? price === null
+          : price !== null && (f.budget === 'low' ? price <= 10 : f.budget === 'mid' ? price > 10 && price <= 20 : price > 20)))
+        && (!f.diet || this.recipeDiets(r).includes(f.diet))
+        && (!f.allergen || this.recipeAllergens(r).includes(f.allergen))
+        && (!f.time || (f.time === 'unknown' ? total === null
+          : total !== null && (f.time === 'fast' ? total <= 30 : f.time === 'mid' ? total > 30 && total <= 60 : total > 60)))
+        && (!f.status || String(r.moderationStatus || '') === f.status)
+        && (!f.tag || this.recipeTags(r).includes(f.tag))
+        && (!f.owner || this.recipeOwnerLabel(r) === f.owner);
+    });
+    const byTitle = (a: any, b: any) => this.recipeTitle(a).localeCompare(this.recipeTitle(b));
+    const sorted = list.sort((a, b) => this.recipeSort === 'price-asc' ? (this.recipePrice(a) ?? 99999) - (this.recipePrice(b) ?? 99999) || byTitle(a, b)
+      : this.recipeSort === 'price-desc' ? (this.recipePrice(b) ?? -1) - (this.recipePrice(a) ?? -1) || byTitle(a, b)
+      : this.recipeSort === 'time-asc' ? (this.recipeTotalMinutes(a) ?? 99999) - (this.recipeTotalMinutes(b) ?? 99999) || byTitle(a, b)
+      : this.recipeSort === 'time-desc' ? (this.recipeTotalMinutes(b) ?? -1) - (this.recipeTotalMinutes(a) ?? -1) || byTitle(a, b)
+      : this.recipeSort === 'category' ? this.recipeCategory(a).localeCompare(this.recipeCategory(b)) || byTitle(a, b)
+      : this.recipeSort === 'country' ? this.recipeCountry(a).localeCompare(this.recipeCountry(b)) || byTitle(a, b)
+      : this.recipeSort === 'status' ? String(a.moderationStatus || '').localeCompare(String(b.moderationStatus || '')) || byTitle(a, b)
+      : byTitle(a, b));
+    this.filteredCache = { source: this.allRecipes, key: cacheKey, values: sorted };
+    return sorted;
+  }
+  selectFilteredRecipes(): void {
+    const ids = this.filteredRecipes.map((r) => String(r.id));
+    this.selectedRecipeIds = new Set(ids.slice(0, 50));
+    if (ids.length > 50) this.error = 'Maximum 50 recipes at a time.';
+  }
+  deleteOneRecipe(r: any): Promise<void> | void {
+    if (!this.confirmAction('Request deletion of the selected recipes? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
+    return this.run('bulk-delete', () => this.api.requestDeletions([{ type: 'recipe', id: String(r.id) }]),
+      'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+  }
+  /* Modification individuelle d'une recette de membre : même aperçu
+     avant/après et même validation serveur que l'import JSON. */
+  startEditRecipe(r: any): void {
+    this.editingRecipeId = String(r.id);
+    this.editPreview = null; this.editPayload = null;
+    const lines = (value: any) => (Array.isArray(value) ? value : [])
+      .map((x: any) => String(typeof x === 'string' ? x : x?.stepDescription || x?.description || '')).join('\n');
+    this.editValues = {
+      recipe_name: this.recipeTitle(r), description: String(r.description || ''),
+      recipe_type: this.recipeCategory(r), country_of_origin: this.recipeCountry(r),
+      difficulty: String(r.difficulty || ''),
+      prep_time: String(this.recipeMinutes(r.prep_time ?? r.prepTime) ?? ''),
+      cook_time: String(this.recipeMinutes(r.cook_time ?? r.cookTime) ?? ''),
+      price: String(this.recipePrice(r) ?? ''), servings: String(r.servings ?? ''),
+      moderationStatus: String(r.moderationStatus || 'approved'),
+      allergens: this.recipeAllergens(r).join(', '), diet: this.recipeDiets(r).join(', '),
+      tags: this.recipeTags(r).join(', '),
+      ingredients: lines(r.ingredients), steps: lines(r.steps),
+    };
+  }
+  cancelEditRecipe(): void { this.editingRecipeId = ''; this.editPreview = null; this.editPayload = null; }
+  async previewEditRecipe(): Promise<void> {
+    if (!this.editingRecipeId) return;
+    const v = this.editValues;
+    const recipe: any = { id: this.editingRecipeId, recipe_name: v['recipe_name'].trim(),
+      description: v['description'].trim(), recipe_type: v['recipe_type'].trim(),
+      country_of_origin: v['country_of_origin'].trim(), difficulty: v['difficulty'],
+      moderationStatus: v['moderationStatus'], allergens: this.listValue(v['allergens']),
+      diet: this.listValue(v['diet']), tags: this.listValue(v['tags']),
+      ingredients: v['ingredients'].split('\n').map((x) => x.trim()).filter(Boolean),
+      steps: v['steps'].split('\n').map((x) => x.trim()).filter(Boolean) };
+    if (v['prep_time'] !== '') recipe.prep_time = Number(v['prep_time']);
+    if (v['cook_time'] !== '') recipe.cook_time = Number(v['cook_time']);
+    if (v['price'] !== '') recipe.price = Number(v['price']);
+    if (v['servings'] !== '') recipe.servings = Number(v['servings']);
+    const payload = { schema: 'chefcompass-recipes-v1', recipes: [recipe] };
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.editPreview = null; this.editPayload = null;
+    try { this.editPreview = await this.api.adminRecipesImportPreview(payload, this.token || undefined); this.editPayload = payload; }
+    catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+  async applyEditRecipe(): Promise<void> {
+    if (!this.editPreview || !this.editPayload) return;
+    if (!this.confirmAction('Apply these changes to this recipe?')) return;
+    const payload = this.editPayload;
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
+    try {
+      this.bulkJournal = await this.api.adminRecipesImportApply(payload, this.token || undefined);
+      this.message = 'Recipe updated.'; this.cancelEditRecipe();
+      await this.load();
+    } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
     finally { this.busyId = ''; }
   }
   previewValue(value: any): string { return Array.isArray(value) ? value.join(', ') : String(value ?? ''); }
@@ -514,7 +784,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
   private fillEmailPreview(text: string): string {
-    return String(text || '')
+    return String(text || '').replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass')
       .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Arturo')
       .split('{{lien}}').join('https://chef-compass.fr/')
       .split('{{annonce}}').join('Ceci est une annonce de test Chefs’ Compass.')
@@ -536,14 +806,49 @@ export class AdminComponent implements OnInit, OnDestroy {
     };
     return labels[this.emailLang]?.[this.emailKind] || 'Chefs’ Compass';
   }
-  get emailPreviewEyebrow(): string {
-    const labels: any = { fr: 'Annonce à la communauté', en: 'Community announcement', es: 'Anuncio a la comunidad' };
-    return this.emailKind === 'announcement' ? labels[this.emailLang] : 'Chefs’ Compass';
+  private emailPreviewCopy(): any {
+    const all: any = {
+      fr: { fallback: 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :', footer: 'Chefs’ Compass — recettes, communauté et saveurs du monde.',
+        verify: ['Bienvenue dans la communauté', 'Ton voyage culinaire commence ici', 'Lien valable 24 heures', 'Pour ta sécurité, ce lien est personnel et ne peut être utilisé qu’une seule fois.', ['Confirme ton adresse e-mail', 'Complète ton profil et ta description', 'Découvre les recettes et partage les tiennes']],
+        welcome: ['Compte confirmé', 'Bienvenue chez Chefs’ Compass', 'Prochaine étape', 'Ajoute une photo et une courte description à ton profil pour apparaître dans la communauté après validation.', ['Complète ton profil', 'Choisis tes recettes favorites', 'Partage ton premier plat']],
+        profileApproved: ['Profil validé', 'Bienvenue dans la communauté', 'Ton profil est visible', 'Les membres peuvent maintenant découvrir ton profil et tes recettes.', []],
+        profileRejected: ['Profil à compléter', 'Encore un petit effort', 'Ce qu’il faut vérifier', 'Relis ta description et tes spécialités, puis renvoie ton profil en validation.', []],
+        profilePhotoRejected: ['Photo à changer', 'Choisis une autre photo', 'Photo de profil', 'Envoie une photo claire de toi depuis ton profil pour une nouvelle vérification.', []],
+        reset: ['Sécurité du compte', 'Un nouveau mot de passe ?', 'Lien valable 1 heure', 'Ce lien est personnel et à usage unique. Tes sessions ouvertes seront fermées après le changement.', []],
+        announcement: ['Annonce à la communauté', 'Un message de Chefs’ Compass', 'À très vite dans la communauté', 'Retrouve les recettes, les membres et les nouveautés sur Chefs’ Compass.', []],
+        banned: ['Compte suspendu', 'Ton compte est suspendu', 'Respect de la communauté', 'Tu pourras revenir à la fin de la suspension en respectant les règles de politesse et de bon usage.', []],
+        unbanned: ['Compte réactivé', 'Bon retour parmi nous', 'Ton compte est actif', 'Tu peux te reconnecter et retrouver la communauté dès maintenant.', []] },
+      en: { fallback: 'Button not working? Copy this link into your browser:', footer: 'Chefs’ Compass — recipes, community and flavours of the world.',
+        verify: ['Welcome to the community', 'Your culinary journey starts here', 'Link valid for 24 hours', 'For your security, this link is personal and can only be used once.', ['Confirm your email address', 'Complete your profile and description', 'Discover recipes and share your own']],
+        welcome: ['Account confirmed', 'Welcome to Chefs’ Compass', 'Next step', 'Add a photo and a short description to your profile to appear in the community after approval.', ['Complete your profile', 'Choose your favourite recipes', 'Share your first dish']],
+        profileApproved: ['Profile approved', 'Welcome to the community', 'Your profile is visible', 'Members can now discover your profile and your recipes.', []],
+        profileRejected: ['Profile to complete', 'One more small step', 'What to check', 'Review your description and specialties, then send your profile for approval again.', []],
+        profilePhotoRejected: ['Photo to change', 'Choose another photo', 'Profile photo', 'Send a clear photo of yourself from your profile for a new check.', []],
+        reset: ['Account security', 'Need a new password?', 'Link valid for 1 hour', 'This link is personal and single-use. Your open sessions will be closed after the change.', []],
+        announcement: ['Community announcement', 'A message from Chefs’ Compass', 'See you soon in the community', 'Find recipes, members and what is new on Chefs’ Compass.', []],
+        banned: ['Account suspended', 'Your account is suspended', 'Community respect', 'You can return when the suspension ends, respecting the community rules.', []],
+        unbanned: ['Account active again', 'Welcome back', 'Your account is active', 'You can sign in and return to the community now.', []] },
+      es: { fallback: '¿El botón no funciona? Copia este enlace en tu navegador:', footer: 'Chefs’ Compass — recetas, comunidad y sabores del mundo.',
+        verify: ['Bienvenido a la comunidad', 'Tu viaje culinario empieza aquí', 'Enlace válido durante 24 horas', 'Por tu seguridad, este enlace es personal y solo puede utilizarse una vez.', ['Confirma tu correo', 'Completa tu perfil y tu descripción', 'Descubre recetas y comparte las tuyas']],
+        welcome: ['Cuenta confirmada', 'Bienvenido a Chefs’ Compass', 'Siguiente paso', 'Añade una foto y una descripción breve a tu perfil para aparecer en la comunidad tras la validación.', ['Completa tu perfil', 'Elige tus recetas favoritas', 'Comparte tu primer plato']],
+        profileApproved: ['Perfil validado', 'Bienvenido a la comunidad', 'Tu perfil es visible', 'Los miembros ya pueden descubrir tu perfil y tus recetas.', []],
+        profileRejected: ['Perfil por completar', 'Un último esfuerzo', 'Qué revisar', 'Revisa tu descripción y tus especialidades, y vuelve a enviar tu perfil a validación.', []],
+        profilePhotoRejected: ['Foto por cambiar', 'Elige otra foto', 'Foto de perfil', 'Envía una foto clara de ti desde tu perfil para una nueva revisión.', []],
+        reset: ['Seguridad de la cuenta', '¿Una contraseña nueva?', 'Enlace válido durante 1 hora', 'Este enlace es personal y de un solo uso. Tus sesiones abiertas se cerrarán después del cambio.', []],
+        announcement: ['Anuncio a la comunidad', 'Un mensaje de Chefs’ Compass', 'Hasta pronto en la comunidad', 'Encuentra recetas, miembros y novedades en Chefs’ Compass.', []],
+        banned: ['Cuenta suspendida', 'Tu cuenta está suspendida', 'Respeto a la comunidad', 'Podrás volver al final de la suspensión respetando las normas de la comunidad.', []],
+        unbanned: ['Cuenta reactivada', 'Bienvenido de nuevo', 'Tu cuenta está activa', 'Ya puedes iniciar sesión y volver a la comunidad.', []] },
+    };
+    const lang = all[this.emailLang] || all.fr;
+    return { fallback: lang.fallback, footer: lang.footer, item: lang[this.emailKind] || lang.announcement };
   }
-  get emailPreviewTitle(): string {
-    const labels: any = { fr: 'Un message de Chefs’ Compass', en: 'A message from Chefs’ Compass', es: 'Un mensaje de Chefs’ Compass' };
-    return this.emailKind === 'announcement' ? labels[this.emailLang] : this.emailPreviewSubject;
-  }
+  get emailPreviewEyebrow(): string { return this.emailPreviewCopy().item[0]; }
+  get emailPreviewTitle(): string { return this.emailPreviewCopy().item[1]; }
+  get emailPreviewNoteTitle(): string { return this.emailPreviewCopy().item[2]; }
+  get emailPreviewNote(): string { return this.emailPreviewCopy().item[3]; }
+  get emailPreviewSteps(): string[] { return this.emailPreviewCopy().item[4]; }
+  get emailPreviewFallback(): string { return this.emailPreviewCopy().fallback; }
+  get emailPreviewFooter(): string { return this.emailPreviewCopy().footer; }
   get emailPreviewTagline(): string {
     const labels: any = { fr: 'Les saveurs du monde, guidées comme un chef.', en: 'Flavours of the world, guided like a chef.', es: 'Los sabores del mundo, guiados como un chef.' };
     return labels[this.emailLang] || labels.fr;

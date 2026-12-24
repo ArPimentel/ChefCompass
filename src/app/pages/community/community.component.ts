@@ -8,7 +8,7 @@ import { LanguageService } from '../../services/language/language.service'; impo
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { isBrandName, normalizeBrandName } from 'src/app/services/brand-name';
-import { firstCompletion, uniqueSuggestions } from 'src/app/services/autocomplete';
+import { firstCompletion, matchingSuggestions, uniqueSuggestions } from 'src/app/services/autocomplete';
 
 /**
  * Page Community branchée API :
@@ -313,25 +313,25 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       (c.from === this.myId && c.to === userId) || (c.to === this.myId && c.from === userId)) || null;
   }
   /** Demandes entrantes en attente, à approuver/refuser via l'API. */
-  get incomingRequests(): { id: string; name: string; recipeName: string }[] {
+  get incomingRequests(): { id: string; name: string; recipeName: string; otherDeleted: boolean }[] {
     if (this.isAdmin) return [];
     return this.conversationsList
       .filter((c) => !c.adminDirect && c.to === this.myId && c.status === 'pending')
       .map((c) => {
         const sender = this.apiProfiles.find((profile) => String(profile.id) === String(c.from));
-        const name = sender ? [sender.firstName, sender.lastName].filter(Boolean).join(' ').trim() : (c.otherName || 'Approved member');
+        const name = c.otherDeleted || c.otherName === 'Chef not found' ? this.language.t('Chef not found') : (sender ? [sender.firstName, sender.lastName].filter(Boolean).join(' ').trim() : (c.otherName || 'Approved member'));
         const recipe = c.recipeId ? this.recipes.find((r) => (r.apiId || String(r.id)) === String(c.recipeId)) : null;
-        return { id: String(c.id), name, recipeName: recipe ? this.converter.getFormattedRecipeName(recipe.recipeName) : '' };
+        return { id: String(c.id), name, otherDeleted: c.otherDeleted === true, recipeName: recipe ? this.converter.getFormattedRecipeName(recipe.recipeName) : '' };
       });
   }
   /** Invitations envoyées en attente (jamais le fil admin direct). */
-  get sentInvitations(): { id: string; name: string; recipeName: string; to: string }[] {
+  get sentInvitations(): { id: string; name: string; recipeName: string; to: string; otherDeleted: boolean }[] {
     if (this.isAdmin) return [];
     return this.conversationsList
       .filter((c) => !c.adminDirect && c.from === this.myId && c.status === 'pending')
       .map((c) => {
         const recipe = c.recipeId ? this.recipes.find((r) => (r.apiId || String(r.id)) === String(c.recipeId)) : null;
-        return { id: String(c.id), name: c.otherName || 'Approved member', to: String(c.to || ''),
+        return { id: String(c.id), otherDeleted: c.otherDeleted === true, name: c.otherDeleted || c.otherName === 'Chef not found' ? this.language.t('Chef not found') : (c.otherName || 'Approved member'), to: String(c.to || ''),
           recipeName: recipe ? this.converter.getFormattedRecipeName(recipe.recipeName) : '' };
       });
   }
@@ -418,7 +418,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(a.isOwn) - Number(b.isOwn) || a.name.localeCompare(b.name));
   }
 
-  get withInitials(): string { return authorInitials(this.withName); }
+  get withDisplayName(): string { return this.withOtherDeleted || this.withName === 'Chef not found' ? this.language.t('Chef not found') : this.withName; }
+  get withInitials(): string { return authorInitials(this.withDisplayName); }
   get withIsOwn(): boolean {
     // Sans session serveur validée, aucun profil local n'est « moi ».
     return !!this.withPerson?.isOwn;
@@ -426,7 +427,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get withIsAdminDirect(): boolean { return !!this.withConversation?.adminDirect; }
   /** Fil Chefs’ Compass : non répondable membre par défaut ; exception
       seulement si l'admin a activé le mode modérateur (replyable). */
-  get repliesDisabled(): boolean { return this.withIsAdminDirect && !this.isAdmin && this.withConversation?.replyable !== true; }
+  get withOtherDeleted(): boolean { return this.withConversation?.otherDeleted === true || this.withConversation?.otherName === 'Chef not found'; }
+  get repliesDisabled(): boolean { return this.withOtherDeleted || (this.withIsAdminDirect && !this.isAdmin && this.withConversation?.replyable !== true); }
   get canReply(): boolean { return this.canChat && !this.repliesDisabled; }
   replyableBusy = false;
   async toggleReplyable(): Promise<void> {
@@ -592,12 +594,15 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   messageIsBrand(message: any): boolean {
     return message?.senderRole === 'admin' || isBrandName(message?.senderName);
   }
+  displayNameKey(name: string): string { return name === 'Chef not found' ? this.language.t('Chef not found') : name; }
   messageAuthorName(message: any): string {
     if (this.messageIsBrand(message)) return 'Chefs’ Compass';
+    if (message?.senderName === 'Chef not found') return this.language.t('Chef not found');
     return normalizeBrandName(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'Chefs’ Compass');
   }
   messageAvatarPhoto(message: any): string {
     if (this.messageIsBrand(message)) return '';
+    if (message?.senderName === 'Chef not found') return '';
     return String(message?.senderPhoto || (this.isOwnMessage(message) ? this.api.currentUser?.photo : this.withPerson?.photo) || '');
   }
   messageAvatarInitials(message: any): string { return authorInitials(this.messageAuthorName(message)); }
@@ -700,7 +705,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     event.preventDefault(); event.stopPropagation();
   }
   trackConversation(_: number, c: any): string { return String(c?.id || ''); }
-  convDisplayName(c: any): string { return this.convIsBrand(c) ? 'Chefs’ Compass' : normalizeBrandName(c?.otherName); }
+  convDisplayName(c: any): string { if (c?.otherDeleted || c?.otherName === 'Chef not found') return this.language.t('Chef not found'); return this.convIsBrand(c) ? 'Chefs’ Compass' : normalizeBrandName(c?.otherName); }
   trackMessage(_: number, m: any): string { return String(m?.id || ''); }
   /** Polling sans clignotement : si le serveur renvoie la même chose,
       on garde l'ancien tableau (même référence) au lieu de re-rendre
@@ -930,6 +935,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get withOtherId(): string { return String(this.withConversation?.otherId || this.withPerson?.id || ''); }
   get withMuted(): boolean { return !!this.withConversation?.muted; }
   async openUserSheet(): Promise<void> {
+    if (this.withOtherDeleted) return; // profil supprimé : aucun accès
     this.userSheetOpen = true; this.sheetOptionsOpen = false; this.sheetPrivacyOpen = false;
     this.sheetConfirmBlock = false; this.sheetNotice = ''; this.sheetTab = 'media';
     if (this.withOtherId && !this.withIsBrand && this.api.hasToken) {
@@ -997,10 +1003,20 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       ...this.recipeCountries, ...this.recipeCategories,
     ]);
   }
-  completePeopleSearch(): void { this.peopleSearch = firstCompletion(this.peopleSearch, this.peopleSuggestions); this.onPeopleSearch(); }
+  showPeopleSuggestions = false;
+  showRecipeSuggestions = false;
+  get visiblePeopleSuggestions(): string[] {
+    return this.showPeopleSuggestions ? matchingSuggestions(this.peopleSearch, this.peopleSuggestions) : [];
+  }
+  get visibleRecipeSuggestions(): string[] {
+    return this.showRecipeSuggestions ? matchingSuggestions(this.filter, this.communityRecipeSuggestions) : [];
+  }
+  pickPeopleSuggestion(word: string): void { this.peopleSearch = word; this.showPeopleSuggestions = false; this.onPeopleSearch(); }
+  pickRecipeSuggestion(word: string): void { this.filter = word; this.showRecipeSuggestions = false; this.onFilterChange(); }
+  completePeopleSearch(): void { this.showPeopleSuggestions = false; this.peopleSearch = firstCompletion(this.peopleSearch, this.peopleSuggestions); this.onPeopleSearch(); }
   completeRecipientSearch(): void { this.recipientFilter = firstCompletion(this.recipientFilter, this.recipientSuggestions); }
   completeChatSearch(): void { this.chatSearchQuery = firstCompletion(this.chatSearchQuery, this.chatSuggestions); this.onChatSearchChange(); }
-  completeCommunityRecipeSearch(): void { this.filter = firstCompletion(this.filter, this.communityRecipeSuggestions); this.onFilterChange(); }
+  completeCommunityRecipeSearch(): void { this.showRecipeSuggestions = false; this.filter = firstCompletion(this.filter, this.communityRecipeSuggestions); this.onFilterChange(); }
   stepChatSearch(direction: 1 | -1): void {
     const n = this.chatSearchResults.length; if (!n) return;
     this.chatSearchIndex = (this.chatSearchIndex + direction + n) % n;
@@ -1067,6 +1083,14 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get remainingCount(): number { return Math.max(0, this.visibleRecipes.length - this.shownCount); }
   showMore(): void { this.shownCount += 8; }
   onFilterChange(): void { this.shownCount = 8; }
+  /* Retour facile : un seul geste efface recherche + type de plat
+     + pays, toutes les recettes reviennent (pas de désélection
+     une par une). */
+  get hasRecipeFilter(): boolean { return !!(this.filter.trim() || this.recipeCategory || this.recipeCountry); }
+  clearRecipeFilters(): void {
+    this.filter = ''; this.recipeCategory = ''; this.recipeCountry = '';
+    this.recipeFilterOpen = false; this.onFilterChange();
+  }
   /** Retour haut seulement après un long scroll (pas collé en permanence). */
   @HostListener('window:scroll')
   onWindowScroll(): void {

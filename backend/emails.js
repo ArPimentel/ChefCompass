@@ -277,6 +277,33 @@ const COPY = {
   },
 };
 
+// Types éditables Admin : même en-tête/titre/note premium que les autres.
+const EXTRA_COPY = {
+  fr: {
+    profileApproved: { eyebrow:'Profil validé', title:'Bienvenue dans la communauté', cta:'Voir la communauté', noteTitle:'Ton profil est visible', note:'Les membres peuvent maintenant découvrir ton profil et tes recettes.', preheader:'Ton profil Chefs’ Compass est validé.', steps:[] },
+    profileRejected: { eyebrow:'Profil à compléter', title:'Encore un petit effort', cta:'Compléter mon profil', noteTitle:'Ce qu’il faut vérifier', note:'Relis ta description et tes spécialités, puis renvoie ton profil en validation.', preheader:'Ton profil Chefs’ Compass n’a pas encore été validé.', steps:[] },
+    profilePhotoRejected: { eyebrow:'Photo à changer', title:'Choisis une autre photo', cta:'Changer ma photo', noteTitle:'Photo de profil', note:'Envoie une photo claire de toi depuis ton profil pour une nouvelle vérification.', preheader:'Ta photo de profil Chefs’ Compass n’a pas été validée.', steps:[] },
+    banned: { eyebrow:'Compte suspendu', title:'Ton compte est suspendu', cta:'Ouvrir Chefs’ Compass', noteTitle:'Respect de la communauté', note:'Tu pourras revenir à la fin de la suspension en respectant les règles de politesse et de bon usage.', preheader:'Ton compte Chefs’ Compass est suspendu.', steps:[] },
+    unbanned: { eyebrow:'Compte réactivé', title:'Bon retour parmi nous', cta:'Se connecter', noteTitle:'Ton compte est actif', note:'Tu peux te reconnecter et retrouver la communauté dès maintenant.', preheader:'Ton compte Chefs’ Compass est réactivé.', steps:[] },
+  },
+  en: {
+    profileApproved: { eyebrow:'Profile approved', title:'Welcome to the community', cta:'See the community', noteTitle:'Your profile is visible', note:'Members can now discover your profile and your recipes.', preheader:'Your Chefs’ Compass profile is approved.', steps:[] },
+    profileRejected: { eyebrow:'Profile to complete', title:'One more small step', cta:'Complete my profile', noteTitle:'What to check', note:'Review your description and specialties, then send your profile for approval again.', preheader:'Your Chefs’ Compass profile was not approved yet.', steps:[] },
+    profilePhotoRejected: { eyebrow:'Photo to change', title:'Choose another photo', cta:'Change my photo', noteTitle:'Profile photo', note:'Send a clear photo of yourself from your profile for a new check.', preheader:'Your Chefs’ Compass profile photo was not approved.', steps:[] },
+    banned: { eyebrow:'Account suspended', title:'Your account is suspended', cta:'Open Chefs’ Compass', noteTitle:'Community respect', note:'You can return when the suspension ends, respecting the community rules.', preheader:'Your Chefs’ Compass account is suspended.', steps:[] },
+    unbanned: { eyebrow:'Account active again', title:'Welcome back', cta:'Sign in', noteTitle:'Your account is active', note:'You can sign in and return to the community now.', preheader:'Your Chefs’ Compass account is active again.', steps:[] },
+  },
+  es: {
+    profileApproved: { eyebrow:'Perfil validado', title:'Bienvenido a la comunidad', cta:'Ver la comunidad', noteTitle:'Tu perfil es visible', note:'Los miembros ya pueden descubrir tu perfil y tus recetas.', preheader:'Tu perfil de Chefs’ Compass está validado.', steps:[] },
+    profileRejected: { eyebrow:'Perfil por completar', title:'Un último esfuerzo', cta:'Completar mi perfil', noteTitle:'Qué revisar', note:'Revisa tu descripción y tus especialidades, y vuelve a enviar tu perfil a validación.', preheader:'Tu perfil de Chefs’ Compass aún no ha sido validado.', steps:[] },
+    profilePhotoRejected: { eyebrow:'Foto por cambiar', title:'Elige otra foto', cta:'Cambiar mi foto', noteTitle:'Foto de perfil', note:'Envía una foto clara de ti desde tu perfil para una nueva revisión.', preheader:'Tu foto de perfil de Chefs’ Compass no ha sido validada.', steps:[] },
+    banned: { eyebrow:'Cuenta suspendida', title:'Tu cuenta está suspendida', cta:'Abrir Chefs’ Compass', noteTitle:'Respeto a la comunidad', note:'Podrás volver al final de la suspensión respetando las normas de la comunidad.', preheader:'Tu cuenta de Chefs’ Compass está suspendida.', steps:[] },
+    unbanned: { eyebrow:'Cuenta reactivada', title:'Bienvenido de nuevo', cta:'Iniciar sesión', noteTitle:'Tu cuenta está activa', note:'Ya puedes iniciar sesión y volver a la comunidad.', preheader:'Tu cuenta de Chefs’ Compass está reactivada.', steps:[] },
+  },
+};
+for (const lang of LANGS) Object.assign(COPY[lang], EXTRA_COPY[lang]);
+const fixBrand = (v) => String(v == null ? '' : v).replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass').replace(/\bChef Compass\b/g, 'Chefs’ Compass');
+
 function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], extraLinks = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
   const stepsText = steps.length ? '\n' + steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
   const detailsText = details.length ? '\n' + details.map((d) => `${d.label} : ${d.value}`).join('\n') + '\n' : '';
@@ -298,7 +325,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
           </table>` : '';
   const html = `<!doctype html>
 <html lang="${lang}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3e7da;font-family:Arial,Helvetica,sans-serif;color:#33261d;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7da;padding:28px 12px;">
@@ -351,9 +378,9 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
   if (template && template.subject && template.body) {
     const { fillTemplate } = require('./email-templates');
     const vars = { prenom: String(name || '').trim().slice(0, 60), lien: link || siteUrl, annonce: String(announcement || '').slice(0, 2000), motif: String(reason || '').slice(0, 500), date_fin: String(endDate || ''), duree: String(duration || '') };
-    const subject = fillTemplate(template.subject, vars);
-    const body = fillTemplate(template.body, vars).split('\n').filter((line) => !vars.lien || !line.includes(vars.lien)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    const item = copy[kind] || {}; const emailCopy = kind === 'announcement' ? { ...copy, ignore: '' } : copy; return renderEmail({ lang, copy: emailCopy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'Chefs’ Compass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'Chefs’ Compass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'Chefs’ Compass', note: item.note || copy.footer });
+    const subject = fixBrand(fillTemplate(template.subject, vars));
+    const body = fixBrand(fillTemplate(template.body, vars)).split('\n').filter((line) => !vars.lien || !line.includes(vars.lien)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const item = copy[kind] || {}; const emailCopy = kind === 'announcement' ? { ...copy, ignore: '' } : copy; return renderEmail({ lang, copy: emailCopy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'Chefs’ Compass', title: item.title || subject, hello: '', body, steps: item.steps || [], cta: item.cta || 'Chefs’ Compass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'Chefs’ Compass', note: item.note || copy.footer });
   }
   const item = copy[kind] || copy.verify;
   const safeName = String(name || '').trim().slice(0, 60);

@@ -460,3 +460,139 @@ body .wrapper--home app-homepage .page-container {
   body.dark-mode app-community .user_sheet { border-color: rgba(255, 179, 122, .20); }
   body.dark-mode app-community .user_sheet-tabs { background: #241a12; }
 }
+
+/* Arturo 2026-12-24 : smartphone Recettes, étoile Favoris et
+   cloche notifications superposées. Cause : anciennes grilles
+   mobile à 3 colonnes pour 4 éléments (logo, Favoris, cloche,
+   langue). Règle finale, toutes sections hors accueil : grille
+   4 colonnes, Favoris et cloche chacun dans sa case 44px,
+   séparées par 6px, jamais en absolu ni transformées.
+   Clair/sombre : mêmes cases, couleurs existantes gardées. */
+@media (max-width: 640px),
+       (max-width: 900px) and (pointer: coarse) and (max-height: 500px) {
+  body app-navbar header:not(.header--home) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto !important;
+    column-gap: 6px !important;
+    align-items: center !important;
+  }
+  body app-navbar header:not(.header--home) .chefs-compass {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+  body app-navbar header:not(.header--home) .nav-bell {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+  }
+  body app-navbar header:not(.header--home) .nav-lang {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+  }
+  body app-navbar header:not(.header--home) .search {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav,
+  body app-navbar header:not(.header--home) .nav-bell,
+  body app-navbar header:not(.header--home) .nav-bell .bell-btn {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    max-width: 44px !important;
+    max-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    justify-self: center !important;
+    align-self: center !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body app-navbar header:not(.header--home) .nav-bell {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  /* Très petit écran : nom un peu plus petit pour laisser les
+     deux cases 44px intactes, sans les écraser. */
+  @media (max-width: 380px) {
+    body app-navbar header:not(.header--home) .brand-name {
+      font-size: .88rem !important;
+    }
+    body app-navbar header:not(.header--home) .compass-link {
+      gap: 5px !important;
+    }
+  }
+}
+
+/* --- Fusion 2026-12-24 : listes d'autocomplétion visibles ---
+   Le datalist natif ne s'affiche pas sur beaucoup de téléphones :
+   liste maison sous le champ, boutons tactiles 44px, clair/sombre. */
+.search_module, .admin_search, .people_search { position: relative !important; }
+.cc-suggestions {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  z-index: 1300; display: flex; flex-direction: column;
+  max-height: 320px; overflow-y: auto; padding: 6px;
+  border-radius: 16px; border: 1.5px solid #e8d5c0;
+  background: #fffaf4; box-shadow: 0 14px 34px rgba(58, 36, 20, .22);
+}
+.cc-suggestions--community {
+  position: relative; top: auto; width: calc(100% - 32px);
+  max-width: 1040px; margin: 6px auto 0; box-sizing: border-box;
+}
+.cc-suggestion {
+  min-height: 44px; padding: 10px 14px; border: 0; border-radius: 10px;
+  background: transparent; color: #3a2a20; font: inherit; font-weight: 700;
+  text-align: left; cursor: pointer;
+}
+.cc-suggestion:hover, .cc-suggestion:focus-visible { background: #ffe9d6; color: #9a3d00; }
+body.dark-mode .cc-suggestions { background: #241a13; border-color: #4a3426; }
+body.dark-mode .cc-suggestion { color: #f7ead9; }
+body.dark-mode .cc-suggestion:hover, body.dark-mode .cc-suggestion:focus-visible {
+  background: #4a2c14; color: #ffcf9e;
+}
+
+/* Étoile Favoris active : fond plein contrasté, étoile blanche
+   (avant : orange sur orange, presque invisible une fois active). */
+body app-navbar header .nav-fav--active {
+  background: #9a3d00 !important; border-radius: 999px !important;
+}
+body app-navbar header .nav-fav--active lucide-icon,
+body app-navbar header .nav-fav--active lucide-icon svg {
+  color: #fff8f1 !important; fill: #fff8f1 !important; stroke: #fff8f1 !important;
+}
+body.dark-mode app-navbar header .nav-fav--active { background: #ffcf9e !important; }
+body.dark-mode app-navbar header .nav-fav--active lucide-icon,
+body.dark-mode app-navbar header .nav-fav--active lucide-icon svg {
+  color: #4a2c14 !important; fill: #4a2c14 !important; stroke: #4a2c14 !important;
+}
+
+/* Accueil FR (et toutes langues) : « Cook now » visible aussi sur
+   ordinateur, à côté du logo + nom standard, texte exact non traduit. */
+@media (min-width: 769px) {
+  body .wrapper--home app-navbar header.header--home .home-cook-now {
+    display: inline-flex !important; order: 2 !important;
+    align-items: center; justify-content: center; min-height: 44px;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    background: #9a3d00; color: #fff8f1 !important; font-weight: 800;
+    text-decoration: none;
+  }
+}

@@ -13,7 +13,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Users } from 'src/app/models/recipe/users.model'; // Import the User interface here
 import { Subscription } from 'rxjs';
-import { firstCompletion, uniqueSuggestions } from '../../services/autocomplete';
+import { firstCompletion, matchingSuggestions, uniqueSuggestions } from '../../services/autocomplete';
 
 @Component({
   selector: 'app-navbar',
@@ -35,6 +35,15 @@ export class NavbarComponent implements OnInit, OnDestroy {
   searchQuery = '';
   /* Autocomplétion Recettes/Favoris : titres, pays, ingrédients. */
   searchSuggestions: string[] = [];
+  showSearchSuggestions = false;
+  get visibleSearchSuggestions(): string[] {
+    return this.showSearchSuggestions ? matchingSuggestions(this.searchQuery, this.searchSuggestions) : [];
+  }
+  pickSearchSuggestion(word: string): void {
+    this.searchQuery = word;
+    this.showSearchSuggestions = false;
+    this.searchRecipes();
+  }
   // Croix de la barre Recettes : sortie forcée même si des filtres
   // sont actifs. Rouvrir (focus, filtres) remet ce drapeau à false.
   searchClosed = false;
@@ -268,6 +277,7 @@ toggleNav() {
     this.selectedCountries = ''; this.selectedAllergens = ''; this.selectedDiets = '';
     this.selectedMaxTime = ''; this.selectedDifficulty = '';
     this.selectedMaxPrice = ''; this.selectedMainIngredient = '';
+    this.searchQuery = '';
     this.searchRecipes();
   }
 
@@ -301,6 +311,7 @@ toggleNav() {
 
   /* Entrée : compléter le mot tapé puis lancer la recherche. */
   completeAndSearch(): void {
+    this.showSearchSuggestions = false;
     this.searchQuery = firstCompletion(this.searchQuery, this.searchSuggestions);
     this.searchRecipes();
   }
@@ -325,6 +336,7 @@ toggleNav() {
   }
 
   countriesSelected(countries: string) {
+    if (!countries) { this.countriesList = []; this.searchRecipes(); return; }
     const index = this.countriesList.indexOf(countries);
     if (index !== -1) {
       this.countriesList.splice(index, 1);
@@ -335,6 +347,7 @@ toggleNav() {
   }
 
   allergensSelected(allergens: string) {
+    if (!allergens) { this.allergensList = []; this.searchRecipes(); return; }
     const index = this.allergensList.indexOf(allergens);
     if (index !== -1) {
       this.allergensList.splice(index, 1);
@@ -345,6 +358,7 @@ toggleNav() {
   }
 
   dietsSelected(diet: string) {
+    if (!diet) { this.dietsList = []; this.searchRecipes(); return; }
     const index = this.dietsList.indexOf(diet);
     if (index !== -1) {
       this.dietsList.splice(index, 1);

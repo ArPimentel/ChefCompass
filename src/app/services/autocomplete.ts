@@ -14,6 +14,19 @@ function plain(value: string): string {
 
 /* Première suggestion qui commence par le texte tapé (ou dont un mot
    commence par lui, ex. « pim » -> « Arturo Pimentel »). */
+/* Suggestions visibles dans la liste déroulante maison (le datalist
+   natif est invisible sur beaucoup de téléphones) : celles qui
+   commencent par le texte tapé, ou dont un mot commence par lui. */
+export function matchingSuggestions(typed: string, suggestions: string[], max = 8): string[] {
+  const wanted = plain(typed);
+  if (!wanted) return [];
+  return suggestions.filter((suggestion) => {
+    const candidate = plain(suggestion);
+    return candidate !== wanted && (candidate.startsWith(wanted)
+      || candidate.split(/\s+/).some((word) => word.startsWith(wanted)));
+  }).slice(0, max);
+}
+
 export function firstCompletion(typed: string, suggestions: string[]): string {
   const wanted = plain(typed);
   if (!wanted) return typed;

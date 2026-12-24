@@ -121,7 +121,7 @@ async function sendEmail(to, kind, lang, options, env, fetchImpl) { // options.t
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
       body: JSON.stringify({
-        from: String(env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'Chefs’ Compass <onboarding@resend.dev>').replace(/ChefCompass/g, 'Chefs’ Compass'),
+        from: String(env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'Chefs’ Compass <onboarding@resend.dev>').replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass').replace(/\bChef Compass\b/g, 'Chefs’ Compass'),
         to: [to],
         subject: message.subject,
         text: message.text,

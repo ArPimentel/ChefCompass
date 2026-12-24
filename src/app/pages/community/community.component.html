@@ -116,8 +116,8 @@
       <p class="chat_empty" *ngIf="!incomingRequests.length">{{ 'No invitation received for now.' | tr }}</p>
       <div class="people_list" *ngIf="incomingRequests.length">
         <div class="people_item" *ngFor="let req of incomingRequests">
-          <a class="people_profile-link" [routerLink]="['/profile', req.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(req.name) }}</span><span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span></a>
-          <button type="button" class="share_send-btn invitation_accept" [disabled]="contactBusy" (click)="decideIncoming(req.id, true)">{{ 'Accept' | tr }}</button>
+          <a *ngIf="!req.otherDeleted" class="people_profile-link" [routerLink]="['/profile', req.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(req.name) }}</span><span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span></a><span *ngIf="req.otherDeleted" class="people_profile-link" aria-disabled="true"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(req.name) }}</span><span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span></span>
+          <button type="button" class="share_send-btn invitation_accept" [disabled]="contactBusy || req.otherDeleted" (click)="decideIncoming(req.id, true)">{{ 'Accept' | tr }}</button>
           <button type="button" class="share_back-btn" [disabled]="contactBusy" (click)="decideIncoming(req.id, false)">{{ 'Refuse' | tr }}</button>
         </div>
       </div>
@@ -125,7 +125,7 @@
       <p class="chat_empty" *ngIf="!sentInvitations.length">{{ 'No invitation sent for now.' | tr }}</p>
       <div class="people_list" *ngIf="sentInvitations.length">
         <div class="people_item" *ngFor="let inv of sentInvitations">
-          <a class="people_profile-link" [routerLink]="['/profile', inv.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(inv.name) }}</span><span class="people_text"><strong>{{ inv.name }}</strong><small>{{ 'Request sent — waiting for approval' | tr }}<ng-container *ngIf="inv.recipeName"> · {{ inv.recipeName }}</ng-container></small></span></a>
+          <a *ngIf="!inv.otherDeleted" class="people_profile-link" [routerLink]="['/profile', inv.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(inv.name) }}</span><span class="people_text"><strong>{{ inv.name }}</strong><small>{{ 'Request sent — waiting for approval' | tr }}<ng-container *ngIf="inv.recipeName"> · {{ inv.recipeName }}</ng-container></small></span></a><span *ngIf="inv.otherDeleted" class="people_profile-link" aria-disabled="true"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(inv.name) }}</span><span class="people_text"><strong>{{ inv.name }}</strong><small>{{ 'Request sent — waiting for approval' | tr }}<ng-container *ngIf="inv.recipeName"> · {{ inv.recipeName }}</ng-container></small></span></span>
           <button type="button" class="share_back-btn" [disabled]="contactBusy" (click)="cancelSentInvitation(inv)">{{ 'Cancel this request' | tr }}</button>
         </div>
       </div>
@@ -143,10 +143,10 @@
       </div>
       <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr"><span class="chat_back-arrow" aria-hidden="true">←</span><span class="chat_back-label">{{ 'Back' | tr }} · {{ 'My discussions' | tr }}</span></button>
       <header class="chat_with">
-        <button type="button" class="chat_with-profile" (click)="openUserSheet()" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName">
+        <button type="button" class="chat_with-profile" [disabled]="withOtherDeleted" (click)="openUserSheet()" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withDisplayName">
           <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
           <img *ngIf="!withIsBrand && withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withIsBrand && !withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-          <strong>{{ withIsBrand ? 'Chefs’ Compass' : withName }}</strong>
+          <strong>{{ withIsBrand ? 'Chefs’ Compass' : withDisplayName }}</strong>
           <span class="chat_with-chevron" aria-hidden="true">›</span>
         </button>
         <div>
@@ -196,7 +196,7 @@
                    (pointerdown)="startMessagePress(message, $event)" (pointermove)="moveMessagePress($event)" (pointerup)="cancelMessagePress()" (pointercancel)="cancelMessagePress()" (click)="openMessageMenu(message, $event)"
                    (contextmenu)="openMessageMenu(message, $event)">
                 <div class="chat_quote" *ngIf="message.replyTo">
-                  <strong>{{ message.replyTo.senderName }}</strong>
+                  <strong>{{ displayNameKey(message.replyTo.senderName) }}</strong>
                   <span>{{ replyQuoteText(message) }}</span>
                 </div>
                 <p *ngIf="message.moderationStatus === 'hidden'"><em>{{ 'This message was hidden after moderation.' | tr }}</em></p>
@@ -253,7 +253,7 @@
         <button type="submit" class="chat_send" [disabled]="messageBusy || !messageDraft.trim()">{{ (messageBusy ? 'Sending…' : 'Send') | tr }}</button>
       </form>
       <div class="chat_composer chat_composer--replies-disabled" *ngIf="canChat && repliesDisabled" role="note">
-        <p>{{ 'Replies are disabled in this Chefs’ Compass discussion.' | tr }}</p>
+        <p>{{ (withOtherDeleted ? 'This person is inactive' : 'Replies are disabled in this Chefs’ Compass discussion.') | tr }}</p>
       </div>
       <div class="chat_composer" *ngIf="!canChat" aria-disabled="true">
         <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
@@ -263,18 +263,18 @@
 
 
       <div class="user_sheet-backdrop" *ngIf="userSheetOpen" (click)="closeUserSheet()">
-        <section class="user_sheet" role="dialog" aria-modal="true" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName" (click)="$event.stopPropagation()">
+        <section class="user_sheet" role="dialog" aria-modal="true" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withDisplayName" (click)="$event.stopPropagation()">
           <button type="button" class="user_sheet-back" (click)="closeUserSheet()" [attr.aria-label]="'Back to the discussion' | tr">←</button>
           <div class="user_sheet-head">
             <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" />
             <img *ngIf="!withIsBrand && withPerson?.photo" class="user_sheet-avatar" [src]="withPerson?.photo" [alt]="withName" />
             <span *ngIf="!withIsBrand && !withPerson?.photo" class="user_sheet-avatar user_sheet-avatar--initials" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-            <h2>{{ withIsBrand ? 'Chefs’ Compass' : withName }}</h2>
+            <h2>{{ withIsBrand ? 'Chefs’ Compass' : withDisplayName }}</h2>
             <p *ngIf="!withIsBrand"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></p>
             <p *ngIf="withIsBrand">{{ 'Official Chefs’ Compass account' | tr }}</p>
           </div>
           <div class="user_sheet-actions">
-            <a *ngIf="!withIsBrand" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
+            <a *ngIf="!withIsBrand && !withOtherDeleted" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
             <button type="button" class="user_sheet-action" (click)="openChatSearch()"><span aria-hidden="true">🔍</span>{{ 'Search' | tr }}</button>
             <button type="button" class="user_sheet-action" *ngIf="withConversation && !withIsBrand" [disabled]="sheetBusy" (click)="toggleSheetMute()" [attr.aria-pressed]="withMuted"><span aria-hidden="true">{{ withMuted ? '🔕' : '🔔' }}</span>{{ (withMuted ? 'Unmute' : 'Mute') | tr }}</button>
             <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><span aria-hidden="true">•••</span>{{ 'Options' | tr }}</button>
@@ -339,7 +339,11 @@
   <ng-container *ngIf="!conversationsPage && tab === 'recipes'">
   <h2 class="people_title">{{ 'People in the community' | tr }}</h2>
   <div class="community_filter people_search">
-    <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" (keyup.enter)="completePeopleSearch()" list="people-search-words" autocomplete="off" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
+    <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" (keyup.enter)="completePeopleSearch()" autocomplete="off" (focus)="showPeopleSuggestions = true" (blur)="showPeopleSuggestions = false" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
+    <div class="cc-suggestions" *ngIf="visiblePeopleSuggestions.length" role="listbox">
+      <button type="button" class="cc-suggestion" role="option" *ngFor="let word of visiblePeopleSuggestions"
+        (mousedown)="$event.preventDefault(); pickPeopleSuggestion(word)">{{ word }}</button>
+    </div>
   </div>
   <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
@@ -362,7 +366,7 @@
     <input #communitySearchInput
       type="text" inputmode="search"
       [(ngModel)]="filter" (ngModelChange)="onFilterChange()" (keyup.enter)="completeCommunityRecipeSearch()"
-      list="community-recipe-search-words" autocomplete="off"
+      autocomplete="off" (focus)="showRecipeSuggestions = true" (blur)="showRecipeSuggestions = false"
       [attr.placeholder]="'Filter community recipes, countries...' | tr"
       [attr.aria-label]="'Filter community recipes' | tr"
     />
@@ -378,6 +382,10 @@
       <span class="community_filter-badge" *ngIf="recipeCategory || recipeCountry">{{ (recipeCategory ? 1 : 0) + (recipeCountry ? 1 : 0) }}</span>
     </button>
   </div>
+  <div class="cc-suggestions cc-suggestions--community" *ngIf="visibleRecipeSuggestions.length" role="listbox">
+    <button type="button" class="cc-suggestion" role="option" *ngFor="let word of visibleRecipeSuggestions"
+      (mousedown)="$event.preventDefault(); pickRecipeSuggestion(word)">{{ word }}</button>
+  </div>
   <div class="community_filter-panel" *ngIf="recipeFilterOpen">
       <label>{{ 'Category' | tr }}
         <select [(ngModel)]="recipeCategory" (ngModelChange)="onFilterChange()">
@@ -391,11 +399,22 @@
           <option *ngFor="let c of recipeCountries" [value]="c">{{ c | tr }}</option>
         </select>
       </label>
+      <button type="button" class="community_filter-reset-btn community_filter-panel-all" (click)="clearRecipeFilters()">{{ 'All' | tr }} — {{ 'See all recipes' | tr }}</button>
   </div>
 
-  <p class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">
-    {{ 'No community recipe matches your filter yet.' | tr }}
-  </p>
+  <div class="community_filter-reset" *ngIf="hasRecipeFilter">
+    <span class="community_filter-reset-chips" aria-hidden="true">
+      <span *ngIf="filter.trim()">« {{ filter.trim() }} »</span>
+      <span *ngIf="recipeCategory">{{ recipeCategory | tr }}</span>
+      <span *ngIf="recipeCountry">{{ recipeCountry | tr }}</span>
+    </span>
+    <button type="button" class="community_filter-reset-btn" (click)="clearRecipeFilters()">{{ 'See all recipes' | tr }}</button>
+  </div>
+
+  <div class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">
+    <p>{{ 'No community recipe matches your filter yet.' | tr }}</p>
+    <button type="button" class="community_filter-reset-btn" *ngIf="hasRecipeFilter" (click)="clearRecipeFilters()">{{ 'See all recipes' | tr }}</button>
+  </div>
 
   <div class="community_grid">
     <article class="community_card" appCardSwipe *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">

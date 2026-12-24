@@ -241,6 +241,7 @@ export class ApiService {
   }
   adminQueue(adminToken?: string) { return this.request('/admin/moderation/queue', { headers: this.adminHeaders(adminToken) }); }
   adminUsers(adminToken?: string) { return this.request('/admin/users', { headers: this.adminHeaders(adminToken) }); }
+  adminCreateTestProfile(data: any, adminToken?: string) { return this.post('/admin/test-profile', data, this.adminHeaders(adminToken)); }
   adminProfileAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }

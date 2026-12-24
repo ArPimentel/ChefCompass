@@ -57,6 +57,10 @@ describe('AdminComponent quick search', () => {
     admin.searchFirstTab();
     expect(admin.activeTab).toBe('members');
 
+    admin.adminSearch = 'mem';
+    admin.searchFirstTab();
+    expect(admin.activeTab).toBe('members');
+
     admin.adminSearch = 'communauté';
     admin.searchFirstTab();
     expect(admin.activeTab).toBe('community');
@@ -64,5 +68,27 @@ describe('AdminComponent quick search', () => {
     admin.adminSearch = 'boutons';
     admin.searchFirstTab();
     expect(admin.activeTab).toBe('navigation');
+  });
+});
+
+describe('AdminComponent recipe classification', () => {
+  it('filters by taste, category, country, budget, time, status and tag, then sorts', () => {
+    const admin = new AdminComponent({} as any, { t: (x: string) => x } as any, {} as any);
+    admin.allRecipes = [
+      { id: '1', recipe_name: 'Chocolate cake', recipe_type: 'Dessert', country_of_origin: 'France', price: 12, prep_time: '20 minutes', cook_time: '30 minutes', allergens: ['Egg'], diet: ['vegetarian'], tags: ['birthday'], moderationStatus: 'approved', steps: ['a'], ingredients: ['Egg: 4 piece'] },
+      { id: '2', recipe_name: 'Beef stew', recipe_type: 'MainDish', country_of_origin: 'France', price: 18, prep_time: 20, cook_time: 90, allergens: [], diet: [], tags: [], moderationStatus: 'pending', steps: ['a', 'b'], ingredients: [] },
+      { id: '3', recipe_name: 'Apple tart', recipe_type: 'Dessert', country_of_origin: 'France', price: 8, prep_time: 10, cook_time: 20, allergens: ['Gluten'], diet: ['vegetarian'], tags: ['birthday'], moderationStatus: 'approved', steps: ['a'], ingredients: [] },
+    ];
+    admin.recipeFilters = { ...admin.recipeFilters, taste: 'sweet', category: 'Dessert', country: 'France', budget: 'low', time: 'fast', status: 'approved', tag: 'birthday', diet: 'vegetarian', allergen: 'Gluten' };
+    expect(admin.filteredRecipes.map((r: any) => r.id)).toEqual(['3']);
+    admin.clearRecipeFilters();
+    admin.recipeSort = 'price-desc';
+    expect(admin.filteredRecipes.map((r: any) => r.id)).toEqual(['2', '1', '3']);
+    admin.recipeFilters.taste = 'sweet';
+    admin.selectFilteredRecipes();
+    expect([...admin.selectedRecipeIds].sort()).toEqual(['1', '3']);
+    admin.startEditRecipe(admin.allRecipes[0]);
+    expect(admin.editValues.recipe_name).toBe('Chocolate cake');
+    expect(admin.editValues.prep_time).toBe('20');
   });
 });

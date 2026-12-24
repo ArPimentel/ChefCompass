@@ -304,19 +304,25 @@ function createStore(state, env = process.env) {
     async deleteAccountData(userId, deletedRecipeIds = []) {
       if (store.mode !== 'postgres' || !store.pool) return false;
       const ids = deletedRecipeIds.map(String);
+      // Ordre important : notifications/modération d'abord, pendant que
+      // conversations/messages existent encore pour les sous-requêtes.
       const queries = [
+        // Discussions/messages conservés (« Chef introuvable » côté
+        // front) : on efface seulement notifications de la personne,
+        // modération liée, favoris et commentaires.
+        [`DELETE FROM cc_notifications WHERE user_id = $1
+           OR data->>'commentId' IN (SELECT id FROM cc_reviews WHERE user_id = $1)`, [userId]],
+        [`DELETE FROM cc_moderation_queue WHERE owner_id = $1 OR data->>'reporterId' = $1
+           OR data->>'contentId' IN (SELECT id FROM cc_messages WHERE sender_id = $1 OR recipient_id = $1)
+           OR data->>'contentId' IN (SELECT id FROM cc_reviews WHERE user_id = $1)`, [userId]],
         ['DELETE FROM cc_favorites WHERE user_id = $1', [userId]],
         ['DELETE FROM cc_reviews WHERE user_id = $1', [userId]],
-        ['DELETE FROM cc_messages WHERE sender_id = $1 OR recipient_id = $1', [userId]],
-        ['DELETE FROM cc_conversations WHERE from_id = $1 OR to_id = $1', [userId]],
-        ['DELETE FROM cc_moderation_queue WHERE owner_id = $1', [userId]],
-        ['DELETE FROM cc_notifications WHERE user_id = $1', [userId]],
-        ["DELETE FROM cc_moderation_queue WHERE data->>'reporterId' = $1", [userId]],
       ];
       if (ids.length) {
         queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
         queries.push(['DELETE FROM cc_reviews WHERE recipe_id = ANY($1::text[])', [ids]]);
-        queries.push(['DELETE FROM cc_moderation_queue WHERE data->>\'recipeId\' = ANY($1::text[])', [ids]]);
+        queries.unshift(['DELETE FROM cc_notifications WHERE data->>\'recipeId\' = ANY($1::text[]) OR data->>\'commentId\' IN (SELECT id FROM cc_reviews WHERE recipe_id = ANY($1::text[]))', [ids]]);
+        queries.push(['DELETE FROM cc_moderation_queue WHERE data->>\'recipeId\' = ANY($1::text[]) OR data->>\'contentId\' IN (SELECT id FROM cc_reviews WHERE recipe_id = ANY($1::text[]))', [ids]]);
         queries.push(['DELETE FROM cc_recipe_translations WHERE recipe_id = ANY($1::text[])', [ids]]);
         queries.push(['DELETE FROM cc_recipes WHERE id = ANY($1::text[])', [ids]]);
       }

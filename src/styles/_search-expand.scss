@@ -391,3 +391,51 @@ body.dark-mode app-navbar header .nav-fav--active {
   background: #c6530a !important;
   color: #fff !important;
 }
+
+/* --- Recherche/filtres : marges + retour « Tout » (Arturo) ---
+   Barre Communauté trop collée aux bords sur smartphone : marge
+   latérale nette, même chose pour le panneau pays/types et la
+   recherche personnes. Desktop : centré, largeur plafonnée. */
+body .community_filter,
+body .community_filter-panel,
+body .community_filter-reset {
+  width: calc(100% - 32px) !important;
+  max-width: 1040px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+body .community_filter { margin-top: 14px !important; margin-bottom: 14px !important; }
+body .community_filter-panel { margin-top: 0 !important; margin-bottom: 14px !important; }
+body .community_filter-panel label { min-width: 0; }
+body .community_filter-panel select,
+body .search_burger--selected select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+body .community_filter-reset {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 14px !important;
+}
+body .community_filter-reset-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+body .community_filter-reset-chips span {
+  padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: .92rem;
+  background: #ffe9d6; color: #9a3d00;
+}
+body.dark-mode .community_filter-reset-chips span { background: #4a2c14; color: #ffcf9e; }
+body .community_filter-reset-btn {
+  min-height: 48px; padding: 10px 20px; border: none; border-radius: 999px;
+  background: #c6530a; color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+body .community_filter-panel-all { align-self: end; width: 100%; }
+body .community_empty { text-align: center; padding: 8px 16px 20px; }
+body .community_empty .community_filter-reset-btn { margin-top: 10px; }
+/* Recettes/Favoris (navbar) : la barre ouverte garde une marge
+   latérale sur smartphone au lieu de toucher les bords. */
+@media (max-width: 768px) {
+  app-navbar header .search { padding-left: 16px !important; padding-right: 16px !important; box-sizing: border-box; }
+}
