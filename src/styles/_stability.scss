@@ -400,3 +400,155 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   body main > router-outlet + * { animation: none !important; }
 }
+
+/* Accueil desktop/ultrawide : logo complet + Cook now côte à côte,
+   cloche visible avant langue, footer entièrement dans l'écran. */
+@media (min-width: 1024px) {
+  body .wrapper--home app-navbar header.header--home.header--home {
+    grid-template-columns: 352px minmax(0, 1fr) 0 44px var(--cc-header-lang) !important;
+  }
+  body .wrapper--home app-navbar header.header--home .chefs-compass {
+    display: flex !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    width: 208px !important;
+    min-width: 208px !important;
+    max-width: 208px !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  body .wrapper--home app-navbar header.header--home .compass-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    white-space: nowrap !important;
+  }
+  body .wrapper--home app-navbar header.header--home .brand-name {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+  body .wrapper--home app-navbar header.header--home .home-cook-now {
+    display: inline-flex !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    width: 128px !important;
+    min-width: 128px !important;
+    max-width: 128px !important;
+    padding-inline: 16px !important;
+    box-sizing: border-box !important;
+  }
+  body .wrapper--home app-navbar header.header--home .search-slot { display: none !important; }
+  body .wrapper--home app-navbar header.header--home .nav-bell {
+    display: inline-flex !important;
+    grid-column: 4 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  body .wrapper--home app-navbar header.header--home .nav-lang { grid-column: 5 !important; }
+  body .wrapper--home app-footer {
+    bottom: 12px !important;
+    height: auto !important;
+    min-height: 52px !important;
+    overflow: visible !important;
+  }
+  body .wrapper--home app-footer footer,
+  body .wrapper--home app-footer .content {
+    height: auto !important;
+    min-height: 52px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* Mon profil desktop/ultrawide : actions plafonnées, alignées. */
+@media (min-width: 1024px) {
+  body app-my-profile .profile-quick {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: min(680px, 100%) !important;
+    max-width: 680px !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  body app-my-profile .profile-quick .btn,
+  body app-profile .account-dashboard a,
+  body app-profile .account-dashboard__logout {
+    flex: 0 1 320px !important;
+    width: min(320px, 100%) !important;
+    max-width: 320px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    margin: 0 !important;
+    padding: 10px 18px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+  body app-profile .account-dashboard {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: min(1020px, 100%) !important;
+    max-width: 1020px !important;
+    margin-inline: auto !important;
+    overflow: visible !important;
+  }
+}
+
+/* Interrupteurs notifications : état visible sans deviner. */
+body app-notifications-bell .bell-switch {
+  position: relative !important;
+  width: 58px !important; min-width: 58px !important; max-width: 58px !important;
+  height: 30px !important; min-height: 30px !important; max-height: 30px !important;
+  flex: 0 0 58px !important;
+  padding: 3px !important;
+  border: 1.5px solid #9a8d80 !important;
+  border-radius: 999px !important;
+  background: #cfc8c0 !important;
+  box-sizing: border-box !important;
+}
+body app-notifications-bell .bell-switch::before {
+  content: "OFF";
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #55483c;
+}
+body app-notifications-bell .bell-switch span {
+  position: relative; z-index: 1;
+  width: 22px !important; height: 22px !important; flex: 0 0 22px !important;
+  border-radius: 50% !important;
+  background: #f4f1ed !important;
+  border: 1.5px solid #8d7f70 !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.28) !important;
+  transform: translateX(0) !important;
+  transition: transform .18s ease !important;
+}
+body app-notifications-bell .bell-switch--on {
+  background: #f59e4c !important;
+  border-color: #c6530a !important;
+}
+body app-notifications-bell .bell-switch--on::before {
+  content: "ON"; right: auto; left: 8px; color: #5c2a05;
+}
+body app-notifications-bell .bell-switch--on span {
+  background: #fff8f1 !important;
+  border-color: #9a3d00 !important;
+  transform: translateX(28px) !important;
+}
+body.dark-mode app-notifications-bell .bell-switch {
+  background: #6b6259 !important; border-color: #a99b8a !important;
+}
+body.dark-mode app-notifications-bell .bell-switch::before { color: #fff8f1; }
+body.dark-mode app-notifications-bell .bell-switch--on { background: #f59e4c !important; }
+body.dark-mode app-notifications-bell .bell-switch--on::before { color: #5c2a05; }
