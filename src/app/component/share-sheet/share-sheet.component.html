@@ -11,6 +11,13 @@
       <span><strong>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</strong><small>{{ 'by' | tr }} {{ author }}</small></span>
     </div>
 
+    <div class="sheet_presets" *ngIf="auth.isLoggedIn() && !sent">
+      <span>{{ 'Add a message' | tr }}</span>
+      <div class="sheet_preset-chips">
+        <button type="button" *ngFor="let pr of presets" [class.selected]="preset === pr.id" [attr.aria-pressed]="preset === pr.id" (click)="preset = pr.id">{{ pr.label | tr }}</button>
+      </div>
+    </div>
+
     <div class="sheet_guest-gate" *ngIf="!auth.isLoggedIn() && !auth.isCheckingSession">
       <p>🔒 {{ 'Sign in to send your request. Nothing has been sent.' | tr }}</p>
       <button type="button" class="sheet_send" (click)="openLogin('login', $event)">{{ 'Login' | tr }}</button>

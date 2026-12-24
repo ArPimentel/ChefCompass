@@ -204,8 +204,8 @@ export class ApiService {
   communityProfiles(q = '', limit = 20, offset = 0) { return this.request(`/community/profiles?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`, {}, 12000); }
   conversations() { return this.request('/conversations'); }
   requestConversation(userId: string) { return this.post('/conversations/requests', { userId }); }
-  shareRecipe(userId: string, recipeId: string) { return this.post('/conversations/share-recipe', { userId, recipeId }); }
-  shareRecipeMany(userIds: string[], recipeId: string) { return this.post('/conversations/share-recipe', { userIds, recipeId }); }
+  shareRecipe(userId: string, recipeId: string, preset = 'look', lang = 'fr') { return this.post('/conversations/share-recipe', { userId, recipeId, preset, lang }); }
+  shareRecipeMany(userIds: string[], recipeId: string, preset = 'look', lang = 'fr') { return this.post('/conversations/share-recipe', { userIds, recipeId, preset, lang }); }
   approveConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/approve', {}); }
   rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
   friends() { return this.request('/friends'); }

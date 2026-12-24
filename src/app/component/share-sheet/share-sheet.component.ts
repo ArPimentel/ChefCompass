@@ -8,6 +8,7 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 
 interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
 
@@ -28,13 +29,20 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   conversationsList: any[] = [];
   sendError = '';
   busy = false;
+  preset = 'look';
+  readonly presets = [
+    { id: 'look', label: 'Take a look at this recipe, you might like it! 👀' },
+    { id: 'taste', label: 'You have to taste this one! 😋' },
+    { id: 'tonight', label: "Idea for tonight's dinner? 🍽️" },
+    { id: 'none', label: 'No message, just the recipe' },
+  ];
   private sub?: Subscription;
 
-  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService, public auth: AuthUserService, private loginModal: LoginModalService) {}
+  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService, public auth: AuthUserService, private loginModal: LoginModalService, public language: LanguageService) {}
 
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
-      this.recipe = r; this.chosen = null; this.selectedIds.clear(); this.sentTo = []; this.failedTo = []; this.sent = false; this.query = ''; this.sendError = '';
+      this.recipe = r; this.chosen = null; this.selectedIds.clear(); this.sentTo = []; this.failedTo = []; this.sent = false; this.query = ''; this.sendError = ''; this.preset = 'look';
       if (r && this.auth.isLoggedIn()) void this.loadPeople();
     });
   }
@@ -128,7 +136,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
     if (!this.auth.isLoggedIn() || !this.recipe || !recipients.length || this.busy) return;
     this.busy = true; this.sendError = ''; this.sentTo = []; this.failedTo = [];
     try {
-      const response = await this.api.shareRecipeMany(recipients.map((p) => p.id), this.recipesService.apiIdFor(this.recipe.id));
+      const response = await this.api.shareRecipeMany(recipients.map((p) => p.id), this.recipesService.apiIdFor(this.recipe.id), this.preset, this.language.lang);
       const results = Array.isArray(response?.results) ? response.results : [];
       this.sentTo = recipients.filter((p) => results.find((r: any) => String(r.userId) === p.id)?.ok);
       this.failedTo = recipients.filter((p) => !this.sentTo.includes(p));
@@ -151,7 +159,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       }
       this.busy = true;
       try {
-        await this.api.shareRecipe(this.chosen.id, this.recipesService.apiIdFor(this.recipe.id));
+        await this.api.shareRecipe(this.chosen.id, this.recipesService.apiIdFor(this.recipe.id), this.preset, this.language.lang);
         this.sent = true;
       } catch (e) {
         const err = e as ApiError;

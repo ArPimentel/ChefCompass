@@ -190,7 +190,7 @@
                 <p *ngIf="message.text">{{ message.text }}</p>
                 <p class="chat_translated" *ngIf="translatedMessages[message.id]"><em>{{ translatedMessages[message.id] }}</em></p>
                 <a class="chat_recipe-link" *ngIf="message.recipeId && message.moderationStatus === 'approved'" [routerLink]="message.recipeSlug ? ['/recipes', message.recipeSlug] : ['/recipes']">
-                  🍽 {{ message.recipeName || ('Shared recipe' | tr) }}
+                  🍽 {{ message.recipeName ? (converter.getFormattedRecipeName(message.recipeName) | tr) : ('Shared recipe' | tr) }}
                 </a>
                 <small *ngIf="isOwnMessage(message) && message.readAt">{{ 'Read' | tr }}</small>
               </div>

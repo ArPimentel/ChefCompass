@@ -329,6 +329,13 @@ const recipeLabel = (r) => {
   if (!raw || raw.includes(' ') || !raw.includes('-')) return raw;
   return raw.replace(/-/g, ' ').toLowerCase().replace(/(^|\s)(\S)/g, (_m, s, l) => s + l.toUpperCase());
 };
+// Message prédéterminé cool au partage de recette (FR/EN/ES), choix ou auto.
+const SHARE_PRESETS = {
+  look: { fr: 'Regarde cette recette, elle pourrait te plaire ! 👀', en: 'Take a look at this recipe, you might like it! 👀', es: '¡Mira esta receta, te puede gustar! 👀' },
+  taste: { fr: 'Il faut absolument que tu goûtes ça ! 😋', en: 'You have to taste this one! 😋', es: '¡Tienes que probar esto! 😋' },
+  tonight: { fr: 'Une idée pour le dîner de ce soir ? 🍽️', en: "Idea for tonight's dinner? 🍽️", es: '¿Una idea para la cena de esta noche? 🍽️' },
+};
+const sharePresetText = (preset, lang) => preset === 'none' ? '' : (SHARE_PRESETS[preset] || SHARE_PRESETS.look)[normalizeLang(lang)];
 const cleanText = (value, max) => String(value || '').replace(/\u0000/g, '').trim().slice(0, max);
 const contentAttempts = new Map();
 function contentRateLimited(key, limit = 30) {
@@ -360,7 +367,7 @@ function publicMessage(message) {
     senderRole: sender?.role || null,
     text: message.moderationStatus === 'hidden' ? '' : (message.text || ''),
     recipeId: message.recipeId || null,
-    recipeName: message.recipeName || recipeLabel(shared),
+    recipeName: recipeLabel(shared) || recipeLabel({ name: message.recipeName }),
     recipeSlug: message.recipeSlug || (shared ? (shared.slug || shared.recipeSlug || '') : ''),
     moderationStatus: message.moderationStatus || 'approved', system: message.system === true,
     reactions: Array.isArray(message.reactions) ? message.reactions.map((r) => ({ userId: r.userId, emoji: r.emoji })) : [],
@@ -1149,7 +1156,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         const conversation = conversations.find((c) => c.status === 'approved' &&
           ((c.from === user.id && c.to === recipientId) || (c.to === user.id && c.from === recipientId)));
         if (!recipient || !conversation) { results.push({ userId: recipientId, ok: false, error: 'connection-not-approved' }); continue; }
-        const message = await createMessage(conversation, user, cleanText(b.text, 2000), shared.id);
+        const message = await createMessage(conversation, user, cleanText(b.text, 2000) || sharePresetText(b.preset, b.lang || user.lang), shared.id);
         results.push({ userId: recipientId, ok: true, conversationId: conversation.id, message: publicMessage(message) });
       }
       return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });
@@ -1160,7 +1167,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (user.role === 'admin' && existing?.status !== 'approved') return send(res, 403, { error: 'admin-contact-only' });
     if (shareTarget && (isPaused(shareTarget) || isBanned(shareTarget) || eitherBlocked(user, shareTarget))) return send(res, 403, { error: 'recipient-unavailable' });
     if (existing && existing.status === 'approved') {
-      const message = await createMessage(existing, user, cleanText(b.text, 2000), shared.id);
+      const message = await createMessage(existing, user, cleanText(b.text, 2000) || sharePresetText(b.preset, b.lang || user.lang), shared.id);
       return send(res, 201, { ...existing, message: publicMessage(message) });
     }
     if (existing) {
@@ -1266,7 +1273,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const recipient = userById(rid);
       const conv = conversations.find((c) => c.status === 'approved' && ((c.from === user.id && c.to === rid) || (c.to === user.id && c.from === rid)));
       if (!recipient || !conv || recipient.moderationStatus !== 'approved' || isPaused(recipient) || isBanned(recipient) || eitherBlocked(user, recipient) || (recipient.role === 'admin' && user.role !== 'admin')) { results.push({ userId: rid, ok: false, error: 'connection-not-approved' }); continue; }
-      const fwd = await createMessage(conv, user, message.text || '', message.recipeId || null);
+      const fwd = await createMessage(conv, user, message.text || (message.recipeId ? sharePresetText(b.preset, b.lang || user.lang) : ''), message.recipeId || null);
       results.push({ userId: rid, ok: true, conversationId: conv.id, message: publicMessage(fwd) });
     }
     return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });

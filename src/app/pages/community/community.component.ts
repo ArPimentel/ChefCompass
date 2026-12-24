@@ -646,7 +646,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       if (!this.api.hasToken) { this.openLogin(); return; }
       this.contactBusy = true;
       try {
-        await this.api.shareRecipe(recipient.id, this.recipesService.apiIdFor(this.pendingRecipe.id));
+        await this.api.shareRecipe(recipient.id, this.recipesService.apiIdFor(this.pendingRecipe.id), 'look', this.language.lang);
         await this.loadConversations();
         this.shareSent = true;
       } catch (e) {
@@ -726,7 +726,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
   get withColor(): string { return authorColor(this.withName); }
   get withOnline(): boolean { const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
-  get withSpecialty(): string { return this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; }
+  get withSpecialty(): string { const sp = this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; return sp === 'Member profile' ? '' : sp; }
 
   get visibleRecipes(): Recipe[] {
     // Compteur réel : une seule carte par recette (pas de doublon API/local).
