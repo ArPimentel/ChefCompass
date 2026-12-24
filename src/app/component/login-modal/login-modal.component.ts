@@ -5,6 +5,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login-modal',
@@ -48,12 +49,14 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   private recaptchaWidgetId: number | null = null;
   private destroyed = false;
   private closing = false;
+  private originPath = '/';
   @ViewChild('googleButton') googleButton?: ElementRef<HTMLDivElement>;
   @ViewChild('recaptchaBox') recaptchaBox?: ElementRef<HTMLDivElement>;
 
-  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService, private users: UsersService, private api: ApiService) {}
+  constructor(public bsModalRef: BsModalRef, private authUserService: AuthUserService, private language: LanguageService, private users: UsersService, private api: ApiService, private router: Router) {}
 
   ngOnInit(): void {
+    this.originPath = (this.router.url || '/').split(/[?#]/)[0] || '/';
     this.isLoggedIn = this.authUserService.isLoggedIn();
     void this.loadAuthConfig();
   }
@@ -346,6 +349,19 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (mode === 'signup' && this.recaptchaConfigured) this.scheduleRecaptcha();
   }
 
+  /** Ferme la modale et ouvre le compte quand la connexion part de
+   *  l'accueil ou de Mon profil invité. Depuis une recette/autre page,
+   *  on reste sur place : nav et état auth sont déjà à jour. */
+  private finishLogin(delayMs = 600): void {
+    setTimeout(() => {
+      this.close();
+      const currentPath = (this.router.url || '/').split(/[?#]/)[0] || '/';
+      if ((this.originPath === '/' || this.originPath === '/mon-profil') && currentPath !== '/mon-profil') {
+        void this.router.navigateByUrl('/mon-profil');
+      }
+    }, delayMs);
+  }
+
   /** Après une vraie réponse API avec jeton : session + favoris sync. */
   private async afterLogin(response: any): Promise<void> {
     const user = await this.authUserService.onLoginSuccess(response);
@@ -367,15 +383,15 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       // Session ouverte mais profil non validé : on le dit et on laisse
       // l'écran ouvert pour que le message soit lu.
       this.demoMessage = this.t('pendingLogin');
-      setTimeout(() => this.close(), 1600);
+      this.finishLogin(1600);
       return;
     }
     this.demoMessage = this.t('approvedLogin');
-    setTimeout(() => this.close(), 600);
+    this.finishLogin();
   }
 
-  async reactivateProfile(): Promise<void> { this.busy = true; try { await this.api.resumeProfile(); this.pausedPrompt = false; this.demoMessage = this.t('approvedLogin'); setTimeout(() => this.close(), 600); } catch { this.errorMessage = this.t('apiUnreachableLogin'); } finally { this.busy = false; } }
-  stayPaused(): void { this.pausedPrompt = false; this.close(); }
+  async reactivateProfile(): Promise<void> { this.busy = true; try { await this.api.resumeProfile(); this.pausedPrompt = false; this.demoMessage = this.t('approvedLogin'); this.finishLogin(); } catch { this.errorMessage = this.t('apiUnreachableLogin'); } finally { this.busy = false; } }
+  stayPaused(): void { this.pausedPrompt = false; this.finishLogin(0); }
   async resendVerification(): Promise<void> {
     if (!this.emailValid || this.busy) return;
     this.busy = true;

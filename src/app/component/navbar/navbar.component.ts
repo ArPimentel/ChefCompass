@@ -26,6 +26,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   userFirstName!: string;
   private loginSuccessSubscription: Subscription;
+  private sessionEndedSubscription: Subscription;
 
   faMagnifyingGlass = faMagnifyingGlass;
   faBars = faBars;
@@ -61,6 +62,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     public authUserService: AuthUserService
   ) {
     this.loginSuccessSubscription = new Subscription();
+    this.sessionEndedSubscription = new Subscription();
   }
 
   ngOnInit(): void {
@@ -71,14 +73,24 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.closeFilters(false);
         this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
       });
+    this.isLoggedIn = this.authUserService.isLoggedIn();
+    this.updateUserFirstName();
+    // Une seule souscription auth, hors flux recherche : la nav basse
+    // passe Se connecter -> Mon profil (et Admin) dès la connexion,
+    // puis invité dès révocation/déconnexion, sans recharger.
+    this.loginSuccessSubscription = this.authUserService.loginSuccessEvent.subscribe((userFirstName: string) => {
+      this.userFirstName = userFirstName;
+      this.isLoggedIn = this.authUserService.isLoggedIn();
+    });
+    this.sessionEndedSubscription = this.authUserService.sessionEndedEvent.subscribe(() => {
+      this.userFirstName = '';
+      this.isLoggedIn = false;
+    });
     this.searchService.getMultipleSearch().subscribe(([country, allergen, diet]) => {
       this.countries = country;
       this.allergens = allergen;
       this.diets = diet;
       this.updateUserFirstName();
-      this.loginSuccessSubscription = this.authUserService.loginSuccessEvent.subscribe((userFirstName: string) => {
-        this.userFirstName = userFirstName;
-      });
     });
   }
 
@@ -88,6 +100,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.loginSuccessSubscription.unsubscribe();
+    this.sessionEndedSubscription.unsubscribe();
     this.closeFilters(false);
   }
 

@@ -5,6 +5,7 @@ import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
+import { Subscription } from 'rxjs';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -38,6 +39,8 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   confirmRevokeOthers = false;
   revokingOthers = false;
   private sessionsTimer: any = null;
+  private authSubscriptions = new Subscription();
+  private loadedUserId = '';
   bio = '';
   readonly bioMinLength = 30;
   bioSaveAttempted = false;
@@ -82,6 +85,17 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService) {}
 
   async ngOnInit(): Promise<void> {
+    // Connexion depuis cette page invitée (ex. après révocation sur un
+    // autre appareil) : recharger le vrai profil sans refresh manuel.
+    this.authSubscriptions.add(this.auth.loginSuccessEvent.subscribe(() => {
+      if (this.auth.isLoggedIn()) void this.reloadAfterLogin();
+    }));
+    this.authSubscriptions.add(this.auth.sessionEndedEvent.subscribe(() => {
+      this.needsLogin = true;
+      this.loading = false;
+      this.loadedUserId = '';
+      this.error = 'Sign in to complete your profile.';
+    }));
     if (!this.api.hasToken) {
       this.needsLogin = true;
       this.loading = false;
@@ -96,6 +110,15 @@ export class MyProfileComponent implements OnInit, OnDestroy {
       if (target === 'danger-zone') this.dangerOpen = true;
       setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 50);
     }
+  }
+
+  private async reloadAfterLogin(): Promise<void> {
+    const userId = this.api.currentUser?.id || '';
+    if (!this.needsLogin && userId && userId === this.loadedUserId) return;
+    this.needsLogin = false;
+    this.error = '';
+    this.prefillLocal();
+    await this.load();
   }
 
   private draftKey(): string { const id = this.api.currentUser?.id || this.email; return id ? 'chefcompass-profile-draft-' + id : ''; }
@@ -119,9 +142,12 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   async load(): Promise<void> {
     this.loading = true;
     this.error = '';
+    if (this.api.hasToken) this.needsLogin = false;
     try {
       await this.api.session(); // valide + prolonge la session glissante 7 jours
       const profile = await this.api.profile();
+      this.needsLogin = false;
+      this.loadedUserId = String(profile.id || this.api.currentUser?.id || '');
       this.applyProfile(profile);
       if (this.role !== 'admin') { try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; } }
       void this.loadSessions();
@@ -201,7 +227,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; }
   }
 
-  ngOnDestroy(): void { if (this.sessionsTimer) clearInterval(this.sessionsTimer); }
+  ngOnDestroy(): void { this.authSubscriptions.unsubscribe(); if (this.sessionsTimer) clearInterval(this.sessionsTimer); }
   private startSessionsRefresh(): void {
     if (this.sessionsTimer) return;
     this.sessionsTimer = setInterval(() => { if (!document.hidden) void this.loadSessions(true); }, 12000);

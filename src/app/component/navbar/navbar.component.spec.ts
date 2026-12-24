@@ -6,6 +6,7 @@ describe('NavbarComponent Mon profil', () => {
       isLoggedIn: () => true,
       currentUser: { firstName: 'Arturo', lastName: 'Pimentel' },
       loginSuccessEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
+      sessionEndedEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
       getUserFirstName: () => 'Arturo',
     };
     const component = new NavbarComponent(
