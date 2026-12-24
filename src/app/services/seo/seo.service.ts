@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { Recipe } from '../../models/modelRecipe/recipe.model';
+import { Recipe } from '../../models/recipe/recipe.model';
 
 /**
  * SEO dynamique par page : titre, description, canonique, Open Graph et

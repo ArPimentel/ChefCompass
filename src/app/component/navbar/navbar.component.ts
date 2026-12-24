@@ -4,14 +4,14 @@ import { RecipesService, storedAuthorName } from '../../services/recipes/recipes
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SearchService } from '../../services/search/search.service';
-import { Country } from '../../models/modelRecipe/Country.model';
-import { Allergen } from '../../models/modelRecipe/Allergen.model';
-import { Diet } from '../../models/modelRecipe/Diet.model';
+import { Country } from '../../models/recipe/country.model';
+import { Allergen } from '../../models/recipe/allergen.model';
+import { Diet } from '../../models/recipe/diet.model';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { LoginModalService } from '../../services/login-modal/login-modal.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
-import { Users } from 'src/app/models/modelRecipe/Users.model'; // Import the User interface here
+import { Users } from 'src/app/models/recipe/users.model'; // Import the User interface here
 import { Subscription } from 'rxjs';
 
 @Component({

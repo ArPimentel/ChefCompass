@@ -13,9 +13,14 @@ Firebase Hosting ── sert le front compilé (dist/)
   │  fetch JSON (services/api/api.service.ts)
   ▼
 API Node (backend/server.js) sur Render
-  ├── db.js          PostgreSQL Neon si DATABASE_URL, sinon mémoire
-  ├── auth.js        e-mail de confirmation, Google, reCAPTCHA (optionnels)
-  └── moderation.js  contrôle des photos + notification admin
+  ├── db.js                PostgreSQL Neon si DATABASE_URL, sinon mémoire
+  ├── auth.js              e-mails de compte, Google, reCAPTCHA (optionnels)
+  ├── emails.js            rendu HTML des e-mails FR/EN/ES
+  ├── email-templates.js   textes d'e-mails éditables dans Admin
+  ├── site-content.js      contenu du site éditable dans Admin
+  ├── moderation.js        contrôle des photos + notification admin
+  ├── recipe-validation.js validation serveur des recettes
+  └── translation.js       traduction recettes (fournisseur optionnel)
 ```
 
 Principe directeur : **honnêteté d'état**. Si l'API est injoignable ou
@@ -47,14 +52,13 @@ le dit et bascule sur un mode démo étiqueté — jamais de faux succès.
 
 ## Back (Node)
 
-Quatre fichiers, chacun une responsabilité :
-
-| Fichier | Rôle |
-| --- | --- |
-| `backend/server.js` | Routes HTTP, règles métier, rôles, sessions |
-| `backend/db.js` | Persistance PostgreSQL (schéma idempotent) ou mémoire |
-| `backend/auth.js` | Confirmation e-mail, vérification Google/reCAPTCHA |
-| `backend/moderation.js` | Validation des images, classification plat, notification admin |
+Un fichier par responsabilité (tableau complet dans le README) :
+`server.js` routes et règles métier, `db.js` persistance, `auth.js`
+comptes externes, `moderation.js` photos. Les textes d'e-mails et le
+contenu du site sont éditables depuis l'écran Admin et persistés en base
+(table `cc_settings`) ; les fichiers `email-templates.js` et
+`site-content.js` ne contiennent que les valeurs par défaut et la
+validation. Aucun HTML libre n'est accepté : texte brut, rendu échappé.
 
 - Les 50 recettes de référence viennent de `src/assets/data/recipes.json`
   (seed) ; seules les modifications utilisateur sont persistées.
@@ -67,7 +71,7 @@ Quatre fichiers, chacun une responsabilité :
 ## Rôles
 
 `guest` (lecture) → `user` validé (écriture) → `moderator` (photos) →
-`admin` (profils, rôles, photos). Un compte créé reste `pending` et
+`admin` (profils, rôles, photos, bannissement, annonces, e-mails et contenu du site). Le profil admin est privé : invisible dans la communauté, contactable seulement s'il écrit le premier. Un compte créé reste `pending` et
 invisible tant qu'un admin ne l'approuve pas. Aucun rôle n'est
 auto-attribuable à l'inscription ; le premier admin vient de la variable
 `ADMIN_EMAIL`.

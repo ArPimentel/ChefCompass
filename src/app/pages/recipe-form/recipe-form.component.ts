@@ -3,16 +3,16 @@ import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
-import { Allergen } from '../../models/modelRecipe/Allergen.model';
-import { Diet } from '../../models/modelRecipe/Diet.model';
-import { Country } from '../../models/modelRecipe/Country.model';
-import { Category } from '../../models/modelRecipe/Category.model';
-import { AddRecipesServicesService } from '../../services/AddRecipes/add-recipes-services.service';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
+import { Allergen } from '../../models/recipe/allergen.model';
+import { Diet } from '../../models/recipe/diet.model';
+import { Country } from '../../models/recipe/country.model';
+import { Category } from '../../models/recipe/category.model';
+import { AddRecipesServicesService } from '../../services/add-recipes/add-recipes-services.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
-import { minArrayLength } from './Validators/minArrayLength.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryStepValidator } from './Validators/culinary.validators';
-import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator, ingredientNameValidator, strictAmountValidator, ingredientUnitValidator, INGREDIENT_UNITS } from './Validators/recipe-limits.validators';
+import { minArrayLength } from './validators/min-array-length.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryStepValidator } from './validators/culinary.validators';
+import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator, ingredientNameValidator, strictAmountValidator, ingredientUnitValidator, INGREDIENT_UNITS } from './validators/recipe-limits.validators';
 
 export const DEFAULT_RECIPE_IMAGE = 'assets/chefcompass-logo.svg';
 

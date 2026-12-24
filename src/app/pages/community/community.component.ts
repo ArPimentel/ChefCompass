@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { LanguageService } from '../../services/language/language.service'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
@@ -232,10 +232,11 @@ export class CommunityComponent implements OnInit, OnDestroy {
     // Sans session serveur validée, aucun profil local n'est « moi ».
     return !!this.withPerson?.isOwn;
   }
-  get withRequested(): boolean { return this.hasConnectRequest(this.withName); }
+  get withIsAdminDirect(): boolean { return !!this.withConversation?.adminDirect; }
+  get withRequested(): boolean { return this.withIsAdminDirect || this.hasConnectRequest(this.withName); }
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }
   get withIsReal(): boolean { return !!this.withPerson?.id && !this.withPerson?.isDemo; }
-  get withStatus(): string { return this.withPerson?.requestStatus || ''; }
+  get withStatus(): string { return this.withIsAdminDirect ? 'approved' : (this.withPerson?.requestStatus || ''); }
   get withConversation(): any | null {
     if (this.withConversationId) return this.conversationsList.find((c) => String(c.id) === this.withConversationId) || null;
     const person = this.withPerson;
@@ -249,7 +250,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.tab = 'chat'; this.messages = []; void this.loadMessages(true);
   }
   get canChat(): boolean {
-    return !!this.withConversation && this.withConversation.status === 'approved' && (this.withIsReal || !!this.withConversationId) && !(this.withIsOwn && !this.withConversationId);
+    return !!this.withConversation && this.withConversation.status === 'approved' && (this.withIsAdminDirect || this.withIsReal || !!this.withConversationId) && !(this.withIsOwn && !this.withConversationId);
   }
   async loadMessages(markRead: boolean): Promise<void> {
     const conversation = this.withConversation;

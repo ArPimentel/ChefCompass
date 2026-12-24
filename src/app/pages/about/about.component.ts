@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Teams } from 'src/app/models/Team.model';
-import { TeamService } from 'src/app/services/Team/team.service';
+import { Teams } from 'src/app/models/team.model';
+import { TeamService } from 'src/app/services/team/team.service';
 import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
 @Component({

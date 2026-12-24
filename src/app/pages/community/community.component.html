@@ -105,7 +105,7 @@
           <strong>{{ withName }}</strong>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
-          <small *ngIf="!withConversation?.adminDirect"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
+          <small *ngIf="!withIsAdminDirect && withName !== 'ChefCompass (admin)'"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
 
@@ -113,11 +113,11 @@
         <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
           <p>{{ 'This is your own profile. Conversations here are with other community members, from their profile.' | tr }}</p>
         </div>
-        <div class="chat_bubble chat_bubble--system" *ngIf="!withIsOwn && !withRequested">
+        <div class="chat_bubble chat_bubble--system" *ngIf="!withIsOwn && !withIsAdminDirect && !withRequested">
           <p>{{ '🔒 To talk with' | tr }} <strong>{{ withName }}</strong> {{ 'and send them recipes, first send a connection request from their profile. They approve it, then the conversation opens.' | tr }}</p>
           <p><a [routerLink]="['/profile', withName]">{{ 'Go to' | tr }} {{ withName }}{{ '\'s profile to connect' | tr }}</a></p>
         </div>
-        <ng-container *ngIf="!withIsOwn && withRequested">
+        <ng-container *ngIf="!withIsOwn && (withIsAdminDirect || withRequested)">
           <div class="chat_bubble chat_bubble--system" *ngIf="withStatus === 'approved' && !canChat">
             <p><strong>{{ 'Request approved by' | tr }} {{ withName }}.</strong></p>
           </div>
@@ -142,7 +142,7 @@
             </div>
             <p class="chat_error" *ngIf="messageError" role="alert">{{ messageError | tr }}</p>
           </ng-container>
-          <div class="chat_bubble chat_bubble--system" *ngIf="withStatus !== 'approved'">
+          <div class="chat_bubble chat_bubble--system" *ngIf="!withIsAdminDirect && withStatus !== 'approved'">
             <p><strong>{{ 'Connection request sent — waiting for' | tr }} {{ withName }} {{ 'to approve.' | tr }}</strong></p>
             <p *ngIf="!withIsReal">{{ 'Example: nothing has been sent to' | tr }} {{ withName }} {{ 'yet.' | tr }}</p>
             <p *ngIf="withIsReal">{{ 'Request sent. The conversation opens if your request is accepted.' | tr }}</p>
@@ -159,7 +159,7 @@
             </p>
             <p>{{ 'If' | tr }} {{ withName }} {{ 'approves, this recipe will be sent in your conversation. If' | tr }} {{ withName }} {{ 'refuses, nothing is sent.' | tr }}</p>
             </div>
-          <button type="button" class="share_back-btn" *ngIf="withStatus !== 'approved'" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
+          <button type="button" class="share_back-btn" *ngIf="!withIsAdminDirect && withStatus !== 'approved'" (click)="cancelRequest(withName)">{{ 'Cancel this request' | tr }}</button>
         </ng-container>
       </div>
 

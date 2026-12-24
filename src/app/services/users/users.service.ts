@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject, firstValueFrom } from 'rxjs';
-import { Recipe } from '../../models/modelRecipe/recipe.model';
-import { Recipes } from '../../models/modelRecipe/recipes.model';
+import { Recipe } from '../../models/recipe/recipe.model';
+import { Recipes } from '../../models/recipe/recipes.model';
 import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, authorColor, isDemoProfileName } from '../recipes/recipes.service';
 import { ApiService } from '../api/api.service';
 

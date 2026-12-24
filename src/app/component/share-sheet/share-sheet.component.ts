@@ -1,6 +1,6 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { DEMO_PROFILES, authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipes/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { ShareService } from 'src/app/services/share/share.service';

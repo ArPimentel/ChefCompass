@@ -16,13 +16,14 @@ Objectif : qu'un autre développeur comprenne vite où vit chaque chose.
 - Styles : le `.scss` du composant d'abord ; les partiels globaux
   `src/styles/` seulement pour ce qui est vraiment transverse, en
   respectant l'ordre de cascade documenté dans `src/styles.scss`.
-- Noms en anglais, fichiers en kebab-case (`recipe-form.component.ts`).
+- Noms en anglais, fichiers et dossiers en kebab-case
+  (`recipe-form.component.ts`, `models/recipe/recipe.model.ts`).
 
 ## Back Node
 
-- Une responsabilité par fichier : routes (`server.js`), persistance
-  (`db.js`), authentification externe (`auth.js`), modération
-  (`moderation.js`). Pas de nouveau fichier fourre-tout.
+- Une responsabilité par fichier (voir le tableau du README) : routes
+  (`server.js`), persistance (`db.js`), authentification externe
+  (`auth.js`), modération (`moderation.js`)… Pas de fichier fourre-tout.
 - Toute configuration passe par l'environnement ; voir
   `backend/.env.example`. Aucun secret, token ou mot de passe commité,
   même de test réaliste.

@@ -265,13 +265,26 @@ const server = require('./server');
     r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé
     r = await call('/conversations/share-recipe', 'POST', { userIds: [bossId], recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.results[0].ok, false); // partage en lot aussi
     r = await call('/friends', 'GET', null, token); assert.ok(r.data.length === 0); // pas devenu ami pour autant
+    // Profil en attente/incomplet type devops : message admin individuel
+    // possible, mais exclu de l'annonce à tous.
+    r = await call('/auth/register', 'POST', { email: 'pending@example.com', password: 'motdepasse1', firstName: 'Pending' }); assert.strictEqual(r.status, 201);
+    const pendingMail = earlyEmails.filter((e) => e.to && e.to.includes('pending@example.com')).at(-1); assert.ok(pendingMail);
+    const pendingVerifyToken = pendingMail.text.match(/verify-email-token=([a-f0-9]+)/)[1];
+    r = await call('/auth/verify-email?token=' + pendingVerifyToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.moderationStatus, 'pending'); const pendingToken = r.data.token;
+    r = await call('/admin/users', 'GET', null, bossToken); const pendingUser = r.data.find((u) => u.email === 'pending@example.com'); assert.ok(pendingUser);
+    r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 201); // direct individuel toujours possible
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct
     r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, token); assert.strictEqual(r.status, 403);
-    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 1); // pause comprise, non-vérifié exclu
-    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
-    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.ok(r.data.messages.some((m) => m.system === true && m.text === 'Annonce générale'));
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 0); // approuvé en pause + pending incomplet exclus
+    r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement'));
     r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, false);
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 1); // seul approuvé complet visible
+    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement'));
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.ok(r.data.messages.some((m) => m.system === true && m.text === 'Annonce générale'));
     // E-mails du site éditables : admin connecté seulement
     r = await call('/admin/email-templates', 'GET', null, token); assert.strictEqual(r.status, 403);
     r = await call('/admin/email-templates', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required');

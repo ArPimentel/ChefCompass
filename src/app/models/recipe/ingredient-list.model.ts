@@ -1,4 +1,4 @@
-import { Ingredient } from './Ingredient.model';
+import { Ingredient } from './ingredient.model';
 
 export interface IngredientRecipe {
   ingredient: Ingredient;

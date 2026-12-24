@@ -58,17 +58,26 @@ configuré : `emailConfigured`, `emailVerificationRequired`,
   Le front lit `recaptchaSiteKey` dans `/auth/config`.
 - Sessions : token aléatoire renvoyé au client, seul son hash est stocké.
 
-## Endpoints
-- `GET /health`, `GET /auth/config`
-- `POST /auth/register`, `POST /auth/login`, `POST /auth/google`,
-  `GET|POST /auth/verify-email`, `POST /auth/resend-verification`
-- `GET /recipes`, `GET /recipes/mine`, `POST /recipes`, `PUT|DELETE /recipes/:id`
-- `GET|POST /favorites`, `DELETE /favorites/:id`
-- `GET|POST /recipes/:id/reviews`, `DELETE /reviews/:id`
-- `GET|PUT /profile`, `GET /community/profiles`
-- `POST /conversations/requests`, `POST /conversations/share-recipe`,
-  `GET /conversations`, `POST /conversations/:id/approve|reject`,
+## Endpoints (résumé, détail dans server.js)
+- Santé/config : `GET /health`, `GET /auth/config`, `GET /site-content`
+- Compte : `POST /auth/register|login|google|logout`,
+  `GET|POST /auth/verify-email`, `POST /auth/resend-verification`,
+  `POST /auth/forgot-password|reset-password|request-password-change`,
+  `GET /auth/session`, `GET|DELETE /auth/sessions[/:id]`
+- Recettes : `GET /recipes`, `GET /recipes/mine`,
+  `POST /recipes`, `PUT|DELETE /recipes/:id`,
+  `POST /recipes/:id/translate[/report]`
+- Favoris/avis : `GET|POST /favorites`, `DELETE /favorites/:id`,
+  `GET|POST /recipes/:id/comments`, `PUT|DELETE /comments/:id`,
+  `POST /comments/:id/report`
+- Profil/communauté : `GET|PUT /profile`, `GET /community/profiles`,
+  `POST /users/:id/block|unblock`, `DELETE /account`
+- Conversations : `POST /conversations/requests|share-recipe`,
+  `GET /conversations`, `GET|POST /conversations/:id/messages`,
+  `POST /conversations/:id/approve|reject|read`, `DELETE /conversations/:id`,
+  `POST /messages/:id/report`, `DELETE /messages/:id`,
   `GET /friends`, `DELETE /friends/:id`
+- Notifications : `GET /notifications`, `POST /notifications/:id/read`
 - Admin/modération : voir ci-dessous.
 
 ## Rôles
@@ -80,7 +89,8 @@ configuré : `emailConfigured`, `emailVerificationRequired`,
 
 ## Variables d'environnement (jamais commiter de secret)
 `PORT`, `FRONTEND_URL`, `DATABASE_URL` (Neon poolée, `?sslmode=require`),
-`ADMIN_TOKEN`, `ADMIN_EMAIL`, `RESEND_API_KEY`, `MAIL_FROM`,
+`ADMIN_TOKEN`, `ADMIN_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`,
+`RESEND_API_KEY`, `MAIL_FROM`, `TRANSLATION_URL`, `TRANSLATION_API_KEY`,
 `EMAIL_VERIFICATION_URL` (optionnel), `PUBLIC_API_URL` (optionnel),
 `GOOGLE_CLIENT_ID`, `RECAPTCHA_SECRET`, `RECAPTCHA_SITE_KEY`,
 `MODERATION_WEBHOOK_URL`, `IMAGE_MODERATION_URL`, `IMAGE_MODERATION_API_KEY`,
@@ -91,9 +101,16 @@ configuré : `emailConfigured`, `emailVerificationRequired`,
   actions communauté (recette, avis, conversation) refusées `403
   profile-pending-approval` jusqu'à validation.
 - Admin : `GET /admin/moderation/queue`,
-  `POST /admin/moderation/profiles/:id/approve|reject`,
+  `POST /admin/moderation/profiles/:id/approve|reject` (profil complet
+  requis : bio 30+ et spécialité, sinon 409),
   `POST /admin/moderation/images/:id/approve|reject`,
-  `GET /admin/users`, `PATCH /admin/users/:id/role`.
+  `POST /admin/moderation/content/:id/approve|reject`,
+  `GET|POST /admin/users`, `PATCH /admin/users/:id/role`,
+  `POST /admin/users/:id/message|ban|unban|resume`, `DELETE /admin/users/:id`,
+  `DELETE /admin/users/:id/photo`, `PUT|DELETE /admin/comments/:id`,
+  `GET|PUT|DELETE /admin/email-templates`, `GET|PUT|DELETE /admin/site-content`,
+  `POST /admin/announce`. Bannissement : motif obligatoire, 7 jours par
+  défaut (1/7/30 ou définitif), e-mail automatique, retour auto à échéance.
 - Notification admin à chaque profil/image en attente : webhook
   `MODERATION_WEBHOOK_URL` et/ou e-mail Resend (`RESEND_API_KEY` +
   `ADMIN_EMAIL`) si configurés ; sinon journal serveur seulement, réponse

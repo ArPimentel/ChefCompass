@@ -7,7 +7,7 @@ import { ConverterRecipesService } from 'src/app/services/converter/converter-re
 import { faStar, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/free-solid-svg-icons';
 import { UsersService } from 'src/app/services/users/users.service';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { DeleteRecipeService } from '../../services/delete/delete-recipe.service';
 import { LanguageService } from '../../services/language/language.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';

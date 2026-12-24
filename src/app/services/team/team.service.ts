@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Teams } from '../../models/Team.model';
+import { Teams } from '../../models/team.model';
 
 @Injectable({
   providedIn: 'root',

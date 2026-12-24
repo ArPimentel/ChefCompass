@@ -98,6 +98,10 @@ const blockedIdsOf = (u) => Array.isArray(u?.blockedIds) ? u.blockedIds.map(Stri
 const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).includes(String(otherId));
 const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBlocked(b, a.id));
 const isProfileVisible = (u) => u.role !== 'admin' && u.moderationStatus === 'approved' && (u.role !== 'admin' || user.role === 'admin') && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
+// Annonce à tous : seulement les membres approuvés au profil complet et
+// visible dans la communauté. Le message admin individuel reste possible
+// vers un profil en attente/incomplet vérifié.
+const isAnnouncementRecipient = (u) => Boolean(u) && u.id && u.role !== 'admin' && u.verified === true && u.moderationStatus === 'approved' && !isPaused(u) && !isBanned(u) && !emailBlocked(u) && String(u.firstName || '').trim() && String(u.lastName || '').trim() && hasValidProfileBio(u.bio) && Array.isArray(u.specialties) && u.specialties.some((x) => String(x || '').trim());
 // Recette visible publiquement : validée et auteur non banni.
 const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
 const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerModerationStatus: r.ownerId ? (userById(r.ownerId)?.moderationStatus || '') : '', ownerProfilePaused: r.ownerId ? isPaused(userById(r.ownerId)) : false } : r;
@@ -467,13 +471,13 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const message = await createMessage(conversation, session, text);
       return send(res, 201, { ok: true, conversationId: conversation.id, message: publicMessage(message) });
     }
-    // Annonce admin à tous les membres vérifiés, bannis/en pause
-    // compris : notification in-app + message système dans le fil.
+    // Annonce admin aux seuls membres approuvés, profil complet et
+    // visible communauté : notification in-app + message système.
     if (url.pathname === '/admin/announcement' && req.method === 'POST') {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
       const channel = ['site', 'email', 'both'].includes(b.channel) ? b.channel : 'site';
-      const recipients = [...users.values()].filter((u) => u.verified && u.id !== session.id);
+      const recipients = [...users.values()].filter((u) => u.id !== session.id && (expireBan(u), isAnnouncementRecipient(u)));
       let emailsSent = 0, emailsFailed = 0;
       for (const target of recipients) {
         if (channel !== 'email') { const conversation = await adminConversation(session, target); await createMessage(conversation, session, text, null, { system: true, notifyType: 'admin-announcement' }); }

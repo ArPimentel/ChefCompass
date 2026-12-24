@@ -6,8 +6,8 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject, filter, firstValueFrom, map, take } from 'rxjs';
 import { RECIPE_TITLES_FR, RECIPE_TITLES_ES, INGREDIENTS_FR, INGREDIENTS_ES } from '../language/translations/recipe-names-ingredients';
 import { ApiService } from '../api/api.service';
-import { Recipe } from '../../models/modelRecipe/recipe.model';
-import { Recipes } from '../../models/modelRecipe/recipes.model';
+import { Recipe } from '../../models/recipe/recipe.model';
+import { Recipes } from '../../models/recipe/recipes.model';
 
 /**
  * Recettes : API ChefCompass d'abord (GET /recipes, approuvées seulement).

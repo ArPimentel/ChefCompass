@@ -6,7 +6,7 @@ import { RecipesService, recipeAuthor, authorInitials, authorColor, isDemoProfil
 import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { ApiService } from 'src/app/services/api/api.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 @Component({

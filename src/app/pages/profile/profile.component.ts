@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, demoProfile, authorColor, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';

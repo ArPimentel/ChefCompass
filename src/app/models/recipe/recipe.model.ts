@@ -1,9 +1,9 @@
-import { Allergen } from './Allergen.model';
-import { Diet } from './Diet.model';
-import { Step } from './Step.model';
-import { IngredientRecipe } from './IngredientList.model';
-import { Category } from './Category.model';
-import { Country } from './Country.model';
+import { Allergen } from './allergen.model';
+import { Diet } from './diet.model';
+import { Step } from './step.model';
+import { IngredientRecipe } from './ingredient-list.model';
+import { Category } from './category.model';
+import { Country } from './country.model';
 
 export interface Recipe {
   id: number;

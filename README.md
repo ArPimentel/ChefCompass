@@ -57,13 +57,25 @@ src/app/
   directives/ pipes/ style/ (variables et mixins SCSS)
 src/styles/     styles globaux en partiels ordonnés (voir src/styles.scss)
 src/environments/  configuration publique du front (aucun secret)
-backend/        API Node : server.js (routes), db.js (PostgreSQL),
-                auth.js (e-mail/Google/reCAPTCHA), moderation.js (photos)
-docs/           architecture et notes techniques
+backend/        API Node, un fichier par responsabilité (voir ci-dessous)
+docs/           architecture, développement/déploiement, notes techniques
 ```
+
+| Fichier back | Rôle |
+| --- | --- |
+| `backend/server.js` | routes HTTP et règles métier |
+| `backend/db.js` | persistance PostgreSQL ou mémoire |
+| `backend/auth.js` | e-mails de compte, Google, reCAPTCHA |
+| `backend/emails.js` | rendu HTML des e-mails FR/EN/ES |
+| `backend/email-templates.js` | textes d'e-mails éditables dans Admin |
+| `backend/site-content.js` | contenu du site éditable dans Admin |
+| `backend/moderation.js` | contrôle des photos, notification admin |
+| `backend/recipe-validation.js` | validation serveur des recettes |
+| `backend/translation.js` | traduction recettes (fournisseur optionnel) |
 
 Détail des flux, des rôles et des choix techniques :
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Installer, tester et déployer : [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
 Variables d'environnement de l'API : [backend/README.md](backend/README.md)
 et [backend/.env.example](backend/.env.example).
 
@@ -73,7 +85,9 @@ et [backend/.env.example](backend/.env.example).
 - **Utilisateur validé** : recettes, favoris du compte, avis, demandes de
   contact. Un nouveau profil reste `pending` (invisible) jusqu'à validation.
 - **Modérateur** : validation des photos de recettes.
-- **Admin** : validation des profils, gestion des rôles, photos.
+- **Admin** : validation des profils, rôles, photos, bannissement
+  (7 jours par défaut), messages/annonces, e-mails et contenu du site
+  éditables depuis l'écran Admin, sans passer par Git.
 
 Les photos sont contrôlées côté front et back (format réel, taille,
 dimensions) et ne sont publiées qu'après approbation manuelle ou

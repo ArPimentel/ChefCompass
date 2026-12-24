@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { OverlayScrollHandle, OverlayScrollService } from '../overlay-scroll/overlay-scroll.service';
 
 /** Partage immédiat en bottom sheet, sans navigation ni saut de scroll. */

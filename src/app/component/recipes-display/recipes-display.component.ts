@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { optimizedRecipeImage } from 'src/app/services/recipes/recipes.service';
 import { ActivatedRoute } from '@angular/router';
-import { Recipes } from 'src/app/models/modelRecipe/recipes.model';
+import { Recipes } from 'src/app/models/recipe/recipes.model';
 type CategoryKey = 'desserts' | 'mainDishes' | 'appetizers' | 'breakfasts' | 'sideDishes';
 @Component({ selector: 'app-recipesdisplay', templateUrl: './recipes-display.component.html', styleUrls: ['./recipes-display.component.scss'] })
 export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy, OnChanges {
