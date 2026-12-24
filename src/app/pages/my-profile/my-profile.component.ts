@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
@@ -19,7 +19,7 @@ import { RecipesService } from 'src/app/services/recipes/recipes.service';
   templateUrl: './my-profile.component.html',
   styleUrls: ['./my-profile.component.scss'],
 })
-export class MyProfileComponent implements OnInit {
+export class MyProfileComponent implements OnInit, OnDestroy {
   firstName = '';
   lastName = '';
   email = '';
@@ -37,6 +37,7 @@ export class MyProfileComponent implements OnInit {
   revokingSessionId: string | null = null;
   confirmRevokeOthers = false;
   revokingOthers = false;
+  private sessionsTimer: any = null;
   bio = '';
   readonly bioMinLength = 30;
   bioSaveAttempted = false;
@@ -124,6 +125,7 @@ export class MyProfileComponent implements OnInit {
       this.applyProfile(profile);
       if (this.role !== 'admin') { try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; } }
       void this.loadSessions();
+      this.startSessionsRefresh();
       this.api.updateSessionUser({
         id: profile.id, email: profile.email, firstName: profile.firstName,
         lastName: profile.lastName, role: profile.role,
@@ -199,19 +201,32 @@ export class MyProfileComponent implements OnInit {
     } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; }
   }
 
+  ngOnDestroy(): void { if (this.sessionsTimer) clearInterval(this.sessionsTimer); }
+  private startSessionsRefresh(): void {
+    if (this.sessionsTimer) return;
+    this.sessionsTimer = setInterval(() => { if (!document.hidden) void this.loadSessions(true); }, 12000);
+  }
   // ---- Paramètres de connexion : nombre d'appareils, liste, révocation ----
-  async loadSessions(): Promise<void> {
-    this.sessionsLoading = true; this.sessionsError = '';
+  async loadSessions(silent = false): Promise<void> {
+    if (!silent) { this.sessionsLoading = true; this.sessionsError = ''; }
     try {
       const r = await this.api.sessions();
       this.deviceSessions = Array.isArray(r?.sessions) ? r.sessions : [];
+      this.sessionsError = '';
     } catch {
-      this.deviceSessions = [];
-      this.sessionsError = 'Your connected devices could not be loaded. Please try again.';
-    } finally { this.sessionsLoading = false; }
+      if (!silent) { this.deviceSessions = []; this.sessionsError = 'Your connected devices could not be loaded. Please try again.'; }
+    } finally { if (!silent) this.sessionsLoading = false; }
+  }
+  sessionActive(session: any): boolean {
+    if (session.active === true || session.online === true) return true;
+    const t = Date.parse(session.lastSeenAt || '');
+    return !isNaN(t) && Date.now() - t < 60000;
   }
   get otherSessionsCount(): number { return this.deviceSessions.filter((x) => !x.current).length; }
   deviceLabel(session: any): string {
+    if (session.device === 'phone' && session.os === 'Android') return 'Android phone';
+    if (session.device === 'phone' && session.os === 'iOS') return 'iPhone';
+    if (session.device === 'tablet' && session.os === 'iOS') return 'iPad';
     return session.device === 'phone' ? 'Phone'
       : session.device === 'tablet' ? 'Tablet'
       : session.device === 'computer' ? 'Computer' : 'Unknown device';
@@ -227,7 +242,8 @@ export class MyProfileComponent implements OnInit {
     } catch { return code; }
   }
   sessionDetail(session: any): string {
-    return [session.os, session.browser].filter(Boolean).join(' · ');
+    const os = (session.device === 'phone' && (session.os === 'Android' || session.os === 'iOS')) || (session.device === 'tablet' && session.os === 'iOS') ? '' : session.os;
+    return [os, session.browser].filter(Boolean).join(' · ');
   }
   lastActivity(session: any): string {
     const d = new Date(session.lastSeenAt);

@@ -607,6 +607,8 @@ export const ES_API: Record<string, string> = {
   "connected device": "dispositivo conectado",
   "connected devices": "dispositivos conectados",
   "Phone": "Teléfono",
+  "Android phone": "Teléfono Android",
+  "Active now": "Activo ahora",
   "Tablet": "Tableta",
   "Computer": "Ordenador",
   "Unknown device": "Dispositivo desconocido",

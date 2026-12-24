@@ -150,8 +150,8 @@
         <p><strong>{{ deviceSessions.length }}</strong> {{ (deviceSessions.length > 1 ? 'connected devices' : 'connected device') | tr }}</p>
         <article class="device-session" *ngFor="let session of deviceSessions">
           <div class="device-session__body">
-            <strong>{{ deviceLabel(session) | tr }}<span *ngIf="sessionDetail(session)"> · {{ sessionDetail(session) }}</span></strong>
-            <span class="device-session__current" *ngIf="session.current">{{ 'This device' | tr }}</span>
+            <strong><span class="device-session__dot" [class.device-session__dot--active]="sessionActive(session)" aria-hidden="true"></span>{{ deviceLabel(session) | tr }}<span *ngIf="sessionDetail(session)"> · {{ sessionDetail(session) }}</span></strong>
+            <span class="device-session__status" [class.device-session__status--active]="sessionActive(session)">{{ (sessionActive(session) ? 'Active now' : 'Offline') | tr }}<ng-container *ngIf="session.current"> · {{ 'This device' | tr }}</ng-container></span>
             <span>{{ 'Last activity:' | tr }} {{ lastActivity(session) }}</span>
             <span>{{ sessionPlace(session) || ('Unknown location' | tr) }}</span>
           </div>

@@ -59,7 +59,8 @@ function approxLocation(req) {
   if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = '';
   return city || country ? { city: city || '', country } : null;
 }
-function publicSession(x, current) { const d = describeUserAgent(x.userAgent); return { id: x.id, device: d.device, os: d.os, browser: d.browser, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current) }; }
+function sessionIsActive(user, x, now = Date.now()) { const tabs = prunePresence(user && user.id, now); if (tabs && [...tabs.values()].some((t) => t.sessionId === x.id)) return true; return now - (x.lastSeenAt || 0) < PRESENCE_TTL_MS && (x.lastSeenAt || 0) > (x.presenceOfflineAt || 0); }
+function publicSession(x, current, user, now = Date.now()) { const d = describeUserAgent(x.userAgent); const active = sessionIsActive(user, x, now); return { id: x.id, device: d.device, os: d.os, browser: d.browser, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current), active, online: active }; }
 // Présence temps réel centralisée backend : registre d'onglets/appareils
 // en mémoire (instance Render unique) + lastSeenAt persistant par session.
 // ONLINE si au moins une session valide a un heartbeat < 60 s.
@@ -76,9 +77,11 @@ function isOnline(user, now = Date.now()) {
   // session vue < 60 s et pas de fermeture explicite postérieure.
   return valid.some((x) => now - (x.lastSeenAt || 0) < PRESENCE_TTL_MS && (x.lastSeenAt || 0) > (x.presenceOfflineAt || 0));
 }
-function presenceHeartbeat(user, session, tabId) {
+function presenceHeartbeat(user, session, tabId, req) {
   const now = Date.now(); ensureSessionIds(user);
   session.lastSeenAt = now; delete session.presenceOfflineAt; user.lastSeenAt = now;
+  const ua = cleanUserAgent(req); if (ua) session.userAgent = ua;
+  const loc = approxLocation(req); if (loc) session.location = loc;
   const id = String(tabId || session.id || 'session').slice(0, 80);
   if (!presenceTabs.has(user.id)) presenceTabs.set(user.id, new Map());
   presenceTabs.get(user.id).set(id, { sessionId: session.id, lastSeenAt: now });
@@ -106,7 +109,7 @@ function authState(req) {
     // sans écrire en base à chaque requête.
     if (session.expiresAt - now < SESSION_TTL_MS - 60 * 60 * 1000) { session.expiresAt = now + SESSION_TTL_MS; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
     user.sessions = sessions.filter((x) => x.expiresAt > now).slice(-10);
-    if (now - (user.lastSeenAt || 0) > 60000 || now - (session.lastSeenAt || 0) > 60000 || !session.userAgent || !session.id || (!session.location && approxLocation(req))) { user.lastSeenAt = now; session.lastSeenAt = now; if (!session.userAgent) session.userAgent = cleanUserAgent(req); if (!session.location) session.location = approxLocation(req); ensureSessionIds(user); store.saveUser(user).catch(() => {}); }
+    const ua = cleanUserAgent(req); const loc = approxLocation(req); if (now - (user.lastSeenAt || 0) > 60000 || now - (session.lastSeenAt || 0) > 60000 || !session.id || (ua && ua !== session.userAgent) || (loc && JSON.stringify(loc) !== JSON.stringify(session.location || null))) { user.lastSeenAt = now; session.lastSeenAt = now; if (ua) session.userAgent = ua; if (loc) session.location = loc; ensureSessionIds(user); store.saveUser(user).catch(() => {}); }
     // ADMIN_EMAIL peut avoir été posé après la création du compte.
     if (typeof ensureBootstrapAdmin === 'function') ensureBootstrapAdmin(user);
     return { user, expired: false, session };
@@ -534,7 +537,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); clearPresenceForSession(state.user, state.session?.id); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   // Présence temps réel : heartbeat client 25 s, fermeture onglet,
   // lecture légère pour communauté/conversations/profil (polling 15 s).
-  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
+  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId, req); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
   if (url.pathname === '/presence/offline' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); presenceOffline(state.user, state.session, b.tabId); return send(res, 200, { ok: true, online: isOnline(state.user) }); }
   if (url.pathname === '/presence' && req.method === 'GET') { const viewer = auth(req); const now = Date.now(); const list = [...users.values()].filter((u) => u.id && (isProfileVisible(u) || u.role === 'admin' || (viewer && u.id === viewer.id))).map((u) => ({ id: u.id, name: senderDisplayName(u), online: isOnline(u, now) })); return send(res, 200, { ok: true, serverTime: now, ttlMs: PRESENCE_TTL_MS, presence: list }); }
   // Paramètres de connexion : appareils connectés du membre lui-même.
@@ -550,7 +553,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const before = sessionsOf(user).map((x) => ({ ...x })); const beforeHash = user.sessionTokenHash;
     user.sessions = sessionsOf(user).filter((x) => x.expiresAt > now).slice(-10);
     const idsChanged = ensureSessionIds(user);
-    const list = () => user.sessions.map((x) => publicSession(x, x === state.session)).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
+    const list = () => user.sessions.map((x) => publicSession(x, x === state.session, user)).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
     const persist = async () => { const ok = await store.saveUser(user); if (store.mode === 'postgres' && !ok) { user.sessions = before; user.sessionTokenHash = beforeHash; return false; } return true; };
     if (req.method === 'GET' && !sessionsMatch[1]) { if (idsChanged) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessions }); }
     if (req.method === 'POST' && sessionsMatch[1] === 'revoke-others') {

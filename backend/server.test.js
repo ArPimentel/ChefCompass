@@ -115,6 +115,7 @@ const server = require('./server');
     assert.ok(phone); assert.strictEqual(phone.os, 'Android'); assert.strictEqual(phone.browser, 'Chrome');
     assert.ok(phone.lastSeenAt && phone.createdAt && !phone.current);
     assert.strictEqual(phone.city, 'Lille'); assert.strictEqual(phone.country, 'FR'); // lieu approximatif via en-têtes hébergeur
+    assert.strictEqual(phone.active, true); assert.strictEqual(phone.online, true); // nouveau téléphone actif immédiatement
     assert.strictEqual(current.city, ''); assert.strictEqual(current.country, ''); // absent = inconnu, jamais inventé
     assert.ok(!JSON.stringify(r.data).includes('tokenHash') && !JSON.stringify(r.data).includes(phoneToken));
     r = await call('/auth/sessions/' + current.id, 'DELETE', null, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'cannot-revoke-current-session');
@@ -133,7 +134,8 @@ const server = require('./server');
     r = await call('/presence', 'GET', null, token); assert.strictEqual(r.data.presence.find((x) => x.online)?.online, true);
     r = await call('/presence/offline', 'POST', { tabId: 'pc-tab' }, token); assert.strictEqual(r.data.online, true); // téléphone encore actif
     r = await call('/presence/offline', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, false); // plus aucun appareil
-    r = await call('/presence/heartbeat', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, true); // reconnexion heartbeat
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'phone-tab' }, presencePhone, null, { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' }); assert.strictEqual(r.data.online, true); // reconnexion heartbeat
+    r = await call('/auth/sessions', 'GET', null, token); const iphone = r.data.sessions.find((x) => x.device === 'phone' && x.os === 'iOS'); assert.ok(iphone); assert.strictEqual(iphone.browser, 'Safari'); assert.strictEqual(iphone.active, true); assert.strictEqual(iphone.city, 'Lille'); assert.strictEqual(iphone.country, 'FR'); // heartbeat met à jour appareil + lieu
     r = await call('/profile/presence', 'POST', { hideOnline: true }, token); assert.strictEqual(r.status, 200);
     r = await call('/presence', 'GET', null, token); assert.strictEqual(r.data.presence.every((x) => x.online === false), true); // hideOnline respecté
     r = await call('/profile/presence', 'POST', { hideOnline: false }, token); assert.strictEqual(r.status, 200);
