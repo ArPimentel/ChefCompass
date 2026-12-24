@@ -9,9 +9,8 @@
     <p class="community_demo" *ngIf="apiProfilesState === 'api' && !apiProfiles.length">{{ 'No member profile yet. The profiles below are examples.' | tr }}</p>
     <p class="community_demo" *ngIf="apiProfilesState === 'demo'">{{ 'Connection problem: you are seeing example profiles. Nothing will be sent.' | tr }}</p>
     <p class="community_demo" *ngIf="apiProfilesState === 'loading'" role="status">{{ 'Loading profiles…' | tr }}</p>
-    <div class="cc-skeleton-grid" *ngIf="apiProfilesState === 'loading'" aria-hidden="true"><div class="cc-skeleton cc-skeleton--card"></div><div class="cc-skeleton cc-skeleton--card"></div><div class="cc-skeleton cc-skeleton--card"></div></div>
     <p class="community_demo" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
-    <ul class="community_stats" *ngIf="!isLoading">
+    <ul class="community_stats" [class.community_stats--loading]="isLoading" [attr.aria-hidden]="isLoading ? true : null">
       <li><strong>{{ recipes.length }}</strong> {{ 'shared recipes' | tr }}</li>
       <li><strong>{{ countryCount }}</strong> {{ 'countries' | tr }}</li>
       <li><strong>{{ localCount }}</strong> {{ 'shared by you' | tr }}</li>

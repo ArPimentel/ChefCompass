@@ -193,10 +193,18 @@ export class AppComponent implements OnInit {
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     const scan = () => document
-      .querySelectorAll("app-card-recipes, .community_card, .community_share, .taste-banner")
+      .querySelectorAll("app-card-recipes, .community_share, .taste-banner")
       .forEach((el) => { if (!el.classList.contains("reveal")) el.classList.add("reveal"); if (!el.classList.contains("is-revealed")) io.observe(el); });
     scan();
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => setTimeout(scan, 300));
+    // Bannière Communauté préchargée/décodée une fois : arrivée depuis
+    // Favoris sans flash d'image ni replay d'animation.
+    try { const img = new Image(); img.src = 'assets/banners/banner-communaute-premium.webp'; void img.decode?.().catch(() => {}); } catch { /* cache navigateur */ }
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+      // La parallaxe de la page précédente ne doit jamais décaler la
+      // bannière de la nouvelle route (clignotement Favoris→Communauté).
+      document.body.style.setProperty("--parallax", "0px");
+      setTimeout(scan, 300);
+    });
   }
 
   /** Session révoquée depuis un autre appareil : invité + message + sortie des pages privées. */

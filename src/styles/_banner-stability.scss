@@ -1,0 +1,39 @@
+/* Stabilité bannières desktop (Arturo 2026-12-24) : aucun clignotement
+   Favoris→Communauté. Hauteur réservée fixe, image en cache/préchargée,
+   pas de parallaxe ni de transform sur la bannière Communauté, aucun
+   replay d'animation au changement de route, aucun saut CLS quand les
+   stats/profils arrivent. Fondu seulement sur le contenu (stats). */
+@media (min-width: 769px) and (pointer: fine) {
+  body .community header.community_hero.page-banner {
+    height: 360px !important;
+    min-height: 360px !important;
+    max-height: 360px !important;
+    overflow: hidden !important;
+    background-position: center center !important;
+    background-attachment: scroll !important;
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    contain: layout paint;
+  }
+  body.immersive .community_hero,
+  body.immersive .community_hero h1,
+  body.immersive .community_hero .community_intro,
+  body.immersive .community_hero .community-premium,
+  body.immersive .community_hero .community_demo,
+  body.immersive .community_hero .community_stats {
+    background-position: center center !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .community_hero .community_demo { min-height: 52px; display: flex; align-items: center; justify-content: center; }
+  .community_hero .community_stats { min-height: 40px; transition: opacity .2s ease; }
+  .community_hero .community_stats--loading { opacity: 0; pointer-events: none; }
+  .page-banner--favoris { height: 190px !important; min-height: 190px !important; max-height: 190px !important; overflow: hidden !important; animation: none !important; transition: none !important; transform: none !important; contain: layout paint; }
+}
+@media (min-width: 769px) and (max-width: 1023px) and (pointer: fine) {
+  body .community header.community_hero.page-banner { height: 320px !important; min-height: 320px !important; max-height: 320px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community_hero .community_stats { transition: none; }
+}
