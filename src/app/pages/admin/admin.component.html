@@ -21,7 +21,7 @@
   <p class="notice notice--success" *ngIf="message" role="status">{{ message | tr }}</p>
 
 
-  <p class="notice notice--warn" *ngIf="readOnlyAdmin">{{ 'On smartphone, you can approve or refuse profiles, hide or keep reported content, and approve or refuse photos. Use a computer for everything else.' | tr }}</p>
+  <p class="notice notice--warn" *ngIf="readOnlyAdmin">{{ 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.' | tr }}</p>
   <div class="admin_search">
     <label>{{ 'Quick search in admin' | tr }}
       <input type="search" [(ngModel)]="adminSearch" (keyup.enter)="searchFirstTab()" [placeholder]="'Example: banner, ban, email…' | tr" />
@@ -32,7 +32,12 @@
     <p class="empty" *ngIf="!visibleTabs.length">{{ 'No admin section matches this search.' | tr }}</p>
   </nav>
 
-  <fieldset class="admin_fieldset" *ngIf="queue">
+  <div class="admin_dots" *ngIf="visibleTabs.length > 1" aria-hidden="true">
+    <span *ngFor="let t of visibleTabs" class="admin_dot" [class.admin_dot--active]="activeTab === t.id"></span>
+  </div>
+  <fieldset class="admin_fieldset" *ngIf="queue"
+    (touchstart)="onAdminTouchStart($event)" (touchend)="onAdminTouchEnd($event)"
+    (click.capture)="onAdminClickCapture($event)">
     <section class="admin_section" *ngIf="isAdmin && activeTab === 'community'">
       <h2>{{ 'Profiles awaiting approval' | tr }} <span class="count">{{ profiles.length }}</span></h2>
       <p class="empty" *ngIf="!profiles.length">{{ 'No profile awaiting approval.' | tr }}</p>
@@ -95,7 +100,7 @@
       </article>
     </section>
 
-    <section class="admin_section" *ngIf="isAdmin && canMessage && activeTab === 'notifications'">
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && canMessage && activeTab === 'notifications'">
       <h2>{{ 'Write to members' | tr }}</h2>
       <div class="member_card">
         <label class="field">{{ 'Recipient' | tr }}
@@ -232,7 +237,7 @@
       </div>
     </section>
 
-    <section class="admin_section" *ngIf="isAdmin && activeTab === 'members'">
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
       <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
       <div class="actions" *ngIf="selectedUserIds.size"><button type="button" class="btn btn--danger" (click)="deleteSelectedUsers()">{{ 'Delete selected' | tr }} ({{ selectedUserIds.size }})</button></div>
       <article *ngFor="let u of users" class="member_card">
@@ -312,7 +317,7 @@
     <section class="admin_section" *ngIf="activeTab === 'navigation'">
       <h2>{{ 'Navigation and interface' | tr }}</h2>
       <div class="member_card">
-        <p class="member_bio">{{ 'Detected device:' | tr }} <strong>{{ deviceLabel | tr }}</strong>. {{ 'On computer, admin is complete. On smartphone, only profile approval, reported-content moderation and photo moderation are available. On tablet, it depends on screen size. The normal site stays fully usable on every device.' | tr }}</p>
+        <p class="member_bio">{{ 'Detected device:' | tr }} <strong>{{ deviceLabel | tr }}</strong>. {{ 'On computer, admin is complete. On smartphone, profile approval, reported-content moderation, photo moderation, sending messages or notifications and member management are available. On tablet, it depends on screen size. The normal site stays fully usable on every device.' | tr }}</p>
         <p class="member_bio">{{ 'Home title, slogan, banner, main colour and maintenance banner are in the Home tab.' | tr }}</p>
       </div>
     </section>

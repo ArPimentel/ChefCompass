@@ -80,8 +80,40 @@ export class AdminComponent implements OnInit, OnDestroy {
         || this.language.t(t.label).toLowerCase().includes(q);
     });
   }
-  selectTab(id: string): void { this.activeTab = id; }
-  searchFirstTab(): void { const t = this.visibleTabs[0]; if (t) this.activeTab = t.id; }
+  selectTab(id: string): void {
+    this.activeTab = id;
+    setTimeout(() => document.querySelector('.admin_tab--active')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }), 0);
+  }
+  searchFirstTab(): void { const t = this.visibleTabs[0]; if (t) this.selectTab(t.id); }
+  /* Swipe horizontal sur la zone sous les onglets : gauche = catégorie
+     suivante, droite = précédente (boucle). Scroll vertical natif
+     (touch-action: pan-y), champs ignorés, clic après swipe supprimé. */
+  private swipeStart: { x: number; y: number } | null = null;
+  private suppressClickUntil = 0;
+  onAdminTouchStart(event: TouchEvent): void {
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable="true"]')) { this.swipeStart = null; return; }
+    const t = event.changedTouches[0];
+    this.swipeStart = t ? { x: t.clientX, y: t.clientY } : null;
+  }
+  onAdminTouchEnd(event: TouchEvent): void {
+    if (!this.swipeStart) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - this.swipeStart.x;
+    const dy = t.clientY - this.swipeStart.y;
+    this.swipeStart = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const tabs = this.visibleTabs;
+    if (tabs.length < 2) return;
+    const index = Math.max(0, tabs.findIndex((tab) => tab.id === this.activeTab));
+    const next = (index + (dx < 0 ? 1 : -1) + tabs.length) % tabs.length;
+    this.suppressClickUntil = Date.now() + 400;
+    this.selectTab(tabs[next].id);
+  }
+  onAdminClickCapture(event: Event): void {
+    if (Date.now() < this.suppressClickUntil) { event.preventDefault(); event.stopPropagation(); }
+  }
   updateDevice(): void {
     const w = window.innerWidth;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -148,8 +180,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   private async run(id: string, action: () => Promise<any>, successKey: string): Promise<void> {
-    // Mobile : profils, signalements et photos seulement ; modifications complexes desktop.
-    if (this.readOnlyAdmin && !/^(profile|report|image)-/.test(id)) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, and approve or refuse photos. Use a computer for everything else.'; return; }
+    // Mobile : profils, signalements, photos, envoi et membres ; gros contenus/couleurs/formes desktop.
+    if (this.readOnlyAdmin && !/^(profile|report|image|member|role)-/.test(id) && id !== 'direct-message' && id !== 'announcement' && id !== 'bulk-delete') { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.'; return; }
     if (this.busyId) return;
     this.busyId = id;
     this.error = '';
@@ -361,7 +393,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   /** Bannière accueil : image compressée côté navigateur (max 1600px, JPEG). */
   onBannerFile(event: Event): void {
-    if (this.readOnlyAdmin) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, and approve or refuse photos. Use a computer for everything else.'; return; }
+    if (this.readOnlyAdmin) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.'; return; }
     const input = event.target as HTMLInputElement;
     const file = input.files && input.files[0];
     if (!file || !this.siteContent) return;

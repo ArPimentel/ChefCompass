@@ -202,3 +202,8 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .admin_role{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px!important}
 .admin_role strong{position:static;transform:none;line-height:1.3}
 .admin_reload{display:inline-flex;align-items:center;justify-content:center;margin:0 0 20px;position:static;transform:none;min-height:48px}
+.admin_dots{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.admin_dot{width:7px;height:7px;border-radius:999px;background:var(--line);transition:width .2s,background .2s}
+.admin_dot--active{width:22px;background:#e85d04}
+.admin_fieldset{touch-action:pan-y}
+.admin--readonly .admin_fieldset .admin_section--mobile-allowed button,.admin--readonly .admin_fieldset .admin_section--mobile-allowed input,.admin--readonly .admin_fieldset .admin_section--mobile-allowed select,.admin--readonly .admin_fieldset .admin_section--mobile-allowed textarea{pointer-events:auto;opacity:1}
