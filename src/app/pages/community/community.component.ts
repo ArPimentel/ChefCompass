@@ -453,14 +453,34 @@ export class CommunityComponent implements OnInit, OnDestroy {
     const next = this.sameMessageGroup(this.messages[index], this.messages[index + 1]);
     return prev && next ? 'chat_message--group-middle' : prev ? 'chat_message--group-last' : next ? 'chat_message--group-first' : 'chat_message--group-single';
   }
-  /** Heure du message ; date courte si ce n'est pas aujourd'hui. */
-  messageDate(message: any): string {
-    const d = new Date(message?.createdAt); if (isNaN(d.getTime())) return this.language.formatDate(message?.createdAt);
-    const now = new Date(); const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  /**
+   * Séparateur jour/heure regroupé (pas d'heure sur chaque message) :
+   * au début de la conversation, puis nouveau séparateur si écart
+   * d'au moins 1 heure avec le message précédent ou changement de jour.
+   */
+  showTimeSeparator(index: number): boolean {
+    const current = new Date(this.messages[index]?.createdAt).getTime();
+    if (!Number.isFinite(current)) return false;
+    if (index <= 0) return true;
+    const previous = new Date(this.messages[index - 1]?.createdAt).getTime();
+    if (!Number.isFinite(previous)) return true;
+    if (current - previous >= 60 * 60 * 1000) return true;
+    const a = new Date(previous), b = new Date(current);
+    return a.getFullYear() !== b.getFullYear() || a.getMonth() !== b.getMonth() || a.getDate() !== b.getDate();
+  }
+  /** Libellé du séparateur : Aujourd'hui/Hier/date · heure. */
+  timeSeparatorLabel(message: any): string {
+    const d = new Date(message?.createdAt);
+    if (isNaN(d.getTime())) return this.language.formatDate(message?.createdAt);
+    const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+    const day = days === 0 ? this.language.t('Today')
+      : days === 1 ? this.language.t('Yesterday')
+      : this.language.formatDate(message?.createdAt);
     try {
       const time = new Intl.DateTimeFormat(this.language.lang, { hour: '2-digit', minute: '2-digit' }).format(d);
-      return sameDay ? time : this.language.formatDate(message?.createdAt) + ' · ' + time;
-    } catch { return this.language.formatDate(message?.createdAt); }
+      return day + ' · ' + time;
+    } catch { return day; }
   }
   async reportMessage(message: any): Promise<void> {
     if (!message?.id || this.reportedMessages.has(String(message.id))) return;

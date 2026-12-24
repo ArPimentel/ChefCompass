@@ -164,7 +164,9 @@
           <ng-container *ngIf="canChat">
             <p class="chat_empty" *ngIf="messagesLoading">{{ 'Loading messages…' | tr }}</p>
             <p class="chat_empty" *ngIf="!messagesLoading && !messages.length">{{ 'No private message yet. Write the first one below.' | tr }}</p>
-            <div class="chat_message" *ngFor="let message of messages; let i = index" [class.chat_message--own]="isOwnMessage(message)" [ngClass]="messageGroupClass(i)">
+            <ng-container *ngFor="let message of messages; let i = index">
+            <div class="chat_time-separator" *ngIf="showTimeSeparator(i)"><span>{{ timeSeparatorLabel(message) }}</span></div>
+            <div class="chat_message" [class.chat_message--own]="isOwnMessage(message)" [ngClass]="messageGroupClass(i)">
               <span class="chat_avatar" [class.chat_avatar--brand]="messageIsBrand(message)" [attr.title]="messageAuthorName(message)" [attr.aria-label]="messageAuthorName(message)">
                 <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
                 <img *ngIf="!messageIsBrand(message) && messageAvatarPhoto(message)" [src]="messageAvatarPhoto(message)" [alt]="messageAuthorName(message)" loading="lazy" decoding="async" />
@@ -178,7 +180,7 @@
                 <a class="chat_recipe-link" *ngIf="message.recipeId && message.moderationStatus === 'approved'" [routerLink]="message.recipeSlug ? ['/recipes', message.recipeSlug] : ['/recipes']">
                   🍽 {{ message.recipeName || ('Shared recipe' | tr) }}
                 </a>
-                <small>{{ messageDate(message) }}<ng-container *ngIf="isOwnMessage(message) && message.readAt"> · {{ 'Read' | tr }}</ng-container></small>
+                <small *ngIf="isOwnMessage(message) && message.readAt">{{ 'Read' | tr }}</small>
               </div>
               <div class="chat_message-actions" *ngIf="message.moderationStatus === 'approved'">
                 <button type="button" *ngIf="isOwnMessage(message)" (click)="deleteMessage(message)">{{ 'Delete' | tr }}</button>
@@ -187,6 +189,7 @@
               </div>
               </div>
             </div>
+            </ng-container>
             <p class="chat_error" *ngIf="messageError" role="alert">{{ messageError | tr }}</p>
           </ng-container>
           <div class="chat_bubble chat_bubble--system" *ngIf="!withIsAdminDirect && withStatus !== 'approved'">

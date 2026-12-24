@@ -101,3 +101,31 @@ describe('CommunityComponent — avatar conversation admin/membre', () => {
     expect(c.withIsBrand).toBeTrue();
   });
 });
+
+describe('CommunityComponent — séparateur heure chat regroupé', () => {
+  function make() {
+    const language = { lang: 'fr', t: (s: string) => ({ Today: 'Aujourd’hui', Yesterday: 'Hier' } as any)[s] || s,
+      formatDate: (v: string) => new Date(v).toLocaleDateString('fr') };
+    return new CommunityComponent(
+      {} as any, {} as any, {} as any, {} as any, {} as any, language as any, {} as any,
+      { hasToken: false } as any, {} as any,
+    );
+  }
+  it('début oui, <1h non, >=1h oui, changement de jour oui', () => {
+    const c = make();
+    c.messages = [
+      { createdAt: '2026-12-24T10:00:00' },
+      { createdAt: '2026-12-24T10:20:00' },
+      { createdAt: '2026-12-24T11:20:00' },
+      { createdAt: '2026-12-24T23:50:00' },
+      { createdAt: '2026-12-25T00:10:00' },
+    ];
+    expect([0,1,2,3,4].map(i => c.showTimeSeparator(i))).toEqual([true, false, true, true, true]);
+  });
+  it('libellé jour + heure', () => {
+    const c = make();
+    const now = new Date(); now.setHours(14, 32, 0, 0);
+    expect(c.timeSeparatorLabel({ createdAt: now.toISOString() })).toContain('Aujourd’hui');
+    expect(c.timeSeparatorLabel({ createdAt: now.toISOString() })).toMatch(/14[:h]32/);
+  });
+});
