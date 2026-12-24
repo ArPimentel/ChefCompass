@@ -150,10 +150,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   }
   /** Fermeture en bascule latérale douce (glissement vers la droite). */
   close(): void {
-    if (!this.open || this.closing) return;
-    this.closing = true;
-    if (this.closeTimer) clearTimeout(this.closeTimer);
-    this.closeTimer = setTimeout(() => this.forceClose(), 300);
+    // iPhone Safari : fermeture immédiate. L'animation de sortie pouvait
+    // rester figée (pause overlay) et le panneau couvrait l'écran,
+    // donnant l'impression que retour et notifications ne répondaient pas.
+    this.forceClose();
   }
   private forceClose(): void {
     if (this.closeTimer) clearTimeout(this.closeTimer);
@@ -315,7 +315,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     if (!n.read) {
       n.read = true;
       if (!this.isMuted(n)) this.unreadCount = Math.max(0, this.unreadCount - 1);
-      await this.api.markNotificationRead(n.id).catch(() => this.refresh());
+      void this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.forceClose();
     const type = String(n.type || '');

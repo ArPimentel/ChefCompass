@@ -43,25 +43,21 @@ describe('NotificationsBellComponent — page plein écran', () => {
     expect(cmp.unreadCount).toBe(2);
   });
 
-  it('ferme en bascule latérale : closing puis disparition après 300 ms', fakeAsync(() => {
+  it('ferme immédiatement (iPhone Safari, animation figée)', () => {
     const cmp = make();
     cmp.open = true;
     cmp.close();
-    expect(cmp.closing).toBeTrue();
-    expect(cmp.open).toBeTrue();
-    tick(300);
     expect(cmp.open).toBeFalse();
     expect(cmp.closing).toBeFalse();
-  }));
+  });
 
   it('balayage franc vers la droite = retour', fakeAsync(() => {
     const cmp = make();
     cmp.open = true;
     cmp.onTouchStart(touch(40, 300));
     cmp.onTouchEnd(touch(220, 320));
-    expect(cmp.closing).toBeTrue();
-    tick(300);
     expect(cmp.open).toBeFalse();
+    expect(cmp.closing).toBeFalse();
   }));
 
   it('scroll vertical ou petit geste ne ferme pas la page', () => {

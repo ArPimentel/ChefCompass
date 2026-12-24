@@ -299,7 +299,7 @@ const server = require('./server');
     const bossId = r.data.id;
     // Profil admin simplifié : noms seuls, pas de bio/photo/spécialités publiques
     r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin' }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.bio, ''); assert.strictEqual(r.data.photo, null); assert.deepStrictEqual(r.data.specialties, []);
-    r = await call('/admin/users/' + bossId + '/role', 'PATCH', { role: 'user' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-demote-admin');
+    r = await call('/admin/users/' + bossId + '/role', 'PATCH', { role: 'user' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-demote-main-admin');
     r = await call('/admin/users/' + bossId, 'DELETE', { force: true }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-delete-admin');
     // Changement mot de passe depuis Mon profil : aucun champ direct, lien e-mail 1h seulement
     r = await call('/auth/request-password-change', 'POST', { lang: 'fr' }); assert.strictEqual(r.status, 401);

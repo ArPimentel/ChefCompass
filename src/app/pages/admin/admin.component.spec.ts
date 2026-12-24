@@ -198,7 +198,7 @@ describe('AdminComponent swipe on the whole card/field', () => {
 
 
 describe('AdminComponent member list', () => {
-  it('lists every registered member except self/admin, whatever the status', () => {
+  it('lists every registered member except self, other admins included to revert role', () => {
     const admin = new AdminComponent({ currentUser: { id: 'admin-1' } } as any, { t: (x: string) => x } as any, {} as any);
     admin.users = [
       { id: 'admin-1', role: 'admin', firstName: 'Chefs', lastName: 'Compass' },
@@ -207,7 +207,7 @@ describe('AdminComponent member list', () => {
       { id: 'paused', role: 'moderator', firstName: 'Paused', lastName: 'User', email: 'paused@example.com', moderationStatus: 'approved', verified: true, profilePaused: true, bio: 'Une bio suffisamment longue pour le profil.', specialties: ['Dessert'] },
       { id: 'banned', role: 'user', firstName: 'Banned', lastName: 'User', email: 'banned@example.com', moderationStatus: 'banned', verified: true, bio: '', specialties: [] },
     ];
-    expect(admin.memberUsers.map((u: any) => u.id)).toEqual(['banned', 'paused', 'pending']);
+    expect(admin.memberUsers.map((u: any) => u.id)).toEqual(['banned', 'admin-2', 'paused', 'pending']);
     expect(admin.messageRecipients.map((u: any) => u.id)).toEqual(['banned', 'paused', 'pending']);
     expect(admin.statusLabel(admin.users[2])).toBe('Awaiting approval');
     expect(admin.emailStatusLabel(admin.users[2])).toBe('Email not verified');

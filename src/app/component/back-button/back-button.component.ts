@@ -27,7 +27,8 @@ export class BackButtonComponent {
   constructor(private location: Location, private router: Router, private history: NavigationHistoryService) {}
 
   goBack(): void {
-    if (this.history.canGoBack) this.location.back();
+    const previous = this.history.consumePrevious();
+    if (previous) void this.router.navigateByUrl(previous);
     else void this.router.navigate(['/']);
   }
 }

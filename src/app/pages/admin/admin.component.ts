@@ -429,12 +429,12 @@ export class AdminComponent implements OnInit, OnDestroy {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
   }
   selectedUserIds = new Set<string>();
-  /** Liste entière des inscrits, jamais soi-même ni un admin.
+  /** Liste entière des inscrits, jamais soi-même. Les autres admins restent visibles pour pouvoir retirer leur rôle.
       Aucun filtre d'approbation, d'e-mail vérifié, de profil complet,
       de pause ou de bannissement : le statut est affiché à côté. */
   get memberUsers(): any[] {
     return this.users
-      .filter((u) => u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || ''))
+      .filter((u) => String(u.id) !== String(this.api.currentUser?.id || ''))
       .sort((a, b) => `${a.firstName || ''} ${a.lastName || ''} ${a.email || ''}`.localeCompare(`${b.firstName || ''} ${b.lastName || ''} ${b.email || ''}`));
   }
   get selectableUsers(): any[] { return this.memberUsers; }
@@ -788,7 +788,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   removePhoto(u: any): Promise<void> | void {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
-    return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+    const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id, this.token || undefined); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
   }
   deleteUser(u: any): Promise<void> | void {
     if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
@@ -866,7 +866,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   /* Tous les inscrits, même non amis, non approuvés, e-mail non
      vérifié, profil incomplet, en pause ou bannis. Seuls exclus :
      soi-même et les admins. Le statut reste visible dans la liste. */
-  get messageRecipients(): any[] { return this.memberUsers; }
+  get messageRecipients(): any[] { return this.memberUsers.filter((u) => u.role !== 'admin'); }
   get canSendAdmin(): boolean {
     return !!this.directText.trim() && (this.sendTarget === 'all' || !!this.directUserId);
   }

@@ -16,4 +16,10 @@ export class NavigationHistoryService {
     });
   }
   get canGoBack(): boolean { return this.stack.length > 1; }
+  /** URL précédente interne, consommée pour un retour fiable iOS. */
+  consumePrevious(): string | null {
+    if (this.stack.length < 2) return null;
+    this.stack.pop();
+    return this.stack[this.stack.length - 1] || '/';
+  }
 }

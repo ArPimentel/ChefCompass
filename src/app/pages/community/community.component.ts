@@ -396,6 +396,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (approve) await this.api.approveConversation(id);
       else await this.api.rejectConversation(id);
       await this.loadConversations();
+      if (approve) {
+        const conv = this.conversationsList.find((c) => String(c.id) === String(id));
+        if (conv) { this.view = 'conversations'; this.openConversationById(conv); return; }
+      }
       if (this.withName) await this.loadMessages(true);
     } catch {
       this.contactError = 'Nothing was changed. Please try again.';
@@ -582,7 +586,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   private syncMenuOverlay(): void {
     const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
-    if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: true });
+    if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: false }); // iOS Safari: body fixed figeait les menus
     if (!open && this.menuOverlay) { this.menuOverlay.release(); this.menuOverlay = null; }
   }
   async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {

@@ -414,7 +414,8 @@ const isAnnouncementRecipient = (u) => Boolean(u) && u.id && u.role !== 'admin' 
 const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
 const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerModerationStatus: r.ownerId ? (userById(r.ownerId)?.moderationStatus || '') : '', ownerProfilePaused: r.ownerId ? isPaused(userById(r.ownerId)) : false } : r;
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
-function publicProfile(u) { return { id: u.id, firstName: u.role === 'admin' ? 'Chefs’' : u.firstName, lastName: u.role === 'admin' ? 'Compass' : u.lastName, photo: u.role === 'admin' ? null : (u.photo || null), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: isOnline(u), contactable: u.role !== 'admin', isTestProfile: u.isTestProfile === true }; }
+const visiblePhoto = (u) => (!u || u.role === 'admin' || Number(u.photoHiddenUntil || 0) > Date.now() ? null : (u.photo || null));
+function publicProfile(u) { return { id: u.id, firstName: u.role === 'admin' ? 'Chefs’' : u.firstName, lastName: u.role === 'admin' ? 'Compass' : u.lastName, photo: visiblePhoto(u), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: isOnline(u), contactable: u.role !== 'admin', isTestProfile: u.isTestProfile === true }; }
 const displayName = (u) => {
   const name = [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
   // Anciennes données « Chef Compass » / compte admin : toujours au pluriel.
@@ -477,7 +478,7 @@ function publicComment(comment) {
   return {
     id: comment.id, recipeId: String(comment.recipeId), userId: comment.userId,
     authorName: author ? senderDisplayName(author) : normalizeAdminName(comment.authorName, null) || 'Former member',
-    authorPhoto: author ? (author.photo || null) : null,
+    authorPhoto: visiblePhoto(author),
     rating: Number(comment.rating) || 0, score: Number(comment.rating) || 0,
     comment: comment.comment || comment.content || '', content: comment.content || comment.comment || '',
     moderationStatus: comment.moderationStatus || 'approved', authorModerationStatus: author?.moderationStatus || '', authorProfilePaused: isPaused(author),
@@ -491,7 +492,7 @@ function publicMessage(message) {
     id: message.id, conversationId: message.conversationId,
     senderId: message.senderId, recipientId: message.recipientId,
     senderName: sender ? senderDisplayName(sender) : 'Chef not found',
-    senderPhoto: sender && sender.role !== 'admin' ? (sender.photo || null) : null,
+    senderPhoto: visiblePhoto(sender),
     senderRole: sender?.role || null,
     text: message.moderationStatus === 'hidden' ? '' : (message.text || ''),
     recipeId: message.recipeId || null,
@@ -840,7 +841,7 @@ async function executeDeletionItem(item) {
   } else if (item.type === 'review') { reviews.splice(reviews.indexOf(t), 1); await store.deleteReview(t); }
   else if (item.type === 'message') { t.text = ''; t.recipeId = null; t.recipeName = ''; t.recipeSlug = ''; t.moderationStatus = 'deleted'; t.deletedAt = new Date().toISOString(); await store.saveMessage(t); }
   else if (item.type === 'photo') {
-    t.photo = null;
+    t.photo = null; t.photoHiddenUntil = null;
     for (let j = moderationQueue.length - 1; j >= 0; j--) if (moderationQueue[j].kind === 'profile-photo' && moderationQueue[j].ownerId === t.id && moderationQueue[j].status === 'pending') { moderationQueue[j].status = 'rejected'; await store.saveModerationItem(moderationQueue[j]); moderationQueue.splice(j, 1); }
     await store.saveUser(t); await notify(t.id, 'profile-photo-removed', {});
   } else if (item.type === 'user') { await purgeAccount(t, 'delete'); }
@@ -1095,7 +1096,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 200, { ok: true, applied: true, ...journal });
     }
     const roleMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/role$/);
-    if (roleMatch && req.method === 'PATCH') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const target = [...users.values()].find((x) => x.id === roleMatch[1]); if (!target) return send(res, 404, { error: 'not-found' }); if (!['user','moderator','admin'].includes(b.role)) return send(res, 400, { error: 'invalid-role' }); if (target.role === 'admin' && b.role !== 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-demote-admin' }); if (session && target.id === session.id && b.role !== 'admin') return send(res, 400, { error: 'cannot-demote-self' }); target.role = b.role; if (b.role !== 'user') target.moderationStatus = 'approved'; await store.saveUser(target); return send(res, 200, { ...publicProfile(target), email: target.email, role: target.role }); }
+    if (roleMatch && req.method === 'PATCH') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const target = [...users.values()].find((x) => x.id === roleMatch[1]); if (!target) return send(res, 404, { error: 'not-found' }); if (!['user','moderator','admin'].includes(b.role)) return send(res, 400, { error: 'invalid-role' }); if (target.role === 'admin' && b.role !== 'admin' && isAdminEmail(target.email)) return send(res, 403, { error: 'cannot-demote-main-admin' }); if (session && target.id === session.id && b.role !== 'admin') return send(res, 400, { error: 'cannot-demote-self' }); target.role = b.role; if (b.role !== 'user') target.moderationStatus = 'approved'; await store.saveUser(target); return send(res, 200, { ...publicProfile(target), email: target.email, role: target.role }); }
     // Profil test (dépannage/débogage) : admin seulement, e-mail de test
     // réservé uniquement (example.com, .test, .invalid, .example) pour ne
     // jamais contourner la vérification e-mail d'un vrai utilisateur.
@@ -1280,8 +1281,12 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (session && target.id === session.id) return send(res, 400, { error: 'cannot-remove-own-photo' });
       if (target.role === 'admin' || isAdminEmail(target.email)) return send(res, 400, { error: 'cannot-remove-admin-photo' });
       const requester = session && session.role === 'admin' ? session : { id: 'admin-token', role: 'admin' };
+      const previousHiddenUntil = target.photoHiddenUntil || null;
+      target.photoHiddenUntil = Date.now() + 3600000;
+      await store.saveUser(target);
       const out = await createDeletionRequest(requester, [{ type: 'photo', id: target.id }]);
-      return send(res, out.status, out.body);
+      if (out.status !== 202) { target.photoHiddenUntil = previousHiddenUntil; await store.saveUser(target); }
+      return send(res, out.status, { ...out.body, photoHiddenImmediately: out.status === 202 });
     }
     // Modifier un avis/commentaire (texte + étoiles) : admin uniquement.
     const reviewEdit = url.pathname.match(/^\/admin\/(?:reviews|comments)\/([^/]+)$/);
@@ -1446,7 +1451,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 200, { ok: true, email: user.email, expiresInMinutes: 60 });
   }
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
-  if (url.pathname === '/notifications' && req.method === 'GET') { const muted = mutedNotifCategories(user); const mine = notifications.filter((n) => n.userId === user.id && !isAdminInvitationNotification(n, user) && !(n.conversationId && !conversations.find((c) => c.id === n.conversationId)?.adminDirect && convMutedFor(conversations.find((c) => c.id === n.conversationId), user.id))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine.map((n) => { const actor = n.actorId ? userById(n.actorId) : null; const category = notifCategory(n.type); return { ...n, category, muted: muted.includes(category), actorName: n.actorId && !actor ? 'Chef not found' : (n.actorName ? normalizeAdminName(n.actorName, actor) : n.actorName), actorRole: actor?.role || null, actorPhoto: actor && actor.role !== 'admin' ? (actor.photo || null) : null, recipeSlug: n.recipeSlug || (n.recipeId ? (recipes.find((r) => String(r.id) === String(n.recipeId))?.slug || recipes.find((r) => String(r.id) === String(n.recipeId))?.recipeSlug || null) : null) }; }), unreadCount: unreadNotifCount(user), preferences: { mutedCategories: muted, soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false } }); }
+  if (url.pathname === '/notifications' && req.method === 'GET') { const muted = mutedNotifCategories(user); const mine = notifications.filter((n) => n.userId === user.id && !isAdminInvitationNotification(n, user) && !(n.conversationId && !conversations.find((c) => c.id === n.conversationId)?.adminDirect && convMutedFor(conversations.find((c) => c.id === n.conversationId), user.id))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine.map((n) => { const actor = n.actorId ? userById(n.actorId) : null; const category = notifCategory(n.type); return { ...n, category, muted: muted.includes(category), actorName: n.actorId && !actor ? 'Chef not found' : (n.actorName ? normalizeAdminName(n.actorName, actor) : n.actorName), actorRole: actor?.role || null, actorPhoto: visiblePhoto(actor), recipeSlug: n.recipeSlug || (n.recipeId ? (recipes.find((r) => String(r.id) === String(n.recipeId))?.slug || recipes.find((r) => String(r.id) === String(n.recipeId))?.recipeSlug || null) : null) }; }), unreadCount: unreadNotifCount(user), preferences: { mutedCategories: muted, soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false } }); }
   if (url.pathname === '/notifications/preferences' && req.method === 'POST') { if (b.mutedCategories !== undefined && !Array.isArray(b.mutedCategories)) return send(res, 400, { error: 'invalid-preferences' }); const before = { muted: user.mutedNotificationCategories, soundEnabled: user.notificationSoundEnabled, soundVolume: user.notificationSoundVolume, vibrationEnabled: user.notificationVibrationEnabled }; if (Array.isArray(b.mutedCategories)) user.mutedNotificationCategories = [...new Set(b.mutedCategories.filter((c) => NOTIF_CATEGORIES.includes(c)))]; if (typeof b.soundEnabled === 'boolean') user.notificationSoundEnabled = b.soundEnabled; if (typeof b.soundVolume === 'number' && Number.isFinite(b.soundVolume)) user.notificationSoundVolume = Math.min(1, Math.max(0, b.soundVolume)); if (typeof b.vibrationEnabled === 'boolean') user.notificationVibrationEnabled = b.vibrationEnabled; const persisted = await store.saveUser(user); if (store.mode === 'postgres' && !persisted) { user.mutedNotificationCategories = before.muted; user.notificationSoundEnabled = before.soundEnabled; user.notificationSoundVolume = before.soundVolume; user.notificationVibrationEnabled = before.vibrationEnabled; return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { ok: true, preferences: { mutedCategories: mutedNotifCategories(user), soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false }, unreadCount: unreadNotifCount(user) }); }
   if (url.pathname === '/notifications/read-all' && req.method === 'POST') { const mine = notifications.filter((n) => n.userId === user.id && !n.read); for (const n of mine) { n.read = true; await store.saveNotification(n); } return send(res, 200, { ok: true, unreadCount: 0 }); }
   const notifRead = url.pathname.match(/^\/notifications\/([^/]+)\/read$/);
@@ -1529,7 +1534,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         unreadCount: prefs.muted && !c.adminDirect ? 0 : thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
         lastMessage: last ? publicMessage(last) : null,
         otherId: other ? other.id : (c.from === user.id ? c.to : c.from),
-        otherName: other ? senderDisplayName(other) : 'Chef not found', otherRole: other ? other.role : '', otherPhoto: other && other.role !== 'admin' ? (other.photo || null) : null, otherOnline: !!other && isOnline(other),
+        otherName: other ? senderDisplayName(other) : 'Chef not found', otherRole: other ? other.role : '', otherPhoto: visiblePhoto(other), otherOnline: !!other && isOnline(other),
         recipeName: shared ? (shared.name || shared.title || shared.recipe_name || '') : (c.recipeName || '') };
     }).filter((c) => !c.deletedForMe).sort((a, b) => (b.pinned - a.pinned) || String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);
@@ -1601,7 +1606,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-limit);
       const pinnedMsg = conversation.pinnedMessageId ? messages.find((m) => m.id === conversation.pinnedMessageId && (m.moderationStatus || 'approved') === 'approved') : null;
       const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from);
-      return send(res, 200, { conversationId: conversation.id, adminDirect: conversation.adminDirect === true, otherDeleted: !otherUser, otherName: otherUser ? senderDisplayName(otherUser) : 'Chef not found', otherPhoto: otherUser && otherUser.role !== 'admin' ? (otherUser.photo || null) : null, replyable: !otherUser ? false : (conversation.adminDirect ? conversation.replyable === true : true), messages: list.map(publicMessage), pinnedMessage: pinnedMsg ? publicMessage(pinnedMsg) : null,
+      return send(res, 200, { conversationId: conversation.id, adminDirect: conversation.adminDirect === true, otherDeleted: !otherUser, otherName: otherUser ? senderDisplayName(otherUser) : 'Chef not found', otherPhoto: visiblePhoto(otherUser), replyable: !otherUser ? false : (conversation.adminDirect ? conversation.replyable === true : true), messages: list.map(publicMessage), pinnedMessage: pinnedMsg ? publicMessage(pinnedMsg) : null,
         unreadCount: list.filter((m) => m.recipientId === user.id && !m.readAt && (m.moderationStatus || 'approved') === 'approved').length });
     }
     if (contentRateLimited('message:' + user.id, 60)) return send(res, 429, { error: 'rate-limited' });
