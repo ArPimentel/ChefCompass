@@ -405,3 +405,21 @@
   .community_tabs-link { background: #2b2018; }
   .community_tabs .tab-invitations { border-color: #93c5fd; color: #93c5fd; &.active { background: #1d4ed8; color: #fff; } }
 }
+
+/* Menu conversation : appui long / bouton ⋯ (épingler, sourdine, supprimer) */
+.conv_row { display: flex; align-items: stretch; gap: 8px; }
+.conv_main { flex: 1; min-width: 0; -webkit-touch-callout: none; user-select: none; }
+.conv_dots { flex: 0 0 52px; min-height: 52px; border: none; border-radius: 16px; background: rgba(255,255,255,.75); color: inherit; font-size: 1.4rem; font-weight: 800; cursor: pointer; box-shadow: rgba(0,0,0,.12) 0 3px 10px; }
+.conv_flag { font-size: .85rem; }
+.conv_menu-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.conv_menu { width: min(100%, 520px); box-sizing: border-box; background: #fff; color: #2b2018; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
+.conv_menu strong { padding: 6px 10px 12px; font-size: 1.05rem; }
+.conv_menu p { padding: 0 10px 10px; margin: 0; }
+.conv_menu button { min-height: 52px; padding: 12px 10px; border: none; border-top: 1px solid rgba(0,0,0,.08); background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.conv_menu-delete { color: #c62828 !important; }
+@media (min-width: 700px) { .conv_menu-backdrop { align-items: center; } .conv_menu { border-radius: 24px; } }
+:host-context(body.dark-mode) {
+  .conv_dots { background: #2b2018; }
+  .conv_menu { background: #241a12; color: #f5e9dc; }
+  .conv_menu button { border-top-color: rgba(255,255,255,.12); }
+}

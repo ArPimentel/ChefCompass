@@ -64,6 +64,10 @@ export class CommunityComponent implements OnInit, OnDestroy {
   commentBusy: Record<number, boolean> = {};
   reportedComments = new Set<string>();
   private messageTimer: any = null;
+  menuConversation: any | null = null;
+  confirmDeleteConversation: any | null = null;
+  private longPressTimer: any = null;
+  private longPressFired = false;
 
   constructor(
     private recipesService: RecipesService,
@@ -101,7 +105,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); }
+  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -268,7 +272,16 @@ export class CommunityComponent implements OnInit, OnDestroy {
   get inboxConversations(): any[] {
     return this.conversationsList.filter((c) => c.status === 'approved');
   }
+  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.menuConversation = c; }, 550); }
+  cancelLongPress(): void { clearTimeout(this.longPressTimer); }
+  openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.menuConversation = c; }
+  async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {
+    this.menuConversation = null; this.confirmDeleteConversation = null;
+    try { await this.api.conversationPreferences(String(c.id), prefs); await this.loadConversations(); }
+    catch { this.contactError = 'Nothing was changed. Please try again.'; }
+  }
   openConversationById(c: any): void {
+    if (this.longPressFired) { this.longPressFired = false; return; }
     this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass (admin)';
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }

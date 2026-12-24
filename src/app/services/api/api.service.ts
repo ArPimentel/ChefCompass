@@ -207,6 +207,7 @@ export class ApiService {
   sendMessage(conversationId: string, body: { text?: string; recipeId?: string }) {
     return this.post('/conversations/' + encodeURIComponent(conversationId) + '/messages', body);
   }
+  conversationPreferences(id: string, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }) { return this.post('/conversations/' + encodeURIComponent(id) + '/preferences', prefs); }
   markConversationRead(conversationId: string) { return this.post('/conversations/' + encodeURIComponent(conversationId) + '/read', {}); }
   reportMessage(id: string) { return this.post('/messages/' + encodeURIComponent(id) + '/report', {}); }
   deleteMessage(id: string) { return this.request('/messages/' + encodeURIComponent(id), { method: 'DELETE' }); }

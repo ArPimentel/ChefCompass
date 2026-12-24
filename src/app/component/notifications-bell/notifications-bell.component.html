@@ -27,8 +27,11 @@
           <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
             <span class="bell-dot" *ngIf="!n.read" aria-hidden="true"></span>
             <span class="bell-text">{{ text(n) }}</span>
-            <span class="bell-date">{{ date(n) }}</span>
-            <span class="bell-state">{{ (n.read ? 'Read' : 'Unread') | tr }}</span>
+            <span class="bell-meta">
+              <span class="bell-date">{{ date(n) }}</span>
+              <span aria-hidden="true">·</span>
+              <span class="bell-state">{{ (n.read ? 'Read' : 'Unread') | tr }}</span>
+            </span>
           </button>
         </li>
       </ul>

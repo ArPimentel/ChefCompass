@@ -35,7 +35,24 @@
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
     <p class="chat_empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No conversation yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="people_list"><button type="button" class="people_item" *ngFor="let c of inboxConversations" (click)="openConversationById(c)"><span class="people_text"><strong>{{ c.otherName }}</strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="people_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="people_item conv_main" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); menuConversation = c"><span class="people_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Conversation options' | tr">⋯</button></div></div></ng-container>
+    <div class="conv_menu-backdrop" *ngIf="menuConversation" (click)="menuConversation = null">
+      <div class="conv_menu" role="menu" (click)="$event.stopPropagation()">
+        <strong>{{ menuConversation.otherName }}</strong>
+        <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { pinned: !menuConversation.pinned })">{{ (menuConversation.pinned ? 'Unpin' : 'Pin') | tr }}</button>
+        <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { muted: !menuConversation.muted })">{{ (menuConversation.muted ? 'Unmute messages' : 'Mute messages') | tr }}</button>
+        <button type="button" role="menuitem" class="conv_menu-delete" (click)="confirmDeleteConversation = menuConversation; menuConversation = null">{{ 'Delete conversation' | tr }}</button>
+        <button type="button" role="menuitem" (click)="menuConversation = null">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
+    <div class="conv_menu-backdrop" *ngIf="confirmDeleteConversation" (click)="confirmDeleteConversation = null">
+      <div class="conv_menu" role="alertdialog" (click)="$event.stopPropagation()">
+        <strong>{{ confirmDeleteConversation.otherName }}</strong>
+        <p>{{ 'Delete this conversation for you only? The other person keeps it.' | tr }}</p>
+        <button type="button" class="conv_menu-delete" (click)="setConversationPref(confirmDeleteConversation, { deleted: true })">{{ 'Delete conversation' | tr }}</button>
+        <button type="button" (click)="confirmDeleteConversation = null">{{ 'Cancel' | tr }}</button>
+      </div>
+    </div>
     <!-- Parcours d'envoi d'une recette : choisir le destinataire d'abord -->
     <ng-container *ngIf="view === 'conversations' && pendingRecipe && !withName">
       <div class="share_flow">

@@ -67,12 +67,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     } catch { /* veille réseau : on garde l'état connu, pas de faux zéro */ }
   }
 
-  /** Desktop : overlay 380px ancré à la cloche, clampé dans l'écran
+  /** Desktop : overlay compact 340px ancré à la cloche, clampé dans l'écran
    *  (jamais écrasé à droite ni hors écran, quelle que soit la grille header). */
   private positionPanel(): void {
     if (window.innerWidth <= 760) { this.panelLeft = null; this.panelTop = null; return; }
     const rect = this.host.nativeElement.getBoundingClientRect();
-    const width = Math.min(380, window.innerWidth - 32);
+    const width = Math.min(340, window.innerWidth - 32);
     this.panelLeft = Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16));
     this.panelTop = rect.bottom + 10;
   }

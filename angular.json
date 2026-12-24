@@ -31,7 +31,12 @@
               "src/robots.txt",
               "src/sitemap.xml",
               "src/manifest.webmanifest",
-              "src/sw.js"
+              "src/sw.js",
+              {
+                "glob": "bimi-logo.svg",
+                "input": "src/assets",
+                "output": "/"
+              }
             ],
             "styles": [
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
@@ -108,7 +113,12 @@
               "src/robots.txt",
               "src/sitemap.xml",
               "src/manifest.webmanifest",
-              "src/sw.js"
+              "src/sw.js",
+              {
+                "glob": "bimi-logo.svg",
+                "input": "src/assets",
+                "output": "/"
+              }
             ],
             "styles": [
               "src/styles.scss"

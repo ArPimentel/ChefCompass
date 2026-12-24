@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
+  <title>ChefCompass</title>
+  <rect x="0" y="0" width="512" height="512" fill="#FFF3E6"/>
+  <g transform="translate(48 48) scale(6.5)">
+    <path d="M18 38c-6.6 0-11-4.6-11-10.4C7 22.4 10.2 18 15 16.6 16.2 10.7 21.4 7 27 7c2.4 0 4.7.7 6.6 2C35.5 7.7 37.7 7 40 7c5.7 0 10.4 3.9 11.7 9.3C56.4 17.6 59 21.8 59 27c0 6.1-4.9 11-11 11H18z" fill="#FFFFFF" stroke="#E85D04" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="17" y="41" width="34" height="13" rx="4" fill="#FFFFFF" stroke="#E85D04" stroke-width="3"/>
+    <polygon points="34,42.5 38,47.5 34,52.5 30,47.5" fill="#E85D04"/>
+    <polygon points="34,42.5 38,47.5 34,47.5" fill="#3A2A20"/>
+  </g>
+</svg>

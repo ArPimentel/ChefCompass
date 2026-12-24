@@ -514,6 +514,28 @@ const server = require('./server');
       assert.strictEqual(r.data.unreadCount, 0);
       r = await call('/notifications', 'GET', null, delUser.token); assert.strictEqual(r.data.unreadCount, 0);
       r = await call('/notifications'); assert.strictEqual(r.status, 401);
+      // Préférences conversation : épingler, sourdine, supprimer pour soi
+      r = await call('/conversations/' + notifConvId + '/preferences', 'POST', { pinned: true, muted: true }, otherUser.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.pinned, true); assert.strictEqual(r.data.muted, true);
+      r = await call('/conversations', 'GET', null, otherUser.token);
+      const pinnedConv = r.data.find((c) => c.id === notifConvId);
+      assert.ok(pinnedConv && pinnedConv.pinned === true && pinnedConv.muted === true && pinnedConv.unreadCount === 0 && !('prefs' in pinnedConv));
+      assert.strictEqual(r.data[0].id, notifConvId); // épinglée en haut
+      r = await call('/conversations', 'GET', null, delUser.token);
+      const otherSide = r.data.find((c) => c.id === notifConvId);
+      assert.ok(otherSide && otherSide.pinned === false && otherSide.muted === false); // prefs par utilisateur
+      r = await call('/conversations/' + notifConvId + '/messages', 'POST', { text: 'Message en sourdine' }, delUser.token); assert.strictEqual(r.status, 201);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === notifConvId && n.type === 'message-received')); // sourdine: pas de notification
+      r = await call('/conversations/' + notifConvId + '/preferences', 'POST', { deleted: true }, otherUser.token); assert.strictEqual(r.status, 200);
+      r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.id === notifConvId)); // supprimée pour soi
+      r = await call('/conversations', 'GET', null, delUser.token); assert.ok(r.data.some((c) => c.id === notifConvId)); // l'autre la garde
+      r = await call('/conversations/' + notifConvId + '/messages', 'POST', { text: 'Nouveau message' }, delUser.token); assert.strictEqual(r.status, 201);
+      r = await call('/conversations', 'GET', null, otherUser.token);
+      const revived = r.data.find((c) => c.id === notifConvId);
+      assert.ok(revived && revived.lastMessage.text === 'Nouveau message'); // réapparaît au nouveau message
+      r = await call('/conversations/' + notifConvId + '/messages', 'GET', null, otherUser.token);
+      assert.ok(!r.data.messages.some((m) => m.text === 'Message en sourdine')); // historique supprimé pour soi
       // Annulation : notification à l'autre, puis nouvelle demande possible
       r = await call('/conversations/' + notifConvId, 'DELETE', null, otherUser.token); assert.strictEqual(r.status, 200);
       r = await call('/notifications', 'GET', null, delUser.token);

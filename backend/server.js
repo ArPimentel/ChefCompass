@@ -120,6 +120,9 @@ async function notify(userId, type, data = {}) {
 }
 
 const userById = (id) => [...users.values()].find((u) => u.id === id) || null;
+// Préférences par utilisateur sur une conversation (épingler/sourdine/supprimer pour soi), persistées dans le JSON conversation.
+const convPrefs = (c, userId) => (c && c.prefs && c.prefs[userId]) || {};
+const convMutedFor = (c, userId) => convPrefs(c, userId).muted === true;
 // Titre affichable : les recettes de départ stockent un slug (Grilled-Shrimp-Skewers),
 // on le reformate en titre propre ; un vrai titre membre (avec espaces) reste intact.
 const recipeLabel = (r) => {
@@ -176,7 +179,7 @@ async function createMessage(conversation, sender, text, recipeId = null, opts =
   conversation.updatedAt = message.createdAt;
   await store.saveMessage(message);
   await store.saveConversation(conversation);
-  await notify(recipientId, opts.notifyType || 'message-received', {
+  if (!convMutedFor(conversation, recipientId)) await notify(recipientId, opts.notifyType || 'message-received', {
     actorId: sender.id, actorName: sender.role === 'admin' ? 'ChefCompass (admin)' : displayName(sender), conversationId: conversation.id,
     messageId: message.id, recipeId: message.recipeId, recipeName: message.recipeName,
     ...(opts.notifyType === 'admin-announcement' ? { text: message.text } : {}),
@@ -699,7 +702,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 200, { ok: true, email: user.email, expiresInMinutes: 60 });
   }
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
-  if (url.pathname === '/notifications' && req.method === 'GET') { const mine = notifications.filter((n) => n.userId === user.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine, unreadCount: mine.filter((n) => !n.read).length }); }
+  if (url.pathname === '/notifications' && req.method === 'GET') { const mine = notifications.filter((n) => n.userId === user.id && !(n.conversationId && convMutedFor(conversations.find((c) => c.id === n.conversationId), user.id))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine, unreadCount: mine.filter((n) => !n.read).length }); }
   if (url.pathname === '/notifications/read-all' && req.method === 'POST') { const mine = notifications.filter((n) => n.userId === user.id && !n.read); for (const n of mine) { n.read = true; await store.saveNotification(n); } return send(res, 200, { ok: true, unreadCount: 0 }); }
   const notifRead = url.pathname.match(/^\/notifications\/([^/]+)\/read$/);
   if (notifRead && req.method === 'POST') { const n = notifications.find((x) => x.id === notifRead[1] && x.userId === user.id); if (!n) return send(res, 404, { error: 'not-found' }); n.read = true; await store.saveNotification(n); return send(res, 200, { ok: true, notification: n, unreadCount: notifications.filter((x) => x.userId === user.id && !x.read).length }); }
@@ -763,16 +766,19 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const enriched = conversations.filter((c) => (c.from === user.id || c.to === user.id) && (c.adminDirect || !eitherBlocked(user, userById(c.from === user.id ? c.to : c.from)))).map((c) => {
       const other = byId.get(c.from === user.id ? c.to : c.from);
       const shared = c.recipeId ? recipes.find((r) => String(r.id) === String(c.recipeId)) : null;
-      const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved')
+      const prefs = convPrefs(c, user.id);
+      const deletedAt = prefs.deletedAt || null;
+      const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved' && (!deletedAt || String(m.createdAt) > String(deletedAt)))
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
       const last = thread[thread.length - 1] || null;
-      return { ...c, isConnectionRequest: !c.adminDirect, direction: c.from === user.id ? 'sent' : 'received',
-        unreadCount: thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
+      const { prefs: _prefs, ...publicConv } = c;
+      return { ...publicConv, pinned: prefs.pinned === true, muted: prefs.muted === true, deletedForMe: !!deletedAt && !last, isConnectionRequest: !c.adminDirect, direction: c.from === user.id ? 'sent' : 'received',
+        unreadCount: prefs.muted ? 0 : thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
         lastMessage: last ? publicMessage(last) : null,
         otherId: other ? other.id : (c.from === user.id ? c.to : c.from),
         otherName: other ? (other.role === 'admin' ? 'ChefCompass (admin)' : displayName(other)) : '', otherRole: other ? other.role : '', otherPhoto: other && other.role !== 'admin' ? (other.photo || null) : null,
         recipeName: shared ? (shared.name || shared.title || shared.recipe_name || '') : (c.recipeName || '') };
-    }).sort((a, b) => String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
+    }).filter((c) => !c.deletedForMe).sort((a, b) => (b.pinned - a.pinned) || String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);
   }
   if (url.pathname === '/conversations/requests' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); if (!b.userId || b.userId === user.id) return send(res, 400, { error: 'invalid-recipient' }); const recipientUser = userById(b.userId); if (recipientUser && recipientUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); if (!recipientUser || isPaused(recipientUser) || isBanned(recipientUser) || recipientUser.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' }); if (eitherBlocked(user, recipientUser)) return send(res, 403, { error: 'blocked' }); const existingReq = conversations.find((c) => c.from === user.id && c.to === b.userId && c.status !== 'rejected' && !c.recipeId);
@@ -836,7 +842,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.role === 'admin' && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); if (!conversation.adminDirect && otherUser && otherUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); }
     if (req.method === 'GET') {
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
-      const list = messages.filter((m) => m.conversationId === conversation.id)
+      const deletedAt = convPrefs(conversation, user.id).deletedAt || null; const list = messages.filter((m) => m.conversationId === conversation.id && (!deletedAt || String(m.createdAt) > String(deletedAt)))
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-limit);
       return send(res, 200, { conversationId: conversation.id, messages: list.map(publicMessage),
         unreadCount: list.filter((m) => m.recipientId === user.id && !m.readAt && (m.moderationStatus || 'approved') === 'approved').length });
@@ -882,6 +888,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     await store.saveMessage(message);
     return send(res, 200, { ok: true, message: publicMessage(message) });
   }
+  const convPrefsMatch = url.pathname.match(/^\/conversations\/([^/]+)\/preferences$/);
+  if (convPrefsMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convPrefsMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); if (!c.prefs || typeof c.prefs !== 'object') c.prefs = {}; const mine = { ...(c.prefs[user.id] || {}) }; if (typeof b.pinned === 'boolean') mine.pinned = b.pinned; if (typeof b.muted === 'boolean') mine.muted = b.muted; if (b.deleted === true) { mine.deletedAt = new Date().toISOString(); mine.pinned = false; } if (b.deleted === false) mine.deletedAt = null; c.prefs[user.id] = mine; const persisted = await store.saveConversation(c); if (store.mode === 'postgres' && !persisted) return send(res, 503, { error: 'persistence-failed' }); return send(res, 200, { ok: true, conversationId: c.id, pinned: mine.pinned === true, muted: mine.muted === true, deleted: !!mine.deletedAt }); }
   const convCancel = url.pathname.match(/^\/conversations\/([^/]+)$/);
   if (convCancel && req.method === 'DELETE') { const i = conversations.findIndex((x) => x.id === convCancel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); const c = conversations[i]; if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); conversations.splice(i, 1); for (let j = messages.length - 1; j >= 0; j--) if (messages[j].conversationId === c.id) messages.splice(j, 1); await store.deleteMessagesForConversation(c.id); await store.deleteConversation(c.id); const otherId = c.from === user.id ? c.to : c.from; await notify(otherId, 'request-cancelled', { actorId: user.id, actorName: displayName(user), conversationId: c.id, recipeId: c.recipeId || null }); return send(res, 200, { ok: true, cancelled: c.id }); }
   const convMatch = url.pathname.match(/^\/conversations\/([^/]+)\/(approve|reject)$/);
