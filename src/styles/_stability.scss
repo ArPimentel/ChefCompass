@@ -627,3 +627,244 @@ body.dark-mode app-notifications-bell .bell-switch--on::before { color: #5c2a05;
     margin-right: auto !important;
   }
 }
+
+/* Nav basse mobile/petite fenêtre — contraste final.
+   Cause capture Arturo : entre 641 et 760px pointeur fin,
+   _desktop force la barre en bas fond marron foncé, mais le
+   correctif contraste ne visait que tactile/<=640px : texte
+   brun sur marron, inactifs invisibles, actif délavé.
+   Ici : dès que la barre est en bas (<=760px, tout pointeur,
+   + tactile <=768px), fond et couleurs forcés clair/sombre.
+   Actif : fond orange/pêche lisible dans les deux thèmes,
+   jamais bloc brun foncé. */
+@media (max-width: 760px),
+       (max-width: 768px) and (pointer: coarse) {
+  body:not(.dark-mode) app-navbar header .links_menu.links_menu {
+    background: #fff8f1 !important;
+    background-color: #fff8f1 !important;
+    border-top: 1px solid #e8c9a8 !important;
+    box-shadow: 0 -4px 18px rgba(58, 42, 32, .16) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+  body.dark-mode app-navbar header .links_menu.links_menu {
+    background: #211914 !important;
+    background-color: #211914 !important;
+    border-top: 1px solid #543d28 !important;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, .4) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+  /* Inactifs : brun quasi noir sur crème / blanc cassé sur brun. */
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab.nav-tab:not(.nav-tab--active),
+  body:not(.dark-mode) app-navbar header .links_menu ul > button.nav-tab.nav-tab:not(.nav-tab--active) {
+    background: transparent !important;
+    color: #241610 !important;
+    -webkit-text-fill-color: #241610 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body.dark-mode app-navbar header .links_menu .nav-tab.nav-tab:not(.nav-tab--active),
+  body.dark-mode app-navbar header .links_menu ul > button.nav-tab.nav-tab:not(.nav-tab--active) {
+    background: transparent !important;
+    color: #fff8f1 !important;
+    -webkit-text-fill-color: #fff8f1 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  /* Actif clair : pêche soutenu, texte orange très foncé. */
+  body:not(.dark-mode) app-navbar header .links_menu .nav-tab--active.nav-tab--active {
+    background: #ffd9ae !important;
+    background-color: #ffd9ae !important;
+    color: #7a2e00 !important;
+    -webkit-text-fill-color: #7a2e00 !important;
+    border: 1.5px solid #c6530a !important;
+    box-shadow: inset 0 -3px 0 #c6530a !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  /* Actif sombre : fond orange/pêche, texte brun foncé,
+     jamais bloc brun foncé derrière l'onglet. */
+  body.dark-mode app-navbar header .links_menu .nav-tab--active.nav-tab--active {
+    background: #f59e4c !important;
+    background-color: #f59e4c !important;
+    color: #3a1c00 !important;
+    -webkit-text-fill-color: #3a1c00 !important;
+    border: 1.5px solid #ffb877 !important;
+    box-shadow: inset 0 -3px 0 #7a2e00 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  /* Enfants : héritent toujours, fond transparent, traits SVG
+     de la même couleur que le libellé, opacité pleine. */
+  body app-navbar header .links_menu .nav-tab.nav-tab *,
+  body app-navbar header .links_menu .nav-tab.nav-tab div {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab div {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon,
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon svg,
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon svg *,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon svg * {
+    color: inherit !important;
+    stroke: currentColor !important;
+    stroke-width: 2.4 !important;
+    fill: none !important;
+    opacity: 1 !important;
+  }
+  body app-navbar header .links_menu .nav-tab--favourites.nav-tab--active lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab--favourites.nav-tab--active lucide-icon svg * {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+  }
+}
+
+/* Header petite fenêtre/mobile : cloche à droite avant FR,
+   FR tout à droite, toutes sections. Même trou 641-760px :
+   la grille desktop laissait la cloche au centre. Ici grille
+   unique logo/Cook now | Favoris 44 | cloche 44 | FR, recherche
+   en ligne 2 pleine largeur. Desktop >760 inchangé (cloche
+   puis FR déjà à droite dans la grille stabilité). */
+@media (max-width: 760px),
+       (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 6px !important;
+    row-gap: 6px !important;
+    align-items: center !important;
+    padding-inline: 12px !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .chefs-compass,
+  body app-navbar header .home-cook-now {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  body app-navbar header .nav-fav.nav-fav {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    position: relative !important;
+    transform: none !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important;
+  }
+  body app-navbar header .nav-bell.nav-bell {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    position: relative !important;
+    transform: none !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important;
+    order: 5 !important;
+  }
+  body app-navbar header .nav-lang.nav-lang {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    position: relative !important;
+    transform: none !important;
+    margin: 0 !important;
+    order: 6 !important;
+  }
+  body app-navbar header .search,
+  body app-navbar header .search-slot {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  body app-navbar header .search-slot { display: none !important; }
+
+  /* Nav basse : pleine largeur, 5 zones égales grandes
+     tactiles, jamais boutons collés petits au centre. */
+  body app-navbar header .links_menu.links_menu {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .links_menu.links_menu ul {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    list-style: none !important;
+  }
+  body app-navbar header .links_menu.links_menu ul > li {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab.nav-tab {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    padding: 4px 2px !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+  }
+  body app-navbar header .links_menu .nav-tab lucide-icon,
+  body app-navbar header .links_menu .nav-tab .login-icon {
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+  }
+  body app-navbar header .links_menu .nav-tab lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab .login-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
