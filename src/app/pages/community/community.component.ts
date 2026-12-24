@@ -95,6 +95,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (this.withName || this.withConversationId || this.pendingShareSlug) this.tab = 'chat';
     void this.loadApiCommunity();
     this.messageTimer = setInterval(() => {
+      void this.refreshPresence();
       if (this.tab === 'chat' && this.canChat) void this.loadMessages(false);
       else if (this.api.hasToken) void this.loadConversations();
     }, 12000);
@@ -107,6 +108,17 @@ export class CommunityComponent implements OnInit, OnDestroy {
         // Aucun destinataire deviné : Arturo doit choisir à qui envoyer.
       }
     });
+  }
+
+  /** Pastilles vertes synchronisées sans recharger : lecture légère backend. */
+  async refreshPresence(): Promise<void> {
+    try {
+      const r: any = await this.api.presence();
+      const map = new Map<string, boolean>((Array.isArray(r?.presence) ? r.presence : []).map((x: any) => [String(x.id), x.online === true]));
+      if (!map.size) return;
+      this.apiProfiles = this.apiProfiles.map((x: any) => map.has(String(x.id)) ? { ...x, online: map.get(String(x.id)) } : x);
+      this.conversationsList = this.conversationsList.map((c: any) => map.has(String(c.otherId)) ? { ...c, otherOnline: map.get(String(c.otherId)) } : c);
+    } catch { /* prochain cycle */ }
   }
 
   ngOnDestroy(): void { this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
@@ -304,6 +316,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   /** Avatar liste conversations (style Instagram) : photo, sinon initiales. */
   convInitials(c: any): string { return authorInitials(c?.otherName || 'ChefCompass'); }
+  personInitials(name: string): string { return authorInitials(name || 'ChefCompass'); }
   convIsBrand(c: any): boolean { return !!c?.adminDirect || c?.otherRole === 'admin' || c?.otherName === 'ChefCompass'; }
   convPreview(c: any): string {
     const last = c?.lastMessage; if (!last) return '';
@@ -398,8 +411,41 @@ export class CommunityComponent implements OnInit, OnDestroy {
       this.messageError = 'The recipe was not sent. Please try again.';
     } finally { this.messageBusy = false; }
   }
-  isOwnMessage(message: any): boolean { return String(message?.senderId || '') === this.myId; }
-  messageDate(message: any): string { return this.language.formatDate(message?.createdAt); }
+  isOwnMessage(message: any): boolean { return !!this.myId && String(message?.senderId || '') === this.myId; }
+  /** Avatar de chaque message : photo auteur, initiales, ou logo ChefCompass. */
+  messageIsBrand(message: any): boolean {
+    return message?.senderRole === 'admin' || message?.senderName === 'ChefCompass' || message?.senderName === 'ChefCompass (admin)';
+  }
+  messageAuthorName(message: any): string {
+    if (this.messageIsBrand(message)) return 'ChefCompass';
+    return String(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'ChefCompass');
+  }
+  messageAvatarPhoto(message: any): string {
+    if (this.messageIsBrand(message)) return '';
+    return String(message?.senderPhoto || (this.isOwnMessage(message) ? this.api.currentUser?.photo : this.withPerson?.photo) || '');
+  }
+  messageAvatarInitials(message: any): string { return authorInitials(this.messageAuthorName(message)); }
+  messageAvatarColor(message: any): string { return authorColor(this.messageAuthorName(message)); }
+  /** Même auteur à moins de 5 minutes : messages visuellement groupés. */
+  private sameMessageGroup(a: any, b: any): boolean {
+    if (!a || !b || String(a.senderId || '') !== String(b.senderId || '')) return false;
+    const ta = new Date(a.createdAt).getTime(), tb = new Date(b.createdAt).getTime();
+    return Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(tb - ta) <= 5 * 60 * 1000;
+  }
+  messageGroupClass(index: number): string {
+    const prev = this.sameMessageGroup(this.messages[index - 1], this.messages[index]);
+    const next = this.sameMessageGroup(this.messages[index], this.messages[index + 1]);
+    return prev && next ? 'chat_message--group-middle' : prev ? 'chat_message--group-last' : next ? 'chat_message--group-first' : 'chat_message--group-single';
+  }
+  /** Heure du message ; date courte si ce n'est pas aujourd'hui. */
+  messageDate(message: any): string {
+    const d = new Date(message?.createdAt); if (isNaN(d.getTime())) return this.language.formatDate(message?.createdAt);
+    const now = new Date(); const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    try {
+      const time = new Intl.DateTimeFormat(this.language.lang, { hour: '2-digit', minute: '2-digit' }).format(d);
+      return sameDay ? time : this.language.formatDate(message?.createdAt) + ' · ' + time;
+    } catch { return this.language.formatDate(message?.createdAt); }
+  }
   async reportMessage(message: any): Promise<void> {
     if (!message?.id || this.reportedMessages.has(String(message.id))) return;
     try {
@@ -523,7 +569,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   colorOf(recipe: Recipe): string { return authorColor(this.authorOf(recipe)); }
   isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
   get withColor(): string { return authorColor(this.withName); }
-  get withOnline(): boolean { return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
+  get withOnline(): boolean { const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
   get withSpecialty(): string { return this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; }
 
   get visibleRecipes(): Recipe[] {

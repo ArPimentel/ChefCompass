@@ -116,7 +116,7 @@
       <p class="chat_empty" *ngIf="!incomingRequests.length">{{ 'No invitation received for now.' | tr }}</p>
       <div class="people_list" *ngIf="incomingRequests.length">
         <div class="people_item" *ngFor="let req of incomingRequests">
-          <span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span>
+          <a class="people_profile-link" [routerLink]="['/profile', req.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(req.name) }}</span><span class="people_text"><strong>{{ req.name }}</strong><small *ngIf="req.recipeName">{{ 'Recipe attached:' | tr }} {{ req.recipeName }}</small></span></a>
           <button type="button" class="share_send-btn invitation_accept" [disabled]="contactBusy" (click)="decideIncoming(req.id, true)">{{ 'Accept' | tr }}</button>
           <button type="button" class="share_back-btn" [disabled]="contactBusy" (click)="decideIncoming(req.id, false)">{{ 'Refuse' | tr }}</button>
         </div>
@@ -125,7 +125,7 @@
       <p class="chat_empty" *ngIf="!sentInvitations.length">{{ 'No invitation sent for now.' | tr }}</p>
       <div class="people_list" *ngIf="sentInvitations.length">
         <div class="people_item" *ngFor="let inv of sentInvitations">
-          <span class="people_text"><strong>{{ inv.name }}</strong><small>{{ 'Request sent — waiting for approval' | tr }}<ng-container *ngIf="inv.recipeName"> · {{ inv.recipeName }}</ng-container></small></span>
+          <a class="people_profile-link" [routerLink]="['/profile', inv.name]"><span class="community_author-avatar people_avatar" aria-hidden="true">{{ personInitials(inv.name) }}</span><span class="people_text"><strong>{{ inv.name }}</strong><small>{{ 'Request sent — waiting for approval' | tr }}<ng-container *ngIf="inv.recipeName"> · {{ inv.recipeName }}</ng-container></small></span></a>
           <button type="button" class="share_back-btn" [disabled]="contactBusy" (click)="cancelSentInvitation(inv)">{{ 'Cancel this request' | tr }}</button>
         </div>
       </div>
@@ -134,9 +134,15 @@
     <ng-container *ngIf="view === 'conversations' && withName">
       <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my conversations' | tr">← {{ 'Back' | tr }} · {{ 'My conversations' | tr }}</button>
       <header class="chat_with">
-        <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-        <div>
+        <a class="chat_with-profile" *ngIf="!withIsAdminDirect && withName !== 'ChefCompass' && withName !== 'ChefCompass (admin)'" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + withName">
+          <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
           <strong>{{ withName }}</strong>
+        </a>
+        <ng-container *ngIf="withIsAdminDirect || withName === 'ChefCompass' || withName === 'ChefCompass (admin)'">
+          <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
+          <strong>{{ withName }}</strong>
+        </ng-container>
+        <div>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
           <small *ngIf="!withIsAdminDirect && withName !== 'ChefCompass' && withName !== 'ChefCompass (admin)'"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
@@ -158,7 +164,13 @@
           <ng-container *ngIf="canChat">
             <p class="chat_empty" *ngIf="messagesLoading">{{ 'Loading messages…' | tr }}</p>
             <p class="chat_empty" *ngIf="!messagesLoading && !messages.length">{{ 'No private message yet. Write the first one below.' | tr }}</p>
-            <div class="chat_message" *ngFor="let message of messages" [class.chat_message--own]="isOwnMessage(message)">
+            <div class="chat_message" *ngFor="let message of messages; let i = index" [class.chat_message--own]="isOwnMessage(message)" [ngClass]="messageGroupClass(i)">
+              <span class="chat_avatar" [class.chat_avatar--brand]="messageIsBrand(message)" [attr.title]="messageAuthorName(message)" [attr.aria-label]="messageAuthorName(message)">
+                <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
+                <img *ngIf="!messageIsBrand(message) && messageAvatarPhoto(message)" [src]="messageAvatarPhoto(message)" [alt]="messageAuthorName(message)" loading="lazy" decoding="async" />
+                <span *ngIf="!messageIsBrand(message) && !messageAvatarPhoto(message)" class="chat_avatar-initials" [style.background]="messageAvatarColor(message)" aria-hidden="true">{{ messageAvatarInitials(message) }}</span>
+              </span>
+              <div class="chat_message-main">
               <div class="chat_bubble" [class.chat_bubble--own]="isOwnMessage(message)">
                 <p *ngIf="message.moderationStatus === 'hidden'"><em>{{ 'This message was hidden after moderation.' | tr }}</em></p>
                 <p *ngIf="message.moderationStatus === 'deleted'"><em>{{ 'Message deleted.' | tr }}</em></p>
@@ -172,6 +184,7 @@
                 <button type="button" *ngIf="isOwnMessage(message)" (click)="deleteMessage(message)">{{ 'Delete' | tr }}</button>
                 <button type="button" *ngIf="!isOwnMessage(message) && !reportedMessages.has(message.id)" (click)="reportMessage(message)">{{ 'Report' | tr }}</button>
                 <span *ngIf="!isOwnMessage(message) && reportedMessages.has(message.id)">{{ 'Reported. Thank you.' | tr }}</span>
+              </div>
               </div>
             </div>
             <p class="chat_error" *ngIf="messageError" role="alert">{{ messageError | tr }}</p>
@@ -217,7 +230,7 @@
   </div>
   <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
-    <a class="people_item" appCardSwipe *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
+    <a class="people_item" appCardSwipe *ngFor="let person of profiles" [routerLink]="person.isOwn ? ['/mon-profil'] : ['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
         <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
         <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
@@ -247,14 +260,16 @@
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
-          <p class="community_card-meta">
-            <span class="community_author"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> {{ 'by' | tr }} {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">{{ 'Example profile' | tr }}</span></span>
-            <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>
-            <span> · {{ converter.calculateTotalTime(recipe) | tr }}</span>
-          </p>
           <p class="community_card-description">{{ recipe.description | tr }}</p>
         </div>
       </a>
+      <div class="community_card-body community_card-author-row">
+        <p class="community_card-meta">
+          <a class="community_author community_author-link" [routerLink]="['/profile', authorOf(recipe)]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + authorOf(recipe)"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> {{ 'by' | tr }} {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">{{ 'Example profile' | tr }}</span></a>
+          <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>
+          <span> · {{ converter.calculateTotalTime(recipe) | tr }}</span>
+        </p>
+      </div>
 
       <div class="community_comments">
         <button type="button" class="community_comments-toggle" (click)="toggleComments(recipe)">

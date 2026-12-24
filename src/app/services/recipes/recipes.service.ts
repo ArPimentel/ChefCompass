@@ -296,12 +296,15 @@ export class RecipesService {
       try {
         const [recipesResult, profilesResult] = await Promise.allSettled([
           this.api.recipes(),
-          this.api.communityProfiles(),
+          this.api.communityProfiles('', 50, 0),
         ]);
         if (recipesResult.status === 'fulfilled' && Array.isArray(recipesResult.value) && recipesResult.value.length) {
           const authorByOwner = new Map<string, string>();
-          if (profilesResult.status === 'fulfilled' && Array.isArray(profilesResult.value)) {
-            for (const profile of profilesResult.value) {
+          const profileList = profilesResult.status === 'fulfilled'
+            ? (Array.isArray(profilesResult.value) ? profilesResult.value : profilesResult.value?.profiles)
+            : null;
+          if (Array.isArray(profileList)) {
+            for (const profile of profileList) {
               const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim();
               if (profile.id && name) authorByOwner.set(String(profile.id), name);
             }

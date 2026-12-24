@@ -153,6 +153,36 @@ export class AdminComponent implements OnInit {
     return missing;
   }
   canApprove(u: any): boolean { return this.missingFields(u).length === 0; }
+  communityReasons(u: any): string[] {
+    if (Array.isArray(u?.communityHiddenReasons)) return u.communityHiddenReasons;
+    if (u?.role === 'admin') return ['admin-private'];
+    const reasons: string[] = [];
+    if (u?.moderationStatus === 'banned') reasons.push('banned');
+    else if (u?.moderationStatus !== 'approved') reasons.push('not-approved');
+    if (u?.verified === false) reasons.push('email-unverified');
+    if (u?.profilePaused) reasons.push('profile-paused');
+    if (String(u?.bio || '').trim().length < 30) reasons.push('bio-too-short');
+    return reasons;
+  }
+  communityVisible(u: any): boolean {
+    return typeof u?.communityVisible === 'boolean' ? u.communityVisible : this.communityReasons(u).length === 0;
+  }
+  communityReasonLabel(reason: string): string {
+    return ({
+      'admin-private': 'admin account is private',
+      banned: 'account is banned',
+      'not-approved': 'profile not approved yet',
+      'email-unverified': 'email not verified',
+      'profile-paused': 'profile paused',
+      'bio-too-short': 'bio too short',
+    } as Record<string, string>)[reason] || reason;
+  }
+  bioLength(u: any): number { return Number(u?.bioLength ?? String(u?.bio || '').trim().length); }
+  hasSpecialty(u: any): boolean {
+    return typeof u?.hasSpecialty === 'boolean' ? u.hasSpecialty
+      : Array.isArray(u?.specialties) && u.specialties.some((x: any) => String(x || '').trim());
+  }
+  hasPhoto(u: any): boolean { return typeof u?.hasPhoto === 'boolean' ? u.hasPhoto : Boolean(u?.photo); }
   statusLabel(u: any): string {
     return u.profilePaused ? 'Paused'
       : u.moderationStatus === 'banned' ? 'Banned'

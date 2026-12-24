@@ -1,4 +1,4 @@
-<main class="admin">
+<div class="admin">
   <header class="admin_head">
     <h1>{{ 'ChefCompass moderation' | tr }}</h1>
     <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
@@ -37,6 +37,11 @@
         </a>
         <p class="member_bio" *ngIf="u.bio">{{ u.bio }}</p>
         <p class="member_spec" *ngIf="u.specialties?.length">{{ u.specialties.join(', ') }}</p>
+        <p class="notice" [ngClass]="communityVisible(u) ? 'notice--success' : 'notice--warn'">
+          <ng-container *ngIf="communityVisible(u)">{{ 'Visible in the community' | tr }}</ng-container>
+          <ng-container *ngIf="!communityVisible(u)">{{ 'Invisible in the community:' | tr }} <ng-container *ngFor="let reason of communityReasons(u); let last = last">{{ communityReasonLabel(reason) | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</ng-container>
+        </p>
+        <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
         <p class="notice notice--warn" *ngIf="!canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
           <button type="button" class="btn btn--approve" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
@@ -201,6 +206,11 @@
           </div>
         </div>
         <p class="member_bio" *ngIf="u.bio">{{ u.bio }}</p>
+        <p class="notice" [ngClass]="communityVisible(u) ? 'notice--success' : 'notice--warn'">
+          <ng-container *ngIf="communityVisible(u)">{{ 'Visible in the community' | tr }}</ng-container>
+          <ng-container *ngIf="!communityVisible(u)">{{ 'Invisible in the community:' | tr }} <ng-container *ngFor="let reason of communityReasons(u); let last = last">{{ communityReasonLabel(reason) | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</ng-container>
+        </p>
+        <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
@@ -242,4 +252,4 @@
       </article>
     </section>
   </ng-container>
-</main>
+</div>

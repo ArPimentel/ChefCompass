@@ -50,6 +50,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private guestGateOpener: HTMLElement | null = null;
   private confirmOverlay: OverlayScrollHandle | null = null;
   private editOverlay: OverlayScrollHandle | null = null;
+  private presenceTimer: any = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -73,7 +74,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
     void this.loadApiProfile();
+    this.presenceTimer = setInterval(() => void this.refreshPresence(), 15000);
   }
+  async refreshPresence(): Promise<void> { if (!this.apiProfile?.id) return; try { const r: any = await this.api.presence(); const me = (Array.isArray(r?.presence) ? r.presence : []).find((x: any) => String(x.id) === String(this.apiProfile.id)); if (me) this.apiProfile = { ...this.apiProfile, online: me.online === true }; } catch {} }
 
   async loadApiProfile(): Promise<void> {
     try {
@@ -93,9 +96,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
           if ((e as ApiError)?.status === 401) this.api.clearSession();
         }
       }
-      const profiles = await this.api.communityProfiles();
+      const profiles: any = await this.api.communityProfiles(this.name, 20, 0);
       this.apiState = 'api';
-      const list = Array.isArray(profiles) ? profiles : [];
+      const list = Array.isArray(profiles) ? profiles : (Array.isArray(profiles?.profiles) ? profiles.profiles : []);
       const me: any = this.api.currentUser;
       if (me?.id && me.moderationStatus === 'approved' && !list.some((x: any) => String(x.id) === String(me.id))) list.push(me);
       this.apiProfile = list.find((profile: any) =>
@@ -162,7 +165,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
-  get online(): boolean { return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
+  get online(): boolean { if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     // Source de vérité : session serveur validée uniquement. Un nom/photo
@@ -352,7 +355,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.editOverlay?.release(true);
     this.editOverlay = null;
   }
-  ngOnDestroy(): void {
+  ngOnDestroy(): void { if (this.presenceTimer) clearInterval(this.presenceTimer);
     this.guestGateOverlay?.release(false);
     this.confirmOverlay?.release(false);
     this.editOverlay?.release(false);

@@ -16,6 +16,7 @@
       <p *ngIf="isOwnProfile && myStatus === 'approved' && ownBioValid" class="profile_demo-note">{{ 'Your profile is visible in the community.' | tr }}</p>
       <p *ngIf="isOwnProfile && myStatus === 'approved' && !ownBioValid" class="profile_demo-note">{{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}</p>
       <p *ngIf="isGuestOwnName" class="profile_demo-note">{{ 'Log in to see and edit your profile.' | tr }}</p>
+      <p class="profile_presence" *ngIf="isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }}</p>
       <p class="profile_presence" *ngIf="isDemoProfile && !isRealProfile"><span class="presence_dot" [class.presence_dot--online]="online" [class.presence_dot--offline]="!online" aria-hidden="true"></span> {{ (online ? 'Online' : 'Offline') | tr }} {{ '— example.' | tr }}</p>
       <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>
     </div>

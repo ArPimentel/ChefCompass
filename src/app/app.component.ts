@@ -10,6 +10,7 @@ import { environment } from '../environments/environment';
 import { SeoService } from './services/seo/seo.service';
 import { SiteContentService } from './services/site-content/site-content.service';
 import { LanguageService } from './services/language/language.service';
+import { PresenceService } from './services/presence/presence.service';
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
@@ -24,9 +25,10 @@ export class AppComponent implements OnInit {
   closeMaintenance(): void { this.maintenanceClosedFor = this.maintenanceText; try { localStorage.setItem('chefcompass-maintenance-closed', this.maintenanceText); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService) {}
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService) {}
   ngOnInit(): void {
     this.siteContent.load();
+    this.presence.start(); // heartbeat présence 25 s, tous appareils
     if (this.api.enabled) { this.authUser.validateSessionOnLoad().then((state) => { if (state === 'ended') { this.users.setGuestMode(); const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); this.flashMessage = lang==='es' ? 'Tu sesión ha terminado. Vuelve a iniciar sesión o crea tu cuenta.' : lang==='en' ? 'Your session has ended. Sign in again or create your account.' : 'Ta session est terminée. Reconnecte-toi ou recrée ton compte.'; setTimeout(() => (this.flashMessage = ''), 7000); } }).catch(() => {}); }
     if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
     // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email

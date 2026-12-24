@@ -162,6 +162,8 @@ export class ApiService {
   profile() { return this.request('/profile'); }
   requestPasswordChange(lang?: string) { return this.post('/auth/request-password-change', { lang }); }
   setPresence(hideOnline: boolean) { return this.post('/profile/presence', { hideOnline }); }
+  presenceHeartbeat(tabId: string) { return this.post('/presence/heartbeat', { tabId }); }
+  presence() { return this.request('/presence', {}, 10000); }
   pauseProfile() { return this.post('/profile/pause', {}); }
   resumeProfile() { return this.post('/profile/resume', {}); }
   blockedUsers() { return this.request('/profile/blocks'); }

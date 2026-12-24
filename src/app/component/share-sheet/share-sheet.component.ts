@@ -62,8 +62,8 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   private async loadPeople(): Promise<void> {
     if (!this.auth.isLoggedIn()) { this.apiProfiles = []; this.conversationsList = []; return; }
     try {
-      const profiles = await this.api.communityProfiles();
-      this.apiProfiles = Array.isArray(profiles) ? profiles : [];
+      const profiles: any = await this.api.communityProfiles('', 50, 0);
+      this.apiProfiles = Array.isArray(profiles) ? profiles : (Array.isArray(profiles?.profiles) ? profiles.profiles : []);
     } catch { this.apiProfiles = []; }
     if (this.api.hasToken) {
       try {

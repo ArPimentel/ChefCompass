@@ -115,10 +115,24 @@ const server = require('./server');
     r = await call('/auth/sessions/revoke-others', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.revoked, 1); assert.strictEqual(r.data.count, 1);
     r = await call('/auth/session', 'GET', null, verifySession); assert.strictEqual(r.status, 401); // autres appareils déconnectés
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); // cet appareil reste connecté
+    // Présence temps réel multi-session : heartbeat PC + téléphone,
+    // fermeture d'un appareil = toujours ONLINE, fermeture des deux = OFFLINE.
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'pc-tab' }, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.online, true);
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); const presencePhone = r.data.token;
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, true);
+    r = await call('/presence', 'GET', null, token); assert.strictEqual(r.data.presence.find((x) => x.online)?.online, true);
+    r = await call('/presence/offline', 'POST', { tabId: 'pc-tab' }, token); assert.strictEqual(r.data.online, true); // téléphone encore actif
+    r = await call('/presence/offline', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, false); // plus aucun appareil
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, true); // reconnexion heartbeat
+    r = await call('/profile/presence', 'POST', { hideOnline: true }, token); assert.strictEqual(r.status, 200);
+    r = await call('/presence', 'GET', null, token); assert.strictEqual(r.data.presence.every((x) => x.online === false), true); // hideOnline respecté
+    r = await call('/profile/presence', 'POST', { hideOnline: false }, token); assert.strictEqual(r.status, 200);
+    r = await call('/auth/logout', 'POST', {}, presencePhone); assert.strictEqual(r.status, 200);
     r = await call('/recipes', 'POST', { recipe_name: 'blocked-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-pending-approval');
     r = await call('/admin/moderation/queue'); assert.strictEqual(r.status, 401);
     r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.profiles.length, 1);
     const pendingId = r.data.profiles[0].id;
+    assert.strictEqual(r.data.profiles[0].communityVisible, false); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('not-approved')); assert.ok(r.data.profiles[0].communityHiddenReasons.includes('bio-too-short')); assert.strictEqual(r.data.profiles[0].hasSpecialty, false); assert.strictEqual(r.data.profiles[0].hasPhoto, false);
     // Approbation refusée tant que bio < 30 ou spécialité absente (409 + champs).
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio', 'specialties']);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
@@ -140,7 +154,7 @@ const server = require('./server');
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.profileVisible, false);
     r = await call('/recipes', 'POST', { recipe_name: 'paused-dish' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
     r = await call('/conversations/requests', 'POST', { userId: pendingId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-paused');
-    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.data.find((u) => u.id === pendingId).profilePaused, true);
+    r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); const pausedView = r.data.find((u) => u.id === pendingId); assert.strictEqual(pausedView.profilePaused, true); assert.strictEqual(pausedView.communityVisible, false); assert.deepStrictEqual(pausedView.communityHiddenReasons, ['profile-paused']); assert.ok(pausedView.bioLength >= 30); assert.strictEqual(pausedView.hasSpecialty, true); assert.strictEqual(pausedView.hasPhoto, false);
     r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.signedOutAll, true);
@@ -262,7 +276,7 @@ const server = require('./server');
     const adminConvId = r.data.conversationId;
     r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && typeof inboxAdmin.otherOnline === 'boolean' && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
     r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass'));
-    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass'));
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass' && m.senderRole === 'admin' && m.senderPhoto === null));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié
     r = await call('/conversations', 'GET', null, bossToken); const bossInbox = r.data.find((c) => c.id === adminConvId); assert.ok(bossInbox && bossInbox.adminDirect === true && bossInbox.isConnectionRequest === false && bossInbox.direction === 'sent'); // admin: conversation, pas demande envoyée
     r = await call('/conversations/requests', 'POST', { userId: bossId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // membre ne peut pas initier vers admin
@@ -586,7 +600,7 @@ const server = require('./server');
       assert.strictEqual(threadSummary.unreadCount, 1); assert.strictEqual(threadSummary.lastMessage.id, privateMessageId);
       r = await call('/notifications', 'GET', null, otherUser.token);
       assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === enrichedReq.id));
-      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, otherUser.token);
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'GET', null, otherUser.token); assert.ok(r.data.messages.every((m) => 'senderPhoto' in m && 'senderRole' in m));
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.messages.length, 1); assert.strictEqual(r.data.unreadCount, 1);
       r = await call('/conversations/' + enrichedReq.id + '/read', 'POST', {}, otherUser.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.marked, 1);

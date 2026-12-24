@@ -730,4 +730,9 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
 'All': 'Tout', 'Filter': 'Filtrer', 'Today': 'Aujourd’hui', 'Last 7 days': '7 derniers jours', 'Last 30 days': '30 derniers jours', 'Older': 'Plus ancien', 'Messages': 'Messages', 'Account': 'Compte', 'Mute categories': 'Sourdine par catégorie', 'Muted categories no longer count in the badge.': 'Les catégories en sourdine ne comptent plus dans le badge.', 'No notification in this category.': 'Aucune notification dans cette catégorie.',
 'Notification sound': 'Son de notification', 'Play a sound for new notifications': 'Jouer un son pour les nouvelles notifications', 'Volume': 'Volume', 'Allow browser notifications': 'Autoriser les notifications du navigateur', 'Browser notifications are blocked in your browser settings.': 'Les notifications du navigateur sont bloquées dans les réglages de ton navigateur.',
 'All notifications': 'Toutes les notifications', 'Recipes and comments': 'Recettes et commentaires', 'Vibration': 'Vibration', 'Notification settings': 'Réglages des notifications',
+'Visible in the community': 'Visible dans la communauté', 'Invisible in the community:': 'Invisible dans la communauté :',
+'admin account is private': 'compte admin privé', 'account is banned': 'compte banni', 'profile not approved yet': 'profil pas encore approuvé',
+'email not verified': 'e-mail non vérifié', 'profile paused': 'profil en pause', 'bio too short': 'bio trop courte',
+'Bio': 'Bio', 'Specialty': 'Spécialité', 'Photo': 'Photo', 'present': 'présente', 'missing': 'manquante',
+'missing, initials are shown': 'manquante, initiales affichées', 'Pause': 'Pause', 'yes': 'oui', 'no': 'non',
 };

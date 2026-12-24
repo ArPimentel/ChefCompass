@@ -813,4 +813,9 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
 'All': 'Todo', 'Filter': 'Filtrar', 'Today': 'Hoy', 'Last 7 days': 'Últimos 7 días', 'Last 30 days': 'Últimos 30 días', 'Older': 'Más antiguas', 'Messages': 'Mensajes', 'Account': 'Cuenta', 'Mute categories': 'Silencio por categoría', 'Muted categories no longer count in the badge.': 'Las categorías silenciadas ya no cuentan en el distintivo.', 'No notification in this category.': 'Ninguna notificación en esta categoría.',
 'Notification sound': 'Sonido de notificación', 'Play a sound for new notifications': 'Reproducir un sonido para las nuevas notificaciones', 'Volume': 'Volumen', 'Allow browser notifications': 'Permitir las notificaciones del navegador', 'Browser notifications are blocked in your browser settings.': 'Las notificaciones del navegador están bloqueadas en los ajustes de tu navegador.',
 'All notifications': 'Todas las notificaciones', 'Recipes and comments': 'Recetas y comentarios', 'Vibration': 'Vibración', 'Notification settings': 'Ajustes de notificaciones',
+'Visible in the community': 'Visible en la comunidad', 'Invisible in the community:': 'Invisible en la comunidad:',
+'admin account is private': 'cuenta de administrador privada', 'account is banned': 'cuenta bloqueada', 'profile not approved yet': 'perfil aún no aprobado',
+'email not verified': 'correo no verificado', 'profile paused': 'perfil en pausa', 'bio too short': 'biografía demasiado corta',
+'Bio': 'Biografía', 'Specialty': 'Especialidad', 'Photo': 'Foto', 'present': 'presente', 'missing': 'falta',
+'missing, initials are shown': 'falta, se muestran las iniciales', 'Pause': 'Pausa', 'yes': 'sí', 'no': 'no',
 };
