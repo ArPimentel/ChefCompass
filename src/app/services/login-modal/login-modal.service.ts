@@ -20,24 +20,36 @@ export class LoginModalService {
 
   open(initialState: LoginInitialState = {}, opener?: HTMLElement | null): BsModalRef<LoginModalComponent> {
     const handle = this.overlayScroll.acquire({ lockPage: true, opener });
-    const ref = this.modalService.show(LoginModalComponent, {
-      initialState,
-      backdrop: true,
-      keyboard: true,
-      ignoreBackdropClick: false,
-      // Fermeture immédiate au tap (Arturo 2026-12-23) : sans animation
-      // fade ngx-bootstrap, hide() retire la modale tout de suite au lieu
-      // d'attendre la fin de transition (galère sur Android + reCAPTCHA).
-      animated: false,
-      // Évite que ngx-bootstrap focalise son conteneur en fin de document,
-      // ce qui envoyait l'utilisateur près du footer à la fermeture.
-      focus: false,
-    });
+    // Pendant la connexion, le fond est inerte : la nav basse mobile
+    // est masquée et non touchable (pas de double barre derrière).
+    document.body.classList.add('login-modal-open');
+
+    let ref: BsModalRef<LoginModalComponent>;
+    try {
+      ref = this.modalService.show(LoginModalComponent, {
+        initialState,
+        backdrop: true,
+        keyboard: true,
+        ignoreBackdropClick: false,
+        // Fermeture immédiate au tap (Arturo 2026-12-23) : sans animation
+        // fade ngx-bootstrap, hide() retire la modale tout de suite au lieu
+        // d'attendre la fin de transition (galère sur Android + reCAPTCHA).
+        animated: false,
+        // Évite que ngx-bootstrap focalise son conteneur en fin de document,
+        // ce qui envoyait l'utilisateur près du footer à la fermeture.
+        focus: false,
+      });
+    } catch (error) {
+      document.body.classList.remove('login-modal-open');
+      handle.release(false);
+      throw error;
+    }
 
     let released = false;
     const release = () => {
       if (released) return;
       released = true;
+      document.body.classList.remove('login-modal-open');
       handle.release(true);
     };
     // Restauration scroll/focus dès le début de la fermeture (onHide),

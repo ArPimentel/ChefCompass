@@ -1,5 +1,5 @@
 /* Connexion / inscription / mot de passe oublié (Arturo 2026-12-24).
-   Choix UX : mobile = page entière ras nav basse, même gabarit que les
+   Choix UX : mobile = page entière plein écran, nav basse masquée, même gabarit que les
    notifications (retour ← 44px, X, bascule latérale douce) ;
    desktop = carte centrée sur fond flouté. Jamais une carte flottante
    avec marges sur mobile. Importé en dernier : gagne sur les couches
@@ -105,11 +105,11 @@ body.dark-mode app-login-modal .modal-continue { color: #ffb37a; }
   }
 }
 
-/* --- Mobile tactile : page entière ras nav basse --- */
+/* --- Mobile tactile : page entière plein écran, fond bloqué --- */
 @media (max-width: 1023px) and (pointer: coarse), (max-width: 768px) and (hover: none) {
   app-login-modal .modal {
     position: fixed !important; top: 0 !important; right: 0 !important;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; left: 0 !important;
+    bottom: 0 !important; left: 0 !important;
     width: auto !important; height: auto !important;
     display: block !important; padding: 0 !important; margin: 0 !important;
     background: #fffaf3 !important; color: #33261d;
@@ -122,7 +122,7 @@ body.dark-mode app-login-modal .modal-continue { color: #ffb37a; }
     max-height: none !important; margin: 0 !important;
     border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     background: transparent !important; color: inherit;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 24px !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
     overflow-y: auto !important; overscroll-behavior: contain;
     box-sizing: border-box !important;
     animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1);

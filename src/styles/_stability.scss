@@ -1006,3 +1006,22 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active svg {
     opacity: 1 !important;
   }
 }
+
+/* Connexion mobile : une seule surface, aucun fond touchable.
+   La nav basse (links_menu transformée en bas sur mobile) est
+   masquée pendant la modale, puis revient à la fermeture quand
+   LoginModalService retire la classe du body. */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 768px) and (hover: none) {
+  body.login-modal-open app-navbar header .links_menu,
+  body.login-modal-open .bottom-nav,
+  body.login-modal-open app-navbar nav.bottom-nav {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.login-modal-open app-login-modal .modal {
+    inset: 0 !important;
+    bottom: 0 !important;
+    z-index: 6000 !important;
+    pointer-events: auto !important;
+  }
+}
