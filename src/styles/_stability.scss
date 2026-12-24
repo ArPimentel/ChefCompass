@@ -552,3 +552,78 @@ body.dark-mode app-notifications-bell .bell-switch {
 body.dark-mode app-notifications-bell .bell-switch::before { color: #fff8f1; }
 body.dark-mode app-notifications-bell .bell-switch--on { background: #f59e4c !important; }
 body.dark-mode app-notifications-bell .bell-switch--on::before { color: #5c2a05; }
+
+/* Nav desktop : icône active jamais blanche sur pêche.
+   Une ancienne règle globale forçait le trait SVG en blanc ;
+   ici le trait suit toujours la couleur du libellé. */
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  body:not(.dark-mode):not(.dark-mode) app-navbar header .links_menu .nav-tab--active.nav-tab--active {
+    background: #ffe9d6 !important;
+    border-color: #c6530a !important;
+    color: #7a2e00 !important;
+    box-shadow: inset 0 -3px 0 #c6530a !important;
+    opacity: 1 !important;
+  }
+  body.dark-mode.dark-mode app-navbar header .links_menu .nav-tab--active.nav-tab--active {
+    background: #4a2c14 !important;
+    border-color: #f59e4c !important;
+    color: #ffe3c2 !important;
+    box-shadow: inset 0 -3px 0 #f59e4c !important;
+    opacity: 1 !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon,
+  body app-navbar header .links_menu .nav-tab.nav-tab div {
+    color: inherit !important;
+    opacity: 1 !important;
+    background: transparent !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon svg {
+    color: inherit !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    opacity: 1 !important;
+  }
+  body app-navbar header .links_menu .nav-tab.nav-tab lucide-icon svg *,
+  body app-navbar header .links_menu .nav-tab.nav-tab .login-icon svg * {
+    stroke: currentColor !important;
+    fill: none !important;
+    opacity: 1 !important;
+  }
+  /* Étoile Favoris active : remplie de la même couleur lisible. */
+  body app-navbar header .links_menu .nav-tab--favourites.nav-tab--active lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab--favourites.nav-tab--active lucide-icon svg * {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+  }
+}
+
+/* Recherche Communauté desktop : un quart de la colonne,
+   alignée à gauche sur le contenu. Mobile pleine largeur. */
+@media (min-width: 769px) {
+  body app-community .people_search,
+  body app-community .community_recipe-search {
+    width: clamp(320px, 25%, 510px) !important;
+    max-width: 510px !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .community_recipe-search:focus-within {
+    width: clamp(320px, 25%, 510px) !important;
+  }
+  body app-community .people_search input,
+  body app-community .community_recipe-search input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .cc-suggestions--community {
+    width: clamp(320px, 25%, 510px) !important;
+    max-width: 510px !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+}
