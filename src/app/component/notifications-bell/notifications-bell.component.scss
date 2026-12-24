@@ -77,3 +77,19 @@
 @media(max-width:760px){
   .bell-panel{width:min(calc(100vw - 16px),400px);max-height:min(76dvh,640px);right:8px}
 }
+
+/* Chips jamais coupées : retour à la ligne, panneau contenu. */
+.bell-panel{max-width:calc(100vw - 24px);min-width:0}
+.bell-head,.bell-chips,.bell-settings,.bell-scroll{max-width:100%;min-width:0;box-sizing:border-box}
+.bell-chips{flex-wrap:wrap;overflow:visible}
+.bell-chip{max-width:100%;white-space:normal;text-align:center}
+@media(max-width:760px){.bell-panel{max-width:calc(100vw - 16px)}}
+
+/* Interrupteurs taille normale, lignes compactes. */
+.bell-setting-row{min-height:36px;gap:10px}
+.bell-setting-label{font-size:14px}
+.bell-switch{width:44px!important;min-width:44px!important;max-width:44px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px!important;box-sizing:border-box!important;flex:0 0 44px!important}
+.bell-switch span{width:18px!important;height:18px!important;flex:0 0 18px!important}
+.bell-switch--on span{transform:translateX(20px)}
+.bell-settings{padding:8px 10px}
+.bell-settings-title{margin:6px 0 2px}

@@ -168,3 +168,37 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
   .member_role .btn { flex: 0 0 160px; }
   .admin_reload { width: auto; }
 }
+
+.admin_search{margin:18px 0 12px}.admin_search label{display:flex;flex-direction:column;gap:8px;font-weight:700}
+.admin_tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.admin_tab{min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:800;cursor:pointer}
+.admin_tab--active{background:#e85d04;color:#fff;border-color:#e85d04}
+.admin_fieldset{border:0;margin:0;padding:0;min-width:0}
+.admin--readonly .admin_fieldset button,.admin--readonly .admin_fieldset input,.admin--readonly .admin_fieldset select,.admin--readonly .admin_fieldset textarea{pointer-events:none;opacity:.55}
+.admin--readonly .admin_fieldset .btn--mobile-allowed{pointer-events:auto;opacity:1}
+@media(max-width:640px){.admin_tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.admin_tab{flex:0 0 auto}}
+
+/* Aperçu e-mail fidèle au rendu premium envoyé aux membres. */
+.email_preview-card{width:min(600px,100%);margin:10px auto 18px;overflow:hidden;border-radius:24px;background:#fffaf4;color:#33261d;box-shadow:0 16px 40px rgba(74,44,20,.18);box-sizing:border-box}
+.email_preview-subject{margin:0;padding:14px 20px;background:#fff1e5;color:#6b4a35;font-size:.92rem;overflow-wrap:anywhere}
+.email_preview-head{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 24px 26px;text-align:center;background:linear-gradient(135deg,#241812,#4a2412 58%,#9a3412);color:#fff7ed}
+.email_preview-head img{width:76px;height:76px;border-radius:20px;background:#fff7ed}
+.email_preview-head strong{font-size:2rem;line-height:1.1}.email_preview-head strong span{color:#fb923c}
+.email_preview-head small{color:#fed7aa;font-size:.95rem}
+.email_preview-body{padding:30px 34px 8px}
+.email_preview-eyebrow{display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:#c2410c;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.email_preview-body h3{margin:16px 0 14px;font-size:1.8rem;line-height:1.16;color:#2b1b12}
+.email_preview-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem;line-height:1.65;color:#5b4232}
+.email_preview-button{display:inline-block;margin:22px 0 28px;padding:15px 28px;border-radius:999px;background:linear-gradient(135deg,#f97316,#c2410c);color:#fff!important;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28)}
+.email_preview-foot{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 24px 28px;border-top:1px solid #f1dfcf;text-align:center;color:#6b4a35}
+.email_preview-foot a{color:#c2410c;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:600px){.email_preview-body{padding:24px 20px 4px}.email_preview-body h3{font-size:1.5rem}}
+
+
+/* En-tête Admin aligné, aucun chevauchement rôle/bouton. */
+.admin_head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 20px;padding:0;position:static}
+.admin_head h1{margin:0;line-height:1.2}
+.admin_head p{margin:0;line-height:1.5}
+.admin_role{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px!important}
+.admin_role strong{position:static;transform:none;line-height:1.3}
+.admin_reload{display:inline-flex;align-items:center;justify-content:center;margin:0 0 20px;position:static;transform:none;min-height:48px}

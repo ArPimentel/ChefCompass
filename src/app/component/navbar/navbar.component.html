@@ -23,8 +23,8 @@
         [attr.aria-label]="'Clear search' | tr" [attr.title]="'Clear search' | tr">✕</button>
       <fa-icon class="search_module-button-icon" [icon]="faMagnifyingGlass"></fa-icon>
     </div>
-    <div class="search_burger" [ngStyle]="{ height: showNav ? '50px' : '26px' }">
-      <div class="search_burger--size" [ngStyle]="{ 'min-height': showNav ? '110px' : '0px' }">
+    <div class="search_burger">
+      <div class="search_burger--size">
         <button class="search_burger--button" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr">
           <fa-icon
             [ngStyle]="{ color: showNav ? '#F96B11FF' : '' }"

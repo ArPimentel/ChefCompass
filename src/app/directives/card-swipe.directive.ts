@@ -56,7 +56,9 @@ export class CardSwipeDirective implements OnInit, OnDestroy {
     const dy = e.clientY - this.start.y;
     if (!this.dragging) {
       if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { this.start = null; return; }
-      if (Math.abs(dx) <= 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      // Seuil 16 px : une dérive naturelle du doigt sur un tap ne doit
+      // jamais transformer le clic (profil, recette) en swipe supprimé.
+      if (Math.abs(dx) <= 16 || Math.abs(dx) <= Math.abs(dy)) return;
       this.dragging = true;
       const el = this.el.nativeElement;
       el.style.transition = 'none';
@@ -81,7 +83,8 @@ export class CardSwipeDirective implements OnInit, OnDestroy {
     el.style.transition = 'transform 260ms ease';
     el.style.transform = '';
     window.setTimeout(() => { el.style.transition = ''; el.style.willChange = ''; }, 280);
-    this.suppressClickUntil = Date.now() + 600;
+    // Supprimer le clic seulement après un vrai swipe, pas un micro-déplacement.
+    if (Math.abs(dx) >= 24) this.suppressClickUntil = Date.now() + 600;
     e.preventDefault();
     if (cancelled) return;
     let direction = 0;

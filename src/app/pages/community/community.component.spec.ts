@@ -43,3 +43,33 @@ describe('CommunityComponent — admin sans invitations', () => {
     expect(component.sentInvitations).toEqual([]);
   });
 });
+
+describe('CommunityComponent — clic profil communauté', () => {
+  function make(router: any, api: any = { hasToken: false }) {
+    return new CommunityComponent(
+      {} as any, {} as any, {} as any, {} as any, router, {} as any, {} as any, api, {} as any,
+    );
+  }
+  it('trackPerson stable malgré objets recréés (démo et réel)', () => {
+    const c = make({ navigate: jasmine.createSpy('navigate') });
+    expect(c.trackPerson(0, { id: '', name: 'Léa D.' })).toBe(c.trackPerson(3, { id: '', name: 'léa d.' }));
+    expect(c.trackPerson(0, { id: 'u1', name: 'Arturo Pimentel' })).toBe('id:u1');
+  });
+  it('openProfile navigue démo/réel, soi-même vers /mon-profil, admin inclus', () => {
+    const navigate = jasmine.createSpy('navigate').and.resolveTo(true);
+    const c = make({ navigate }, { hasToken: true, currentUser: { id: 'admin-1', role: 'admin' } });
+    const ev = () => ({ button: 0, preventDefault: jasmine.createSpy('preventDefault') } as any);
+    c.openProfile({ name: 'Léa D.' }, ev());
+    c.openProfile({ name: 'Arturo Pimentel' }, ev());
+    c.openProfile({ name: 'Arturo Pimentel', isOwn: true }, ev());
+    expect(navigate.calls.allArgs()).toEqual([
+      [['/profile', 'Léa D.']], [['/profile', 'Arturo Pimentel']], [['/mon-profil']],
+    ]);
+  });
+  it('openProfile laisse le clic modifié au navigateur (nouvel onglet)', () => {
+    const navigate = jasmine.createSpy('navigate');
+    const c = make({ navigate });
+    c.openProfile({ name: 'Léa D.' }, { button: 0, ctrlKey: true, preventDefault: () => {} } as any);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});

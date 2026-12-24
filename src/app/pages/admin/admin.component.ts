@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
@@ -15,7 +15,7 @@ import { SiteContentService } from 'src/app/services/site-content/site-content.s
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.scss'],
 })
-export class AdminComponent implements OnInit {
+export class AdminComponent implements OnInit, OnDestroy {
   token = '';
   queue: any = null;
   users: any[] = [];
@@ -43,12 +43,75 @@ export class AdminComponent implements OnInit {
     { id: 'unbanned', label: 'Ban lifted' },
   ];
 
+  /* Onglets Admin par page du site : chaque fonction existante vit dans
+     un seul onglet, aucun doublon. */
+  adminTabs = [
+    { id: 'home', label: 'Home', keywords: 'accueil inicio banner banniere titre slogan couleur maintenance home' },
+    { id: 'community', label: 'Community', keywords: 'communaute comunidad profils attente signalements commentaires messages moderation' },
+    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes favoris recetas favoritos photos images cartes' },
+    { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images' },
+    { id: 'profile', label: 'User profile', keywords: 'profil perfil utilisateur photo confidentialite compte' },
+    { id: 'notifications', label: 'Notifications', keywords: 'notifications annonce message membres avisos' },
+    { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation interface appareil mobile desktop tablette responsive menu' },
+    { id: 'emails', label: 'Emails', keywords: 'emails correos e-mails modeles templates bienvenue mot de passe' },
+    { id: 'members', label: 'Members', keywords: 'membres miembros utilisateurs roles ban bannir supprimer selection' },
+  ];
+  activeTab = 'community';
+  adminSearch = '';
+  /* Appareil détecté : viewport + pointer/hover, dynamique au redimensionnement.
+     Petit écran d'ordinateur (pointer fin + hover) = desktop, pas smartphone. */
+  deviceKind: 'desktop' | 'tablet' | 'phone' = 'desktop';
+  private deviceListener = (): void => this.updateDevice();
+  private mediaQueries: MediaQueryList[] = [];
+
+  get readOnlyAdmin(): boolean {
+    return this.deviceKind === 'phone' || (this.deviceKind === 'tablet' && window.innerWidth < 900);
+  }
+  get visibleTabs(): any[] {
+    const q = this.adminSearch.trim().toLowerCase();
+    return this.adminTabs.filter((t) => {
+      if (this.queue && !this.isAdmin && !['community', 'recipes', 'add', 'navigation'].includes(t.id)) return false;
+      if (!q) return true;
+      return (t.label + ' ' + t.keywords).toLowerCase().includes(q)
+        || this.language.t(t.label).toLowerCase().includes(q);
+    });
+  }
+  selectTab(id: string): void { this.activeTab = id; }
+  searchFirstTab(): void { const t = this.visibleTabs[0]; if (t) this.activeTab = t.id; }
+  updateDevice(): void {
+    const w = window.innerWidth;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const noHover = window.matchMedia('(hover: none)').matches;
+    const touch = coarse || noHover;
+    this.deviceKind = touch && w < 768 ? 'phone' : touch && w < 1280 ? 'tablet' : 'desktop';
+  }
+  get deviceLabel(): string {
+    return this.deviceKind === 'phone' ? 'Smartphone' : this.deviceKind === 'tablet' ? 'Tablet' : 'Computer';
+  }
+  get approvedCount(): number { return this.users.filter((u) => u.moderationStatus === 'approved').length; }
+  get pausedCount(): number { return this.users.filter((u) => u.profilePaused).length; }
+  get bannedCount(): number { return this.users.filter((u) => u.moderationStatus === 'banned').length; }
+
+
   constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
     try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
   }
 
   ngOnInit(): void {
+    this.updateDevice();
+    window.addEventListener('resize', this.deviceListener);
+    window.addEventListener('orientationchange', this.deviceListener);
+    for (const q of ['(pointer: coarse)', '(hover: none)']) {
+      const mq = window.matchMedia(q);
+      mq.addEventListener?.('change', this.deviceListener);
+      this.mediaQueries.push(mq);
+    }
     if (this.api.hasToken || this.token) void this.load();
+  }
+  ngOnDestroy(): void {
+    window.removeEventListener('resize', this.deviceListener);
+    window.removeEventListener('orientationchange', this.deviceListener);
+    for (const mq of this.mediaQueries) mq.removeEventListener?.('change', this.deviceListener);
   }
 
   get role(): string { return this.queue?.role || ''; }
@@ -81,6 +144,8 @@ export class AdminComponent implements OnInit {
   }
 
   private async run(id: string, action: () => Promise<any>, successKey: string): Promise<void> {
+    // Mobile : consultation + approuver/refuser les profils seulement.
+    if (this.readOnlyAdmin && !id.startsWith('profile-')) { this.error = 'On smartphone, you can only approve or refuse profiles. Use a computer for everything else.'; return; }
     if (this.busyId) return;
     this.busyId = id;
     this.error = '';
@@ -222,14 +287,48 @@ export class AdminComponent implements OnInit {
     return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel); this.announcementText = ''; return r; }, 'Announcement sent to all members.');
   }
   get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
-  get emailPreview(): string {
-    return (this.currentTemplate.subject + '\n\n' + this.currentTemplate.body)
+  private fillEmailPreview(text: string): string {
+    return String(text || '')
       .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Arturo')
       .split('{{lien}}').join('https://chef-compass.fr/')
       .split('{{annonce}}').join('Ceci est une annonce de test ChefCompass.')
       .split('{{motif}}').join('Commentaires contraires aux règles de politesse')
       .split('{{duree}}').join('pour 7 jours')
       .split('{{date_fin}}').join('31 décembre 2026');
+  }
+  get emailPreview(): string { return this.fillEmailPreview(this.currentTemplate.subject + '\n\n' + this.currentTemplate.body); }
+  get emailPreviewSubject(): string { return this.fillEmailPreview(this.currentTemplate.subject); }
+  get emailPreviewBody(): string {
+    return this.fillEmailPreview(this.currentTemplate.body)
+      .split('\n').filter((line) => !line.includes('https://chef-compass.fr/')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  get emailPreviewButton(): string {
+    const labels: any = {
+      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir ChefCompass', banned: 'Ouvrir ChefCompass', unbanned: 'Se connecter' },
+      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', reset: 'Reset my password', announcement: 'Open ChefCompass', banned: 'Open ChefCompass', unbanned: 'Sign in' },
+      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', reset: 'Restablecer mi contraseña', announcement: 'Abrir ChefCompass', banned: 'Abrir ChefCompass', unbanned: 'Iniciar sesión' },
+    };
+    return labels[this.emailLang]?.[this.emailKind] || 'ChefCompass';
+  }
+  get emailPreviewEyebrow(): string {
+    const labels: any = { fr: 'Annonce à la communauté', en: 'Community announcement', es: 'Anuncio a la comunidad' };
+    return this.emailKind === 'announcement' ? labels[this.emailLang] : 'ChefCompass';
+  }
+  get emailPreviewTitle(): string {
+    const labels: any = { fr: 'Un message de ChefCompass', en: 'A message from ChefCompass', es: 'Un mensaje de ChefCompass' };
+    return this.emailKind === 'announcement' ? labels[this.emailLang] : this.emailPreviewSubject;
+  }
+  get emailPreviewTagline(): string {
+    const labels: any = { fr: 'Les saveurs du monde, guidées comme un chef.', en: 'Flavours of the world, guided like a chef.', es: 'Los sabores del mundo, guiados como un chef.' };
+    return labels[this.emailLang] || labels.fr;
+  }
+  get emailPreviewSignature(): string {
+    const labels: any = { fr: 'L’équipe ChefCompass', en: 'The ChefCompass team', es: 'El equipo de ChefCompass' };
+    return labels[this.emailLang] || labels.fr;
+  }
+  get emailPreviewContact(): string {
+    const labels: any = { fr: 'Une question ? Écris-nous :', en: 'Questions? Write to us:', es: '¿Preguntas? Escríbenos:' };
+    return labels[this.emailLang] || labels.fr;
   }
   saveEmailTemplates(): Promise<void> | void {
     if (!this.confirmAction('Are you sure you want to save these changes?')) return;
@@ -253,6 +352,7 @@ export class AdminComponent implements OnInit {
   }
   /** Bannière accueil : image compressée côté navigateur (max 1600px, JPEG). */
   onBannerFile(event: Event): void {
+    if (this.readOnlyAdmin) { this.error = 'On smartphone, you can only approve or refuse profiles. Use a computer for everything else.'; return; }
     const input = event.target as HTMLInputElement;
     const file = input.files && input.files[0];
     if (!file || !this.siteContent) return;

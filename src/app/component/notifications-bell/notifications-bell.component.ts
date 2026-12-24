@@ -34,6 +34,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     { id: 'account', label: 'Account', icon: 'user' },
   ];
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+  get isTouchDevice(): boolean { return typeof navigator !== 'undefined' && 'vibrate' in navigator && typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches; }
   get categories() { return this.isAdmin ? this.allCategories.filter((c) => c.id !== 'invitations') : this.allCategories; }
   activeFilter = 'all';
   filterOpen = false;
@@ -207,7 +208,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     { id: 'account', label: 'Account', icon: 'user', cats: ['account'] },
   ];
   get settingGroups() { return this.isAdmin ? this.allSettingGroups.filter((g) => g.id !== 'invitations') : this.allSettingGroups; }
-  get allEnabled(): boolean { return this.mutedCategories.length === 0; }
+  get allEnabled(): boolean { return this.categories.some((c) => !this.mutedCategories.includes(c.id)); }
   groupEnabled(cats: string[]): boolean { return cats.some((c) => !this.mutedCategories.includes(c)); }
   async toggleAll(): Promise<void> {
     const before = this.mutedCategories;

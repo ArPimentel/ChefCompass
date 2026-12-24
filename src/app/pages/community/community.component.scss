@@ -543,3 +543,54 @@
   .chat_message--own .chat_bubble { background: linear-gradient(135deg, #f96b11, #c75008); color: #fff; border-color: transparent; }
   .chat_avatar { background: #2b2018; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 }
+
+/* Conversation ouverte : panneau adapté au contenu, pas un grand vide.
+   Desktop 760px max / 640px de haut max ; saisie intégrée sous les
+   messages (jamais collée au bas de l'écran). Mobile plein écran normal. */
+.chat--open {
+  display: flex; flex-direction: column;
+  .chat_back, .chat_with, .chat_composer { flex: 0 0 auto; }
+  .chat_thread {
+    flex: 0 1 auto; min-height: 0; height: auto;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px 4px;
+  }
+  .chat_composer {
+    position: static; bottom: auto; z-index: auto;
+    margin-top: 12px; padding: 0; background: transparent;
+    input { min-height: 48px; }
+    .chat_attach { width: 48px; height: 48px; flex: 0 0 48px; }
+    .chat_send { min-height: 48px; }
+  }
+  /* Avatar de l'autre toujours visible à gauche, le mien à droite. */
+  .chat_message:not(.chat_message--own) { flex-direction: row; justify-content: flex-start; }
+  .chat_message--own { flex-direction: row-reverse; justify-content: flex-start; }
+  .chat_avatar { position: relative; z-index: 1; opacity: 1; visibility: visible; }
+  /* Supprimer / Signaler discrets, sous la bulle du bon côté. */
+  .chat_message-actions {
+    width: 100%; justify-content: flex-start; gap: 4px;
+    font-size: .78rem; line-height: 1.2;
+    button {
+      min-height: 36px; padding: 4px 6px; opacity: .5;
+      &:hover, &:focus-visible { opacity: 1; }
+    }
+    span { opacity: .55; padding: 4px 6px; }
+  }
+  .chat_message--own .chat_message-actions { justify-content: flex-end; }
+}
+@media (min-width: 1024px) {
+  .chat.chat--open {
+    width: min(760px, 100%) !important; max-width: 760px !important;
+    max-height: min(640px, calc(100dvh - 190px));
+    margin-inline: auto !important; padding: 18px 20px;
+  }
+  .chat--open .chat_thread { max-height: 420px; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .chat.chat--open { width: min(760px, calc(100% - 32px)) !important; max-width: 760px !important; margin-inline: auto !important; }
+  .chat--open .chat_thread { max-height: min(52dvh, 460px); }
+}
+@media (max-width: 768px) {
+  .chat.chat--open { width: auto !important; max-width: 100% !important; }
+  .chat--open .chat_thread { max-height: min(56dvh, 520px); }
+}

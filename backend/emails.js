@@ -14,7 +14,9 @@ const COPY = {
     fallback: 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :',
     ignore: 'Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail.',
     footer: 'ChefCompass — recettes, communauté et saveurs du monde.',
-    noReply: 'E-mail automatique, merci de ne pas répondre directement.',
+    noReply: 'E-mail automatique envoyé par ChefCompass.',
+    signature: 'L’équipe ChefCompass',
+    contact: 'Une question ? Écris-nous :',
     verify: {
       subject: 'Bienvenue sur ChefCompass — confirme ton e-mail',
       preheader: 'Plus qu’un clic pour activer ton compte ChefCompass.',
@@ -70,6 +72,17 @@ const COPY = {
       note: 'Si tu n’es pas à l’origine de cette suppression, contacte-nous rapidement. Tu peux aussi recréer un compte quand tu veux.',
       steps: [],
     },
+    announcement: {
+      subject: 'ChefCompass — annonce à la communauté',
+      preheader: 'Une annonce de l’équipe ChefCompass pour la communauté.',
+      eyebrow: 'Annonce à la communauté',
+      title: 'Un message de ChefCompass',
+      body: '',
+      cta: 'Ouvrir ChefCompass',
+      noteTitle: 'À très vite dans la communauté',
+      note: 'Retrouve les recettes, les membres et les nouveautés sur ChefCompass.',
+      steps: [],
+    },
   },
   en: {
     tagline: 'Flavours of the world, guided like a chef.',
@@ -77,7 +90,9 @@ const COPY = {
     fallback: 'Button not working? Copy this link into your browser:',
     ignore: 'If you did not make this request, simply ignore this email.',
     footer: 'ChefCompass — recipes, community and flavours of the world.',
-    noReply: 'Automatic email, please do not reply directly.',
+    noReply: 'Automatic email sent by ChefCompass.',
+    signature: 'The ChefCompass team',
+    contact: 'Questions? Write to us:',
     verify: {
       subject: 'Welcome to ChefCompass — confirm your email',
       preheader: 'One click left to activate your ChefCompass account.',
@@ -133,6 +148,17 @@ const COPY = {
       note: 'If you did not request this deletion, contact us quickly. You can also create a new account any time.',
       steps: [],
     },
+    announcement: {
+      subject: 'ChefCompass — community announcement',
+      preheader: 'An announcement from the ChefCompass team for the community.',
+      eyebrow: 'Community announcement',
+      title: 'A message from ChefCompass',
+      body: '',
+      cta: 'Open ChefCompass',
+      noteTitle: 'See you soon in the community',
+      note: 'Find recipes, members and what is new on ChefCompass.',
+      steps: [],
+    },
   },
   es: {
     tagline: 'Los sabores del mundo, guiados como un chef.',
@@ -140,7 +166,9 @@ const COPY = {
     fallback: '¿El botón no funciona? Copia este enlace en tu navegador:',
     ignore: 'Si no hiciste esta solicitud, simplemente ignora este correo.',
     footer: 'ChefCompass — recetas, comunidad y sabores del mundo.',
-    noReply: 'Correo automático, por favor no respondas directamente.',
+    noReply: 'Correo automático enviado por ChefCompass.',
+    signature: 'El equipo de ChefCompass',
+    contact: '¿Preguntas? Escríbenos:',
     verify: {
       subject: 'Bienvenido a ChefCompass — confirma tu correo',
       preheader: 'Solo falta un clic para activar tu cuenta de ChefCompass.',
@@ -196,13 +224,24 @@ const COPY = {
       note: 'Si no pediste esta eliminación, escríbenos pronto. También puedes crear una cuenta nueva cuando quieras.',
       steps: [],
     },
+    announcement: {
+      subject: 'ChefCompass — anuncio a la comunidad',
+      preheader: 'Un anuncio del equipo de ChefCompass para la comunidad.',
+      eyebrow: 'Anuncio a la comunidad',
+      title: 'Un mensaje de ChefCompass',
+      body: '',
+      cta: 'Abrir ChefCompass',
+      noteTitle: 'Hasta pronto en la comunidad',
+      note: 'Encuentra recetas, miembros y novedades en ChefCompass.',
+      steps: [],
+    },
   },
 };
 
 function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
   const stepsText = steps.length ? '\n' + steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
   const detailsText = details.length ? '\n' + details.map((d) => `${d.label} : ${d.value}`).join('\n') + '\n' : '';
-  const text = `${hello}\n\n${title}\n\n${body}${detailsText}${stepsText}\n${cta} :\n${ctaLink}\n\n${noteTitle}. ${note}\n\n${copy.ignore}\n\n${copy.footer}`;
+  const text = [hello, title, body + detailsText + stepsText, `${cta} :\n${ctaLink}`, `${noteTitle}. ${note}`, copy.ignore, `${copy.signature}\n${copy.contact} contact@chef-compass.fr\n${siteUrl}`, copy.footer].filter(Boolean).join('\n\n');
   const stepsHtml = steps.length ? `
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px;border-collapse:separate;border-spacing:0 8px;">
                 ${steps.map((step, i) => `<tr>
@@ -226,14 +265,14 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffaf4;border-radius:28px;overflow:hidden;box-shadow:0 18px 48px rgba(74,44,20,.18);">
         <tr><td style="background:#241812;background:linear-gradient(135deg,#241812 0%,#4a2412 58%,#9a3412 100%);padding:34px 36px 30px;text-align:center;">
-          <div style="font-size:34px;line-height:1;">🍳</div>
+          <a href="${escapeHtml(siteUrl)}" style="text-decoration:none;"><img src="${escapeHtml(String(siteUrl).replace(/\/$/, ''))}/assets/icon-512.png" width="76" height="76" alt="ChefCompass" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;"></a>
           <div style="margin-top:10px;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.5px;color:#fff7ed;">Chef<span style="color:#fb923c;">Compass</span></div>
           <div style="margin-top:8px;font-size:15px;line-height:1.45;color:#fed7aa;">${escapeHtml(copy.tagline)}</div>
         </td></tr>
         <tr><td style="padding:36px 38px 14px;">
           <div style="display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:#c2410c;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(eyebrow)}</div>
           <h1 style="margin:18px 0 14px;font-size:32px;line-height:1.16;color:#2b1b12;">${escapeHtml(title)}</h1>
-          <p style="margin:0 0 12px;font-size:17px;line-height:1.55;color:#4a3426;"><strong>${escapeHtml(hello)}</strong></p>
+          ${hello ? `<p style="margin:0 0 12px;font-size:17px;line-height:1.55;color:#4a3426;"><strong>${escapeHtml(hello)}</strong></p>` : ''}
           <p style="margin:0;font-size:17px;line-height:1.65;color:#5b4232;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>
           ${detailsHtml}
           ${stepsHtml}
@@ -248,10 +287,12 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
           </table>
           <p style="margin:24px 0 7px;font-size:13px;line-height:1.55;color:#8a6a55;">${escapeHtml(copy.fallback)}</p>
           <p style="margin:0;word-break:break-all;font-size:13px;line-height:1.55;"><a href="${escapeHtml(ctaLink)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(ctaLink)}</a></p>
-          <p style="margin:22px 0 0;font-size:14px;line-height:1.55;color:#8a6a55;">${escapeHtml(copy.ignore)}</p>
+          ${copy.ignore ? `<p style="margin:22px 0 0;font-size:14px;line-height:1.55;color:#8a6a55;">${escapeHtml(copy.ignore)}</p>` : ''}
         </td></tr>
         <tr><td style="padding:24px 38px 32px;text-align:center;border-top:1px solid #f1dfcf;">
-          <div style="font-size:14px;font-weight:700;color:#6b4a35;">${escapeHtml(copy.footer)}</div>
+          <div style="font-size:16px;font-weight:800;color:#4a3426;">${escapeHtml(copy.signature)}</div>
+          <div style="margin-top:7px;font-size:14px;line-height:1.55;color:#6b4a35;">${escapeHtml(copy.contact)} <a href="mailto:contact@chef-compass.fr" style="color:#c2410c;font-weight:700;text-decoration:none;">contact@chef-compass.fr</a></div>
+          <div style="margin-top:10px;font-size:14px;font-weight:700;color:#6b4a35;">${escapeHtml(copy.footer)}</div>
           <div style="margin-top:6px;font-size:12px;line-height:1.5;color:#a1836d;">${escapeHtml(copy.noReply)}</div>
           <div style="margin-top:12px;font-size:13px;"><a href="${escapeHtml(siteUrl)}" style="color:#c2410c;font-weight:700;text-decoration:none;">chef-compass.fr</a></div>
         </td></tr>
@@ -270,8 +311,8 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
     const { fillTemplate } = require('./email-templates');
     const vars = { prenom: String(name || '').trim().slice(0, 60), lien: link || siteUrl, annonce: String(announcement || '').slice(0, 2000), motif: String(reason || '').slice(0, 500), date_fin: String(endDate || ''), duree: String(duration || '') };
     const subject = fillTemplate(template.subject, vars);
-    const body = fillTemplate(template.body, vars);
-    const item = copy[kind] || {}; return renderEmail({ lang, copy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'ChefCompass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'ChefCompass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'ChefCompass', note: item.note || copy.footer });
+    const body = fillTemplate(template.body, vars).split('\n').filter((line) => !vars.lien || !line.includes(vars.lien)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const item = copy[kind] || {}; const emailCopy = kind === 'announcement' ? { ...copy, ignore: '' } : copy; return renderEmail({ lang, copy: emailCopy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'ChefCompass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'ChefCompass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'ChefCompass', note: item.note || copy.footer });
   }
   const item = copy[kind] || copy.verify;
   const safeName = String(name || '').trim().slice(0, 60);

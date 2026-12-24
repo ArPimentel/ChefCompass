@@ -22,6 +22,16 @@ for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
     assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('ChefCompass'));
   }
 }
+const { DEFAULTS: EMAIL_TEMPLATE_DEFAULTS } = require('./email-templates');
+for (const lang of ['fr','en','es']) {
+  const mail = buildEmail('announcement', lang, { name: 'Arturo', announcement: 'Annonce <test> à tous', link: 'https://chef-compass.fr/community?lang=' + lang, template: EMAIL_TEMPLATE_DEFAULTS.announcement[lang] });
+  assert.ok(mail.html.includes('https://chef-compass.fr/assets/icon-512.png'), lang + ' logo en-tête');
+  assert.ok(mail.html.includes('mailto:contact@chef-compass.fr'), lang + ' signature contact');
+  assert.ok(mail.html.includes('href="https://chef-compass.fr/community?lang=' + lang + '"'), lang + ' bouton annonce');
+  assert.ok(mail.html.includes('href="https://chef-compass.fr"'), lang + ' lien site pied');
+  assert.ok(mail.text.includes('contact@chef-compass.fr') && mail.text.includes('https://chef-compass.fr'), lang + ' texte signature');
+  assert.ok(mail.html.includes('Annonce &lt;test&gt; à tous') && !mail.html.includes('Annonce <test>'), lang + ' annonce échappée');
+}
 for (const type of ['profile-pending-approval','profile-photo-pending','image-pending','content-report','translation-report','password-reset-no-email','inconnu']) {
   const mail = buildAdminEmail({ type, firstName: '<Arturo>', lastName: 'PIMENTEL', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
   assert.ok(mail.subject.includes('ChefCompass'), type);

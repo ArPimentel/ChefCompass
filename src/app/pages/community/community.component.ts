@@ -548,6 +548,20 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (name === this.recipientName) this.shareSent = false;
   }
 
+  /** Identité stable des cartes personnes : le getter profiles recrée les
+   *  objets à chaque cycle (présence 12 s), sans trackBy Angular détruisait
+   *  et recréait les liens — le clic tombait sur un nœud remplacé. */
+  trackPerson(_index: number, person: { id?: string; name: string }): string {
+    return person.id ? 'id:' + person.id : 'name:' + person.name.toLowerCase();
+  }
+  /** Navigation explicite au clic (démo, réel, admin, soi-même).
+   *  Clic modifié (Ctrl/Cmd/milieu) : laisser le navigateur ouvrir l'onglet. */
+  openProfile(person: { name: string; isOwn?: boolean }, event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void this.router.navigate(person.isOwn ? ['/mon-profil'] : ['/profile', person.name]);
+  }
+
   openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
   /** Marche arrière du fil : retour à la liste Mes conversations. */
   backToConversations(): void {

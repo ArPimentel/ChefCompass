@@ -31,9 +31,9 @@ const DEFAULTS = {
     es: { subject: 'ChefCompass — restablece tu contraseña', body: 'Hola {{prenom}},\n\nPediste restablecer tu contraseña de ChefCompass.\n\nRestablecer mi contraseña: {{lien}}\n\nEnlace válido durante 1 hora, personal y de un solo uso. Si no hiciste esta solicitud, ignora este correo.' },
   },
   announcement: {
-    fr: { subject: 'ChefCompass — annonce à la communauté', body: 'Bonjour {{prenom}},\n\n{{annonce}}\n\nOuvrir ChefCompass : {{lien}}' },
-    en: { subject: 'ChefCompass — community announcement', body: 'Hello {{prenom}},\n\n{{annonce}}\n\nOpen ChefCompass: {{lien}}' },
-    es: { subject: 'ChefCompass — anuncio a la comunidad', body: 'Hola {{prenom}},\n\n{{annonce}}\n\nAbrir ChefCompass: {{lien}}' },
+    fr: { subject: 'ChefCompass — annonce à la communauté', body: 'Bonjour {{prenom}},\n\n{{annonce}}' },
+    en: { subject: 'ChefCompass — community announcement', body: 'Hello {{prenom}},\n\n{{annonce}}' },
+    es: { subject: 'ChefCompass — anuncio a la comunidad', body: 'Hola {{prenom}},\n\n{{annonce}}' },
   },
   banned: {
     fr: { subject: 'ChefCompass — ton compte est suspendu', body: 'Bonjour {{prenom}},\n\nTon compte ChefCompass est suspendu {{duree}}.\n\nMotif : {{motif}}\n\nFin de la suspension : {{date_fin}}\n\nTu es déconnecté et tu ne pourras pas te reconnecter avant cette date. Respecte les règles de politesse et de bon usage pour revenir dans la communauté.\n\nChefCompass : {{lien}}' },
