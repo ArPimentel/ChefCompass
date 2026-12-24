@@ -1,0 +1,352 @@
+/* Arturo 2026-12-24 — écran 2560 x 1080 (ultrawide).
+   Breakpoint volontairement au-delà de 1920px : 1920, tablette
+   et mobile gardent exactement leurs règles actuelles.
+   Objectif : utiliser la largeur sans étirer le texte ni créer
+   des cartes géantes. Contenu principal plafonné à 2040px,
+   centré, marges latérales alignées header / contenu / footer.
+   Les fonds hero et bannières restent pleine largeur. */
+@media (min-width: 2100px) {
+  :root {
+    --cc-uw-content: 2040px;
+    --cc-uw-side: max(64px, calc((100vw - var(--cc-uw-content)) / 2));
+    --cc-uw-readable: 1760px;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  /* ---------- Header / nav : proportionnés, boutons uniformes ---------- */
+  body app-navbar header:not(.header--home):not(.header--home) {
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+    padding-inline: var(--cc-uw-side) !important;
+    gap: 16px !important;
+  }
+  body app-navbar header:not(.header--home) .nav-logo {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+  }
+  body app-navbar header:not(.header--home) .brand-name {
+    font-size: 1.28rem !important;
+  }
+  body app-navbar header .links_menu ul {
+    gap: 8px !important;
+  }
+  body app-navbar header:not(.header--home):not(.header--home) .links_menu .nav-tab,
+  body app-navbar header:not(.header--home):not(.header--home) .links_menu ul > button.nav-tab,
+  body .wrapper--home app-navbar header.header--home.header--home .links_menu .nav-tab,
+  body .wrapper--home app-navbar header.header--home.header--home .links_menu ul > button.nav-tab {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 0 18px !important;
+    gap: 8px !important;
+    font-size: 16px !important;
+  }
+  body app-navbar header .links_menu .nav-tab div,
+  body app-navbar header .links_menu ul > button.nav-tab div {
+    font-size: 16px !important;
+  }
+  body app-navbar header .links_menu .nav-tab lucide-icon,
+  body app-navbar header .links_menu .nav-tab .login-icon,
+  body app-navbar header .links_menu .nav-tab lucide-icon svg,
+  body app-navbar header .links_menu .nav-tab .login-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+    flex-basis: 22px !important;
+  }
+  body app-navbar header:not(.header--home) .search {
+    flex-basis: 420px !important;
+    min-width: 340px !important;
+    max-width: 460px !important;
+  }
+  body app-navbar header:not(.header--home) .search_module--input {
+    height: 48px !important;
+    min-height: 48px !important;
+    font-size: 16px !important;
+  }
+  body app-navbar header:not(.header--home) .search_burger,
+  body app-navbar header:not(.header--home) .search_burger--button {
+    flex-basis: 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+  }
+
+  /* Accueil : Cook now / nav / langue alignés sur le même axe
+     que le contenu, sans flotter aux extrêmes de l'écran. */
+  body .wrapper--home app-navbar header.header--home.header--home {
+    padding: 32px var(--cc-uw-side) 0 !important;
+    gap: 20px !important;
+  }
+  body .wrapper--home app-navbar header.header--home .home-cook-now {
+    min-height: 52px !important;
+    padding: 14px 24px !important;
+    font-size: 1.05rem !important;
+  }
+  body .wrapper--home app-navbar header.header--home .links_menu {
+    padding: 6px !important;
+  }
+
+  /* ---------- Hero accueil : pleine largeur, pas d'étirement ---------- */
+  body .wrapper--home app-homepage::before {
+    background-size: cover !important;
+    background-position: center 42% !important;
+  }
+  body .wrapper--home app-homepage .page-container {
+    padding: 112px var(--cc-uw-side) 76px !important;
+  }
+  body .wrapper--home app-homepage .contents {
+    width: min(920px, 100%) !important;
+    max-width: 920px !important;
+  }
+  body .wrapper--home app-logo-and-greeting {
+    width: min(720px, 100%) !important;
+  }
+  body .wrapper--home .home-welcome {
+    font-size: 3rem !important;
+  }
+  body .wrapper--home .home-slogan {
+    font-size: 1.45rem !important;
+  }
+  body .wrapper--home .home-subtitle {
+    max-width: 760px !important;
+    font-size: 1.18rem !important;
+    line-height: 1.5 !important;
+  }
+  body .wrapper--home .home-banner {
+    width: min(760px, 100%) !important;
+    max-height: 300px !important;
+    object-fit: cover !important;
+  }
+
+  /* ---------- Bannières de pages : fond pleine largeur,
+     texte aligné sur la colonne de contenu ---------- */
+  body .page-banner,
+  body .community header.community_hero.page-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: var(--cc-uw-side) !important;
+    box-sizing: border-box !important;
+    background-size: cover !important;
+    background-position: center 42% !important;
+  }
+  body .community header.community_hero.page-banner {
+    height: 360px !important;
+    min-height: 360px !important;
+    max-height: 360px !important;
+  }
+  body .page-banner--favoris {
+    height: 220px !important;
+    min-height: 220px !important;
+    max-height: 220px !important;
+  }
+  body .page-banner__veil,
+  body .community_hero .community_intro,
+  body .community_hero .community-premium,
+  body .community_hero .community_demo,
+  body .community_hero .community_stats {
+    max-width: 1040px !important;
+    margin-inline: auto !important;
+  }
+  body .community_hero h1 {
+    font-size: 3.4rem !important;
+  }
+  body .community_intro,
+  body .community-premium {
+    font-size: 1.12rem !important;
+    line-height: 1.55 !important;
+  }
+
+  /* ---------- Contenu principal centré et lisible ---------- */
+  body app-recipesdisplay section,
+  body app-recipesdisplay .allrecipes_container,
+  body .favourites-layout .allrecipes,
+  body .community_filter,
+  body .community_grid,
+  body .community_share,
+  body app-profile .profile,
+  body app-profile .profile_grid,
+  body app-profile section.page-banner.page-banner--profil,
+  body app-single-recipe .page-banner--detail {
+    width: min(var(--cc-uw-content), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-content) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  /* La bannière profil/détail garde son fond dans la colonne :
+     pas de pleine largeur décalée par rapport aux cartes. */
+  body app-profile section.page-banner.page-banner--profil,
+  body app-single-recipe .page-banner--detail {
+    padding-inline: 48px !important;
+  }
+  body app-about .container,
+  body app-single-recipe .recipe,
+  body app-my-profile .my-profile,
+  body app-recipe-form .form-container,
+  body app-recipe-form .recipe-form {
+    width: min(var(--cc-uw-readable), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-readable) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  body .community {
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  body .community_tabs {
+    width: min(640px, calc(100vw - 128px)) !important;
+    max-width: 640px !important;
+    margin-inline: auto !important;
+  }
+  body .community_tabs button {
+    min-height: 52px !important;
+    font-size: 1.05rem !important;
+  }
+  body app-community .people_list,
+  body app-community .chat {
+    width: min(1040px, calc(100vw - 128px)) !important;
+    max-width: 1040px !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---------- Recettes : plus de cartes visibles,
+     taille de carte inchangée (pas de cartes géantes) ---------- */
+  body app-recipesdisplay .allrecipes--title,
+  body .allrecipes--title,
+  body .page-title {
+    font-size: 2rem !important;
+    margin-block: 30px 16px !important;
+  }
+  body app-recipesdisplay .allrecipes_container {
+    padding-inline: 64px !important;
+  }
+  body app-recipesdisplay .allrecipes_container--card {
+    gap: 24px !important;
+  }
+  body app-card-recipes .card {
+    width: 300px !important;
+    max-width: 300px !important;
+  }
+  body app-card-recipes .card_img,
+  body app-card-recipes .card_img--img {
+    max-height: 240px !important;
+    object-fit: cover !important;
+  }
+  body app-recipesdisplay .carousel-btn {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  /* ---------- Communauté / profils : colonnes en plus,
+     cartes de taille normale ---------- */
+  body .community_grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+  body .community_card-link img,
+  body .community_card img {
+    width: 100% !important;
+    aspect-ratio: 16 / 10 !important;
+    object-fit: cover !important;
+  }
+  body app-profile .profile_grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+  body app-my-profile .my-recipes__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+  }
+  body .cc-skeleton-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+
+  /* ---------- Admin : colonne élargie, champs bornés ---------- */
+  body app-admin .admin {
+    width: min(var(--cc-uw-readable), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-readable) !important;
+    margin-inline: auto !important;
+    padding: 36px 0 110px !important;
+    box-sizing: border-box !important;
+  }
+  body app-admin .admin_head h1 {
+    font-size: 2.35rem !important;
+  }
+  body app-admin .admin_head p {
+    max-width: 1040px !important;
+    font-size: 1.08rem !important;
+    line-height: 1.55 !important;
+  }
+  body app-admin .admin_section {
+    margin-top: 40px !important;
+  }
+  body app-admin .member_card,
+  body app-admin .admin_card {
+    padding: 26px !important;
+  }
+  body app-admin .bulk-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+  body app-admin .fields-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)) !important;
+    gap: 16px 22px !important;
+  }
+  body app-admin select {
+    max-width: 560px !important;
+  }
+  body app-admin input[type="text"],
+  body app-admin input[type="url"],
+  body app-admin input[type="search"],
+  body app-admin input[type="email"] {
+    max-width: 920px !important;
+  }
+  body app-admin textarea,
+  body app-admin .email_preview,
+  body app-admin .content_preview {
+    max-width: 1240px !important;
+  }
+  body app-admin .admin_tab {
+    min-height: 52px !important;
+    padding: 12px 20px !important;
+    font-size: 1rem !important;
+  }
+
+  /* ---------- Footer aligné sur la même colonne ---------- */
+  body app-footer footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: var(--cc-uw-side) !important;
+    box-sizing: border-box !important;
+  }
+  body app-footer footer .content,
+  body app-footer .content {
+    width: min(var(--cc-uw-content), 100%) !important;
+    max-width: var(--cc-uw-content) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  /* Accueil : footer overlay centré, même largeur de lecture. */
+  body .wrapper--home app-footer {
+    padding-inline: var(--cc-uw-side) !important;
+    box-sizing: border-box !important;
+  }
+  body .wrapper--home app-footer footer,
+  body .wrapper--home app-footer .content {
+    width: min(var(--cc-uw-content), 100%) !important;
+    max-width: var(--cc-uw-content) !important;
+    margin-inline: auto !important;
+  }
+}
