@@ -333,7 +333,7 @@
 .chat_message { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .chat_message--own { align-items: flex-end; }
 .chat_bubble--own { background: #d94f00; color: #fff; }
-.chat_recipe-link { display: inline-flex; min-height: 44px; align-items: center; margin: 4px 0; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #9a3400; font-weight: 700; text-decoration: none; }
+.chat_message .chat_bubble .chat_recipe-link, .chat_bubble .chat_recipe-link { display: inline-flex; min-height: 44px; align-items: center; margin: 4px 0; padding: 6px 12px; border-radius: 999px; background: #fff3e4; color: #7a2a00; font-weight: 700; text-decoration: none; border: 1px solid rgba(198,83,10,.35); }
 .chat_message-actions { display: flex; gap: 8px; align-items: center; font-size: .85rem;
   button { min-height: 44px; border: 0; background: none; color: inherit; opacity: .72; cursor: pointer; font: inherit; } }
 .chat_empty { text-align: center; opacity: .75; }
@@ -542,6 +542,8 @@
   .chat_message .chat_bubble { background: #34251a; color: #f7ead9; border-color: rgba(255,179,122,.28); }
   .chat_message--own .chat_bubble { background: linear-gradient(135deg, #f96b11, #c75008); color: #fff; border-color: transparent; }
   .chat_avatar { background: #2b2018; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .chat_message .chat_bubble .chat_recipe-link { background: #fff3e4; color: #7a2a00; }
+  .chat_message .chat_bubble p, .chat_message .chat_bubble small { color: inherit; }
 }
 
 /* Conversation ouverte : panneau adapté au contenu, pas un grand vide.
