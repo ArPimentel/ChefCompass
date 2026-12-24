@@ -81,6 +81,7 @@ export class MyProfileComponent implements OnInit {
       this.error = 'Sign in to complete your profile.';
       return;
     }
+    this.prefillLocal();
     await this.load();
     // Liens directs Mon profil : Mes recettes après publication, zone danger suppression.
     if (!this.needsLogin && (window.location.hash === '#danger-zone' || window.location.hash === '#mes-recettes')) {
@@ -88,6 +89,24 @@ export class MyProfileComponent implements OnInit {
       if (target === 'danger-zone') this.dangerOpen = true;
       setTimeout(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }), 50);
     }
+  }
+
+  private draftKey(): string { const id = this.api.currentUser?.id || this.email; return id ? 'chefcompass-profile-draft-' + id : ''; }
+  private readDraft(): any { try { const k = this.draftKey(); return k ? JSON.parse(localStorage.getItem(k) || 'null') : null; } catch { return null; } }
+  onProfileDraftChange(): void {
+    try { const k = this.draftKey(); if (k) localStorage.setItem(k, JSON.stringify({ bio: this.bio, specialties: this.specialties })); } catch {}
+  }
+  private clearDraft(): void { try { const k = this.draftKey(); if (k) localStorage.removeItem(k); } catch {} }
+  /** Préremplissage immédiat depuis la session locale, le serveur tranche ensuite. */
+  private prefillLocal(): void {
+    const u = this.api.currentUser; if (!u) return;
+    this.firstName = u.firstName || ''; this.lastName = u.lastName || '';
+    this.email = u.email || ''; this.role = u.role || ''; this.status = u.moderationStatus || '';
+    this.bio = u.bio || ''; this.specialties = (u.specialties || []).join(', ');
+    this.currentPhoto = u.photo || '';
+    const d = this.readDraft();
+    if (d?.bio) this.bio = d.bio;
+    if (d?.specialties) this.specialties = d.specialties;
   }
 
   async load(): Promise<void> {
@@ -102,8 +121,8 @@ export class MyProfileComponent implements OnInit {
         id: profile.id, email: profile.email, firstName: profile.firstName,
         lastName: profile.lastName, role: profile.role,
         moderationStatus: profile.moderationStatus,
-        photo: profile.photo ?? null, bio: profile.bio || '',
-        specialties: profile.specialties || [],
+        photo: profile.photo ?? this.currentPhoto ?? null, bio: this.bio,
+        specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
       });
       this.hasPassword = profile.hasPassword !== false;
       if (profile.photoPending) this.message = 'Photo pending moderation, current photo stays visible';
@@ -129,9 +148,13 @@ export class MyProfileComponent implements OnInit {
     this.role = profile.role || '';
     this.status = profile.moderationStatus || '';
     this.profilePaused = profile.profilePaused === true;
-    this.bio = profile.bio || '';
-    this.specialties = (profile.specialties || []).join(', ');
-    this.currentPhoto = profile.photo || '';
+    // Serveur non vide = vérité. Serveur vide : on garde le brouillon
+    // local/session au lieu d'afficher 0/30 et de perdre le texte.
+    const draft = this.readDraft();
+    this.bio = (profile.bio || '').trim() ? profile.bio : (draft?.bio || this.bio || '');
+    const serverSpecs = (profile.specialties || []).join(', ');
+    this.specialties = serverSpecs || draft?.specialties || this.specialties || '';
+    this.currentPhoto = profile.photo || this.currentPhoto || '';
     this.pendingPhoto = profile.pendingPhoto || '';
     this.photoPending = !!profile.photoPending;
   }
@@ -239,14 +262,19 @@ export class MyProfileComponent implements OnInit {
         specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
         ...(this.photo ? { photo: this.photo } : {}),
       });
-      this.applyProfile({ ...profile, moderationStatus: profile.moderationStatus || this.status, email: profile.email || this.email });
+      const sentBio = this.bio.trim();
+      if ((profile.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
+      const verified = await this.api.profile();
+      if ((verified.bio || '').trim() !== sentBio) throw new ApiError(503, { error: 'persistence-failed' });
+      this.applyProfile({ ...verified, moderationStatus: verified.moderationStatus || this.status, email: verified.email || this.email });
+      this.clearDraft();
       this.photo = ''; this.photoFileName = '';
       this.api.updateSessionUser({
         firstName: this.firstName, lastName: this.lastName,
         photo: this.currentPhoto || null, bio: this.bio,
         specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
       });
-      this.message = profile.photoPending
+      this.message = verified.photoPending
         ? 'Photo pending moderation, current photo stays visible'
         : 'Profile saved';
     } catch (e) {
@@ -254,6 +282,8 @@ export class MyProfileComponent implements OnInit {
       if (err?.code === 'bio-required') {
         this.error = 'Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.';
         document.getElementById('profile-bio')?.focus();
+      } else if (err?.code === 'persistence-failed') {
+        this.error = 'Your profile was not saved on the server. Your text is kept here, please try again.';
       } else if (err?.status === 403) {
         this.error = 'Your profile is awaiting administrator approval: editing unlocks after approval. Nothing was saved.';
       } else if (err?.status === 400) {

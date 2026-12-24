@@ -53,7 +53,7 @@
       <span class="photo-upload__state" aria-live="polite">{{ photoProcessing ? ('Saving…' | tr) : (photoFileName || ('No photo selected' | tr)) }}</span>
     </div>
     <label>{{ 'Description (at least 30 characters)' | tr }}
-      <textarea id="profile-bio" [(ngModel)]="bio" maxlength="500" rows="4"
+      <textarea id="profile-bio" [(ngModel)]="bio" (ngModelChange)="onProfileDraftChange()" maxlength="500" rows="4"
         aria-describedby="profile-bio-help" [attr.aria-invalid]="bioSaveAttempted && !bioValid ? 'true' : null"></textarea>
     </label>
     <p id="profile-bio-help" class="bio-help" [class.bio-help--error]="bioSaveAttempted && !bioValid">
@@ -61,7 +61,7 @@
       {{ 'Your profile stays hidden until you add a description of at least 30 characters. First and last name alone are not enough.' | tr }}
     </p>
     <label>{{ 'Specialties' | tr }}
-      <input [(ngModel)]="specialties" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" />
+      <input [(ngModel)]="specialties" (ngModelChange)="onProfileDraftChange()" [attr.placeholder]="'Example: Venezuelan home cooking' | tr" />
     </label>
     <button type="button" class="save-button" (pointerdown)="onSavePointerDown($event)" (click)="save()"
       [disabled]="saving || photoProcessing" [attr.aria-busy]="saving">

@@ -54,6 +54,7 @@ export class ApiService {
       res = await fetch(environment.apiBaseUrl.replace(/\/$/, '') + path, {
         ...options,
         signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: 'Bearer ' + token } : {}),

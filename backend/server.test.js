@@ -108,6 +108,7 @@ const server = require('./server');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); // déjà approuvé, bio complétée
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
+    r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.bio, 'Cuisinier passionné, je partage mes recettes maison.'); // bio relue serveur après sauvegarde
     r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
     // Pause profil : invisible, recettes/demandes bloquées, réactivation membre puis admin.
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.moderationStatus, 'approved');
