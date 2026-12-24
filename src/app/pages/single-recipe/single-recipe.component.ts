@@ -23,6 +23,8 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
   serverComments: any[] = []; commentsLoading = false; commentBusy = false; commentError = '';
   reportedComments = new Set<string>();
+  confirmAdminDelete = false; adminDeleting = false;
+  editingCommentId = ''; editText = ''; editRating = 0; editBusy = false;
   get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
   get displayTitle(): string {
     if (this.translated?.title) return this.translated.title;
@@ -131,6 +133,36 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
       this.commentError = 'Comments could not be loaded. Please try again.';
     } finally { this.commentsLoading = false; }
   }
+  get isAdmin(): boolean { return this.api.isAdmin; }
+  async adminDeleteRecipe(): Promise<void> {
+    if (this.adminDeleting) return;
+    this.adminDeleting = true;
+    try {
+      await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
+      try { sessionStorage.setItem('chefcompass-flash', 'Recipe deleted.'); } catch {}
+      this.router.navigate(['/recipes']);
+    } catch {
+      this.commentError = 'The recipe was not deleted. Please try again.';
+      this.confirmAdminDelete = false;
+    } finally { this.adminDeleting = false; }
+  }
+  startEditComment(comment: any): void {
+    this.editingCommentId = String(comment.id);
+    this.editText = comment.content || '';
+    this.editRating = Number(comment.score) || 0;
+  }
+  cancelEditComment(): void { this.editingCommentId = ''; }
+  async saveEditComment(comment: any): Promise<void> {
+    if (this.editBusy || this.editText.trim().length < 2) return;
+    this.editBusy = true;
+    try {
+      const updated = await this.api.adminUpdateReview(String(comment.id), { rating: this.editRating, content: this.editText.trim() });
+      this.serverComments = this.serverComments.map((c) => String(c.id) === String(comment.id)
+        ? { ...c, content: updated.content || this.editText.trim(), score: Number(updated.rating ?? this.editRating) || 0 } : c);
+      this.editingCommentId = '';
+    } catch { this.commentError = 'The comment was not changed. Please try again.'; }
+    finally { this.editBusy = false; }
+  }
   isOwnServerComment(comment: any): boolean {
     return !!comment?.server && !!comment.userId && String(comment.userId) === String(this.api.currentUser?.id || '');
   }
@@ -142,7 +174,10 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     } catch { this.commentError = 'The report was not sent. Please try again.'; }
   }
   async deleteServerComment(comment: any): Promise<void> {
-    if (!comment?.id || !this.isOwnServerComment(comment)) return;
+    if (!comment?.id || (!this.isOwnServerComment(comment) && !this.isAdmin)) return;
+    if (this.isAdmin && !this.isOwnServerComment(comment)) {
+      try { if (!window.confirm(this.language.t('Delete this comment for good?'))) return; } catch { return; }
+    }
     try {
       await this.api.deleteComment(String(comment.id));
       this.serverComments = this.serverComments.filter((c) => String(c.id) !== String(comment.id));

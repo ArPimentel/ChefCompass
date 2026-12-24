@@ -55,18 +55,29 @@
     </div>
 
     <ng-container *ngIf="isAdmin">
-      <h2>{{ 'Roles' | tr }}</h2>
+      <h2>{{ 'Members' | tr }} ({{ users.length }})</h2>
       <div *ngFor="let u of users" class="row">
-        <span>
+        <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
+        <span class="member-main">
           <strong>{{ u.firstName }} {{ u.lastName }}</strong> — {{ u.email }}
-          <small><br />{{ u.role }} / {{ u.moderationStatus }}</small>
+          <small><br />{{ statusLabel(u) | tr }}<span *ngIf="u.bio"> · {{ u.bio }}</span></small>
         </span>
-        <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
-          <option value="user">{{ 'User' | tr }}</option>
-          <option value="moderator">{{ 'Moderator' | tr }}</option>
-          <option value="admin">{{ 'Admin' | tr }}</option>
-        </select>
-        <button type="button" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
+        <span class="member-actions">
+          <button type="button" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <button type="button" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="banUser(u)">{{ 'Ban' | tr }}</button>
+          <button type="button" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
+          <button type="button" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
+          <button type="button" *ngIf="u.role !== 'admin'" class="danger" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Delete profile' | tr }}</button>
+        </span>
+        <span class="member-role">
+          <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
+            <option value="user">{{ 'User' | tr }}</option>
+            <option value="moderator">{{ 'Moderator' | tr }}</option>
+            <option value="admin">{{ 'Admin' | tr }}</option>
+          </select>
+          <button type="button" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
+        </span>
       </div>
     </ng-container>
   </ng-container>

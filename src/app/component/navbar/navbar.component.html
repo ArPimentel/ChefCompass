@@ -122,6 +122,12 @@
           <div>{{ 'My profile' | tr }}</div>
         </a>
       </li>
+      <li *ngIf="authUserService.currentUser?.role === 'admin'">
+        <a routerLink="/admin" class="nav-tab" [class.nav-tab--active]="currentPath === '/admin'">
+          <lucide-icon class="links_menu-icon" name="users"></lucide-icon>
+          <div>Admin</div>
+        </a>
+      </li>
       <li>
         <a routerLink="/" class="nav-tab nav-tab--home" [class.nav-tab--active]="isActiveTab('home')" [attr.aria-current]="isActiveTab('home') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="home"></lucide-icon>

@@ -21,7 +21,7 @@
       {{ 'Your profile was rejected by the administrator.' | tr }}
     </p>
     <p *ngIf="email">{{ email }}<span *ngIf="role"> · {{ role }}</span></p>
-    <p *ngIf="role === 'admin' || role === 'moderator'"><a routerLink="/admin">{{ 'Open moderation' | tr }}</a></p>
+    <p *ngIf="role === 'admin' || role === 'moderator'"><a routerLink="/admin" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#f96b11;color:#fff;font-weight:700;text-decoration:none">{{ 'Open moderation' | tr }}</a></p>
 
     <img *ngIf="photo || currentPhoto || pendingPhoto" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
     <span *ngIf="!(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span>

@@ -1,4 +1,4 @@
-<article class="card" [class.card--carousel-nav]="carouselNav" [appCardBounce]="0">
+<article class="card" *ngIf="!deleted" [class.card--carousel-nav]="carouselNav" [appCardBounce]="0">
   <a class="card_link" draggable="false" [routerLink]="['/recipes', recipe.recipeSlug]" [attr.aria-label]="converter.getFormattedRecipeName(recipe.recipeName) | tr">
     <section class="card_img">
       <img class="card_img--img" [src]="imageSrc" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
@@ -34,3 +34,5 @@
   </button>
 <button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="(('Send this recipe to someone: ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr)">↗</button>
 </article>
+
+<button type="button" class="card_admin-delete" *ngIf="isAdmin" [disabled]="deleting" (click)="adminDelete($event)">{{ 'Delete recipe (admin)' | tr }}</button>

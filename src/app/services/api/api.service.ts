@@ -220,6 +220,18 @@ export class ApiService {
   adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
+  adminBanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', {}, this.adminHeaders(adminToken)); }
+  adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
+  adminRemovePhoto(id: string, adminToken?: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
+  }
+  adminDeleteUser(id: string, adminToken?: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
+  }
+  adminUpdateReview(id: string, body: { rating?: number; content?: string }) {
+    return this.request('/admin/reviews/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) });
+  }
+  get isAdmin(): boolean { return this.currentUser?.role === 'admin' && this.currentUser?.moderationStatus === 'approved'; }
   adminSetRole(id: string, role: string, adminToken?: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/role', {
       method: 'PATCH', body: JSON.stringify({ role }), headers: this.adminHeaders(adminToken),

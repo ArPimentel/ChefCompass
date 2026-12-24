@@ -56,7 +56,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private router: Router,
     private recipesService: RecipesService,
     public userService: UsersService,
-    public converter: ConverterRecipesService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService, private auth: AuthUserService
+    public converter: ConverterRecipesService, private loginModal: LoginModalService, public api: ApiService, private overlayScroll: OverlayScrollService, private auth: AuthUserService
   ) {}
 
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }

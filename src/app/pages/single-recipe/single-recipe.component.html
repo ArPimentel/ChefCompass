@@ -11,6 +11,14 @@
       <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
       <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
+    <div class="recipe_own-actions" *ngIf="isAdmin">
+      <button type="button" class="recipe_delete-btn" *ngIf="!confirmAdminDelete" (click)="confirmAdminDelete = true">{{ 'Delete recipe (admin)' | tr }}</button>
+    </div>
+    <div class="recipe_confirm" *ngIf="isAdmin && confirmAdminDelete">
+      <p>{{ 'Delete this recipe for good? This cannot be undone.' | tr }}</p>
+      <button type="button" class="recipe_delete-btn" [disabled]="adminDeleting" (click)="adminDeleteRecipe()">{{ 'Yes, delete this recipe' | tr }}</button>
+      <button type="button" class="recipe_keep-btn" (click)="confirmAdminDelete = false">{{ 'Keep this recipe' | tr }}</button>
+    </div>
     <div class="recipe_title-row">
       <h1 class="title" appFirstWord>{{ displayTitle }}</h1>
     <button
@@ -154,9 +162,21 @@
             </span>
           </div>
           <p>{{ comment.server ? comment.content : (comment.content | tr) }}</p>
+          <div class="comment_edit" *ngIf="comment.server && isAdmin && editingCommentId == comment.id">
+            <label>{{ 'Comment' | tr }}<textarea rows="3" [(ngModel)]="editText"></textarea></label>
+            <label>{{ 'Rating' | tr }}
+              <select [(ngModel)]="editRating">
+                <option [ngValue]="0">0 / 5</option>
+                <option *ngFor="let r of [0.5,1,1.5,2,2.5,3,3.5,4,4.5,5]" [ngValue]="r">{{ r }} / 5</option>
+              </select>
+            </label>
+            <button type="button" [disabled]="editBusy" (click)="saveEditComment(comment)">{{ 'Save' | tr }}</button>
+            <button type="button" (click)="cancelEditComment()">{{ 'Cancel' | tr }}</button>
+          </div>
           <div class="comment_actions" *ngIf="comment.server">
-            <button type="button" *ngIf="isOwnServerComment(comment)" (click)="deleteServerComment(comment)">{{ 'Delete' | tr }}</button>
-            <button type="button" *ngIf="!isOwnServerComment(comment) && !reportedComments.has(comment.id)" (click)="reportComment(comment)">{{ 'Report' | tr }}</button>
+            <button type="button" *ngIf="isAdmin" (click)="startEditComment(comment)">{{ 'Edit (admin)' | tr }}</button>
+            <button type="button" *ngIf="isOwnServerComment(comment) || isAdmin" (click)="deleteServerComment(comment)">{{ 'Delete' | tr }}</button>
+            <button type="button" *ngIf="!isAdmin && !isOwnServerComment(comment) && !reportedComments.has(comment.id)" (click)="reportComment(comment)">{{ 'Report' | tr }}</button>
             <span *ngIf="!isOwnServerComment(comment) && reportedComments.has(comment.id)">{{ 'Reported. Thank you.' | tr }}</span>
           </div>
           <small class="comment_meta">

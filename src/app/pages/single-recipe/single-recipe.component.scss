@@ -156,3 +156,5 @@
 .recipe_title-row .title{margin:0;min-width:0;text-align:center;overflow-wrap:break-word;word-break:normal}
 .recipe_title-row .recipe_fav{position:static;top:auto;right:auto;width:44px;height:44px;min-width:44px;min-height:44px;margin:2px 0 0;padding:0;flex:none}
 .comment_actions { display:flex; gap:8px; align-items:center; button { min-height:44px; } }
+
+.comment_edit{display:flex;flex-direction:column;gap:8px;margin:8px 0}.comment_edit textarea{width:100%;min-height:44px;padding:8px}.comment_edit select,.comment_edit button{min-height:44px;padding:8px 14px}

@@ -52,7 +52,10 @@ function auth(req) { return authState(req).user; }
 function isAdmin(req) { const expected = process.env.ADMIN_TOKEN; if (!expected) return null; const given = req.headers['x-admin-token'] || ''; const a = Buffer.from(String(given)), b = Buffer.from(expected); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const PROFILE_BIO_MIN_LENGTH = 30;
 const hasValidProfileBio = (bio) => String(bio || '').trim().length >= PROFILE_BIO_MIN_LENGTH;
+const isBanned = (u) => Boolean(u) && u.moderationStatus === 'banned';
 const isProfileVisible = (u) => u.moderationStatus === 'approved' && !emailBlocked(u) && hasValidProfileBio(u.bio);
+// Recette visible publiquement : validée et auteur non banni.
+const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && isBanned(userById(r.ownerId)));
 function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
@@ -166,13 +169,13 @@ const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
 const isAdminEmail = (email) => Boolean(process.env.ADMIN_EMAIL) && email === process.env.ADMIN_EMAIL.trim().toLowerCase();
 // Nouveau token de confirmation : brut envoyé par e-mail seulement, hash stocké,
 // expiration 24 h. Sans RESEND_API_KEY : aucun envoi, required=false honnête.
-const accountStatusOf = (user) => !user.verified ? 'pending_email_verification' : (user.moderationStatus === 'approved' ? 'approved' : user.moderationStatus === 'rejected' ? 'rejected' : 'pending_admin_moderation');
+const accountStatusOf = (user) => user.moderationStatus === 'banned' ? 'banned' : !user.verified ? 'pending_email_verification' : (user.moderationStatus === 'approved' ? 'approved' : user.moderationStatus === 'rejected' ? 'rejected' : 'pending_admin_moderation');
 const emailBlocked = (user) => Boolean(user) && !user.verified; // aucun bypass, propriétaire/admin compris
 // Compte propriétaire créé avant la pose d'ADMIN_EMAIL (ou rôle resté
 // 'user' dans Neon) : promotion admin/approuvé seulement APRÈS le clic
 // sur le lien e-mail. Jamais de verified forcé, jamais de session avant.
 function ensureBootstrapAdmin(user) {
-  if (!user || !isAdminEmail(user.email) || !user.verified) return false;
+  if (!user || !isAdminEmail(user.email) || !user.verified || isBanned(user)) return false;
   const changed = user.role !== 'admin' || user.moderationStatus !== 'approved' || user.emailVerificationRequired;
   user.role = 'admin'; user.moderationStatus = 'approved';
   user.emailVerificationRequired = false; user.accountStatus = 'approved';
@@ -259,11 +262,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const admin = { sent: false, channel: null }; // modération notifiée seulement après vérification e-mail
     return send(res, 201, { ok: true, message: 'Vérifie ton e-mail', accountStatus: accountStatusOf(user), role: user.role, moderationStatus: user.moderationStatus, verificationEmailSent: verification.sent, emailVerificationRequired: verification.required, emailConfigured: verification.configured, recaptchaConfigured: captcha.configured, adminNotified: admin.sent, adminNotificationChannel: admin.channel });
   }
-  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = u.moderationStatus === 'rejected' ? null : sessionPayload(await startSession(u), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
+  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
   if (url.pathname === '/auth/resend-verification' && req.method === 'POST') { if (rateLimited('resend:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited', cooldownSeconds: 60 }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; let cooldownSeconds = 0; if (u && b.lang) u.lang = normalizeLang(b.lang); if (u && emailBlocked(u)) { const wait = 60000 - (Date.now() - (u.verifyLastSentAt || 0)); if (wait > 0) cooldownSeconds = Math.ceil(wait / 1000); else sent = (await issueVerification(u)).sent; } return send(res, 200, { ok: true, message: 'Vérifie ton e-mail', verificationEmailSent: sent, cooldownSeconds, emailConfigured: cfg.emailConfigured, emailVerificationRequired: true }); }
   if (url.pathname === '/auth/forgot-password' && req.method === 'POST') { if (rateLimited('forgot:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; if (u) { if (b.lang) u.lang = normalizeLang(b.lang); const raw = token(); u.resetTokenHash = hash(raw); u.resetExpires = Date.now() + 3600000; sent = cfg.emailConfigured ? await sendPasswordResetEmail(u, raw) : false; if (!sent) await notifyAdmin({ type: 'password-reset-no-email', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName }); await store.saveUser(u); } return send(res, 200, { ok: true, emailConfigured: cfg.emailConfigured }); }
   if (url.pathname === '/auth/reset-password' && req.method === 'POST') { if (rateLimited('reset:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const raw = String(b.token || ''); const u = raw ? [...users.values()].find((x) => x.resetTokenHash && x.resetTokenHash === hash(raw) && x.resetExpires > Date.now()) : null; if (!u || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-token-or-password' }); u.passwordHash = hashPassword(b.password); u.resetTokenHash = null; u.resetExpires = 0; u.sessions = []; u.sessionTokenHash = null; if (b.lang) u.lang = normalizeLang(b.lang); await store.saveUser(u); const confirmationEmailSent = getAuthConfig().emailConfigured ? await sendPasswordChangedEmail(u) : false; return send(res, 200, { ok: true, confirmationEmailSent }); }
-  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u), u)); }
+  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u), u)); }
   if (url.pathname === '/auth/google' && req.method === 'POST') {
     if (rateLimited('google:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
     const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
@@ -278,6 +281,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       users.set(profile.email, user);
       await issueVerification(user);
     } else {
+      if (isBanned(user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' });
       if (user.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' });
       user.googleSub = profile.sub; if (b.lang) user.lang = normalizeLang(b.lang);
       await store.saveUser(user);
@@ -293,16 +297,16 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     ensureBootstrapAdmin(user);
     return send(res, 200, { ...sessionPayload(await startSession(user), user), isNewUser, googleConfigured: true });
   }
-  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
+  if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
-  if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.moderationStatus === 'approved'));
+  if (url.pathname === '/recipes' && req.method === 'GET') return send(res, 200, recipes.filter(isRecipePublic));
 
   // Traduction recette membre : original jamais écrasé, traduction séparée
   // mise en cache (Neon). Sans provider gratuit configuré : 501 honnête.
   const translateMatch = url.pathname.match(/^\/recipes\/([^/]+)\/translate(\/report)?$/);
   if (translateMatch && req.method === 'POST') {
     const recipe = recipes.find((r) => String(r.id) === translateMatch[1]);
-    if (!recipe || recipe.moderationStatus !== 'approved') return send(res, 404, { error: 'not-found' });
+    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
     const targetLang = ['fr', 'en', 'es'].includes(b.targetLang) ? b.targetLang : null;
     if (!targetLang) return send(res, 400, { error: 'invalid-target-lang', fields: ['targetLang'] });
     const cached = translations.find((t) => String(t.recipeId) === String(recipe.id) && t.targetLang === targetLang);
@@ -342,9 +346,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const publicComments = url.pathname.match(/^\/recipes\/([^/]+)\/(comments|reviews)$/);
   if (publicComments && req.method === 'GET') {
     const recipe = recipes.find((r) => String(r.id) === publicComments[1]);
-    if (!recipe || recipe.moderationStatus !== 'approved') return send(res, 404, { error: 'not-found' });
+    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
     const list = reviews
-      .filter((r) => String(r.recipeId) === String(recipe.id) && (r.moderationStatus || 'approved') === 'approved')
+      .filter((r) => String(r.recipeId) === String(recipe.id) && (r.moderationStatus || 'approved') === 'approved' && !isBanned(userById(r.userId)))
       .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
       .map(publicComment);
     return send(res, 200, list);
@@ -377,9 +381,56 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       console.info('[admin] user deleted', { id: target.id, verified: target.verified === true, forced: force });
       return send(res, 200, { ok: true, accountDeleted: true, id: target.id, email: target.email, verified: target.verified === true, forced: force, deleted });
     }
+    // Pouvoirs admin sur un membre : bannir/débannir, retirer la photo.
+    // Admin uniquement, jamais soi-même, jamais un autre admin (ban).
+    const memberAction = url.pathname.match(/^\/admin\/users\/([^/]+)\/(ban|unban)$/);
+    if (memberAction && req.method === 'POST') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const target = [...users.values()].find((x) => x.id === memberAction[1]);
+      if (!target) return send(res, 404, { error: 'not-found' });
+      if (session && target.id === session.id) return send(res, 400, { error: 'cannot-ban-self' });
+      if (memberAction[2] === 'ban') {
+        if (target.role === 'admin' || isAdminEmail(target.email)) return send(res, 400, { error: 'cannot-ban-admin' });
+        target.moderationStatus = 'banned'; target.accountStatus = 'banned';
+        target.sessions = []; target.sessionTokenHash = null; // sessions révoquées
+        await store.saveUser(target);
+        console.info('[admin] user banned', { id: target.id });
+        return send(res, 200, { ok: true, id: target.id, moderationStatus: 'banned', accountStatus: 'banned' });
+      }
+      if (!isBanned(target)) return send(res, 409, { error: 'not-banned', moderationStatus: target.moderationStatus });
+      target.moderationStatus = hasValidProfileBio(target.bio) && target.verified ? 'approved' : 'pending';
+      target.accountStatus = accountStatusOf(target);
+      await store.saveUser(target);
+      await notify(target.id, 'profile-unbanned', {});
+      return send(res, 200, { ok: true, id: target.id, moderationStatus: target.moderationStatus, accountStatus: target.accountStatus });
+    }
+    const photoMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/photo$/);
+    if (photoMatch && req.method === 'DELETE') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const target = [...users.values()].find((x) => x.id === photoMatch[1]);
+      if (!target) return send(res, 404, { error: 'not-found' });
+      target.photo = null;
+      for (let j = moderationQueue.length - 1; j >= 0; j--) if (moderationQueue[j].kind === 'profile-photo' && moderationQueue[j].ownerId === target.id && moderationQueue[j].status === 'pending') { moderationQueue[j].status = 'rejected'; await store.saveModerationItem(moderationQueue[j]); moderationQueue.splice(j, 1); }
+      await store.saveUser(target);
+      if (!session || target.id !== session.id) await notify(target.id, 'profile-photo-removed', {});
+      return send(res, 200, { ok: true, id: target.id, photo: null });
+    }
+    // Modifier un avis/commentaire (texte + étoiles) : admin uniquement.
+    const reviewEdit = url.pathname.match(/^\/admin\/(?:reviews|comments)\/([^/]+)$/);
+    if (reviewEdit && req.method === 'PATCH') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const review = reviews.find((x) => x.id === reviewEdit[1]);
+      if (!review) return send(res, 404, { error: 'not-found' });
+      if (b.rating !== undefined) { const rating = Number(b.rating); if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] }); review.rating = rating; }
+      const text = b.content ?? b.comment ?? b.text;
+      if (text !== undefined) { const content = cleanText(text, 1000); if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] }); review.comment = content; review.content = content; }
+      review.editedByAdminAt = new Date().toISOString();
+      await store.saveReview(review);
+      return send(res, 200, publicComment(review));
+    }
     if (url.pathname === '/admin/moderation/queue' && req.method === 'GET') return send(res, 200, { role: isAdminUser ? 'admin' : 'moderator', profiles: isAdminUser ? [...users.values()].filter((u) => u.moderationStatus === 'pending' && !emailBlocked(u)).map((u) => ({ ...publicProfile(u), email: u.email, createdAt: u.createdAt })) : [], images: moderationQueue.filter((x) => x.status === 'pending' && x.kind !== 'content-report'), reports: moderationQueue.filter((x) => x.status === 'pending' && x.kind === 'content-report') });
     const profMatch = url.pathname.match(/^\/admin\/moderation\/profiles\/([^/]+)\/(approve|reject)$/);
-    if (profMatch && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const u = [...users.values()].find((x) => x.id === profMatch[1]); if (!u) return send(res, 404, { error: 'not-found' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); if (profMatch[2] === 'approve' && !hasValidProfileBio(u.bio)) return send(res, 400, { error: 'bio-required', fields: ['bio'], minBioLength: PROFILE_BIO_MIN_LENGTH }); u.moderationStatus = profMatch[2] === 'approve' ? 'approved' : 'rejected'; await store.saveUser(u); await notify(u.id, u.moderationStatus === 'approved' ? 'profile-approved' : 'profile-rejected', {}); return send(res, 200, publicProfile(u)); }
+    if (profMatch && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const u = [...users.values()].find((x) => x.id === profMatch[1]); if (!u) return send(res, 404, { error: 'not-found' }); if (isBanned(u)) return send(res, 409, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); u.moderationStatus = profMatch[2] === 'approve' ? 'approved' : 'rejected'; await store.saveUser(u); await notify(u.id, u.moderationStatus === 'approved' ? 'profile-approved' : 'profile-rejected', {}); return send(res, 200, publicProfile(u)); }
 
     const contentMatch = url.pathname.match(/^\/admin\/moderation\/content\/([^/]+)\/(approve|reject)$/);
     if (contentMatch && req.method === 'POST') {
@@ -411,7 +462,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 404, { error: 'not-found' });
   }
   const authResult = authState(req); const user = authResult.user;
-  if (!user) return send(res, 401, { error: authResult.expired ? 'session-expired' : 'auth-required' }); if (emailBlocked(user)) return send(res, 403, emailVerificationRefusal());
+  if (!user) return send(res, 401, { error: authResult.expired ? 'session-expired' : 'auth-required' }); if (isBanned(user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(user)) return send(res, 403, emailVerificationRefusal());
 // Suppression de compte complète (RGPD / stores) : mot de passe (sauf compte
   // Google sans mot de passe) + mot de confirmation tapé, choix explicite pour
   // les recettes : 'delete' les efface, 'anonymize' les garde signées
@@ -445,7 +496,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
     if (contentRateLimited('comment:' + user.id, 20)) return send(res, 429, { error: 'rate-limited' });
     const recipe = recipes.find((r) => String(r.id) === reviewMatch[1]);
-    if (!recipe || recipe.moderationStatus !== 'approved') return send(res, 404, { error: 'not-found' });
+    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
     const content = cleanText(b.content ?? b.comment, 1000);
     if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
     const rating = b.rating === undefined || b.rating === null || b.rating === '' ? 0 : Number(b.rating);

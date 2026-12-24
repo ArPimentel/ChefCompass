@@ -249,6 +249,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
       apiUnreachableLogin: { fr: 'Problème de connexion : tu n’es pas connecté. Tes favoris restent sur cet appareil.', en: 'Connection problem: you are not signed in. Your favourites stay on this device.', es: 'Problema de conexión: no has iniciado sesión. Tus favoritos quedan en este dispositivo.' },
       invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Tu n’es pas connecté.', en: 'Incorrect email or password. You are not signed in.', es: 'Correo o contraseña incorrectos. No has iniciado sesión.' },
+      bannedLogin: { fr: 'Ton compte a été suspendu par l’administrateur : connexion impossible.', en: 'Your account was suspended by the administrator: sign-in is not possible.', es: 'Tu cuenta fue suspendida por el administrador: no es posible iniciar sesión.' },
       rejectedLogin: { fr: 'Ton profil a été refusé par l’administrateur : connexion impossible.', en: 'Your profile was rejected by the administrator: sign-in is not possible.', es: 'Tu perfil fue rechazado por el administrador: no es posible iniciar sesión.' },
       pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de conversation sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and conversation requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de conversación están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
       approvedLogin: { fr: 'Bienvenue ! Tu es connecté.', en: 'Welcome! You are signed in.', es: '¡Bienvenido! Has iniciado sesión.' },
@@ -460,6 +461,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       } else if (err?.code === 'email-not-verified') {
         this.emailNotVerified = true;
         this.errorMessage = this.t('emailNotVerified');
+      } else if (err?.code === 'profile-banned') {
+        this.errorMessage = this.t('bannedLogin');
       } else if (err?.code === 'profile-rejected' || err?.status === 403) {
         this.errorMessage = this.t('rejectedLogin');
       } else if (err?.status === 401) {

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -22,7 +23,7 @@ export class AdminComponent implements OnInit {
   loading = false;
   busyId = '';
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private language: LanguageService) {
     try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
   }
 
@@ -64,9 +65,11 @@ export class AdminComponent implements OnInit {
     this.error = '';
     this.message = '';
     try {
+      const y = window.scrollY;
       await action();
       this.message = successKey;
       await this.load();
+      requestAnimationFrame(() => window.scrollTo(0, y));
     } catch (e) {
       const err = e as ApiError;
       this.error = err?.unreachable
@@ -94,6 +97,30 @@ export class AdminComponent implements OnInit {
   }
   keepReported(id: string): Promise<void> {
     return this.run('report-' + id, () => this.api.adminContentAction(id, 'reject', this.token || undefined), 'Content kept.');
+  }
+  private confirmAction(question: string): boolean {
+    try { return window.confirm(this.language.t(question)); } catch { return false; }
+  }
+  banUser(u: any): Promise<void> | void {
+    if (!this.confirmAction('Ban this member? They will no longer be able to sign in, and their profile and recipes will be hidden.')) return;
+    return this.run('member-' + u.id, () => this.api.adminBanUser(u.id, this.token || undefined), 'Member banned.');
+  }
+  unbanUser(u: any): Promise<void> | void {
+    if (!this.confirmAction('Lift the ban for this member?')) return;
+    return this.run('member-' + u.id, () => this.api.adminUnbanUser(u.id, this.token || undefined), 'Ban lifted.');
+  }
+  removePhoto(u: any): Promise<void> | void {
+    if (!this.confirmAction('Remove this member’s profile photo?')) return;
+    return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Profile photo removed.');
+  }
+  deleteUser(u: any): Promise<void> | void {
+    if (!this.confirmAction('Delete this profile for good, with its recipes and comments? This cannot be undone.')) return;
+    return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Profile deleted.');
+  }
+  statusLabel(u: any): string {
+    return u.moderationStatus === 'banned' ? 'Banned'
+      : u.moderationStatus === 'approved' ? 'Approved'
+      : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
   }
   setRole(id: string, role: string): Promise<void> {
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');

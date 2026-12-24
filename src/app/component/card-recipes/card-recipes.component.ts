@@ -7,6 +7,8 @@ import { UsersService } from 'src/app/services/users/users.service';
 import { faStar } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons';
 import { Recipe } from 'src/app/models/modelRecipe/recipe.model';
+import { ApiService } from 'src/app/services/api/api.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
   selector: 'app-card-recipes',
   templateUrl: './card-recipes.component.html',
@@ -23,7 +25,9 @@ export class CardRecipesComponent implements OnInit {
     public converter: ConverterRecipesService,
     public userService: UsersService,
     public recipeService: RecipesService,
-    public share: ShareService
+    public share: ShareService,
+    private api: ApiService,
+    private language: LanguageService
   ) {}
   ngOnInit(): void {
     this.recipeService.getAllRecipes().subscribe((all) => {
@@ -42,6 +46,21 @@ export class CardRecipesComponent implements OnInit {
   get isDemoAuthor(): boolean { return isDemoProfileName(this.authorName); }
   get imageSrc(): string { return optimizedRecipeImage(this.recipe.imageUrl, 800); }
   onImageError(event: Event): void { recipeImageFallback(event); }
+  deleted = false;
+  deleting = false;
+  get isAdmin(): boolean { return this.api.isAdmin; }
+  async adminDelete(event: Event): Promise<void> {
+    event.stopPropagation(); event.preventDefault();
+    if (this.deleting) return;
+    try { if (!window.confirm(this.language.t('Delete this recipe for good? This cannot be undone.'))) return; } catch { return; }
+    this.deleting = true;
+    try {
+      await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
+      this.deleted = true;
+    } catch {
+      try { window.alert(this.language.t('The recipe was not deleted. Please try again.')); } catch {}
+    } finally { this.deleting = false; }
+  }
   faStar = faStar;
   faStarSolid = faStarSolid;
 }
