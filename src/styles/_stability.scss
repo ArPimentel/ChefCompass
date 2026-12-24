@@ -1649,3 +1649,284 @@ body app-navbar header .nav-theme { display: none !important; }
   body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell.nav-bell { grid-column: 7 !important; }
   body app-navbar header .nav-lang.nav-lang.nav-lang { grid-column: 8 !important; }
 }
+
+/* Mobile statique (Arturo, vidéo 2026-12-24) : aucun texte fantôme.
+   Les animations/transforms de cartes et sections sont coupés sur
+   téléphone. Les cartes restent dans le flux normal, les unes sous
+   les autres ; les rails Recettes gardent le défilement horizontal
+   natif, sans translation JS/CSS. Couche finale : elle gagne contre
+   les anciennes règles et les transforms inline des carrousels. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  html, body, main, section {
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+  }
+  body main, body .route-outlet, body router-outlet + *,
+  body .reveal, body .reveal.is-revealed {
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  body app-community .community_grid,
+  body app-community .people_list,
+  body app-community .community_people,
+  body app-community .community_list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+    position: static !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+  }
+  body app-community .community_card,
+  body app-community .people_item,
+  body app-recipesdisplay app-card-recipes,
+  body app-favorites app-card-recipes,
+  body app-card-recipes .card,
+  body .recipe-card, body .person-card {
+    position: relative !important;
+    z-index: auto !important;
+    opacity: 1 !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    margin-inline: 0 !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+    scroll-snap-align: none !important;
+    text-shadow: none !important;
+  }
+  body app-community .community_card *,
+  body app-recipesdisplay app-card-recipes *,
+  body app-favorites app-card-recipes * {
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+    text-shadow: none !important;
+  }
+  body app-community .community_card img,
+  body app-recipesdisplay app-card-recipes img,
+  body app-favorites app-card-recipes img {
+    animation: none !important;
+    transform: none !important;
+  }
+  body app-community .community_comments,
+  body app-community .community_comments-panel,
+  body app-community .community_comments-list,
+  body app-community .community_comments-list > li {
+    position: static !important;
+    z-index: auto !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+  }
+  /* Recettes/Favoris : rail natif, aucune translation fantôme. */
+  body app-recipesdisplay .allrecipes_container,
+  body app-favorites .allrecipes_container {
+    position: relative !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+  }
+  body app-recipesdisplay .allrecipes_container > .infinite-scroll,
+  body app-favorites .allrecipes_container > .infinite-scroll {
+    display: block !important;
+    width: 100% !important; max-width: 100% !important;
+    height: auto !important; max-height: none !important;
+    overflow-x: auto !important; overflow-y: hidden !important;
+    scroll-snap-type: none !important; scroll-behavior: auto !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+  }
+  body app-recipesdisplay .allrecipes_container--card,
+  body app-favorites .allrecipes_container--card {
+    display: flex !important; flex-wrap: nowrap !important;
+    align-items: stretch !important; gap: 16px !important;
+    width: max-content !important; max-width: none !important;
+    height: auto !important; max-height: none !important;
+    animation: none !important; transition: none !important;
+    transform: none !important; will-change: auto !important;
+  }
+  body app-recipesdisplay .allrecipes_container--card > app-card-recipes,
+  body app-favorites .allrecipes_container--card > app-card-recipes {
+    flex: 0 0 calc(100vw - 64px) !important;
+    width: calc(100vw - 64px) !important;
+    max-width: calc(100vw - 64px) !important;
+    min-width: 0 !important;
+  }
+  /* Commentaire : champ entier sur sa ligne, Publier dessous. */
+  body app-community .community_comments-form {
+    position: relative !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: stretch !important; gap: 10px !important;
+    width: 100% !important; max-width: 100% !important;
+    box-sizing: border-box !important;
+    animation: none !important; transition: none !important;
+    transform: none !important;
+  }
+  body app-community .community_comments-form input {
+    flex: 0 0 auto !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    height: 52px !important; min-height: 52px !important;
+    margin: 0 !important; padding: 0 52px 0 18px !important;
+    box-sizing: border-box !important; font-size: 16px !important;
+  }
+  body app-community .community_comments-form .cc-clear-field {
+    position: absolute !important;
+    left: auto !important; right: 8px !important; top: 8px !important;
+    width: 36px !important; height: 36px !important;
+    min-width: 36px !important; min-height: 36px !important;
+    max-width: 36px !important; max-height: 36px !important;
+    margin: 0 !important; padding: 0 !important;
+    transform: none !important; z-index: 2 !important;
+  }
+  body app-community .community_comments-form .community_comments-publish {
+    flex: 0 0 auto !important;
+    width: 100% !important; max-width: 100% !important;
+    height: 52px !important; min-height: 52px !important;
+    margin: 0 !important; box-sizing: border-box !important;
+    transform: none !important;
+  }
+  body app-single-recipe .recipe_comments--send--flex,
+  body app-single-recipe .recipe_comments textarea {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    box-sizing: border-box !important;
+    animation: none !important; transition: none !important;
+    transform: none !important;
+  }
+  /* Nav basse : 5 entrées seulement. Spécificité renforcée, sinon
+     la règle générique ul > li { display:flex } réaffiche Admin
+     et Favoris (7 boutons vus dans la vidéo). */
+  body app-navbar header .links_menu.links_menu ul > li.nav-item--secondary.nav-item--secondary,
+  body app-navbar header .links_menu.links_menu ul > li.nav-item--admin-main.nav-item--admin-main {
+    display: none !important;
+  }
+  body app-navbar header .links_menu.links_menu ul > li,
+  body app-navbar header .links_menu.links_menu ul > button {
+    flex: 1 1 0 !important; min-width: 0 !important;
+  }
+}
+
+/* Mobile : étoile Favoris sous le logo, à gauche.
+   Toutes les sections concernées gardent la même grille : logo
+   ligne 1, étoile ligne 2 colonne 1, cloche/langue en haut à
+   droite. Recettes : recherche ancrée à droite ligne 2, dépliée
+   vers la gauche mais arrêtée avant l'étoile, sans la recouvrir. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--home,
+  body app-navbar header:not(.header--home),
+  body .wrapper--home app-navbar header.header--home {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 8px !important;
+    row-gap: 6px !important;
+    align-items: center !important;
+    padding-inline: 12px !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .chefs-compass.chefs-compass,
+  body app-navbar header .home-cook-now.home-cook-now {
+    grid-column: 1 / 3 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  body app-navbar header .nav-fav.nav-fav.nav-fav {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    box-sizing: border-box !important;
+    border-radius: 14px !important;
+    text-decoration: none !important;
+    visibility: visible !important; opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+  body app-navbar header .nav-fav lucide-icon,
+  body app-navbar header .nav-fav lucide-icon svg {
+    width: 24px !important; height: 24px !important;
+    color: inherit !important; stroke: currentColor !important;
+    fill: none !important; opacity: 1 !important;
+  }
+  body:not(.dark-mode) app-navbar header .nav-fav.nav-fav {
+    color: #3a2a20 !important;
+    background: rgba(255, 233, 214, .65) !important;
+    border: 1.5px solid rgba(154, 61, 0, .35) !important;
+    box-shadow: none !important;
+  }
+  body.dark-mode app-navbar header .nav-fav.nav-fav {
+    color: #f7ead9 !important;
+    background: rgba(74, 44, 20, .65) !important;
+    border: 1.5px solid rgba(255, 207, 158, .35) !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .nav-fav--active.nav-fav--active {
+    background: #f59e4c !important;
+    color: #3a1c00 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .nav-fav--active lucide-icon svg,
+  body app-navbar header .nav-fav--active lucide-icon svg * {
+    fill: currentColor !important; stroke: currentColor !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+    margin: 0 !important;
+  }
+  body app-navbar header .search.search.search {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    margin: 0 !important; padding: 0 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+  }
+  body app-navbar header .search-slot.search-slot { display: none !important; }
+  /* Bord droit fixe ; ouverte, elle s'arrête 12px avant l'étoile
+     (la colonne recherche commence après l'étoile + gouttière). */
+  body app-navbar header.header--recipes .search-bar.search-bar {
+    width: 45% !important;
+    max-width: calc(100% - 12px) !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header.header--recipes .search-bar.search-bar:focus-within,
+  body app-navbar header.header--recipes .search-bar.search-bar--open {
+    width: calc(100% - 12px) !important;
+    max-width: calc(100% - 12px) !important;
+  }
+}
