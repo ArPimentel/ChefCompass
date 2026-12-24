@@ -71,6 +71,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     // (règle navigateur), pas seulement au clic sur la cloche.
     const unlock = () => this.unlockAudio();
     document.addEventListener('pointerdown', unlock);
+    document.addEventListener('touchend', unlock);
+    document.addEventListener('click', unlock);
     document.addEventListener('keydown', unlock);
     this.unlockListeners = unlock;
     document.addEventListener('visibilitychange', this.onVisibility);
@@ -90,6 +92,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     window.removeEventListener('online', this.onFocusOnline);
     if (this.unlockListeners) {
       document.removeEventListener('pointerdown', this.unlockListeners);
+      document.removeEventListener('touchend', this.unlockListeners);
+      document.removeEventListener('click', this.unlockListeners);
       document.removeEventListener('keydown', this.unlockListeners);
     }
     this.subs.unsubscribe();
@@ -336,7 +340,17 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   private unlockAudio(): void {
     try {
       if (!this.audioCtx) this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      if (this.audioCtx.state === 'suspended') void this.audioCtx.resume();
+      const ctx = this.audioCtx;
+      if (ctx.state !== 'running') void ctx.resume();
+      // Mobile (Chrome Android / Safari) : jouer un buffer silencieux
+      // DANS le geste utilisateur débloque vraiment la sortie audio,
+      // sinon le contexte reste suspendu et le ding est muet (la
+      // vibration, elle, fonctionne toujours).
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
     } catch { /* audio non disponible */ }
   }
   /** Son ChefCompass court généré (deux notes chaudes), aucun fichier. */
@@ -352,16 +366,18 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       const ctx = this.audioCtx; const t0 = ctx.currentTime;
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, this.soundVolume * 0.35), t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.05, this.soundVolume * 0.9), t0 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
       gain.connect(ctx.destination);
       [[880, 0], [1318.5, 0.12]].forEach(([freq, delay]) => {
         const osc = ctx.createOscillator();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t0 + delay);
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t0 + delay);
         osc.connect(gain); osc.start(t0 + delay); osc.stop(t0 + 0.6);
       });
     } catch { /* audio non disponible */ }
   }
+  /** Bouton Tester : débloque l'audio dans le geste puis joue le ding. */
+  testSound(): void { this.unlockAudio(); this.playSound(); }
   async toggleSound(): Promise<void> {
     this.soundEnabled = !this.soundEnabled;
     if (this.soundEnabled) this.playSound();

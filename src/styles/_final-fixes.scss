@@ -2235,3 +2235,8 @@ body.dark-mode {
   .chat_reactions button { background: #34251a; color: #f7ead9; }
   .chat_reactions .chat_reaction--mine { background: #5a3418; }
 }
+
+/* Interrupteurs notifications 44x24 partout, mobile compris. */
+body app-notifications-bell .bell-switch{width:44px!important;min-width:44px!important;max-width:44px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px!important;flex:0 0 44px!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-switch span{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important}
+body app-notifications-bell .bell-setting-row{min-height:36px!important}

@@ -58,6 +58,7 @@
           <label class="bell-setting-label" for="bell-volume">{{ 'Volume' | tr }}</label>
           <input id="bell-volume" class="bell-volume" type="range" min="0" max="100" step="5"
             [value]="soundVolume * 100" (input)="setVolume($event)" (change)="saveSoundPrefs(true)">
+          <button type="button" class="bell-test-sound" (click)="testSound()">{{ 'Test sound' | tr }}</button>
         </div>
         <div class="bell-setting-row" *ngIf="isTouchDevice">
           <span class="bell-setting-label"><lucide-icon name="bell" aria-hidden="true"></lucide-icon>{{ 'Vibration' | tr }}</span>
