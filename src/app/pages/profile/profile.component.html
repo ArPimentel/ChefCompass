@@ -95,7 +95,7 @@
       <button type="button" class="profile_more-btn" *ngIf="favRemaining > 0" (click)="showMoreFavorites()">{{ 'Show more' | tr }} ({{ favRemaining }})</button>
     </div>
 
-    <h2>{{ 'Connection requests I sent' | tr }} ({{ sentRequests.length }})</h2>
+    <ng-container *ngIf="api.currentUser?.role !== 'admin'"><h2>{{ 'Connection requests I sent' | tr }} ({{ sentRequests.length }})</h2>
     <p *ngIf="sentRequests.length === 0">{{ 'No connection request sent yet.' | tr }}</p>
     <ul class="profile_mini-list">
       <li *ngFor="let req of sentRequests">
@@ -106,7 +106,7 @@
       </li>
     </ul>
 
-    <ng-container *ngIf="realSentRequests.length">
+    </ng-container><ng-container *ngIf="realSentRequests.length && api.currentUser?.role !== 'admin'">
       <h2>{{ 'Requests sent' | tr }} ({{ realSentRequests.length }})</h2>
       <ul class="profile_mini-list">
         <li *ngFor="let req of realSentRequests">
