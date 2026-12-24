@@ -1930,3 +1930,45 @@ body app-navbar header .nav-theme { display: none !important; }
     max-width: calc(100% - 12px) !important;
   }
 }
+
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--home .nav-fav.nav-fav.nav-fav.nav-fav,
+  body .wrapper--home app-navbar header.header--home .nav-fav.nav-fav.nav-fav.nav-fav {
+    display: none !important;
+  }
+  body app-navbar header.header--home,
+  body .wrapper--home app-navbar header.header--home {
+    grid-template-rows: auto !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav.nav-fav.nav-fav.nav-fav {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    position: relative !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+  body app-navbar header:not(.header--home) .nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+  }
+  body app-navbar header:not(.header--home) .nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+  }
+  body app-navbar header.header--recipes .search.search.search.search {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+  }
+  body app-navbar header.header--recipes .search-bar.search-bar.search-bar:focus-within,
+  body app-navbar header.header--recipes .search-bar.search-bar.search-bar--open {
+    width: calc(100% - 12px) !important;
+    max-width: calc(100% - 12px) !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+}
