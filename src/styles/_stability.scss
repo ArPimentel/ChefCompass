@@ -1254,3 +1254,97 @@ app-community .page-banner__stats, app-community .community-stats { min-height: 
 main, .route-outlet, router-outlet + * { animation: cc-fade .18s ease both; }
 @keyframes cc-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { main, .route-outlet, router-outlet + * { animation: none; } }
+
+
+/* Communauté mobile : commentaires dans le flux, aucune superposition.
+   Le panneau ne doit jamais devenir un overlay sur mobile : la carte
+   grandit, la suivante descend. Le × d'effacement du champ reste petit
+   et transparent (avant : héritait du dégradé orange Publier). */
+@media (max-width: 900px) {
+  app-community .community_grid {
+    display: flex !important; flex-direction: column !important;
+    gap: 16px !important; align-items: stretch !important;
+  }
+  app-community .community_card {
+    position: relative !important; z-index: auto !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    overflow: hidden !important; transform: none !important;
+    flex: 0 0 auto !important; width: 100% !important; max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  app-community .community_comments,
+  app-community .community_comments-panel {
+    position: static !important; display: block !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important; z-index: auto !important;
+    transform: none !important; box-shadow: none !important;
+  }
+  app-community .community_comments-close { display: none !important; }
+  app-community .community_comments-list {
+    position: static !important; margin: 0 !important; padding: 0 !important;
+    list-style: none !important; display: flex !important;
+    flex-direction: column !important; gap: 12px !important;
+  }
+  app-community .community_comments-list > li {
+    position: static !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; transform: none !important;
+  }
+  app-community .comment_identity {
+    display: flex !important; align-items: center !important; gap: 10px !important;
+    margin: 14px 0 10px !important; text-align: left !important;
+  }
+  app-community .community_comment-rating {
+    display: flex !important; align-items: center !important; gap: 2px !important;
+    margin: 0 0 10px !important;
+  }
+  app-community .community_comment-rating > span { margin-right: 8px !important; font-weight: 700 !important; }
+  app-community .community_comment-rating button {
+    width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+    padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+    background: transparent !important; box-shadow: none !important;
+    color: rgba(154,123,104,.55) !important; font-size: 28px !important; line-height: 1 !important;
+    cursor: pointer !important;
+  }
+  app-community .community_comment-rating button.community_comment-star--active { color: #f96b11 !important; }
+  app-community .community_comments-form {
+    position: relative !important; display: flex !important; align-items: center !important;
+    gap: 10px !important; width: 100% !important; max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  app-community .community_comments-form input {
+    flex: 1 1 auto !important; min-width: 0 !important; width: auto !important;
+    height: 52px !important; min-height: 52px !important; box-sizing: border-box !important;
+    padding: 0 44px 0 18px !important; font-size: 16px !important;
+  }
+  app-community .community_comments-form .cc-clear-field {
+    position: absolute !important; z-index: 2 !important;
+    width: 36px !important; height: 36px !important;
+    min-width: 36px !important; min-height: 36px !important;
+    max-width: 36px !important; max-height: 36px !important;
+    padding: 0 !important; margin: 0 !important; border: 0 !important;
+    border-radius: 50% !important; background: transparent !important;
+    box-shadow: none !important; color: #9a7b68 !important;
+    font-size: 22px !important; line-height: 1 !important;
+    align-items: center !important; justify-content: center !important;
+  }
+  body.dark-mode app-community .community_comments-form .cc-clear-field { color: #d8bfa8 !important; }
+  app-community .community_comments-form .community_comments-publish {
+    flex: 0 0 auto !important; min-height: 52px !important; height: 52px !important;
+    padding: 0 22px !important; border-radius: 999px !important;
+  }
+}
+@media (min-width: 901px) {
+  app-community .community_comment-rating { display: flex; align-items: center; gap: 2px; margin: 0 0 10px; }
+  app-community .community_comment-rating > span { margin-right: 8px; font-weight: 700; }
+  app-community .community_comment-rating button {
+    width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; box-shadow: none;
+    color: rgba(154,123,104,.55); font-size: 26px; line-height: 1; cursor: pointer;
+  }
+  app-community .community_comment-rating button.community_comment-star--active { color: #f96b11; }
+  app-community .community_comments-form .cc-clear-field {
+    width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
+    max-width: 36px !important; max-height: 36px !important; padding: 0 !important;
+    background: transparent !important; box-shadow: none !important; font-size: 22px !important;
+  }
+}

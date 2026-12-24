@@ -37,6 +37,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   showBackToTop = false;
   isLoading = true;
   commentDrafts: Record<number, string> = {};
+  commentRatings: Record<number, number> = {};
   commentErrors: Record<number, string> = {};
   openComments: Record<number, boolean> = {};
   private commentOverlays: Record<number, OverlayScrollHandle> = {};
@@ -1286,6 +1287,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
+  setCommentRating(recipe: Recipe, rating: number): void {
+    this.commentRatings[recipe.id] = this.commentRatings[recipe.id] === rating ? 0 : rating;
+  }
+
   async addComment(recipe: Recipe): Promise<void> {
     const text = (this.commentDrafts[recipe.id] || '').trim();
     if (text.length < 5) {
@@ -1297,7 +1302,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (this.commentBusy[recipe.id]) return;
       this.commentBusy[recipe.id] = true;
       try {
-        const created = await this.api.addComment(String(recipe.apiId), { content: text });
+        const created = await this.api.addComment(String(recipe.apiId), { content: text, rating: this.commentRatings[recipe.id] || undefined });
         this.serverComments[recipe.id] = [...(this.serverComments[recipe.id] || []), {
           id: created.id, recipeId: recipe.id, content: created.content || created.comment || text,
           score: Number(created.score ?? created.rating) || 0, date: created.date || created.createdAt || '',
@@ -1316,9 +1321,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         return;
       } finally { this.commentBusy[recipe.id] = false; }
     } else {
-      this.userService.addComment(recipe.id, text, 0);
+      this.userService.addComment(recipe.id, text, this.commentRatings[recipe.id] || 0);
     }
     this.commentDrafts[recipe.id] = '';
+    this.commentRatings[recipe.id] = 0;
     this.commentErrors[recipe.id] = '';
     this.openComments[recipe.id] = true;
   }

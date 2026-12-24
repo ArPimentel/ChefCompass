@@ -473,6 +473,14 @@
             <span class="comment_avatar" [style.background]="userService.localProfileColor" aria-hidden="true">{{ userService.localProfileInitials }}</span>
             <span><strong>{{ userService.localProfileName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>
           </div>
+          <div class="community_comment-rating" role="radiogroup" [attr.aria-label]="'Your rating' | tr">
+            <span>{{ 'Your rating' | tr }}</span>
+            <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]" role="radio"
+              [attr.aria-checked]="commentRatings[recipe.id] === star"
+              [attr.aria-label]="star + ' / 5'"
+              [class.community_comment-star--active]="(commentRatings[recipe.id] || 0) >= star"
+              (click)="setCommentRating(recipe, star)">★</button>
+          </div>
           <div class="community_comments-form">
             <input
               type="text"
@@ -481,7 +489,7 @@
               [attr.aria-label]="('Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr"
               (keyup.enter)="addComment(recipe)"
             />
-            <button type="button" [disabled]="commentBusy[recipe.id]" (click)="addComment(recipe)">{{ (commentBusy[recipe.id] ? 'Publishing…' : 'Post') | tr }}</button>
+            <button type="button" class="community_comments-publish" [disabled]="commentBusy[recipe.id]" (click)="addComment(recipe)">{{ (commentBusy[recipe.id] ? 'Publishing…' : 'Post') | tr }}</button>
           </div>
           <p class="community_comments-error" *ngIf="commentErrors[recipe.id]">{{ commentErrors[recipe.id] | tr }}</p>
         </div>
