@@ -48,7 +48,7 @@
               [attr.aria-label]="('Send this recipe to ' + person.name + ', ' + (person.online ? 'Online' : 'Offline')) | tr">
               <span class="people_avatar-wrap">
                 <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
-                <span *ngIf="person.isDemo" class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
+                <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
               </span>
               <span class="people_text"><strong>{{ person.name }}</strong><small>{{ person.isOwn ? ('You — you cannot send a recipe to yourself' | tr) : (person.specialty | tr) }}</small><small><ng-container *ngIf="person.isDemo">{{ (person.online ? 'Online' : 'Offline') | tr }} · {{ 'Example profile' | tr }}</ng-container><ng-container *ngIf="!person.isDemo">{{ 'Member profile' | tr }}</ng-container>{{ (person.requested ? ' · Request sent' : '') | tr }}{{ (person.attachedRecipe ? ' · with ' + person.attachedRecipe : '') | tr }}</small></span>
               <span aria-hidden="true">→</span>

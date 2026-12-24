@@ -154,6 +154,7 @@ export class ApiService {
   resetPassword(token: string, password: string, lang?: string) { return this.post('/auth/reset-password', { token, password, lang }); }
   health() { return this.request('/health', {}, 8000); }
   profile() { return this.request('/profile'); }
+  setPresence(hideOnline: boolean) { return this.post('/profile/presence', { hideOnline }); }
   pauseProfile() { return this.post('/profile/pause', {}); }
   resumeProfile() { return this.post('/profile/resume', {}); }
   blockedUsers() { return this.request('/profile/blocks'); }

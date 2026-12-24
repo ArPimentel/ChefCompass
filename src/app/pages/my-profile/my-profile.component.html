@@ -24,6 +24,7 @@
       {{ 'Your profile was rejected by the administrator.' | tr }}
     </p>
     <p *ngIf="email">{{ email }}<span *ngIf="role"> · {{ role }}</span></p>
+    <section class="pause-profile"><button type="button" (click)="togglePresence()">{{ (hideOnline ? 'Show me online' : 'Appear offline') | tr }}</button></section>
     <section class="pause-profile" *ngIf="status !== 'rejected'">
       <button type="button" *ngIf="!profilePaused && !confirmPause" (click)="confirmPause = true">{{ 'Pause my profile' | tr }}</button>
       <ng-container *ngIf="!profilePaused && confirmPause">

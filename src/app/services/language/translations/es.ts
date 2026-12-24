@@ -2,7 +2,7 @@
 // Séparés du service pour garder language.service.ts lisible :
 // ici uniquement des données, aucune logique.
 
-export const ES: Record<string, string> = {
+export const ES: Record<string, string> = {'Appear offline': 'Aparecer sin conexión', 'Show me online': 'Mostrarme en línea', 'You now appear offline.': 'Ahora apareces sin conexión.', 'You now appear online when you are active.': 'Apareces en línea cuando estás activo.',
   "sent you a private message.": "te envió un mensaje privado.",
   "commented on your recipe.": "comentó tu receta.",
   "Your comment was hidden after moderation.": "Tu comentario fue ocultado tras la moderación.",

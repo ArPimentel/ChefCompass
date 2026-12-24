@@ -182,7 +182,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         count: (id && id === this.myId && this.ownRecipeCount !== null ? this.ownRecipeCount : this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0),
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
-        online: false, photo: profile.photo || '', bio: profile.bio || '',
+        online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '',
         requested: !!conversation && conversation.status !== 'rejected',
         requestStatus: conversation?.status || '',
         attachedRecipe: conversation?.recipeId

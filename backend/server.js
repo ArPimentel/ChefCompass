@@ -42,6 +42,7 @@ function authState(req) {
     // sans écrire en base à chaque requête.
     if (session.expiresAt - now < SESSION_TTL_MS - 60 * 60 * 1000) { session.expiresAt = now + SESSION_TTL_MS; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
     user.sessions = sessions.filter((x) => x.expiresAt > now).slice(-10);
+    if (now - (user.lastSeenAt || 0) > 60000) { user.lastSeenAt = now; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
     // ADMIN_EMAIL peut avoir été posé après la création du compte.
     if (typeof ensureBootstrapAdmin === 'function') ensureBootstrapAdmin(user);
     return { user, expired: false, session };
@@ -60,7 +61,7 @@ const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBl
 const isProfileVisible = (u) => u.moderationStatus === 'approved' && !isPaused(u) && !emailBlocked(u) && hasValidProfileBio(u.bio);
 // Recette visible publiquement : validée et auteur non banni.
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
-function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus, profilePaused: isPaused(u) }; }
+function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null, bio: u.bio || '', specialties: u.specialties || [], moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: !u.hideOnline && Date.now() - (u.lastSeenAt || 0) < 5 * 60 * 1000 }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
 // demandes, modération recette/profil, compte vérifié. Jamais à soi-même
@@ -533,6 +534,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, report.duplicate ? 200 : 201, { ok: true, reported: true, duplicate: report.duplicate, reportId: report.item.id });
   }
   if (url.pathname === '/profile' && req.method === 'GET') return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), verified: user.verified === true, hasPassword: Boolean(user.passwordHash), emailVerificationRequired: user.emailVerificationRequired === true, photo: user.photo || null, bio: user.bio || '', bioMinLength: PROFILE_BIO_MIN_LENGTH, profileVisible: isProfileVisible(user), specialties: user.specialties || [], photoPending: moderationQueue.some((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending'), pendingPhoto: (moderationQueue.filter((x) => x.kind === 'profile-photo' && x.ownerId === user.id && x.status === 'pending').at(-1) || {}).image || null });
+  if (url.pathname === '/profile/presence' && req.method === 'POST') { user.hideOnline = b.hideOnline === true; await store.saveUser(user); return send(res, 200, { ok: true, hideOnline: user.hideOnline }); }
   if (url.pathname === '/profile/pause' && req.method === 'POST') { user.profilePaused = true; user.pausedAt = new Date().toISOString(); user.accountStatus = accountStatusOf(user); await store.saveUser(user); return send(res, 200, { ok: true, profilePaused: true, moderationStatus: user.moderationStatus, accountStatus: user.accountStatus }); }
   if (url.pathname === '/profile/resume' && req.method === 'POST') { user.profilePaused = false; user.pausedAt = null; user.accountStatus = accountStatusOf(user); await store.saveUser(user); return send(res, 200, { ok: true, profilePaused: false, moderationStatus: user.moderationStatus, accountStatus: user.accountStatus }); }
   if (url.pathname === '/profile/blocks' && req.method === 'GET') return send(res, 200, blockedIdsOf(user).map((id) => userById(id)).filter(Boolean).map((u) => ({ id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.photo || null })));

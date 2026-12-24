@@ -150,6 +150,8 @@ export class MyProfileComponent implements OnInit {
     } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; }
   }
 
+  hideOnline = false;
+  async togglePresence(): Promise<void> { try { const r = await this.api.setPresence(!this.hideOnline); this.hideOnline = r?.hideOnline === true; this.message = this.hideOnline ? 'You now appear offline.' : 'You now appear online when you are active.'; } catch { this.error = 'Connection problem: nothing was changed. Please try again.'; } }
   async togglePause(): Promise<void> {
     if (this.pauseBusy) return;
     this.pauseBusy = true; this.error = '';
