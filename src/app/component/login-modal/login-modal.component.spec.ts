@@ -8,7 +8,7 @@ describe('LoginModalComponent reconnexion', () => {
     const component = new LoginModalComponent(
       { hide } as any,
       { isLoggedIn: () => true, onLoginSuccess: async () => user } as any,
-      { lang: 'fr' } as any,
+      { lang: 'fr', t: (x: string) => x } as any,
       { mergeGuestFavoritesIntoAccount: () => {}, syncFavoritesFromApi: async () => {} } as any,
       { authConfig: async () => ({}) } as any,
       { url: originPath, navigateByUrl } as any,
@@ -39,5 +39,12 @@ describe('LoginModalComponent reconnexion', () => {
       expect(hide).toHaveBeenCalled();
       expect(navigateByUrl).toHaveBeenCalledWith('/mon-profil');
     } finally { jasmine.clock().uninstall(); }
+  });
+  it('titre en-tête selon le mode', () => {
+    const { component } = make('/');
+    component.mode = 'login'; expect(component.authTitle).toBe('Login');
+    component.mode = 'signup'; expect(component.authTitle).toBe('Create account');
+    component.mode = 'forgot'; expect(component.authTitle).toBe('Mot de passe oublié');
+    component.mode = 'reset'; expect(component.authTitle).toBe('Nouveau mot de passe');
   });
 });

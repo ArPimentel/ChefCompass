@@ -78,6 +78,13 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   onBackdropTap(event: Event): void {
     if (event.target === event.currentTarget) this.close();
   }
+  /** Titre unique de l'en-tête (retour ← + titre, gabarit notifications). */
+  get authTitle(): string {
+    if (this.mode === 'signup') return this.language.t('Create account');
+    if (this.mode === 'forgot') return this.t('forgotTitle');
+    if (this.mode === 'reset') return this.t('resetTitle');
+    return this.language.t('Login');
+  }
   get forgotButtonLabel(): string {
     if (this.forgotState === 'sending') return this.t('resetSending');
     if (this.forgotCooldownSeconds > 0) return this.t('resetResendIn').replace('{seconds}', String(this.forgotCooldownSeconds));

@@ -1,0 +1,126 @@
+/* Connexion / inscription / mot de passe oublié (Arturo 2026-12-24).
+   Choix UX : mobile = page entière ras nav basse, même gabarit que les
+   notifications (retour ← 44px, titre 21px, bascule latérale douce) ;
+   desktop = carte centrée sur fond flouté. Jamais une carte flottante
+   avec marges sur mobile. Importé en dernier : gagne sur les couches
+   historiques (.modal-dialog, paddings clavier, etc.).
+   L'enveloppe ngx-bootstrap (modal-container > .modal-dialog >
+   .modal-content) est neutralisée : seule la carte du composant compte. */
+
+/* Enveloppe ngx-bootstrap : transparente, aucun double cadre. */
+modal-container.modal {
+  background: transparent !important; padding: 0 !important;
+}
+modal-container.modal .modal-dialog {
+  width: auto !important; max-width: none !important; margin: 0 !important;
+  max-height: none !important; pointer-events: none;
+}
+modal-container.modal .modal-dialog > .modal-content {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; max-height: none !important; overflow: visible !important;
+  padding: 0 !important; pointer-events: none;
+}
+app-login-modal .modal { pointer-events: auto; }
+
+/* En-tête commun : retour ← + titre, comme les notifications. */
+app-login-modal .auth-head {
+  display: flex; align-items: center; gap: 6px; min-height: 52px; margin: 0 0 10px;
+}
+app-login-modal .auth-back {
+  flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  margin-left: -10px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; font-size: 25px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+app-login-modal .auth-back:active { background: rgba(249,107,17,.16); }
+app-login-modal .auth-title {
+  flex: 1; min-width: 0; margin: 0 !important; text-align: left !important;
+  font-size: 21px; font-weight: 800; letter-spacing: -.01em;
+}
+
+/* Champs et boutons standardisés (clair/sombre, toutes langues). */
+app-login-modal .modal-tabs { margin: 0 0 18px !important; }
+app-login-modal .modal-tabs button { min-height: 48px; font-size: 15px; }
+app-login-modal .modal .modal-content form .form-group { margin-bottom: 16px; }
+app-login-modal .modal .modal-content form .form-group label {
+  font-size: 14px; font-weight: 700; margin-bottom: 7px;
+}
+app-login-modal .modal .modal-content form .form-group input {
+  min-height: 52px; height: 52px; padding: 0 16px; border-radius: 16px;
+  font-size: 16px; box-sizing: border-box; width: 100%;
+}
+app-login-modal .modal .modal-content form .form-group .password-field input { padding-right: 56px; }
+app-login-modal .modal-action {
+  width: 100%; min-height: 52px; border-radius: 999px; font-size: 16px; font-weight: 800;
+  background: #c6530a; color: #fff; box-shadow: 0 8px 20px rgba(198,83,10,.28);
+}
+app-login-modal .modal-action--ghost {
+  background: transparent; color: #c6530a; border: 1.5px solid rgba(198,83,10,.55);
+  box-shadow: none;
+}
+app-login-modal .modal-action--incomplete { background: #d8cec4; color: #5f4a3a; box-shadow: none; }
+/* Mot de passe oublié / retour connexion : lien texte discret, pas un gros bouton. */
+app-login-modal .modal-forgot {
+  display: flex; align-items: center; justify-content: center;
+  width: auto; min-height: 44px; margin: 6px auto 0; padding: 6px 12px;
+  border: 0; background: transparent; color: inherit; font: inherit;
+  font-size: 14.5px; font-weight: 600; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+app-login-modal .modal-continue {
+  min-height: 44px; margin-top: 2px; font-size: 14.5px; color: #c6530a;
+}
+body.dark-mode app-login-modal .modal-action--ghost { color: #ffb37a; border-color: rgba(255,179,122,.55); }
+body.dark-mode app-login-modal .modal-action--incomplete { background: #4a3a2e; color: #f3e2cd; }
+body.dark-mode app-login-modal .modal-continue { color: #ffb37a; }
+
+/* --- Desktop / pointeur fin : carte centrée, fond flouté --- */
+@media (min-width: 769px), (pointer: fine) and (hover: hover) {
+  app-login-modal .modal {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px !important; box-sizing: border-box;
+    background: rgba(30,18,10,.45) !important;
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  }
+  app-login-modal .modal .modal-content {
+    width: min(420px, 92vw) !important; max-width: 420px !important;
+    max-height: calc(100dvh - 48px) !important; overflow-y: auto !important;
+    border-radius: 24px !important; padding: 18px 26px 26px !important;
+    box-shadow: 0 24px 60px rgba(0,0,0,.28) !important; box-sizing: border-box;
+  }
+  .guest-gate-overlay {
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  }
+}
+
+/* --- Mobile tactile : page entière ras nav basse --- */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 768px) and (hover: none) {
+  app-login-modal .modal {
+    position: fixed !important; top: 0 !important; right: 0 !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; left: 0 !important;
+    width: auto !important; height: auto !important;
+    display: block !important; padding: 0 !important; margin: 0 !important;
+    background: #fffaf3 !important; color: #33261d;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    overflow: hidden !important; z-index: 6000 !important;
+  }
+  body.dark-mode app-login-modal .modal { background: #241b15 !important; color: #f7ead9; }
+  app-login-modal .modal .modal-content {
+    width: 100% !important; max-width: none !important; height: 100% !important;
+    max-height: none !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    background: transparent !important; color: inherit;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 24px !important;
+    overflow-y: auto !important; overscroll-behavior: contain;
+    box-sizing: border-box !important;
+    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1);
+  }
+  app-login-modal .auth-head { position: sticky; top: 0; z-index: 2; background: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-login-modal .modal .modal-content { animation: none !important; }
+}
