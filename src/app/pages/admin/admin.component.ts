@@ -122,6 +122,13 @@ export class AdminComponent implements OnInit {
   private confirmAction(question: string): boolean {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
   }
+  selectedUserIds = new Set<string>();
+  toggleSelectedUser(id: string, checked: boolean): void { checked ? this.selectedUserIds.add(id) : this.selectedUserIds.delete(id); }
+  deleteSelectedUsers(): Promise<void> | void {
+    const ids = [...this.selectedUserIds]; if (!ids.length) return;
+    if (!this.confirmAction('Request deletion of the selected profiles? An admin email confirmation will be required.')) return;
+    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id }))); this.selectedUserIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+  }
   banFormId = ''; banReason = ''; banDuration = '7';
   banUser(u: any): Promise<void> | void {
     if (this.banReason.trim().length < 3) { this.error = 'Write the ban reason: it will be sent to the member by email.'; return; }
@@ -136,11 +143,11 @@ export class AdminComponent implements OnInit {
   }
   removePhoto(u: any): Promise<void> | void {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
-    return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Profile photo removed.');
+    return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   deleteUser(u: any): Promise<void> | void {
     if (!this.confirmAction('Delete this profile for good, with its recipes and comments? This cannot be undone.')) return;
-    return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Profile deleted.');
+    return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   resumeUser(u: any): Promise<void> {
     return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');
@@ -224,7 +231,8 @@ export class AdminComponent implements OnInit {
       .split('{{duree}}').join('pour 7 jours')
       .split('{{date_fin}}').join('31 décembre 2026');
   }
-  saveEmailTemplates(): Promise<void> {
+  saveEmailTemplates(): Promise<void> | void {
+    if (!this.confirmAction('Are you sure you want to save these changes?')) return;
     return this.run('email-templates', () => this.api.adminSaveEmailTemplates(this.emailTemplates), 'Email templates saved.');
   }
   resetEmailTemplates(): Promise<void> | void {
@@ -235,7 +243,8 @@ export class AdminComponent implements OnInit {
     return this.run('email-test', () => this.api.adminTestEmail(this.emailKind, this.emailLang, this.emailTemplates), 'Test email sent to your admin address.');
   }
   get currentHome(): any { return this.siteContent?.home?.[this.contentLang] || { title: '', slogan: '', subtitle: '' }; }
-  saveSiteContent(): Promise<void> {
+  saveSiteContent(): Promise<void> | void {
+    if (!this.confirmAction('Are you sure you want to save these changes?')) return;
     return this.run('site-content', async () => { const r = await this.api.adminSaveSiteContent(this.siteContent); this.siteContent = r.content; this.siteContentService.apply(r.content); return r; }, 'Site content saved.');
   }
   resetSiteContent(): Promise<void> | void {
@@ -265,7 +274,8 @@ export class AdminComponent implements OnInit {
     img.onerror = () => { URL.revokeObjectURL(url); input.value = ''; this.error = 'Banner refused: JPG, PNG or WebP, 8 MB maximum.'; };
     img.src = url;
   }
-  setRole(id: string, role: string): Promise<void> {
+  setRole(id: string, role: string): Promise<void> | void {
+    if (!this.confirmAction('Are you sure you want to save these changes?')) return;
     return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');
   }
 }

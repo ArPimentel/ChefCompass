@@ -182,6 +182,9 @@ export class ApiService {
   translateRecipe(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate', { targetLang }); }
   reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
+  requestDeletions(items: {type:string;id:string}[]) { return this.post('/deletions/request', { items }); }
+  deletionConfirmInfo(token: string) { return this.request('/deletions/confirm?token=' + encodeURIComponent(token)); }
+  deletionConfirm(token: string, password: string, confirmation: string) { return this.post('/deletions/confirm', { token, password, confirmation }); }
   deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }
   reviews(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/reviews'); }
   comments(recipeId: string) { return this.request('/recipes/' + encodeURIComponent(recipeId) + '/comments'); }

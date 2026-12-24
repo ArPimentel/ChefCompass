@@ -287,6 +287,13 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
 // E-mail admin : français simple, aucun JSON, aucun détail technique.
 // Le webhook de modération garde, lui, son format technique.
 const ADMIN_COPY = {
+  'deletion-confirmation': {
+    subject: 'ChefCompass — confirmation de suppression requise',
+    eyebrow: 'Suppression sécurisée',
+    title: 'Confirme cette suppression',
+    body: (e) => `Une suppression définitive a été demandée : ${clean(e.deletionSummary || 'élément ChefCompass', 300)}. Rien n'a encore été supprimé.`,
+    todo: 'Ouvre le lien sécurisé, saisis le mot de passe du compte administrateur, puis tape exactement SUPPRIMER. Lien valable 1 heure, utilisable une seule fois.',
+  },
   'profile-pending-approval': {
     subject: 'ChefCompass — un nouveau membre attend ta validation',
     eyebrow: 'Nouveau membre',
@@ -371,8 +378,8 @@ function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {
     hello: 'Bonjour Arturo,',
     body: item.body(event),
     details,
-    cta: 'Ouvrir la page Admin',
-    ctaLink: siteUrl.replace(/\/$/, '') + '/admin?lang=fr',
+    cta: event.link ? 'Confirmer la suppression' : 'Ouvrir la page Admin',
+    ctaLink: event.link || siteUrl.replace(/\/$/, '') + '/admin?lang=fr',
     noteTitle: 'Ce qu’il faut faire',
     note: item.todo,
   });

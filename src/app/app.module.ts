@@ -32,6 +32,7 @@ import { CommunityComponent } from './pages/community/community.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { AdminComponent } from './pages/admin/admin.component';
 import { MyProfileComponent } from './pages/my-profile/my-profile.component';
+import { DeletionConfirmComponent } from './pages/deletion-confirm/deletion-confirm.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
@@ -67,6 +68,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     NotfoundComponent,
     CommunityComponent,
     ProfileComponent, AdminComponent, MyProfileComponent,
+    DeletionConfirmComponent,
     LogoAndGreetingComponent,
     TranslatePipe,
     LanguageSwitcherComponent,

@@ -56,7 +56,7 @@ export class CardRecipesComponent implements OnInit {
     this.deleting = true;
     try {
       await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
-      this.deleted = true;
+      try { window.alert(this.language.t('Deletion requested: check the admin email to confirm. Nothing is deleted yet.')); } catch {}
     } catch {
       try { window.alert(this.language.t('The recipe was not deleted. Please try again.')); } catch {}
     } finally { this.deleting = false; }

@@ -1,0 +1,13 @@
+<main class="del"><section class="del__card">
+  <h1>{{ 'Confirm deletion' | tr }}</h1>
+  <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
+  <p class="del__error" *ngIf="error" role="alert">{{ error | tr }}</p>
+  <ng-container *ngIf="!loading && !done && items.length">
+    <p>{{ 'Nothing is deleted yet. Enter the admin account password and type exactly SUPPRIMER to delete for good:' | tr }}</p>
+    <ul><li *ngFor="let item of items">{{ item.label }}</li></ul>
+    <label>{{ 'Admin password' | tr }}<input type="password" [(ngModel)]="password" autocomplete="current-password" /></label>
+    <label>SUPPRIMER<input type="text" [(ngModel)]="confirmation" autocomplete="off" autocapitalize="characters" /></label>
+    <button type="button" class="del__btn" [disabled]="busy || !password || confirmation !== 'SUPPRIMER'" (click)="submit()">{{ 'Delete for good' | tr }}</button>
+  </ng-container>
+  <p *ngIf="done" role="status">{{ 'Deletion confirmed.' | tr }} ({{ deleted }})</p>
+</section></main>

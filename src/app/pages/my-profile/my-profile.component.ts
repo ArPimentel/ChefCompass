@@ -460,11 +460,8 @@ export class MyProfileComponent implements OnInit {
     this.deletingRecipeId = String(recipe.id); this.recipesError = '';
     try {
       await this.api.deleteRecipe(String(recipe.id));
-      this.myRecipes = this.myRecipes.filter((r) => String(r.id) !== String(recipe.id));
       this.confirmDeleteRecipeId = null;
-      this.recipeMessage = 'Recipe deleted.';
-      this.recipesService.forgetApiRecipe(String(recipe.id));
-      void this.recipesService.refreshAll();
+      this.recipeMessage = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
     } catch (e) {
       const err = e as ApiError;
       this.recipesError = err?.status === 403

@@ -139,8 +139,8 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     this.adminDeleting = true;
     try {
       await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
-      try { sessionStorage.setItem('chefcompass-flash', 'Recipe deleted.'); } catch {}
-      this.router.navigate(['/recipes']);
+      this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
+      this.confirmAdminDelete = false;
     } catch {
       this.commentError = 'The recipe was not deleted. Please try again.';
       this.confirmAdminDelete = false;
@@ -154,6 +154,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   cancelEditComment(): void { this.editingCommentId = ''; }
   async saveEditComment(comment: any): Promise<void> {
     if (this.editBusy || this.editText.trim().length < 2) return;
+    try { if (!window.confirm(this.language.t('Are you sure you want to save these changes?'))) return; } catch { return; }
     this.editBusy = true;
     try {
       const updated = await this.api.adminUpdateReview(String(comment.id), { rating: this.editRating, content: this.editText.trim() });
@@ -189,7 +190,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     }
     try {
       await this.api.deleteComment(String(comment.id));
-      this.serverComments = this.serverComments.filter((c) => String(c.id) !== String(comment.id));
+      this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
     } catch { this.commentError = 'The comment was not deleted. Please try again.'; }
   }
   async addComment(recipeId: number, comment: string): Promise<void> {

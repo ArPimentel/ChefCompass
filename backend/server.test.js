@@ -191,10 +191,11 @@ const server = require('./server');
     r = await call('/favorites', 'POST', { recipeId }, token); assert.ok(r.data.includes(recipeId));
     r = await call('/recipes/' + recipeId + '/reviews', 'POST', { rating: 5, comment: 'Super' }, token); assert.strictEqual(r.status, 201);
     const reviewId = r.data.id;
-    r = await call('/reviews/' + reviewId, 'DELETE', null, token); assert.strictEqual(r.status, 200);
+    r = await call('/reviews/' + reviewId, 'DELETE', null, token); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true); // niveau 2 : rien supprimé sans e-mail admin
     r = await call('/conversations/share-recipe', 'POST', { userId: 'friend-1', recipeId }, token); assert.strictEqual(r.status, 201);
     r = await call('/friends/friend-1', 'DELETE', null, token); assert.strictEqual(r.status, 200);
-    r = await call('/recipes/' + recipeId, 'DELETE', null, token); assert.strictEqual(r.status, 200);
+    r = await call('/recipes/' + recipeId, 'DELETE', null, token); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true);
+    r = await call('/recipes'); assert.ok(r.data.some((x) => String(x.id) === String(recipeId)), 'recette toujours là avant confirmation niveau 2');
 
     // Rôles : aucun auto-admin, premier admin env, modérateur contenu seulement
     r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1', role: 'admin' }); assert.strictEqual(r.data.role, 'user'); assert.strictEqual(r.data.moderationStatus, 'pending');
@@ -239,6 +240,23 @@ const server = require('./server');
     r = await call('/auth/reset-password', 'POST', { token: pwChangeToken, password: 'nouveaumdp1', lang: 'fr' }); assert.strictEqual(r.status, 200);
     r = await call('/auth/session', 'GET', null, bossToken); assert.strictEqual(r.status, 401); // sessions révoquées après changement
     r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'nouveaumdp1' }); assert.strictEqual(r.status, 200); bossToken = r.data.token;
+    // Suppression niveau 2 : lien e-mail unique + mot de passe admin + SUPPRIMER
+    const delMails = earlyEmails.filter((e) => (e.subject || '').includes('confirmation de suppression'));
+    assert.ok(delMails.length >= 2, 'e-mails suppression envoyés');
+    assert.ok(delMails.every((e) => e.to.includes('boss@example.com')));
+    const delToken = delMails.at(-1).text.match(/confirmation-suppression\?token=([a-f0-9]+)/)[1];
+    r = await call('/deletions/confirm?token=' + delToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.count, 1);
+    r = await call('/deletions/confirm', 'POST', { token: delToken, password: 'mauvais-mdp', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 401);
+    r = await call('/deletions/confirm', 'POST', { token: delToken, password: 'nouveaumdp1', confirmation: 'supprimer' }); assert.strictEqual(r.status, 400);
+    r = await call('/recipes'); assert.ok(r.data.some((x) => String(x.id) === String(recipeId)), 'échecs = rien supprimé');
+    r = await call('/deletions/confirm', 'POST', { token: delToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, 1);
+    r = await call('/recipes'); assert.ok(!r.data.some((x) => String(x.id) === String(recipeId)), 'recette supprimée après niveau 2');
+    r = await call('/deletions/confirm', 'POST', { token: delToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 400); // usage unique
+    // Suppression massive : une demande, plusieurs éléments
+    r = await call('/recipes'); const bulkIds = r.data.slice(0, 2).map((x) => String(x.id)); r = await call('/deletions/request', 'POST', { items: bulkIds.map((id) => ({ type: 'recipe', id })) }, bossToken); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.count, 2);
+    const bulkMail = earlyEmails.filter((e) => (e.subject || '').includes('confirmation de suppression')).at(-1);
+    const bulkToken = bulkMail.text.match(/confirmation-suppression\?token=([a-f0-9]+)/)[1];
+    r = await call('/deletions/confirm', 'POST', { token: bulkToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, 2);
     r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.id === bossId)); // seul lui-même se voit
     r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === bossId)); // public: admin invisible
     r = await call('/community/profiles', 'GET', null, token); assert.ok(!r.data.some((x) => x.id === bossId)); // membre: admin invisible
@@ -261,9 +279,12 @@ const server = require('./server');
     r = await call('/admin/users/' + ghost.id, 'DELETE'); assert.strictEqual(r.status, 401); // token absent
     r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'wrong-token'); assert.strictEqual(r.status, 401); // token refusé
     r = await call('/admin/users/' + ghost.id, 'DELETE', null, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-required'); // modérateur refusé
-    r = await call('/admin/users/' + testUser.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 409); assert.strictEqual(r.data.error, 'verified-account-protected'); // vérifié sans force
+    r = await call('/admin/users/' + testUser.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true); // niveau 2, pas de suppression directe
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(r.data.some((u) => u.id === testUser.id)); assert.ok(r.data.some((u) => u.id === ghost.id)); // rien supprimé
-    r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.accountDeleted, true); assert.strictEqual(r.data.verified, false);
+    r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true);
+    const ghostMail = earlyEmails.filter((e) => (e.subject || '').includes('confirmation de suppression')).at(-1);
+    const ghostToken = ghostMail.text.match(/confirmation-suppression\?token=([a-f0-9]+)/)[1];
+    r = await call('/deletions/confirm', 'POST', { token: ghostToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, 1);
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(!r.data.some((u) => u.email === 'sneaky@example.com')); // fantôme purgé
     r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 201); // recréable aussitôt
     r = await call('/recipes'); assert.strictEqual(r.status, 200); // invité lecture

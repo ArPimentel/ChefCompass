@@ -460,8 +460,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
   async deleteMessage(message: any): Promise<void> {
     if (!message?.id || !this.isOwnMessage(message)) return;
     try {
-      const result = await this.api.deleteMessage(String(message.id));
-      this.messages = this.messages.map((m) => String(m.id) === String(message.id) ? result.message : m);
+      await this.api.deleteMessage(String(message.id));
+      this.messageError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
     } catch { this.messageError = 'The message was not deleted. Please try again.'; }
   }
 
@@ -658,8 +658,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (!comment.id || !this.isOwnServerComment(comment)) return;
     try {
       await this.api.deleteComment(String(comment.id));
-      this.serverComments[recipe.id] = (this.serverComments[recipe.id] || [])
-        .filter((c) => String(c.id) !== String(comment.id));
+      this.commentErrors[recipe.id] = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
     } catch {
       this.commentErrors[recipe.id] = 'The comment was not deleted. Please try again.';
     }
