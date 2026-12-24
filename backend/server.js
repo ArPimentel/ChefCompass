@@ -31,22 +31,88 @@ const rateLimited = (key) => { const now = Date.now(); const list = (attempts.ge
 const validEmail = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
 const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
-function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
+function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin, Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'Accept-CH': 'Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // session persistante longue, renouvelée à l’usage
 function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }
 // Id de session public non sensible (jamais le token ni son hash) :
 // sert uniquement à désigner un appareil à déconnecter.
 function ensureSessionIds(user) { let changed = false; for (const x of sessionsOf(user)) { if (!x.id) { x.id = token().slice(0, 16); changed = true; } if (!x.createdAt) { x.createdAt = Date.now(); changed = true; } if (!x.lastSeenAt) { x.lastSeenAt = x.createdAt; changed = true; } } return changed; }
-const cleanUserAgent = (req) => String((req && req.headers && req.headers['user-agent']) || '').slice(0, 300);
-// Appareil/navigateur déduits du user-agent. Aucune localisation :
-// pas de GPS, pas d'IP affichée, seulement appareil + dernière activité.
-function describeUserAgent(ua) {
+const cleanUserAgent = (req) => String((req && req.headers && req.headers['user-agent']) || '').trim().slice(0, 300);
+// Client Hints (en-têtes Sec-CH-UA-* ou valeurs haute entropie envoyées
+// par le heartbeat) : modèle/plateforme seulement, nettoyés et bornés.
+// Aucune localisation : pas de GPS, pas d'IP affichée.
+const cleanHintValue = (value) => String(value || '').trim().replace(/^"|"$/g, '').replace(/[^\w .+()/-]/g, '').trim().slice(0, 80);
+function cleanDeviceHints(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const hints = {};
+  const model = cleanHintValue(raw.model);
+  if (model && !/^unknown$/i.test(model)) hints.model = model;
+  const platform = cleanHintValue(raw.platform);
+  if (platform && !/^unknown$/i.test(platform)) hints.platform = platform;
+  if (raw.mobile === true || raw.mobile === 1 || raw.mobile === '1' || raw.mobile === '?1') hints.mobile = true;
+  else if (raw.mobile === false || raw.mobile === 0 || raw.mobile === '0' || raw.mobile === '?0') hints.mobile = false;
+  const formFactors = cleanHintValue(Array.isArray(raw.formFactors) ? raw.formFactors.join(' ') : raw.formFactors);
+  if (formFactors) hints.formFactors = formFactors;
+  return hints;
+}
+function clientHints(req, supplied) {
+  const h = (req && req.headers) || {};
+  return {
+    ...cleanDeviceHints({ model: h['sec-ch-ua-model'], platform: h['sec-ch-ua-platform'], mobile: h['sec-ch-ua-mobile'], formFactors: h['sec-ch-ua-form-factors'] }),
+    ...cleanDeviceHints(supplied),
+  };
+}
+// Met à jour l'appareil d'une session avec preuve fraîche. Si le
+// user-agent change, les anciens hints sont remplacés (pas de marque
+// héritée par un autre appareil) ; à user-agent égal, un hint absent
+// n'efface pas un modèle déjà prouvé. Une ancienne session inconnue
+// sans user-agent ni hint reste donc inconnue, jamais renommée au hasard.
+function updateSessionDevice(session, req, suppliedHints) {
+  const ua = cleanUserAgent(req);
+  const hints = clientHints(req, suppliedHints);
+  let changed = false;
+  // Un user-agent générique (outil, proxy, client sans navigateur) ne doit
+  // pas effacer un appareil déjà reconnu ; les hints, eux, sont fusionnés.
+  const incoming = describeUserAgent(ua, {}); // hints exclus : un modèle prouvé ne rend pas un UA générique reconnaissable
+  const existing = describeUserAgent(session.userAgent, session.deviceHints);
+  const genericIncoming = !ua || (incoming.browser === 'Browser' && !incoming.os);
+  const recognizedExisting = existing.browser !== 'Browser' || Boolean(existing.os);
+  if (ua && ua !== session.userAgent && !(genericIncoming && recognizedExisting)) {
+    session.userAgent = ua;
+    session.deviceHints = hints;
+    changed = true;
+  } else if (Object.keys(hints).length) {
+    const merged = { ...(session.deviceHints || {}), ...hints };
+    if (JSON.stringify(merged) !== JSON.stringify(session.deviceHints || {})) { session.deviceHints = merged; changed = true; }
+  }
+  return changed;
+}
+// Appareil/navigateur déduits du user-agent et des Client Hints.
+// Xiaomi n'est retenu que sur preuve explicite : Xiaomi/Redmi/POCO/Mi
+// dans le modèle, ou navigateur Mi Browser. Un code modèle opaque seul
+// ne suffit pas à inventer une marque.
+function describeUserAgent(ua, rawHints) {
   const u = String(ua || '');
-  const browser = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
-  const os = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Macintosh|Mac OS/.test(u) ? 'macOS' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : '';
-  const device = /iPad|Tablet/.test(u) || (/Android/.test(u) && !/Mobile/.test(u)) ? 'tablet' : /Mobile|iPhone|iPod|Android/.test(u) ? 'phone' : u ? 'computer' : 'unknown';
-  return { device, os, browser };
+  const hints = cleanDeviceHints(rawHints);
+  const browser = /MiuiBrowser|XiaoMi/i.test(u) ? 'Mi Browser' : /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox\//.test(u) ? 'Firefox' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+  const platform = String(hints.platform || '');
+  const os = /Android/.test(u) || /^Android$/i.test(platform) ? 'Android' : /iPhone|iPad|iPod/.test(u) || /^iOS$/i.test(platform) ? 'iOS' : /Windows/.test(u) || /^Windows$/i.test(platform) ? 'Windows' : /Macintosh|Mac OS/.test(u) || /^macOS$/i.test(platform) ? 'macOS' : /CrOS/.test(u) || /Chrome ?OS/i.test(platform) ? 'ChromeOS' : /Linux/.test(u) || /^Linux$/i.test(platform) ? 'Linux' : '';
+  // Modèle Android : segment après la version, en sautant la langue
+  // éventuelle (ex. Mi Browser : Android 14; fr-fr; Redmi Note 13 Build/…).
+  const uaSegments = String((u.match(/\(([^)]*)\)/) || [])[1] || '').split(';').map((x) => cleanHintValue(x.replace(/\s+Build\/.*$/i, ''))).filter(Boolean);
+  const androidIndex = uaSegments.findIndex((x) => /^Android\b/i.test(x));
+  const modelCandidates = androidIndex >= 0 ? uaSegments.slice(androidIndex + 1) : [];
+  const androidModel = modelCandidates.find((x) => /\b(?:Xiaomi|Redmi|POCO)\b/i.test(x) || /\bMi\s+(?:Note|Mix|Pad|Tablet|A\d|\d)/i.test(x))
+    || modelCandidates.find((x) => !/^[a-z]{2}(?:-[a-z]{2})?$/i.test(x)) || '';
+  const explicitModel = [androidModel, hints.model || ''].find((x) => /\b(?:Xiaomi|Redmi|POCO)\b/i.test(x) || /\bMi\s+(?:Note|Mix|Pad|Tablet|A\d|\d)/i.test(x)) || '';
+  const model = explicitModel || hints.model || (androidModel && !/^K$/i.test(androidModel) ? androidModel : '');
+  const brand = explicitModel || /\b(?:Xiaomi|Redmi|POCO)\b/i.test(u) || /MiuiBrowser|XiaoMi/i.test(u) ? 'Xiaomi' : '';
+  const tabletHint = /Tablet/i.test(String(hints.formFactors || '')) || /\b(?:Xiaomi|Redmi|Mi)\s+Pad\b/i.test(model);
+  const device = /iPad|Tablet/.test(u) || tabletHint || (os === 'Android' && hints.mobile === false) || (/Android/.test(u) && !/Mobile/.test(u) && hints.mobile !== true) ? 'tablet'
+    : hints.mobile === true || /Mobile|iPhone|iPod/.test(u) || os === 'Android' ? 'phone'
+    : u || platform ? 'computer' : 'unknown';
+  return { device, os, browser, brand, model };
 }
 // Ville/pays approximatifs UNIQUEMENT si l'hébergeur les fournit en
 // en-têtes (Cloudflare/Vercel/CloudFront/Fastly). Jamais de GPS, jamais
@@ -60,7 +126,65 @@ function approxLocation(req) {
   return city || country ? { city: city || '', country } : null;
 }
 function sessionIsActive(user, x, now = Date.now()) { const tabs = prunePresence(user && user.id, now); if (tabs && [...tabs.values()].some((t) => t.sessionId === x.id)) return true; return now - (x.lastSeenAt || 0) < PRESENCE_TTL_MS && (x.lastSeenAt || 0) > (x.presenceOfflineAt || 0); }
-function publicSession(x, current, user, now = Date.now()) { const d = describeUserAgent(x.userAgent); const active = sessionIsActive(user, x, now); return { id: x.id, device: d.device, os: d.os, browser: d.browser, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current), active, online: active }; }
+function publicSession(x, current, user, now = Date.now()) { const d = describeUserAgent(x.userAgent, x.deviceHints); const active = sessionIsActive(user, x, now); return { id: x.id, device: d.device, os: d.os, browser: d.browser, brand: d.brand, model: d.model, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current), active, online: active }; }
+// Une ligne par appareil réel : les sessions doublées du même appareil
+// sont regroupées. Modèle identifié (ex. Redmi Note 13) = même appareil
+// même si le navigateur (Chrome/Mi Browser) ou le lieu approximatif
+// diffèrent entre doublons ; sans modèle, même type/OS/navigateur/lieu.
+// La marque/le modèle affichés viennent de la session la plus
+// informative du groupe (ex. Xiaomi prouvé par Client Hints).
+function sessionGroupKey(x) {
+  const d = describeUserAgent(x.userAgent, x.deviceHints);
+  if (d.device === 'unknown') return 'unknown';
+  if (d.model) return [d.device, d.os, d.brand, d.model.toLowerCase()].join('|');
+  const city = String((x.location && x.location.city) || '').trim().toLowerCase();
+  const country = String((x.location && x.location.country) || '').trim().toUpperCase();
+  return [d.device, d.os, d.browser, city, country].join('|');
+}
+function groupedSessions(user, currentSession, now = Date.now()) {
+  const groups = new Map();
+  for (const x of sessionsOf(user)) {
+    const key = sessionGroupKey(x);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ session: x, pub: publicSession(x, x === currentSession, user, now) });
+  }
+  return [...groups.values()].map((entries) => {
+    const ranked = [...entries].sort((a, b) =>
+      Number(b.pub.current) - Number(a.pub.current)
+      || Number(b.pub.active) - Number(a.pub.active)
+      || Number(Boolean(b.pub.brand || b.pub.model)) - Number(Boolean(a.pub.brand || a.pub.model))
+      || Date.parse(b.pub.lastSeenAt) - Date.parse(a.pub.lastSeenAt));
+    const informative = ranked.find((e) => e.pub.brand || e.pub.model);
+    const base = { ...ranked[0].pub };
+    if (informative) { base.brand = informative.pub.brand; base.model = informative.pub.model; }
+    base.current = entries.some((e) => e.pub.current);
+    base.active = entries.some((e) => e.pub.active);
+    base.online = base.active;
+    base.lastSeenAt = entries.map((e) => e.pub.lastSeenAt).sort().at(-1);
+    base.createdAt = entries.map((e) => e.pub.createdAt).sort()[0];
+    base.sessionIds = entries.map((e) => e.session.id);
+    base.groupedCount = entries.length;
+    base.sessionCount = entries.length;
+    return base;
+  }).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
+}
+// Nettoyage des anciennes sessions inconnues inactives (legacy sans
+// user-agent ni Client Hints, ex. doublon du téléphone avant détection
+// Xiaomi) : révoquées à l'ouverture des appareils connectés, sauf la
+// session courante et sauf si elles battent encore (actives).
+function pruneInactiveUnknownSessions(user, currentSession, now = Date.now()) {
+  const before = sessionsOf(user);
+  const kept = before.filter((x) => x === currentSession
+    || describeUserAgent(x.userAgent, x.deviceHints).device !== 'unknown'
+    || sessionIsActive(user, x, now));
+  const removed = before.filter((x) => !kept.includes(x));
+  if (removed.length) {
+    user.sessions = kept;
+    for (const x of removed) clearPresenceForSession(user, x.id);
+    if (removed.some((x) => x.tokenHash === user.sessionTokenHash)) user.sessionTokenHash = currentSession ? currentSession.tokenHash : null;
+  }
+  return removed.length;
+}
 // Présence temps réel centralisée backend : registre d'onglets/appareils
 // en mémoire (instance Render unique) + lastSeenAt persistant par session.
 // ONLINE si au moins une session valide a un heartbeat < 60 s.
@@ -77,10 +201,10 @@ function isOnline(user, now = Date.now()) {
   // session vue < 60 s et pas de fermeture explicite postérieure.
   return valid.some((x) => now - (x.lastSeenAt || 0) < PRESENCE_TTL_MS && (x.lastSeenAt || 0) > (x.presenceOfflineAt || 0));
 }
-function presenceHeartbeat(user, session, tabId, req) {
+function presenceHeartbeat(user, session, tabId, req, suppliedHints) {
   const now = Date.now(); ensureSessionIds(user);
   session.lastSeenAt = now; delete session.presenceOfflineAt; user.lastSeenAt = now;
-  const ua = cleanUserAgent(req); if (ua) session.userAgent = ua;
+  updateSessionDevice(session, req, suppliedHints);
   const loc = approxLocation(req); if (loc) session.location = loc;
   const id = String(tabId || session.id || 'session').slice(0, 80);
   if (!presenceTabs.has(user.id)) presenceTabs.set(user.id, new Map());
@@ -109,7 +233,7 @@ function authState(req) {
     // sans écrire en base à chaque requête.
     if (session.expiresAt - now < SESSION_TTL_MS - 60 * 60 * 1000) { session.expiresAt = now + SESSION_TTL_MS; session.lastSeenAt = now; store.saveUser(user).catch(() => {}); }
     user.sessions = sessions.filter((x) => x.expiresAt > now).slice(-10);
-    const ua = cleanUserAgent(req); const loc = approxLocation(req); if (now - (user.lastSeenAt || 0) > 60000 || now - (session.lastSeenAt || 0) > 60000 || !session.id || (ua && ua !== session.userAgent) || (loc && JSON.stringify(loc) !== JSON.stringify(session.location || null))) { user.lastSeenAt = now; session.lastSeenAt = now; if (ua) session.userAgent = ua; if (loc) session.location = loc; ensureSessionIds(user); store.saveUser(user).catch(() => {}); }
+    const deviceChanged = updateSessionDevice(session, req); const loc = approxLocation(req); if (now - (user.lastSeenAt || 0) > 60000 || now - (session.lastSeenAt || 0) > 60000 || !session.id || deviceChanged || (loc && JSON.stringify(loc) !== JSON.stringify(session.location || null))) { user.lastSeenAt = now; session.lastSeenAt = now; if (loc) session.location = loc; ensureSessionIds(user); store.saveUser(user).catch(() => {}); }
     // ADMIN_EMAIL peut avoir été posé après la création du compte.
     if (typeof ensureBootstrapAdmin === 'function') ensureBootstrapAdmin(user);
     return { user, expired: false, session };
@@ -346,12 +470,12 @@ async function issueVerification(user) {
   const sent = cfg.emailConfigured ? await sendVerificationEmail(user, raw, process.env, fetch, emailTemplate('verify', user.lang)) : false;
   return { sent, required: true, configured: cfg.emailConfigured };
 }
-async function startSession(user, req) {
+async function startSession(user, req, suppliedHints) {
   const raw = token(); const now = Date.now();
   // Sessions multiples : se connecter sur un autre appareil/navigateur
   // n'invalide plus la session mobile déjà ouverte.
   ensureSessionIds(user);
-  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), location: approxLocation(req) }].slice(-10);
+  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), deviceHints: clientHints(req, suppliedHints), location: approxLocation(req) }].slice(-10);
   user.sessionTokenHash = hash(raw); user.lastSeenAt = now; // compatibilité anciennes données + présence immédiate
   await store.saveUser(user);
   return raw;
@@ -498,11 +622,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const admin = { sent: false, channel: null }; // modération notifiée seulement après vérification e-mail
     return send(res, 201, { ok: true, message: 'Vérifie ton e-mail', accountStatus: accountStatusOf(user), role: user.role, moderationStatus: user.moderationStatus, verificationEmailSent: verification.sent, emailVerificationRequired: verification.required, emailConfigured: verification.configured, recaptchaConfigured: captcha.configured, adminNotified: admin.sent, adminNotificationChannel: admin.channel });
   }
-  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u, process.env, fetch, emailTemplate('welcome', u.lang)); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u, req), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
+  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u, process.env, fetch, emailTemplate('welcome', u.lang)); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u, req, b.deviceHints), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
   if (url.pathname === '/auth/resend-verification' && req.method === 'POST') { if (rateLimited('resend:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited', cooldownSeconds: 60 }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; let cooldownSeconds = 0; if (u && b.lang) u.lang = normalizeLang(b.lang); if (u && emailBlocked(u)) { const wait = 60000 - (Date.now() - (u.verifyLastSentAt || 0)); if (wait > 0) cooldownSeconds = Math.ceil(wait / 1000); else sent = (await issueVerification(u)).sent; } return send(res, 200, { ok: true, message: 'Vérifie ton e-mail', verificationEmailSent: sent, cooldownSeconds, emailConfigured: cfg.emailConfigured, emailVerificationRequired: true }); }
   if (url.pathname === '/auth/forgot-password' && req.method === 'POST') { if (rateLimited('forgot:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; if (u) { if (b.lang) u.lang = normalizeLang(b.lang); const raw = token(); u.resetTokenHash = hash(raw); u.resetExpires = Date.now() + 3600000; u.resetLastSentAt = Date.now(); sent = cfg.emailConfigured ? await sendPasswordResetEmail(u, raw, process.env, fetch, emailTemplate('reset', u.lang)) : false; if (!sent) await notifyAdmin({ type: 'password-reset-no-email', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName }); await store.saveUser(u); } return send(res, 200, { ok: true, emailConfigured: cfg.emailConfigured }); }
   if (url.pathname === '/auth/reset-password' && req.method === 'POST') { if (rateLimited('reset:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const raw = String(b.token || ''); const u = raw ? [...users.values()].find((x) => x.resetTokenHash && x.resetTokenHash === hash(raw) && x.resetExpires > Date.now()) : null; if (!u || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-token-or-password' }); u.passwordHash = hashPassword(b.password); u.resetTokenHash = null; u.resetExpires = 0; u.sessions = []; u.sessionTokenHash = null; if (b.lang) u.lang = normalizeLang(b.lang); await store.saveUser(u); const confirmationEmailSent = getAuthConfig().emailConfigured ? await sendPasswordChangedEmail(u) : false; return send(res, 200, { ok: true, confirmationEmailSent }); }
-  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress + ':' + normalizeEmail(b.email))) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req), u)); }
+  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress + ':' + normalizeEmail(b.email))) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req, b.deviceHints), u)); }
   if (url.pathname === '/auth/google' && req.method === 'POST') {
     if (rateLimited('google:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
     const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
@@ -531,13 +655,13 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 403, { ...emailVerificationRefusal(), isNewUser, googleConfigured: true, verificationEmailSent });
     }
     ensureBootstrapAdmin(user);
-    return send(res, 200, { ...sessionPayload(await startSession(user, req), user), isNewUser, googleConfigured: true });
+    return send(res, 200, { ...sessionPayload(await startSession(user, req, b.deviceHints), user), isNewUser, googleConfigured: true });
   }
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); clearPresenceForSession(state.user, state.session?.id); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   // Présence temps réel : heartbeat client 25 s, fermeture onglet,
   // lecture légère pour communauté/conversations/profil (polling 15 s).
-  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId, req); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
+  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId, req, b.deviceHints); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
   if (url.pathname === '/presence/offline' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); presenceOffline(state.user, state.session, b.tabId); return send(res, 200, { ok: true, online: isOnline(state.user) }); }
   if (url.pathname === '/presence' && req.method === 'GET') { const viewer = auth(req); const now = Date.now(); const list = [...users.values()].filter((u) => u.id && (isProfileVisible(u) || u.role === 'admin' || (viewer && u.id === viewer.id))).map((u) => ({ id: u.id, name: senderDisplayName(u), online: isOnline(u, now) })); return send(res, 200, { ok: true, serverTime: now, ttlMs: PRESENCE_TTL_MS, presence: list }); }
   // Paramètres de connexion : appareils connectés du membre lui-même.
@@ -553,23 +677,35 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const before = sessionsOf(user).map((x) => ({ ...x })); const beforeHash = user.sessionTokenHash;
     user.sessions = sessionsOf(user).filter((x) => x.expiresAt > now).slice(-10);
     const idsChanged = ensureSessionIds(user);
-    const list = () => user.sessions.map((x) => publicSession(x, x === state.session, user)).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
+    // Nettoyage à la lecture : anciennes sessions inconnues inactives.
+    const cleanedUnknownSessions = req.method === 'GET' && !sessionsMatch[1]
+      ? pruneInactiveUnknownSessions(user, state.session, now) : 0;
+    const list = () => groupedSessions(user, state.session, now);
     const persist = async () => { const ok = await store.saveUser(user); if (store.mode === 'postgres' && !ok) { user.sessions = before; user.sessionTokenHash = beforeHash; return false; } return true; };
-    if (req.method === 'GET' && !sessionsMatch[1]) { if (idsChanged) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessions }); }
+    if (req.method === 'GET' && !sessionsMatch[1]) { if (idsChanged || cleanedUnknownSessions) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessionCount: user.sessions.length, cleanedUnknownSessions, sessions }); }
     if (req.method === 'POST' && sessionsMatch[1] === 'revoke-others') {
-      const revoked = user.sessions.filter((x) => x !== state.session).length;
-      user.sessions = [state.session];
+      // Garde tout le groupe de l'appareil courant, révoque les autres groupes.
+      const currentKey = sessionGroupKey(state.session);
+      const removed = user.sessions.filter((x) => sessionGroupKey(x) !== currentKey);
+      user.sessions = user.sessions.filter((x) => sessionGroupKey(x) === currentKey);
+      for (const x of removed) clearPresenceForSession(user, x.id);
+      if (removed.some((x) => x.tokenHash === user.sessionTokenHash)) user.sessionTokenHash = state.session.tokenHash;
       if (!(await persist())) return send(res, 503, { error: 'persistence-failed' });
-      const sessions = list(); return send(res, 200, { ok: true, revoked, count: sessions.length, sessions });
+      const sessions = list(); return send(res, 200, { ok: true, revoked: removed.length, count: sessions.length, sessionCount: user.sessions.length, sessions });
     }
     if (req.method === 'DELETE' && sessionsMatch[1]) {
       const target = user.sessions.find((x) => x.id === sessionsMatch[1]);
       if (!target) return send(res, 404, { error: 'session-not-found' });
-      if (target === state.session) return send(res, 400, { error: 'cannot-revoke-current-session' });
-      user.sessions = user.sessions.filter((x) => x !== target);
-      if (user.sessionTokenHash === target.tokenHash) user.sessionTokenHash = state.session.tokenHash;
+      // Déconnexion du groupe entier : toutes les sessions doublées de
+      // cet appareil sont révoquées, pas seulement la ligne affichée.
+      const targetKey = sessionGroupKey(target);
+      const group = user.sessions.filter((x) => sessionGroupKey(x) === targetKey);
+      if (group.includes(state.session)) return send(res, 400, { error: 'cannot-revoke-current-session' });
+      user.sessions = user.sessions.filter((x) => sessionGroupKey(x) !== targetKey);
+      for (const x of group) clearPresenceForSession(user, x.id);
+      if (group.some((x) => x.tokenHash === user.sessionTokenHash)) user.sessionTokenHash = state.session.tokenHash;
       if (!(await persist())) return send(res, 503, { error: 'persistence-failed' });
-      const sessions = list(); return send(res, 200, { ok: true, revoked: 1, count: sessions.length, sessions });
+      const sessions = list(); return send(res, 200, { ok: true, revoked: group.length, count: sessions.length, sessionCount: user.sessions.length, sessions });
     }
     return send(res, 404, { error: 'not-found' });
   }

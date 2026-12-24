@@ -224,6 +224,8 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   }
   get otherSessionsCount(): number { return this.deviceSessions.filter((x) => !x.current).length; }
   deviceLabel(session: any): string {
+    if (session.brand === 'Xiaomi' && session.device === 'phone') return 'Xiaomi phone';
+    if (session.brand === 'Xiaomi' && session.device === 'tablet') return 'Xiaomi tablet';
     if (session.device === 'phone' && session.os === 'Android') return 'Android phone';
     if (session.device === 'phone' && session.os === 'iOS') return 'iPhone';
     if (session.device === 'tablet' && session.os === 'iOS') return 'iPad';
@@ -243,7 +245,8 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   }
   sessionDetail(session: any): string {
     const os = (session.device === 'phone' && (session.os === 'Android' || session.os === 'iOS')) || (session.device === 'tablet' && session.os === 'iOS') ? '' : session.os;
-    return [os, session.browser].filter(Boolean).join(' · ');
+    const model = session.brand === 'Xiaomi' ? String(session.model || '').replace(/^Xiaomi\s+/i, '').trim() : '';
+    return [model, os, session.browser].filter(Boolean).join(' · ');
   }
   lastActivity(session: any): string {
     const d = new Date(session.lastSeenAt);

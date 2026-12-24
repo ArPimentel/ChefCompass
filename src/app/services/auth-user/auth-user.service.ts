@@ -91,6 +91,22 @@ export class AuthUserService {
       return 'ended';
     }
   }
+  /**
+   * Session révoquée depuis un autre appareil (détectée par le
+   * heartbeat présence) : nettoyage local complet + événement pour
+   * que l'interface repasse en invité immédiatement, sans recharger.
+   */
+  onSessionRevoked(): boolean {
+    if (!this.api.hasToken && this.sessionState === 'guest') return false;
+    this.tokenService.clearToken();
+    this.api.clearSession();
+    this.userFirstName = '';
+    this.sessionState = 'guest';
+    try { ['chefcompass-local-profile','chefcompass-connect-requests','chefcompass-chat-name','userEmail','userFirstName','userPassword'].forEach(k=>localStorage.removeItem(k)); } catch {}
+    this.loginSuccessEvent.emit('');
+    this.sessionEndedEvent.emit();
+    return true;
+  }
   logout(): void {
     // Révocation serveur best-effort, nettoyage local immédiat.
     this.api.logout().catch(() => undefined);

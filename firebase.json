@@ -1,20 +1,34 @@
 {
   "hosting": [
     {
-      "site": "chef-compass-lille",
+      "headers": [
+        {
+          "headers": [
+            {
+              "key": "Accept-CH",
+              "value": "Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors"
+            },
+            {
+              "key": "Permissions-Policy",
+              "value": "ch-ua-model=(self \"https://chefcompass-api-upc4.onrender.com\"), ch-ua-platform=(self \"https://chefcompass-api-upc4.onrender.com\"), ch-ua-mobile=(self \"https://chefcompass-api-upc4.onrender.com\"), ch-ua-form-factors=(self \"https://chefcompass-api-upc4.onrender.com\")"
+            }
+          ],
+          "source": "**"
+        }
+      ],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
       "public": "dist/angular-template",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "destination": "/index.html",
+          "source": "**"
+        }
+      ],
+      "site": "chef-compass-lille"
     }
   ]
 }
-
-
-
-
-
-
-
-
-
-

@@ -154,6 +154,7 @@
             <span class="device-session__status" [class.device-session__status--active]="sessionActive(session)">{{ (sessionActive(session) ? 'Active now' : 'Offline') | tr }}<ng-container *ngIf="session.current"> · {{ 'This device' | tr }}</ng-container></span>
             <span>{{ 'Last activity:' | tr }} {{ lastActivity(session) }}</span>
             <span>{{ sessionPlace(session) || ('Unknown location' | tr) }}</span>
+            <span *ngIf="session.groupedCount > 1">{{ session.groupedCount }} {{ 'grouped sessions' | tr }}</span>
           </div>
           <button type="button" class="btn btn--neutral device-session__revoke" *ngIf="!session.current"
             [disabled]="revokingSessionId === '' + session.id" (click)="revokeSession(session)">

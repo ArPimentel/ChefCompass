@@ -28,8 +28,9 @@ export class AppComponent implements OnInit {
   constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService) {}
   ngOnInit(): void {
     this.siteContent.load();
-    this.presence.start(); // heartbeat présence 25 s, tous appareils
-    if (this.api.enabled) { this.authUser.validateSessionOnLoad().then((state) => { if (state === 'ended') { this.users.setGuestMode(); const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); this.flashMessage = lang==='es' ? 'Tu sesión ha terminado. Vuelve a iniciar sesión o crea tu cuenta.' : lang==='en' ? 'Your session has ended. Sign in again or create your account.' : 'Ta session est terminée. Reconnecte-toi ou recrée ton compte.'; setTimeout(() => (this.flashMessage = ''), 7000); } }).catch(() => {}); }
+    this.presence.start(); // heartbeat présence + session 12 s, tous appareils
+    this.authUser.sessionEndedEvent.subscribe(() => this.onSessionEnded());
+    if (this.api.enabled) { this.authUser.validateSessionOnLoad().then((state) => { if (state === 'ended' && !this.flashMessage) { this.users.setGuestMode(); const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2); this.flashMessage = lang==='es' ? 'Tu sesión ha terminado. Vuelve a iniciar sesión o crea tu cuenta.' : lang==='en' ? 'Your session has ended. Sign in again or create your account.' : 'Ta session est terminée. Reconnecte-toi ou recrée ton compte.'; setTimeout(() => (this.flashMessage = ''), 7000); } }).catch(() => {}); }
     if (this.api.enabled) this.api.health().catch(() => { /* API en veille Render : fallback démo étiqueté */ });
     // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email
     try {
@@ -112,6 +113,15 @@ export class AppComponent implements OnInit {
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => setTimeout(scan, 300));
   }
 
+  /** Session révoquée depuis un autre appareil : invité + message + sortie des pages privées. */
+  private onSessionEnded(): void {
+    this.users.setGuestMode();
+    const lang=(localStorage.getItem('chefcompass-lang')||document.documentElement.lang||'fr').slice(0,2);
+    this.flashMessage = lang==='es' ? 'Has sido desconectado desde otro dispositivo. Vuelve a iniciar sesión para continuar.' : lang==='en' ? 'You were signed out from another device. Sign in again to continue.' : 'Tu as été déconnecté depuis un autre appareil. Reconnecte-toi pour continuer.';
+    setTimeout(() => (this.flashMessage = ''), 7000);
+    const path = (this.router.url || '/').split(/[?#]/)[0];
+    if (['/mon-profil', '/admin', '/conversations', '/add-recipe'].includes(path)) void this.router.navigateByUrl('/');
+  }
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.loginModal.open(); }
   updateNavbarPosition(): void { this.isNavbarAbove = true; } // Arturo 2026-12-23 : header haut toujours, nav basse fixe séparée

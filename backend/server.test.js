@@ -64,6 +64,7 @@ const server = require('./server');
   };
   try {
     let r = await call('/health'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.recipes, 50);
+    const healthRes = await fetch(base + '/health'); assert.ok((healthRes.headers.get('accept-ch') || '').includes('Sec-CH-UA-Model')); // Client Hints demandés pour identifier le modèle
     assert.strictEqual(r.data.persistence, 'memory'); assert.strictEqual(r.data.databaseConfigured, false);
     r = await call('/auth/config'); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.emailConfigured, false); assert.strictEqual(r.data.emailVerificationRequired, true);
@@ -109,10 +110,10 @@ const server = require('./server');
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' });
     assert.strictEqual(r.status, 200); const phoneToken = r.data.token;
     r = await call('/auth/sessions', 'GET', null, token); assert.strictEqual(r.status, 200);
-    assert.strictEqual(r.data.count, 3); assert.strictEqual(r.data.sessions.length, 3); // vérification e-mail + login + téléphone
-    const current = r.data.sessions.find((x) => x.current); assert.ok(current && current.id);
+    assert.strictEqual(r.data.count, 2); assert.strictEqual(r.data.sessions.length, 2); assert.strictEqual(r.data.sessionCount, 3); // vérification + login regroupés (même appareil) + téléphone
+    const current = r.data.sessions.find((x) => x.current); assert.ok(current && current.id); assert.strictEqual(current.groupedCount, 2); assert.strictEqual(current.sessionIds.length, 2); // doublons même type/navigateur/lieu = une ligne
     const phone = r.data.sessions.find((x) => x.device === 'phone');
-    assert.ok(phone); assert.strictEqual(phone.os, 'Android'); assert.strictEqual(phone.browser, 'Chrome');
+    assert.ok(phone); assert.strictEqual(phone.os, 'Android'); assert.strictEqual(phone.browser, 'Chrome'); assert.strictEqual(phone.brand, ''); assert.strictEqual(phone.model, 'Pixel 8'); // pas de marque inventée
     assert.ok(phone.lastSeenAt && phone.createdAt && !phone.current);
     assert.strictEqual(phone.city, 'Lille'); assert.strictEqual(phone.country, 'FR'); // lieu approximatif via en-têtes hébergeur
     assert.strictEqual(phone.active, true); assert.strictEqual(phone.online, true); // nouveau téléphone actif immédiatement
@@ -120,12 +121,13 @@ const server = require('./server');
     assert.ok(!JSON.stringify(r.data).includes('tokenHash') && !JSON.stringify(r.data).includes(phoneToken));
     r = await call('/auth/sessions/' + current.id, 'DELETE', null, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'cannot-revoke-current-session');
     r = await call('/auth/sessions/inconnu', 'DELETE', null, token); assert.strictEqual(r.status, 404);
-    r = await call('/auth/sessions/' + phone.id, 'DELETE', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.count, 2);
+    r = await call('/auth/sessions/' + phone.id, 'DELETE', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.count, 1); assert.strictEqual(r.data.revoked, 1);
     r = await call('/auth/session', 'GET', null, phoneToken); assert.strictEqual(r.status, 401); // appareil déconnecté pour de vrai
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200);
-    r = await call('/auth/sessions/revoke-others', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.revoked, 1); assert.strictEqual(r.data.count, 1);
-    r = await call('/auth/session', 'GET', null, verifySession); assert.strictEqual(r.status, 401); // autres appareils déconnectés
+    r = await call('/auth/sessions/revoke-others', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.revoked, 0); assert.strictEqual(r.data.count, 1); // groupe courant conservé entier
+    r = await call('/auth/session', 'GET', null, verifySession); assert.strictEqual(r.status, 200); // même appareil regroupé, pas un autre appareil
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200); // cet appareil reste connecté
+    r = await call('/auth/logout', 'POST', {}, verifySession); assert.strictEqual(r.status, 200); // doublon même appareil fermé pour isoler la présence
     // Présence temps réel multi-session : heartbeat PC + téléphone,
     // fermeture d'un appareil = toujours ONLINE, fermeture des deux = OFFLINE.
     r = await call('/presence/heartbeat', 'POST', { tabId: 'pc-tab' }, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.online, true);
@@ -136,6 +138,49 @@ const server = require('./server');
     r = await call('/presence/offline', 'POST', { tabId: 'phone-tab' }, presencePhone); assert.strictEqual(r.data.online, false); // plus aucun appareil
     r = await call('/presence/heartbeat', 'POST', { tabId: 'phone-tab' }, presencePhone, null, { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' }); assert.strictEqual(r.data.online, true); // reconnexion heartbeat
     r = await call('/auth/sessions', 'GET', null, token); const iphone = r.data.sessions.find((x) => x.device === 'phone' && x.os === 'iOS'); assert.ok(iphone); assert.strictEqual(iphone.browser, 'Safari'); assert.strictEqual(iphone.active, true); assert.strictEqual(iphone.city, 'Lille'); assert.strictEqual(iphone.country, 'FR'); // heartbeat met à jour appareil + lieu
+    // Xiaomi/Redmi prouvé par Client Hints malgré un user-agent Android réduit.
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'Sec-CH-UA-Model': '"Redmi Note 13"', 'Sec-CH-UA-Platform': '"Android"', 'Sec-CH-UA-Mobile': '?1' });
+    assert.strictEqual(r.status, 200); const xiaomiToken = r.data.token;
+    r = await call('/auth/sessions', 'GET', null, token); const xiaomi = r.data.sessions.find((x) => x.brand === 'Xiaomi');
+    assert.ok(xiaomi); assert.strictEqual(xiaomi.device, 'phone'); assert.strictEqual(xiaomi.os, 'Android'); assert.strictEqual(xiaomi.browser, 'Chrome'); assert.strictEqual(xiaomi.model, 'Redmi Note 13'); assert.strictEqual(xiaomi.active, true);
+    r = await call('/auth/logout', 'POST', {}, xiaomiToken); assert.strictEqual(r.status, 200);
+    // POCO prouvé par les Client Hints haute entropie du heartbeat.
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36' });
+    assert.strictEqual(r.status, 200); const pocoToken = r.data.token;
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'poco-tab', deviceHints: { model: 'POCO X6', platform: 'Android', mobile: true, formFactors: ['Mobile'] } }, pocoToken); assert.strictEqual(r.status, 200);
+    r = await call('/auth/sessions', 'GET', null, token); const poco = r.data.sessions.find((x) => x.model === 'POCO X6');
+    assert.ok(poco); assert.strictEqual(poco.brand, 'Xiaomi'); assert.strictEqual(poco.device, 'phone'); assert.strictEqual(poco.browser, 'Chrome');
+    r = await call('/auth/logout', 'POST', {}, pocoToken); assert.strictEqual(r.status, 200);
+    // Code modèle opaque seul : aucune marque devinée.
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; 2201116SG) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'Sec-CH-UA-Model': '"2201116SG"', 'Sec-CH-UA-Platform': '"Android"', 'Sec-CH-UA-Mobile': '?1' });
+    assert.strictEqual(r.status, 200); const opaqueToken = r.data.token;
+    r = await call('/auth/sessions', 'GET', null, token); const opaque = r.data.sessions.find((x) => x.model === '2201116SG');
+    assert.ok(opaque); assert.strictEqual(opaque.brand, ''); assert.strictEqual(opaque.device, 'phone');
+    r = await call('/auth/logout', 'POST', {}, opaqueToken); assert.strictEqual(r.status, 200);
+    // Ancienne session sans preuve : inconnue tant qu'elle est active,
+    // jamais renommée Xiaomi ; inactive, elle est nettoyée à la lecture.
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': '' });
+    assert.strictEqual(r.status, 200); const unknownToken = r.data.token;
+    r = await call('/auth/sessions', 'GET', null, token); const unknown = r.data.sessions.find((x) => x.device === 'unknown');
+    assert.ok(unknown); assert.strictEqual(unknown.brand, ''); assert.strictEqual(unknown.model, '');
+    r = await call('/presence/offline', 'POST', { tabId: 'unknown-tab' }, unknownToken, null, { 'User-Agent': '' }); assert.strictEqual(r.status, 200);
+    r = await call('/auth/sessions', 'GET', null, token);
+    assert.strictEqual(r.data.sessions.some((x) => x.device === 'unknown'), false); assert.ok(r.data.cleanedUnknownSessions >= 1); // inconnue inactive nettoyée
+    r = await call('/auth/session', 'GET', null, unknownToken); assert.strictEqual(r.status, 401); // session nettoyée pour de vrai
+    // Doublons même téléphone (même type/navigateur/lieu) : une seule
+    // ligne, déconnexion = toutes les sessions regroupées révoquées.
+    const dupHeaders = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Redmi Note 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' };
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, dupHeaders); assert.strictEqual(r.status, 200); const dupTokenA = r.data.token;
+    // Même téléphone, autre navigateur et lieu inconnu : même groupe (modèle identifié).
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; U; Android 14; fr-fr; Redmi Note 13 Build/UKQ1) AppleWebKit/537.36 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.0' }); assert.strictEqual(r.status, 200); const dupTokenB = r.data.token;
+    r = await call('/auth/sessions', 'GET', null, token);
+    const dupGroups = r.data.sessions.filter((x) => x.brand === 'Xiaomi' && x.model === 'Redmi Note 13');
+    assert.strictEqual(dupGroups.length, 1); assert.strictEqual(dupGroups[0].groupedCount, 2); assert.strictEqual(dupGroups[0].sessionIds.length, 2);
+    r = await call('/auth/sessions/' + dupGroups[0].id, 'DELETE', null, token);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.revoked, 2); // groupe entier déconnecté
+    r = await call('/auth/session', 'GET', null, dupTokenA); assert.strictEqual(r.status, 401);
+    r = await call('/auth/session', 'GET', null, dupTokenB); assert.strictEqual(r.status, 401);
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'dup-phone-tab' }, dupTokenA); assert.strictEqual(r.status, 401); // heartbeat téléphone : session révoquée détectée
     r = await call('/profile/presence', 'POST', { hideOnline: true }, token); assert.strictEqual(r.status, 200);
     r = await call('/presence', 'GET', null, token); assert.strictEqual(r.data.presence.every((x) => x.online === false), true); // hideOnline respecté
     r = await call('/profile/presence', 'POST', { hideOnline: false }, token); assert.strictEqual(r.status, 200);
