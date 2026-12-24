@@ -146,12 +146,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.authUserService.isLoggedIn() ? realName : '';
   }
 
-  /** Recherche recettes uniquement là où elle sert : page Recettes
-   *  (et détail recette). Pas sur Accueil animation/hero, Ajouter,
-   *  Profil, À propos, Favoris ni Communauté (qui a son propre
-   *  filtre profils/recettes dans la page). */
+  /** Recherche + filtres recettes uniquement là où ils servent :
+   *  Recettes, Communauté et Favoris (et leurs détails). Jamais sur
+   *  Accueil, Mon profil, profil membre, Admin, Ajouter, À propos
+   *  ni Conversations (retour Arturo 2026-12-24, desktop inclus :
+   *  la barre restait visible sur /mon-profil). Le template retire
+   *  le bloc du DOM (*ngIf), aucun CSS ne peut le ressusciter. */
   get showRecipeSearch(): boolean {
-    return this.currentPath === '/recipes' || this.currentPath.startsWith('/recipes/');
+    const path = this.currentPath;
+    return path === '/recipes' || path.startsWith('/recipes/')
+      || path === '/community'
+      || path === '/favourites' || path.startsWith('/favourites/');
   }
 
   get isAdminPath(): boolean { return this.currentPath === '/admin'; }

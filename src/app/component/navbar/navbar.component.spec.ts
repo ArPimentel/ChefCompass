@@ -32,4 +32,13 @@ describe('NavbarComponent Mon profil', () => {
       expect(c.isActiveTab('community')).toBeFalse();
     }
   });
+
+  it('recherche absente Accueil, Mon profil, profil, Admin ; présente Recettes, Communauté, Favoris', () => {
+    for (const path of ['/', '/mon-profil', '/profile/Camille%20R.', '/admin', '/add-recipe', '/about', '/conversations']) {
+      expect(make(path).showRecipeSearch).withContext(path).toBeFalse();
+    }
+    for (const path of ['/recipes', '/recipes/Brochettes', '/community', '/favourites', '/favourites/Brochettes']) {
+      expect(make(path).showRecipeSearch).withContext(path).toBeTrue();
+    }
+  });
 });
