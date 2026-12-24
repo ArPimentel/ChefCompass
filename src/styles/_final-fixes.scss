@@ -2240,3 +2240,13 @@ body.dark-mode {
 body app-notifications-bell .bell-switch{width:44px!important;min-width:44px!important;max-width:44px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px!important;flex:0 0 44px!important;box-sizing:border-box!important}
 body app-notifications-bell .bell-switch span{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important}
 body app-notifications-bell .bell-setting-row{min-height:36px!important}
+
+/* Profil approuvé : Message actif orange, retirer connexion discret. */
+body app-profile a.profile_message-btn--active{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-height:52px!important;margin:12px 0 0!important;padding:12px 20px!important;box-sizing:border-box!important;background:#d94f00!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700!important;text-decoration:none!important;cursor:pointer!important;border-radius:999px!important}
+body.dark-mode app-profile a.profile_message-btn--active{background:#d94f00!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body app-profile .profile_remove-connection{display:block!important;margin:8px auto 0!important;padding:8px 12px!important;min-height:44px!important;background:transparent!important;border:0!important;color:inherit!important;opacity:.65!important;font-size:.9rem!important;text-decoration:underline!important;cursor:pointer!important}
+
+/* Bulles chat : moi orange texte blanc, autre crème texte brun foncé, clair et sombre. */
+body app-community .chat_message--own .chat_bubble,body app-community .chat_message--own .chat_bubble p{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body app-community .chat_message--own .chat_bubble small{color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:rgba(255,255,255,.85)!important;opacity:1!important}
+body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble,body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble p{color:#3d2412!important;-webkit-text-fill-color:#3d2412!important}

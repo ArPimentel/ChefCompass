@@ -829,4 +829,5 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
 'On smartphone, you can only approve or refuse profiles. Use a computer for everything else.':'En el móvil, solo puedes aprobar o rechazar perfiles. Usa un ordenador para todo lo demás.',
 'Reply': 'Responder', 'Copy': 'Copiar', 'Forward': 'Reenviar', 'Forward to': 'Reenviar a', 'Delete for you': 'Eliminar para ti', 'Delete permanently': 'Eliminar definitivamente', 'Copied.': 'Copiado.', 'Forwarded.': 'Reenviado.', 'No other approved conversation yet.': 'Aún no hay otra conversación aprobada.', 
 'Remove for everyone': 'Retirar para todos', 'Translation is not available yet. The original message stays as it is.': 'La traducción aún no está disponible. El mensaje original queda como está.', 'Translation failed. The original message stays as it is.': 'La traducción falló. El mensaje original queda como está.', 
+  'Remove connection': 'Quitar la conexión',
 };

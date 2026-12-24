@@ -37,8 +37,10 @@
     <div class="profile_request" *ngIf="!isGuestOwnName && isRealProfile && conversation && (canUseInvitations || conversation.status === 'approved')">
       <p *ngIf="conversation.status === 'approved'"><strong>{{ 'Request approved by' | tr }} {{ name }}.</strong></p>
       <p *ngIf="conversation.status !== 'approved'"><strong>{{ 'Request sent — waiting for' | tr }} {{ name }} {{ 'to approve.' | tr }}</strong></p>
-      <p>{{ (conversation.status === 'approved' ? 'Your private conversation is open.' : 'Your request will be sent only after confirmation.') | tr }}</p>
-      <button type="button" class="profile_cancel-btn" [disabled]="contactBusy" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
+      <p *ngIf="conversation.status !== 'approved'">{{ 'Your request will be sent only after confirmation.' | tr }}</p>
+      <a class="profile_message-btn profile_message-btn--active" *ngIf="conversation.status === 'approved'" [routerLink]="['/conversations']" [queryParams]="{ with: name }">{{ 'Message' | tr }} {{ name }}</a>
+      <button type="button" class="profile_remove-connection" *ngIf="conversation.status === 'approved'" [disabled]="contactBusy" (click)="cancelConnectRequest()">{{ 'Remove connection' | tr }}</button>
+      <button type="button" class="profile_cancel-btn" *ngIf="conversation.status !== 'approved'" [disabled]="contactBusy" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
     </div>
     <button type="button" class="profile_connect-btn" *ngIf="!isGuestOwnName && !isRealProfile && canUseInvitations && !request" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
     <div class="profile_request" *ngIf="!isGuestOwnName && !isRealProfile && canUseInvitations && request">
@@ -47,12 +49,9 @@
       <p>{{ 'Example profile: nothing has been sent.' | tr }}</p>
       <button type="button" class="profile_cancel-btn" (click)="cancelConnectRequest()">{{ 'Cancel request' | tr }}</button>
     </div>
-    <p class="profile_lock" *ngIf="!isGuestOwnName && canUseInvitations">
+    <p class="profile_lock" *ngIf="!isGuestOwnName && canUseInvitations && conversation?.status !== 'approved'">
       {{ '🔒 Private conversation and sending recipes unlock only after' | tr }} {{ name }} {{ 'approves your connection request.' | tr }}
     </p>
-    <a class="profile_message-btn" *ngIf="!isGuestOwnName && conversation?.status === 'approved'" [routerLink]="['/conversations']" [queryParams]="{ with: name }">
-      {{ 'Message' | tr }} {{ name }}
-    </a>
   </section>
 
   <section class="profile_mine" *ngIf="isOwnProfile && profileSaved">
