@@ -25,8 +25,12 @@ export class AdminComponent implements OnInit, OnDestroy {
   busyId = '';
   directUserId = '';
   directText = '';
-  announcementText = '';
-  announcementChannel = 'site';
+  /* Envoi admin : destinataire (une personne / tous) × mode
+     (chat répondable / notification seule non répondable),
+     e-mail en option séparée (site / site+e-mail / e-mail seul). */
+  sendTarget: 'one' | 'all' = 'one';
+  sendMode: 'chat' | 'notification' = 'chat';
+  sendChannel = 'site';
   emailTemplates: any = null;
   siteContent: any = null;
   contentLang = 'fr';
@@ -273,18 +277,23 @@ export class AdminComponent implements OnInit, OnDestroy {
       : u.moderationStatus === 'approved' ? 'badge--approved'
       : u.moderationStatus === 'rejected' ? 'badge--refused' : 'badge--pending';
   }
-  sendDirect(): Promise<void> | void {
-    const target = this.users.find((u) => u.id === this.directUserId);
-    if (!target || !this.directText.trim()) return;
-    if (!this.confirmAction('Send this private message to this member, without a connection request?')) return;
-    const text = this.directText.trim();
-    return this.run('direct-message', async () => { const r = await this.api.adminMessageUser(target.id, text); this.directText = ''; return r; }, 'Message sent.');
+  get canSendAdmin(): boolean {
+    return !!this.directText.trim() && (this.sendTarget === 'all' || !!this.directUserId);
   }
-  sendAnnouncement(): Promise<void> | void {
-    if (!this.announcementText.trim()) return;
-    if (!this.confirmAction('Send this announcement to all members?')) return;
-    const text = this.announcementText.trim(); const channel = this.announcementChannel;
-    return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel); this.announcementText = ''; return r; }, 'Announcement sent to all members.');
+  sendAdminMessage(): Promise<void> | void {
+    if (!this.canSendAdmin) return;
+    const question = this.sendTarget === 'all'
+      ? (this.sendMode === 'chat' ? 'Send this message in chat to all members? They can reply.' : 'Send this notification to all members? They cannot reply.')
+      : (this.sendMode === 'chat' ? 'Send this message in chat to this member? They can reply.' : 'Send this notification to this member? They cannot reply.');
+    if (!this.confirmAction(question)) return;
+    const text = this.directText.trim(); const mode = this.sendMode; const channel = this.sendChannel;
+    const success = mode === 'chat' ? 'Message sent.' : 'Notification sent.';
+    if (this.sendTarget === 'all') {
+      return this.run('announcement', async () => { const r = await this.api.adminAnnouncement(text, channel, mode); this.directText = ''; return r; }, success);
+    }
+    const target = this.users.find((u) => u.id === this.directUserId);
+    if (!target) return;
+    return this.run('direct-message', async () => { const r = await this.api.adminMessageUser(target.id, text, mode, channel); this.directText = ''; return r; }, success);
   }
   get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
   private fillEmailPreview(text: string): string {

@@ -139,6 +139,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'profile-rejected': return this.language.t('Your profile was refused by the administrator.');
       case 'account-verified': return this.language.t('Your email is confirmed. Welcome to ChefCompass!');
       case 'admin-announcement': return this.language.t('Announcement from ChefCompass:') + ' ' + (n.text || '');
+      case 'admin-notification': return 'ChefCompass: ' + (n.text || '');
       case 'message-received': return actor + ' ' + this.language.t('sent you a private message.');
       case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
       case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
@@ -155,7 +156,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   categoryOf(n: any): string {
     if (n.category) return n.category;
     const t = String(n.type || '');
-    if (t === 'message-received' || t === 'admin-announcement') return 'messages';
+    if (t === 'message-received' || t === 'admin-announcement' || t === 'admin-notification') return 'messages';
     if (t.startsWith('request-')) return 'invitations';
     if (t.startsWith('recipe-')) return 'recipes';
     if (t.startsWith('comment-')) return 'comments';
@@ -253,6 +254,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     }
     this.close();
     const type = String(n.type || '');
+    // Notification admin seule : lue au clic, aucune conversation à ouvrir.
+    if (type === 'admin-notification') return;
     const conversation = n.conversationId ? { conversation: n.conversationId } : (n.actorName ? { with: n.actorName } : null);
     // Invitation reçue/refusée/annulée : onglet Invitations.
     if (!this.isAdmin && (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled')) {

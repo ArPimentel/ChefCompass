@@ -240,8 +240,8 @@ export class ApiService {
   adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
-  adminMessageUser(id: string, text: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text }); }
-  adminAnnouncement(text: string, channel: string = 'site') { return this.post('/admin/announcement', { text, channel }); }
+  adminMessageUser(id: string, text: string, mode: string = 'chat', channel: string = 'site') { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text, mode, channel }); }
+  adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat') { return this.post('/admin/announcement', { text, channel, mode }); }
   siteContent() { return this.request('/site-content', {}, 8000); }
   adminSiteContent() { return this.request('/admin/site-content'); }
   adminSaveSiteContent(content: any) { return this.request('/admin/site-content', { method: 'PUT', body: JSON.stringify({ content }) }); }

@@ -297,7 +297,7 @@ const senderDisplayName = (u) => (u && u.role === 'admin' ? 'ChefCompass' : disp
 // Anciens noms stockés (« ChefCompass (admin) », « … admin ») normalisés à l'affichage.
 // Catégories de notifications (filtre + sourdine persistante par utilisateur).
 const NOTIF_CATEGORIES = ['messages', 'invitations', 'recipes', 'comments', 'account'];
-const notifCategory = (type) => { const t = String(type || ''); if (t === 'message-received' || t === 'admin-announcement') return 'messages'; if (t.startsWith('request-')) return 'invitations'; if (t.startsWith('recipe-')) return 'recipes'; if (t.startsWith('comment-')) return 'comments'; return 'account'; };
+const notifCategory = (type) => { const t = String(type || ''); if (t === 'message-received' || t === 'admin-announcement' || t === 'admin-notification') return 'messages'; if (t.startsWith('request-')) return 'invitations'; if (t.startsWith('recipe-')) return 'recipes'; if (t.startsWith('comment-')) return 'comments'; return 'account'; };
 const mutedNotifCategories = (u) => (Array.isArray(u && u.mutedNotificationCategories) ? u.mutedNotificationCategories.filter((c) => NOTIF_CATEGORIES.includes(c)) : []);
 // L'admin n'envoie ni ne reçoit d'invitations : les notifications de demande
 // impliquant un admin (anciennes comprises) sont exclues partout.
@@ -392,6 +392,11 @@ async function adminConversation(admin, target) {
   if (!c) { c = { id: token().slice(0, 12), from: admin.id, to: target.id, status: 'approved', adminDirect: true, createdAt: new Date().toISOString() }; conversations.push(c); }
   c.status = 'approved'; c.adminDirect = true; c.updatedAt = new Date().toISOString();
   await store.saveConversation(c); return c;
+}
+// Notification admin seule : cloche uniquement, aucun fil de conversation
+// créé, non répondable (replyable:false, pas de conversationId).
+async function adminNotifyOnly(admin, target, text) {
+  return notify(target.id, 'admin-notification', { actorId: admin.id, actorName: 'ChefCompass', text, replyable: false });
 }
 async function reportContent(reporter, contentType, content, reason) {
   const authorId = contentType === 'comment' ? content.userId : content.senderId;
@@ -798,23 +803,37 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (target.id === session.id) return send(res, 400, { error: 'invalid-recipient' });
       if (!target.verified || isBanned(target) || isPaused(target) || target.moderationStatus === 'rejected') return send(res, 403, { error: 'recipient-unavailable' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
-      const conversation = await adminConversation(session, target);
-      const message = await createMessage(conversation, session, text);
-      return send(res, 201, { ok: true, conversationId: conversation.id, message: publicMessage(message) });
+      const mode = b.mode === undefined ? 'chat' : b.mode;
+      const channel = b.channel === undefined ? 'site' : b.channel;
+      if (!['chat', 'notification'].includes(mode)) return send(res, 400, { error: 'invalid-mode', fields: ['mode'] });
+      if (!['site', 'email', 'both'].includes(channel)) return send(res, 400, { error: 'invalid-channel', fields: ['channel'] });
+      let conversation = null, message = null, notification = null, emailSent = false;
+      if (channel !== 'email') {
+        if (mode === 'chat') { conversation = await adminConversation(session, target); message = await createMessage(conversation, session, text); }
+        else notification = await adminNotifyOnly(session, target, text);
+      }
+      if (channel !== 'site') emailSent = await sendTemplateEmail(target, 'announcement', emailTemplate('announcement', target.lang), { announcement: text, link: frontendUrl() + '/community?lang=' + normalizeLang(target.lang) });
+      return send(res, 201, { ok: true, mode, channel, emailSent, ...(conversation ? { conversationId: conversation.id, message: publicMessage(message) } : {}), ...(notification ? { notificationId: notification.id } : {}) });
     }
     // Annonce admin aux seuls membres approuvés, profil complet et
     // visible communauté : notification in-app + message système.
     if (url.pathname === '/admin/announcement' && req.method === 'POST') {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
-      const channel = ['site', 'email', 'both'].includes(b.channel) ? b.channel : 'site';
+      const mode = b.mode === undefined ? 'chat' : b.mode;
+      const channel = b.channel === undefined ? 'site' : b.channel;
+      if (!['chat', 'notification'].includes(mode)) return send(res, 400, { error: 'invalid-mode', fields: ['mode'] });
+      if (!['site', 'email', 'both'].includes(channel)) return send(res, 400, { error: 'invalid-channel', fields: ['channel'] });
       const recipients = [...users.values()].filter((u) => u.id !== session.id && (expireBan(u), isAnnouncementRecipient(u)));
-      let emailsSent = 0, emailsFailed = 0;
+      let emailsSent = 0, emailsFailed = 0, notificationsSent = 0;
       for (const target of recipients) {
-        if (channel !== 'email') { const conversation = await adminConversation(session, target); await createMessage(conversation, session, text, null, { system: true, notifyType: 'admin-announcement' }); }
+        if (channel !== 'email') {
+          if (mode === 'chat') { const conversation = await adminConversation(session, target); await createMessage(conversation, session, text, null, { system: true, notifyType: 'admin-announcement' }); }
+          else { await adminNotifyOnly(session, target, text); notificationsSent++; }
+        }
         if (channel !== 'site') { const ok = await sendTemplateEmail(target, 'announcement', emailTemplate('announcement', target.lang), { announcement: text, link: frontendUrl() + '/community?lang=' + normalizeLang(target.lang) }); if (ok) emailsSent++; else emailsFailed++; }
       }
-      return send(res, 201, { ok: true, recipients: recipients.length, channel, emailsSent, emailsFailed });
+      return send(res, 201, { ok: true, recipients: recipients.length, mode, channel, notificationsSent, emailsSent, emailsFailed });
     }
     // Purge admin d'un compte (fantôme non vérifié à recréer, par ex.).
     // Même garde que les autres routes /admin/* (X-Admin-Token ou session

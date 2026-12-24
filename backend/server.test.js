@@ -404,6 +404,31 @@ const server = require('./server');
     r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 1);
     assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Annonce par e-mail'));
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
+    // Envoi admin : une personne/tous × chat répondable / notification seule
+    r = await call('/conversations', 'GET', null, bossToken); const convCountBefore = r.data.length;
+    r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Notif perso sans reponse', mode: 'notification' }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'notification'); assert.ok(r.data.notificationId); assert.ok(!r.data.conversationId);
+    r = await call('/notifications', 'GET', null, token);
+    const persoNotif = r.data.notifications.find((n) => n.type === 'admin-notification' && n.text === 'Notif perso sans reponse');
+    assert.ok(persoNotif && persoNotif.actorName === 'ChefCompass' && persoNotif.replyable === false && !persoNotif.conversationId);
+    r = await call('/conversations', 'GET', null, bossToken); assert.strictEqual(r.data.length, convCountBefore); // aucun fil créé
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(!r.data.messages.some((m) => m.text === 'Notif perso sans reponse')); // pas dans le chat existant
+    r = await call('/admin/announcement', 'POST', { text: 'Notif a tous sans reponse', mode: 'notification', channel: 'both' }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'notification'); assert.strictEqual(r.data.recipients, 1);
+    assert.strictEqual(r.data.notificationsSent, 1); assert.strictEqual(r.data.emailsSent, 1); // e-mail option séparée conservée
+    r = await call('/notifications', 'GET', null, token);
+    assert.ok(r.data.notifications.some((n) => n.type === 'admin-notification' && n.text === 'Notif a tous sans reponse' && !n.conversationId));
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(!r.data.messages.some((m) => m.text === 'Notif a tous sans reponse'));
+    r = await call('/admin/announcement', 'POST', { text: 'Chat a tous repondable', mode: 'chat' }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'chat');
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(r.data.messages.some((m) => m.text === 'Chat a tous repondable')); // chat = fil répondable
+    r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Mode invalide', mode: 'sms' }, bossToken);
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-mode');
+    r = await call('/admin/announcement', 'POST', { text: 'Canal invalide', channel: 'sms' }, bossToken);
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-channel');
     r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
     assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
     // Contenu du site éditable : public en lecture, admin connecté en écriture

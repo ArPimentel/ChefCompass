@@ -98,30 +98,38 @@
     <section class="admin_section" *ngIf="isAdmin && canMessage && activeTab === 'notifications'">
       <h2>{{ 'Write to members' | tr }}</h2>
       <div class="member_card">
-        <label class="field">{{ 'Private message to a member (no connection request needed)' | tr }}
+        <label class="field">{{ 'Recipient' | tr }}
+          <select [(ngModel)]="sendTarget">
+            <option value="one">{{ 'One person' | tr }}</option>
+            <option value="all">{{ 'All members' | tr }}</option>
+          </select>
+        </label>
+        <label class="field" *ngIf="sendTarget === 'one'">{{ 'Member' | tr }}
           <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
             <option value="">{{ 'Choose a member' | tr }}</option>
             <option *ngFor="let u of users" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
           </select>
+        </label>
+        <label class="field">{{ 'How should they receive it?' | tr }}
+          <select [(ngModel)]="sendMode">
+            <option value="chat">{{ 'Chat: they can reply' | tr }}</option>
+            <option value="notification">{{ 'Notification only: they cannot reply' | tr }}</option>
+          </select>
+        </label>
+        <p class="member_bio" *ngIf="sendMode === 'chat'">{{ 'The message opens a chat with ChefCompass and the member can answer.' | tr }}</p>
+        <p class="member_bio" *ngIf="sendMode === 'notification'">{{ 'The message only appears in the bell at the top right. No chat is created and the member cannot answer.' | tr }}</p>
+        <label class="field">{{ 'Email (separate option)' | tr }}
+          <select [(ngModel)]="sendChannel">
+            <option value="site">{{ 'Site only, no email' | tr }}</option>
+            <option value="both">{{ 'Site + email' | tr }}</option>
+            <option value="email">{{ 'Email only' | tr }}</option>
+          </select>
+        </label>
+        <label class="field">{{ 'Your message…' | tr }}
           <textarea [(ngModel)]="directText" rows="3" maxlength="2000" [placeholder]="'Your message…' | tr"></textarea>
         </label>
         <div class="actions">
-          <button type="button" class="btn btn--primary" [disabled]="!directUserId || !directText.trim() || busyId === 'direct-message'" (click)="sendDirect()">{{ 'Send message' | tr }}</button>
-        </div>
-      </div>
-      <div class="member_card">
-        <label class="field">{{ 'Announcement to all members' | tr }}
-          <textarea [(ngModel)]="announcementText" rows="3" maxlength="2000" [placeholder]="'Your announcement…' | tr"></textarea>
-        </label>
-        <label class="field">{{ 'Where should it arrive?' | tr }}
-          <select [(ngModel)]="announcementChannel">
-            <option value="site">{{ 'Site notification + chat only' | tr }}</option>
-            <option value="email">{{ 'Email only' | tr }}</option>
-            <option value="both">{{ 'Site + email' | tr }}</option>
-          </select>
-        </label>
-        <div class="actions">
-          <button type="button" class="btn btn--primary" [disabled]="!announcementText.trim() || busyId === 'announcement'" (click)="sendAnnouncement()">{{ 'Send to everyone' | tr }}</button>
+          <button type="button" class="btn btn--primary" [disabled]="!canSendAdmin || busyId === 'direct-message' || busyId === 'announcement'" (click)="sendAdminMessage()">{{ 'Send' | tr }}</button>
         </div>
       </div>
     </section>
