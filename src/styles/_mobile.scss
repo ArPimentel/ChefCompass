@@ -127,7 +127,7 @@
     min-height: 48px !important; padding: 12px 24px !important; border-radius: 999px !important;
     border: none !important; background: linear-gradient(135deg,#f59e4c,#f96b11) !important;
     color: #fff !important; font-weight: 800 !important; text-align: center !important;
-    box-shadow: 0 8px 20px rgba(249,107,17,.32) !important; text-decoration: none !important;
+    box-shadow:none!important; text-decoration: none !important;
   }
   .guest-gate__btn--ghost, .filters_clear, .share_actions a {
     background: transparent !important; border: 1.5px solid rgba(249,107,17,.55) !important;
@@ -484,7 +484,7 @@ app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover {
 app-navbar header .links_menu a.active, app-navbar header .nav-tab.active,
 app-navbar header .links_menu a.router-link-active {
   background: linear-gradient(135deg,#f59e4c,#f96b11) !important; color: #fff !important;
-  box-shadow: 0 8px 20px rgba(249,107,17,.35) !important;
+  box-shadow:none!important;
 }
 body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { }
 body.dark-mode app-navbar header .links_menu a.active, body.dark-mode app-navbar header .nav-tab.active { color: #fff !important; }

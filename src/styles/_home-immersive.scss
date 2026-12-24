@@ -1,7 +1,7 @@
 /* Accueil immersif (Arturo 2026-12-24) — importé en dernier.
    La photo occupe tout le haut : aucun header, aucune bande vide,
    ni logo, ni recherche, ni étoile, ni cloche sur l'accueil.
-   Haut à gauche : bouton « Book now » (texte exact, jamais traduit)
+   Haut à gauche : bouton « Cook now » exact, jamais traduit
    à la place du logo ; sélecteur de langue en haut à droite.
    Mobile/tablette : nav basse habituelle.
    Desktop : navigation transparente en overlay, jamais de nav basse.
@@ -61,11 +61,11 @@
 .wrapper--home app-navbar header.header--home .nav-bell {
   display: none !important;
 }
-/* « Book now » : en haut à gauche, à la place du logo.
+/* « Cook now » : en haut à gauche, à la place du logo.
    Discret (Arturo 2026-12-24) : voile sombre translucide, texte
    crème, bordure fine, aucun rouge ni glow. Cible tactile 48px,
-   jamais traduit. */
-.wrapper--home app-navbar header.header--home .home-book-now {
+   libellé recettes exact. */
+.wrapper--home app-navbar header.header--home .home-cook-now {
   order: 1 !important;
   position: relative !important;
   flex: 0 0 auto !important;
@@ -74,7 +74,7 @@
   justify-content: center !important;
   min-height: 48px !important;
   margin: 0 !important;
-  padding: 12px 22px !important;
+  padding: 12px 18px !important;
   box-sizing: border-box !important;
   border: 1px solid rgba(255, 248, 241, .55) !important;
   border-radius: 999px !important;
@@ -93,15 +93,15 @@
   pointer-events: auto !important;
   transition: transform .18s ease, background .18s ease;
 }
-.wrapper--home app-navbar header.header--home .home-book-now:hover,
-.wrapper--home app-navbar header.header--home .home-book-now:focus-visible {
+.wrapper--home app-navbar header.header--home .home-cook-now:hover,
+.wrapper--home app-navbar header.header--home .home-cook-now:focus-visible {
   background: rgba(35, 22, 14, .55) !important;
   color: #fff8f1 !important;
   text-decoration: none !important;
 }
-.wrapper--home app-navbar header.header--home .home-book-now:active { transform: scale(.98); }
+.wrapper--home app-navbar header.header--home .home-cook-now:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) {
-  .wrapper--home app-navbar header.header--home .home-book-now { transition: none; }
+  .wrapper--home app-navbar header.header--home .home-cook-now { transition: none; }
 }
 .wrapper--home app-navbar header.header--home .nav-lang {
   order: 3 !important;
@@ -145,7 +145,7 @@
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
-    /* « Book now » à gauche, nav au centre, langue à droite. */
+    /* « Cook now » à gauche, nav au centre, langue à droite. */
     margin: 0 !important;
     padding: 4px !important;
     border-radius: 999px !important;
@@ -194,11 +194,11 @@
   }
 }
 
-/* Desktop étroit : Book now (gauche) + nav (centre) + langue (droite)
+/* Desktop étroit : Cook now (gauche) + nav (centre) + langue (droite)
    tiennent sans chevauchement dès 1024px, Admin compris. */
 @media (min-width: 1024px) and (max-width: 1280px) {
   .wrapper--home app-navbar header.header--home { gap: 8px !important; padding-inline: 14px !important; }
-  .wrapper--home app-navbar header.header--home .home-book-now { padding-inline: 16px !important; }
+  .wrapper--home app-navbar header.header--home .home-cook-now { padding-inline: 16px !important; }
   .wrapper--home app-navbar header.header--home .links_menu .nav-tab,
   .wrapper--home app-navbar header.header--home .links_menu ul > button.nav-tab {
     padding-inline: 8px !important;

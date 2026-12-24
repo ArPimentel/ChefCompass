@@ -34,9 +34,16 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   authorKnown = false;
   currentStep = 1; // parcours en 4 étapes, données conservées dans le FormGroup + brouillon
   readonly recipeStepLabels = ['Photo of your dish','About your recipe','Ingredients','Steps'];
-  private swipeStart:{x:number;y:number}|null=null;
-  onFormTouchStart(e:TouchEvent):void{ const t=e.target as HTMLElement; if(t.closest('input,textarea,select,button,a,summary,label')){this.swipeStart=null;return;} const c=e.changedTouches[0]; this.swipeStart=c?{x:c.clientX,y:c.clientY}:null; }
-  onFormTouchEnd(e:TouchEvent):void{ if(!this.swipeStart) return; const c=e.changedTouches[0]; const dx=c.clientX-this.swipeStart.x, dy=c.clientY-this.swipeStart.y; this.swipeStart=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6) return; if(dx<0) this.nextStep(); else this.previousStep(); }
+  private swipeStart:{x:number;y:number;target:HTMLElement|null}|null=null;
+  /* Arturo 2026-12-24 : toute la carte d'étape est zone de swipe,
+     champs compris. Seuls les contrôles dont le geste horizontal a
+     un sens propre sont protégés : boutons/liens, select, curseurs
+     range, cases/radio/fichier. Un tap ou un petit déplacement dans
+     un champ reste une saisie normale ; seul un swipe latéral franc
+     (>=64px, nettement horizontal) change d'étape. */
+  onFormTouchStart(e:TouchEvent):void{ const t=e.target as HTMLElement; if(t.closest('button,a,select,summary,[data-no-swipe],input[type="range"],input[type="checkbox"],input[type="radio"],input[type="file"]')){this.swipeStart=null;return;} const c=e.changedTouches[0]; this.swipeStart=c?{x:c.clientX,y:c.clientY,target:t}:null; }
+  onFormTouchEnd(e:TouchEvent):void{ if(!this.swipeStart) return; const c=e.changedTouches[0]; const dx=c.clientX-this.swipeStart.x, dy=c.clientY-this.swipeStart.y; const target=this.swipeStart.target; this.swipeStart=null; if(Math.abs(dx)<64||Math.abs(dy)>Math.abs(dx)*0.55) return; if(target && (target.tagName==='INPUT'||target.tagName==='TEXTAREA')) target.blur(); if(dx<0) this.nextStep(); else this.previousStep(); }
+  onFormTouchCancel():void{ this.swipeStart=null; }
   // Navigation libre (Arturo 2026-12-24) : clic, swipe et Suivant
   // changent d'étape sans blocage silencieux, même champs vides.
   // Validation complète seulement à l'envoi final (focus + message).

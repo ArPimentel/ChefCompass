@@ -256,6 +256,14 @@ describe('CommunityComponent — menu discussion animé', () => {
       expect(c.menuClosing).toBeTrue();
       jasmine.clock().tick(280);
       expect(c.menuConversation).toBeNull();
+      c.showConversationMenu({ id: '9' });
+      const backdrop = document.createElement('div');
+      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
+      expect(c.menuConversation).not.toBeNull();
+      jasmine.clock().tick(501);
+      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
+      jasmine.clock().tick(280);
+      expect(c.menuConversation).toBeNull();
     } finally { jasmine.clock().uninstall(); }
   });
 });

@@ -860,7 +860,7 @@ body app-navbar header .links_menu a div, body app-navbar header .links_menu li>
   }
   body app-navbar header .links_menu .nav-tab--active{
     background:linear-gradient(135deg,$cc-orange-400,$cc-orange)!important;color:$cc-white!important;
-    border-radius:14px!important;box-shadow:0 6px 16px rgba(249,107,17,.35)!important;
+    border-radius:14px!important;box-shadow:none!important;
   }
   
   

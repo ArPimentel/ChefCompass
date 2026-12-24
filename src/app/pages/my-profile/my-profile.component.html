@@ -8,7 +8,7 @@
 
   <nav class="profile-quick" *ngIf="!loading && !needsLogin" [attr.aria-label]="'My profile' | tr">
     <a class="btn btn--neutral" routerLink="/favourites">⭐ {{ 'Favourites' | tr }}</a>
-    <a class="btn btn--neutral" routerLink="/conversations">💬 {{ 'My discussions' | tr }}</a>
+    <a class="btn btn--neutral" routerLink="/conversations" [queryParams]="{from:'profile'}">💬 {{ 'My discussions' | tr }}</a>
     <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" routerLink="/admin">🛡️ Admin</a>
   </nav>
   <ng-container *ngIf="!loading && !needsLogin">
@@ -212,10 +212,21 @@
         {{ 'No recipe matches your search.' | tr }}
         <button type="button" class="btn btn--neutral my-recipes__clear" (click)="clearRecipeSearch()">{{ 'Clear search' | tr }}</button>
       </p>
+      <div class="my-recipes__bulk" *ngIf="myRecipes.length">
+        <button type="button" class="btn btn--neutral" [disabled]="!filteredMyRecipes.length" (click)="selectAllMyRecipes()">{{ 'Select all' | tr }}</button>
+        <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
+        <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || deletingSelected" (click)="confirmBulkDelete = true">{{ 'Delete selected' | tr }} ({{ selectedRecipeIds.size }})</button>
+      </div>
+      <div class="my-recipe__confirm my-recipes__bulk-confirm" *ngIf="confirmBulkDelete && selectedRecipeIds.size" role="alert">
+        <p>{{ 'Delete the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.' | tr }} ({{ selectedRecipeIds.size }})</p>
+        <button type="button" class="btn btn--danger" [disabled]="deletingSelected" (click)="deleteSelectedRecipes()">{{ (deletingSelected ? 'Deleting…' : 'Delete selected') | tr }}</button>
+        <button type="button" class="btn btn--neutral" [disabled]="deletingSelected" (click)="confirmBulkDelete = false">{{ 'Keep my recipes' | tr }}</button>
+      </div>
       <div class="my-recipes__grid">
         <article class="my-recipe" *ngFor="let recipe of visibleMyRecipes">
           <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" decoding="async" />
           <div class="my-recipe__body">
+            <label class="my-recipe__select"><input type="checkbox" [checked]="selectedRecipeIds.has('' + recipe.id)" (change)="toggleSelectedRecipe('' + recipe.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
             <strong>{{ recipeTitle(recipe) | tr }}</strong>
             <span class="my-recipe__status">{{ recipeStatus(recipe) | tr }}</span>
             <div class="my-recipe__actions" *ngIf="confirmDeleteRecipeId !== '' + recipe.id">

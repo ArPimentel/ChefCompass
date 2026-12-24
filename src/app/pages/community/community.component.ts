@@ -37,7 +37,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   private commentOverlays: Record<number, OverlayScrollHandle> = {};
   tab: 'chat' | 'recipes' = 'recipes';
   /** Page /conversations à part : Mes discussions + Invitations. */
-  conversationsPage = false;
+  conversationsPage = false; conversationsBackLink = '/community';
   view: 'conversations' | 'invitations' = 'conversations';
   pendingRecipe: Recipe | null = null;
   /** Destinataire choisi explicitement pour la recette à partager. */
@@ -80,7 +80,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   forwardSelected = new Set<string>();
   translatedMessages: Record<string, string> = {};
   readonly reactionEmojis = ['❤️', '😂', '😮', '😢', '😡', '👍'];
-  private messagePressTimer: any = null;
+  private messagePressTimer: any = null; private messagePressStart: {x:number;y:number}|null = null;
   /** Fenêtre chat flottante : agrandie / réduite / masquée (saisie toujours visible). */
   chatWindowState: 'expanded' | 'compact' | 'hidden' = 'expanded';
   /** Décalage vertical pendant le swipe sur la poignée (suivi du doigt, doux). */
@@ -106,6 +106,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** Fermeture animée des menus discussion (280ms, sans clignotement). */
   menuClosing = false;
   private menuCloseTimer: any = null;
+  private menuOpenedAt = 0;
   private menuDragStartY: number | null = null;
   private chatStickToBottom = true;
   private chatBodyClassOn = false;
@@ -190,6 +191,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.conversationsPage = this.route.snapshot.data['conversationsPage'] === true
       || this.route.parent?.snapshot.data['conversationsPage'] === true;
     if (this.conversationsPage) this.tab = 'chat';
+    if (this.route.snapshot.queryParamMap.get('from') === 'profile') this.conversationsBackLink = '/mon-profil';
     if (!this.isAdmin && this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
     this.withName = this.route.snapshot.queryParamMap.get('with') || '';
@@ -288,6 +290,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     try {
       const list = await this.api.conversations();
       this.conversationsList = Array.isArray(list) ? list : [];
+      if (this.menuConversation) this.menuConversation = this.conversationsList.find((c) => String(c.id) === String(this.menuConversation.id)) || this.menuConversation;
     } catch { this.conversationsList = []; }
   }
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
@@ -474,11 +477,11 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
   cancelLongPress(): void { clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
-  openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.showConversationMenu(c); }
+  openConversationMenu(c: any, event: Event): void { event.preventDefault(); event.stopPropagation(); this.showConversationMenu(c); }
   /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
-  showConversationMenu(c: any): void { this.cancelMenuClose(); this.menuConversation = c; this.syncMenuOverlay(); }
+  showConversationMenu(c: any): void { this.cancelMenuClose(); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.menuOpenedAt = Date.now(); this.menuConversation = c; this.syncMenuOverlay(); }
   closeConversationMenu(): void { this.animateMenuClose(() => { this.menuConversation = null; }); }
-  askDeleteConversation(): void { this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
+  askDeleteConversation(): void { this.cancelMenuClose(); this.menuOpenedAt = Date.now(); this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
   closeConfirmDelete(): void { this.animateMenuClose(() => { this.confirmDeleteConversation = null; }); }
   private syncMenuOverlay(): void {
     const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
@@ -610,13 +613,15 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   startMessagePress(message: any, event: Event): void {
     if (message?.moderationStatus !== 'approved') return;
+    const e = event as PointerEvent; this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
     clearTimeout(this.messagePressTimer);
-    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.menuMessage = message; this.syncMenuOverlay(); }, 650);
+    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.menuOpenedAt = Date.now(); this.menuMessage = message; this.syncMenuOverlay(); }, 450);
   }
-  cancelMessagePress(): void { clearTimeout(this.messagePressTimer); }
+  moveMessagePress(event: Event): void { const e = event as PointerEvent; if (this.messagePressStart && Math.hypot((e.clientX||0)-this.messagePressStart.x,(e.clientY||0)-this.messagePressStart.y) > 14) this.cancelMessagePress(); }
+  cancelMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
   openMessageMenu(message: any, event: Event): void {
-    event.preventDefault(); event.stopPropagation();
-    if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); this.menuMessage = message; this.syncMenuOverlay(); }
+    if ((event.target as HTMLElement)?.closest('a')) return; event.preventDefault(); event.stopPropagation();
+    if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.menuOpenedAt = Date.now(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
   closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
   /** Descente douce 280ms puis retrait ; reduced-motion = retrait immédiat. */
@@ -629,6 +634,16 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.menuCloseTimer = setTimeout(() => { this.menuClosing = false; done(); this.syncMenuOverlay(); }, 280);
   }
   private cancelMenuClose(): void { clearTimeout(this.menuCloseTimer); this.menuClosing = false; }
+  /** Anti clic fantôme tactile : le même appui qui ouvre ne doit pas
+      refermer via le fond inséré sous le doigt. */
+  onMenuBackdropClick(event: Event, close: () => void): void {
+    event.preventDefault(); event.stopPropagation();
+    if (event.target !== event.currentTarget) return;
+    if (Date.now() - this.menuOpenedAt < 500) return;
+    close();
+  }
+  trackConversation(_: number, c: any): string { return String(c?.id || ''); }
+  trackMessage(_: number, m: any): string { return String(m?.id || ''); }
   /** Swipe bas sur la poignée du menu = fermeture douce. */
   onMenuGrabDown(event: PointerEvent): void { this.menuDragStartY = event.clientY; (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId); }
   onMenuGrabMove(event: PointerEvent): void {

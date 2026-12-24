@@ -209,3 +209,9 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .admin_dot--active{width:22px;background:#e85d04}
 .admin_fieldset{touch-action:pan-y}
 .admin--readonly .admin_fieldset .admin_section--mobile-allowed button,.admin--readonly .admin_fieldset .admin_section--mobile-allowed input,.admin--readonly .admin_fieldset .admin_section--mobile-allowed select,.admin--readonly .admin_fieldset .admin_section--mobile-allowed textarea{pointer-events:auto;opacity:1}
+
+.bulk-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 16px; }
+.bulk-bar .btn { min-height:44px; }
+.recipe-select-card { display:flex; align-items:center; gap:14px; }
+.recipe-select { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+.recipe-select input { width:22px; height:22px; flex:0 0 auto; }

@@ -143,7 +143,7 @@
   app-navbar header:not(.header--home) .nav-fav { display: none !important; }
   app-navbar header:not(.header--home) .links_menu li:has(> a.nav-tab--favourites) { display: flex !important; }
   .wrapper--home app-navbar header.header--home { gap: 8px !important; padding-inline: 12px !important; }
-  .wrapper--home app-navbar header.header--home .home-book-now { padding-inline: 16px !important; }
+  .wrapper--home app-navbar header.header--home .home-cook-now { padding-inline: 16px !important; }
 }
 
 /* Petit écran mais souris (fenêtre réduite) : nav haute icônes. */

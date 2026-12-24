@@ -19,6 +19,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   token = '';
   queue: any = null;
   users: any[] = [];
+  allRecipes: any[] = [];
+  selectedRecipeIds = new Set<string>();
   error = '';
   message = '';
   loading = false;
@@ -184,11 +186,14 @@ export class AdminComponent implements OnInit, OnDestroy {
       } catch { /* stockage indisponible */ }
       this.queue = await this.api.adminQueue(this.token || undefined);
       this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
+      this.allRecipes = this.isAdmin ? await this.api.recipes() : [];
+      this.selectedRecipeIds = new Set([...this.selectedRecipeIds].filter((id) => this.allRecipes.some((r) => String(r.id) === id)));
       if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
     } catch (e) {
       const err = e as ApiError;
       this.queue = null;
       this.users = [];
+      this.allRecipes = [];
       this.error = err?.unreachable
         ? 'Connection problem: nothing was changed. Please try again.'
         : 'Access refused: sign in as admin or moderator, or enter the admin access code.';
@@ -264,6 +269,17 @@ export class AdminComponent implements OnInit, OnDestroy {
     const ids = [...this.selectedUserIds]; if (!ids.length) return;
     if (!this.confirmAction('Request deletion of the selected profiles? An admin email confirmation will be required.')) return;
     return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id }))); this.selectedUserIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+  }
+  recipeTitle(r: any): string { return String(r?.name || r?.title || r?.recipe_name || r?.id || ''); }
+  toggleSelectedRecipe(id: string, checked: boolean): void {
+    if (checked && this.selectedRecipeIds.size >= 50 && !this.selectedRecipeIds.has(id)) { this.error = 'Maximum 50 recipes at a time.'; return; }
+    checked ? this.selectedRecipeIds.add(id) : this.selectedRecipeIds.delete(id);
+  }
+  selectAllRecipes(): void { this.selectedRecipeIds = new Set(this.allRecipes.slice(0, 50).map((r) => String(r.id))); if (this.allRecipes.length > 50) this.error = 'Maximum 50 recipes at a time.'; }
+  deleteSelectedRecipes(): Promise<void> | void {
+    const ids = [...this.selectedRecipeIds]; if (!ids.length) return;
+    if (!this.confirmAction('Request deletion of the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.')) return;
+    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'recipe', id }))); this.selectedRecipeIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   photoRejectReasons: Record<string, string> = {};
   banFormId = ''; banReason = ''; banDuration = '7';

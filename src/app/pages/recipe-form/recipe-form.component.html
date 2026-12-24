@@ -13,7 +13,7 @@
       <p>{{ (draftRestored ? 'Draft restored — we kept what you had already filled in.' : 'Draft saved automatically on this device.') | tr }}<ng-container *ngIf="draftPhotoDropped"> {{ 'The photo was too large to keep in the draft, please choose it again.' | tr }}</ng-container></p>
       <button type="button" class="draft-clear" (click)="clearDraft()">{{ 'Clear draft' | tr }}</button>
     </div>
-    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate (touchstart)="onFormTouchStart($event)" (touchend)="onFormTouchEnd($event)">
+    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate (touchstart)="onFormTouchStart($event)" (touchend)="onFormTouchEnd($event)" (touchcancel)="onFormTouchCancel()">
       <ol class="recipe-progress" [attr.aria-label]="'Four easy steps · only * fields are required' | tr">
         <li *ngFor="let label of recipeStepLabels; let i = index" [class.is-current]="currentStep === i + 1" [class.is-done]="currentStep > i + 1">
           <button type="button" (click)="goToStep(i + 1)" [attr.aria-current]="currentStep === i + 1 ? 'step' : null">{{ i + 1 }}. {{ label | tr }}</button>

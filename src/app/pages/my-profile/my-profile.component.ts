@@ -65,6 +65,9 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   recipeMessage = '';
   confirmDeleteRecipeId: string | null = null;
   deletingRecipeId: string | null = null;
+  selectedRecipeIds = new Set<string>();
+  confirmBulkDelete = false;
+  deletingSelected = false;
   // Plusieurs recettes : recherche + filtre statut + affichage par lots de 8
   recipeSearch = '';
   recipeStatusFilter: 'all' | 'approved' | 'pending' | 'rejected' = 'all';
@@ -497,6 +500,24 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     return recipe.moderationStatus === 'approved' ? 'Published'
       : recipe.moderationStatus === 'rejected' ? 'Refused after checking'
       : 'Waiting for photo approval';
+  }
+  toggleSelectedRecipe(id: string, checked: boolean): void {
+    if (checked && this.selectedRecipeIds.size >= 50 && !this.selectedRecipeIds.has(id)) { this.recipesError = 'Maximum 50 recipes at a time.'; return; }
+    checked ? this.selectedRecipeIds.add(id) : this.selectedRecipeIds.delete(id);
+    this.confirmBulkDelete = false;
+  }
+  selectAllMyRecipes(): void { this.selectedRecipeIds = new Set(this.filteredMyRecipes.slice(0, 50).map((r) => String(r.id))); this.confirmBulkDelete = false; if (this.filteredMyRecipes.length > 50) this.recipesError = 'Maximum 50 recipes at a time.'; }
+  async deleteSelectedRecipes(): Promise<void> {
+    const ids = [...this.selectedRecipeIds]; if (!ids.length || this.deletingSelected) return;
+    this.deletingSelected = true; this.recipesError = '';
+    try {
+      await this.api.requestDeletions(ids.map((id) => ({ type: 'recipe', id })));
+      this.selectedRecipeIds.clear(); this.confirmBulkDelete = false;
+      this.recipeMessage = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
+    } catch (e) {
+      const err = e as ApiError;
+      this.recipesError = err?.status === 403 ? 'You can only delete your own recipes. Nothing was deleted.' : 'The recipe was not deleted. Please try again.';
+    } finally { this.deletingSelected = false; }
   }
   askDeleteRecipe(recipe: any): void { this.confirmDeleteRecipeId = String(recipe.id); this.recipeMessage = ''; }
   cancelDeleteRecipe(): void { this.confirmDeleteRecipeId = null; }

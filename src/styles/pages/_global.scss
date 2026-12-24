@@ -53,7 +53,7 @@ app-navbar header .links_menu ul { display:flex !important; align-items:center !
 app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover { background:rgba(249,107,17,.1) !important; color:$cc-copper !important; }
 app-navbar header .links_menu a.nav-tab--active, app-navbar header .nav-tab--active {
   background:linear-gradient(135deg,$cc-orange-400,$cc-orange) !important;
-  box-shadow:0 8px 20px rgba(249,107,17,.3) !important;
+  box-shadow:none!important;
 }
 app-navbar header .links_menu lucide-icon, app-navbar header .links_menu .login-icon {
 }
@@ -98,7 +98,7 @@ app-navbar header .links_menu .login-icon svg{width:20px!important;height:20px!i
 app-navbar header .links_menu a.nav-tab--active,
 app-navbar header .links_menu a.nav-tab--active *{color:$cc-white!important}
 app-navbar header .links_menu a.nav-tab--active{
-  box-shadow:0 6px 16px rgba(249,107,17,.30)!important;
+  box-shadow:none!important;
 }
 app-navbar header .links_menu a.nav-tab--active::after{display:none!important;content:none!important}
 body.dark-mode app-navbar header .links_menu a.nav-tab,

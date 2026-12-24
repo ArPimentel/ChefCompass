@@ -115,6 +115,20 @@
       </article>
     </section>
 
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'recipes'">
+      <h2>{{ 'All recipes' | tr }} <span class="count">{{ allRecipes.length }}</span></h2>
+      <div class="bulk-bar">
+        <button type="button" class="btn btn--neutral" [disabled]="!allRecipes.length" (click)="selectAllRecipes()">{{ 'Select all' | tr }}</button>
+        <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
+        <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedRecipes()">{{ 'Delete selected' | tr }} ({{ selectedRecipeIds.size }})</button>
+      </div>
+      <p class="empty" *ngIf="!allRecipes.length">{{ 'No recipe yet.' | tr }}</p>
+      <article *ngFor="let r of allRecipes" class="member_card recipe-select-card">
+        <label class="recipe-select"><input type="checkbox" [checked]="selectedRecipeIds.has('' + r.id)" (change)="toggleSelectedRecipe('' + r.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
+        <div class="member_id"><strong>{{ recipeTitle(r) | tr }}</strong><span class="member_email" *ngIf="r.moderationStatus">{{ r.moderationStatus }}</span></div>
+      </article>
+    </section>
+
     <section class="admin_section" *ngIf="activeTab === 'community'">
       <h2>{{ 'Reported comments and messages' | tr }} <span class="count">{{ reports.length }}</span></h2>
       <p class="empty" *ngIf="!reports.length">{{ 'No reported content awaiting moderation.' | tr }}</p>
@@ -151,7 +165,7 @@
           </select>
         </label>
         <p class="member_bio" *ngIf="sendMode === 'chat' && !sendReplyable">{{ 'The message appears in a ChefCompass discussion. Replies are disabled for the member.' | tr }}</p>
-        <label class="field" *ngIf="sendMode === 'chat'"><input type="checkbox" [(ngModel)]="sendReplyable" /> {{ 'Moderator mode: allow replies in this discussion' | tr }}</label>
+        <label class="field moderator-toggle" *ngIf="sendMode === 'chat'"><input type="checkbox" [(ngModel)]="sendReplyable" /> <span>{{ 'Moderator mode: allow replies in this discussion' | tr }}</span></label>
         <p class="member_bio" *ngIf="sendMode === 'chat' && sendReplyable">{{ 'Moderator mode is on: the member can reply in this discussion.' | tr }}</p>
         <p class="member_bio" *ngIf="sendMode === 'notification'">{{ 'The message only appears in the bell at the top right. No chat is created and the member cannot answer.' | tr }}</p>
         <label class="field">{{ 'Email (separate option)' | tr }}
