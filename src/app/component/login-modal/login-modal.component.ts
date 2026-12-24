@@ -363,6 +363,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       // Session ouverte mais profil non validé : on le dit et on laisse
       // l'écran ouvert pour que le message soit lu.
       this.demoMessage = this.t('pendingLogin');
+      setTimeout(() => this.close(), 1600);
       return;
     }
     this.demoMessage = this.t('approvedLogin');
