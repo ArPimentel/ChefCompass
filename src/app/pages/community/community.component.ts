@@ -130,7 +130,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
-    this.conversationsPage = this.route.snapshot.data['conversationsPage'] === true;
+    // Route lazy : data portée par la route parente (/conversations)
+    this.conversationsPage = this.route.snapshot.data['conversationsPage'] === true
+      || this.route.parent?.snapshot.data['conversationsPage'] === true;
     if (this.conversationsPage) this.tab = 'chat';
     if (!this.isAdmin && this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';

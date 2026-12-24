@@ -7,7 +7,7 @@
    jusqu'aux boutons Cancel / Add Recipe. */
 .container { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 100vh; box-sizing: border-box; padding: 0 16px 8px; }
 .video-container {
-  position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: 0;
+  position: fixed; inset: 0; overflow: hidden; z-index: 0;
   video {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; object-position: center; display: block;
@@ -15,18 +15,14 @@
   &::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
 }
 .video-overlay {
-  position: relative; z-index: 2; width: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; pointer-events: none; padding: 56px 16px 8px; box-sizing: border-box;
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; pointer-events: none; box-sizing: border-box;
 }
-.video-title { font-size: clamp(28px, 5vw, 44px); font-weight: bold; color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 0; }
-.video-subtitle { font-size: clamp(18px, 3vw, 26px); color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 8px 0 0; }
+.video-title { font-weight: bold; color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 0; }
+.video-subtitle { color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 8px 0 0; }
 .form-container {
   position: relative; z-index: 2;
-  background: rgba(242, 242, 242, 0.94); border-radius: 8px; padding: 32px 40px 40px;
-  box-shadow: 0 2px 4px rgba(0,0,0,.1);
-  width: 100%; max-width: 620px; box-sizing: border-box;
-  margin: 28px auto 48px;
+  width: 100%; box-sizing: border-box;
 }
 .form-title { text-align: center; margin-bottom: 20px; font-size: 24px; font-weight: bold; }
 .recipe-form { display: flex; flex-direction: column;
@@ -54,26 +50,24 @@
 /* Formulaire guidé intuitif (demande d'Arturo) : sections numérotées,
    zone photo cliquer/glisser-déposer avec aperçu, lignes ingrédients/étapes. */
 .form-intro { text-align: center; margin: -8px 0 16px; color: #555; }
-.form-success { background: #e6f6e6; border: 1px solid #4caf50; color: #256b25; border-radius: 8px; padding: 14px; margin-bottom: 16px; font-weight: bold; text-align: center; }
-.form-section { border-top: 1px solid rgba(0,0,0,.12); padding: 18px 0 6px; margin-top: 10px; }
-.form-section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 19px; }
+.form-success { background: #e6f6e6; border: 1px solid #4caf50; color: #256b25; padding: 14px; margin-bottom: 16px; font-weight: bold; text-align: center; }
+.form-section { border-top: 1px solid rgba(0,0,0,.12); margin-top: 10px; }
+.form-section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .form-step { background:$cc-orange-dark; color: $cc-white; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: 0 0 auto; }
 .form-hint { color: #555; margin: 0 0 10px; font-size: 14px; }
 .form-row { display: flex; gap: 12px; flex-wrap: wrap; > .form { flex: 1 1 200px; min-width: 0; } }
 .form-row--3 > .form { flex: 1 1 120px; }
-.recipe-form .form_input, .recipe-form .form_select, .recipe-form .form_textarea {
-  padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; background: $cc-white; width: 100%; box-sizing: border-box;
+.recipe-form .form_input, .recipe-form .form_select, .recipe-form .form_textarea { font-size: 16px; width: 100%; box-sizing: border-box;
 }
 .photo-drop {
-  border: 2px dashed $cc-orange; border-radius: 12px; background: rgba(249,107,17,.06);
-  min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px dashed $cc-orange; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 20px; cursor: pointer; box-sizing: border-box; overflow: hidden;
   &--over { background: rgba(249,107,17,.18); }
 }
 .photo-drop-icon { font-size: 44px; line-height: 1; }
 .photo-drop-text { margin: 10px 0 4px; font-size: 17px; }
 .photo-drop-hint { margin: 0; color: #666; font-size: 14px; }
-.photo-preview { max-width: 100%; max-height: 320px; border-radius: 8px; object-fit: cover; }
+.photo-preview { max-width: 100%; max-height: 320px; object-fit: cover; }
 .photo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .photo-name { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #555; font-size: 14px; }
 .photo-btn { background: $cc-white; border: 1px solid $cc-orange; color: #c24e04; border-radius: 8px; padding: 10px 14px; font-size: 15px; cursor: pointer; }
@@ -86,18 +80,18 @@
 .step-number { background: #333; color: $cc-white; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 8px; font-weight: bold; }
 .step-input { flex: 1 1 0; min-width: 0; }
 .row-remove { background: $cc-white; border: 1px solid #c62828; color: #c62828; width: 40px; height: 44px; border-radius: 8px; cursor: pointer; flex: 0 0 auto; font-size: 16px; }
-.form_button--add { background: rgba(249,107,17,.12); border: 1px dashed $cc-orange; color: #c24e04; border-radius: 8px; padding: 12px 16px; font-size: 16px; font-weight: bold; cursor: pointer; width: auto; }
+.form_button--add { background: rgba(249,107,17,.12); border: 1px dashed $cc-orange; color: #c24e04; padding: 12px 16px; font-size: 16px; font-weight: bold; cursor: pointer; }
 .chip { background: $cc-white; border: 1px solid #bbb; border-radius: 999px; padding: 8px 12px; cursor: pointer; margin-top: 6px; }
-.form-demo-note { color: #555; font-size: 14px; margin-top: 18px; }
+.form-demo-note { font-size: 14px; margin-top: 18px; }
 .recipe-form .form-button--primary { background:$cc-orange-dark; color: $cc-white; font-size: 19px; font-weight: bold; padding: 16px 20px; }
 @media (max-width: 560px) {
-  .ingredient-row { flex-wrap: wrap; .ingredient-name { flex: 1 1 100%; } .ingredient-qty { flex: 1 1 auto; } }
+  .ingredient-row { .ingredient-name { flex: 1 1 100%; } .ingredient-qty { flex: 1 1 auto; } }
 }
 
 /* RESPONSIVE AUDIT 2026-12-21 */
 .video-container { width: 100%; height: 100dvh; }
-.form-container { max-width: min(620px, 100%); }
-.recipe-form .form-button { min-height: 48px; }
+.form-container { }
+.recipe-form .form-button { }
 .chip { min-height: 40px; }
 @media (max-width: 430px) {
   .container { padding: 0 10px 8px; }
@@ -162,24 +156,19 @@
 .form-actions {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 90; width: min(680px, calc(100vw - 24px)); box-sizing: border-box;
-  display: flex; gap: 12px; align-items: stretch;
-  background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
-  border: 1px solid rgba(249,107,17,.25); border-radius: 999px;
-  box-shadow: rgba(0,0,0,.28) 0 14px 34px; padding: 10px;
-  .form-button { margin-top: 0; flex: 1 1 0; min-height: 54px; }
-  .form-button--primary { flex: 1.6 1 0; }
+  z-index: 90; box-sizing: border-box;
+  display: flex; backdrop-filter: blur(14px);
+  .form-button { flex: 1 1 0; }
+  .form-button--primary { }
 }
 /* Le bas du formulaire ne passe jamais sous la barre fixe. */
-.form-container { padding-bottom: 104px; }
+.form-container { }
 @media (max-width: 768px) {
   .form-actions {
-    bottom: calc(172px + env(safe-area-inset-bottom));
-    width: calc(100vw - 20px); padding: 8px; gap: 8px;
-    .form-button { min-height: 52px; padding: 12px 10px; font-size: 15px; }
-    .form-button--primary { font-size: 17px; }
+    .form-button { }
+    .form-button--primary { }
   }
-  .form-container { padding-bottom: 112px; }
+  .form-container { }
 }
 
 /* Boutons Annuler / Ajouter plus fins et beaux (retour Arturo 22h41) :
@@ -217,12 +206,10 @@
 .form-container { padding-bottom: 92px; }
 @media (max-width: 768px) {
   .form-actions {
-    bottom: calc(166px + env(safe-area-inset-bottom));
-    width: calc(100vw - 20px); padding: 6px; gap: 8px;
-    .form-button { min-height: 48px; height: 48px; padding: 0 12px; font-size: 14.5px; }
-    .form-button--primary { font-size: 15.5px; }
+    .form-button { }
+    .form-button--primary { }
   }
-  .form-container { padding-bottom: 96px; }
+  .form-container { }
 }
 
 /* Cases étapes/ingrédients compactes auto-grow (retour Arturo 22/12) :
@@ -300,3 +287,5 @@
 :host-context(body.dark-mode) .draft-clear{background:#241b15;color:$cc-peach-300;border-color:#c47a3d}
 
 .form_button--merge { display: block; width: min(100%, 320px); min-height: 48px; margin: 8px auto; }
+
+.page-banner__title { font-size: 2.2rem; font-weight: 700; line-height: 1.15; margin: 0 0 8px; }

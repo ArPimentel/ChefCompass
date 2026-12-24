@@ -11,7 +11,7 @@
   min-height: 52px; box-sizing: border-box; padding: 12px 16px;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   border-radius: 999px; font-weight: 800; font-size: 15px; line-height: 1.2;
-  text-align: center; cursor: pointer; margin: 0;
+  text-align: center; cursor: pointer;
 }
 .photo-picker__button svg {
   width: 21px; height: 21px; flex: 0 0 auto; fill: none;
@@ -32,7 +32,6 @@
   background: #2b2018; color: #f7ead9 !important; border-color: #ffb37a;
 }
 .photo-picker__input {
-  position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
 }
 .photo-picker__button:focus-within {
   outline: 3px solid rgba(249, 107, 17, .55); outline-offset: 2px;

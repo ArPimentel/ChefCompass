@@ -57,7 +57,7 @@
 /* LOGIN CLOSE FIX 2026-12-21 */
 .modal { z-index: 1050; }
 .modal .modal-content { position: relative; }
-.modal-close { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; border: none; border-radius: 50%; background: #f3f3f3; color: #222; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-close { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; border: none; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .modal-action { min-height: 48px; margin-top: 10px; cursor: pointer; }
 .modal-continue { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; color: #F96B11; font-weight: 600; text-align: center; }
 
@@ -92,7 +92,7 @@
 .auth-divider { display:flex; align-items:center; gap:12px; margin:10px 0 16px; color:#8a6a52; }
 .auth-divider::before, .auth-divider::after { content:''; flex:1; border-top:1px solid #ead9c8; }
 .demo-note { background:#fff4e8; color:#7a4a1f; border-radius:14px; padding:12px 14px; margin:12px 0; font-size:.92rem; line-height:1.45; }
-.recaptcha-box { display:flex; justify-content:center; margin:12px 0; min-height:78px; }
+.recaptcha-box { }
 .field-error { color:#b3261e; font-size:.88rem; margin-top:6px; }
 .password-rules { list-style:none; padding:0; margin:8px 0 0; font-size:.85rem; color:#8a6a52; }
 .password-rules li.ok { color:#1c6b3a; }

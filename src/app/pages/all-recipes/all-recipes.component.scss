@@ -36,17 +36,13 @@
 .button_selection{
     @include button;
     border: none;
-    opacity: 0.9;
     &:hover, &:focus, &:active {
-        opacity: 1; border: none; outline: none;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
         img { filter: none; }
     }
 }
 
 @media (max-width: 768px) {
 .allrecipes {
-    margin-top: 50px;
 
 }
 

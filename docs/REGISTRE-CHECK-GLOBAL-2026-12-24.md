@@ -193,3 +193,47 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
   déploiement nav mobile 5 entrées + desktop, footer, portions/cochage
   sur recette démo et membre traduite, accueil sans redirection,
   clair/sombre FR/EN/ES. Reste ~5218 !important : continuer page par page.
+
+## Refonte B suite4 (2026-12-24)
+- Lazy : communauté + conversations (même module, data conversationsPage
+  lue aussi sur la route parente), profil membre (:name lu aussi sur la
+  route parente) et mon profil sortent du bundle initial. Directives
+  cartes/champs + photo-picker déplacées dans SharedModule.
+  Chunks vérifiés : communauté ~140 kB, mon profil ~73 kB, profil ~48 kB.
+- Bundle initial : 2,17 MB -> 1,86 MB. FontAwesome CSS retiré
+  (fa-icon = SVG, aucune classe fa- dans les templates) :
+  styles 424 kB -> 352 kB. Thème Material conservé (dialogues).
+- !important composants : 177 déclarations mortes retirées des .scss
+  composants/pages (même contexte+sélecteur+propriété, écrasées plus
+  loin à importance >=) + 6 !important sans concurrent global retirés.
+  Total src : 5218 -> 5212. .chat--open garde ses !important
+  (conflit réel avec .chat global).
+- Parcours automatisés : suite backend complète OK (inscription,
+  vérification e-mail, connexion, recette, favori, chat, admin) +
+  nouveau spec routes lazy (tsc specs OK, Karma non lancé).
+- Limites : pas de test navigateur/téléphone réel ; vérifier après
+  déploiement communauté, conversations, profil membre, mon profil,
+  icônes (FontAwesome CSS retiré), clair/sombre FR/EN/ES.
+
+## Refonte B suite5 — audit final code (2026-12-24)
+- Audit statique 27 templates / 11 pages / modales (connexion, partage,
+  photo-recadrage, filtres, notifications, menus chat, dialogues Material
+  erreur/succès/avertissement) : boutons tous typés, images toutes avec
+  alt, aucun id en double, aucun tabindex positif, aucun lien _blank sans
+  rel, champs étiquetés (label englobant ou aria-label), Échap présent
+  connexion/partage/filtres/notifications/langue/communauté.
+- Traductions : 583 clés statiques |tr vérifiées FR et ES, 0 manquante
+  (hors URL d'exemple ; espaces normalisés par le service).
+- Corrections : 3 console.log filtres navbar retirés ; page Ajout recette
+  gagne un vrai h1 (« Ajouter/Modifier ma recette », slogan bannière en
+  paragraphe stylé à l'identique) ; recherche partage recette étiquetée
+  aria-label FR/EN/ES.
+- Préparation vérification réelle (à faire après déploiement, appareils
+  d'Arturo) : 320/390/768/1024/1450/1920, Xiaomi Chrome + iPhone Safari,
+  clair/sombre, FR/EN/ES ; parcours inscription→e-mail→validation→
+  connexion, ajout recette 4 étapes + brouillon, partage recette chat,
+  clic recette chat→carte exacte, Admin mobile (profils/signalements/
+  photos/envoi/membres) vs PC complet, son notification Tester, présence
+  téléphone/admin, déconnexion appareil révoqué ~12 s.
+- Limite honnête : audit code seulement, aucun navigateur réel dans ce
+  lot ; ne pas annoncer « 100 % » avant cette grille sur appareils réels.

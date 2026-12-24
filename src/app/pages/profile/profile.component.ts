@@ -64,7 +64,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   thumbSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 400); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   ngOnInit(): void {
-    this.name = decodeURIComponent(this.route.snapshot.paramMap.get('name') || '');
+    // Route lazy : le paramètre :name est porté par la route parente
+    this.name = decodeURIComponent(this.route.snapshot.paramMap.get('name') || this.route.parent?.snapshot.paramMap.get('name') || '');
     this.request = this.readRequests()[this.name] || null;
     this.recipesService.getAllRecipes().subscribe((all) => {
       this.allRecipes = all;

@@ -13,8 +13,8 @@
   --soft: $cc-brown-950; --field: #1e160f;
 }
 .admin_head { margin-bottom: 24px; }
-.admin_head h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; }
-.admin_head p { margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.5; }
+.admin_head h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; }
+.admin_head p { color: var(--muted); font-size: 1.02rem; line-height: 1.5; }
 .admin_role { margin-top: 12px !important; color: var(--ink) !important; }
 .admin_role strong {
   display: inline-block; padding: 4px 14px; border-radius: 999px;
@@ -191,7 +191,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .email_preview-eyebrow{display:inline-block;padding:7px 12px;border-radius:999px;background:#fff1e5;color:$cc-orange-dark;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .email_preview-body h3{margin:16px 0 14px;font-size:1.8rem;line-height:1.16;color:#2b1b12}
 .email_preview-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem;line-height:1.65;color:#5b4232}
-.email_preview-button{display:inline-block;margin:22px 0 28px;padding:15px 28px;border-radius:999px;background:linear-gradient(135deg,#f97316,$cc-orange-dark);color:$cc-white!important;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28)}
+.email_preview-button{display:inline-block;margin:22px 0 28px;padding:15px 28px;border-radius:999px;background:linear-gradient(135deg,#f97316,$cc-orange-dark);color:$cc-white;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28)}
 .email_preview-foot{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 24px 28px;border-top:1px solid #f1dfcf;text-align:center;color:$cc-brown-soft}
 .email_preview-foot a{color:$cc-orange-dark;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 @media(max-width:600px){.email_preview-body{padding:24px 20px 4px}.email_preview-body h3{font-size:1.5rem}}

@@ -26,7 +26,7 @@
     <p class="sheet_empty" *ngIf="auth.isCheckingSession" aria-busy="true">{{ 'Loading recipes…' | tr }}</p>
 
     <ng-container *ngIf="auth.isLoggedIn() && !chosen && !sent">
-      <input class="sheet_search" type="search" [(ngModel)]="query" [placeholder]="'Search a person…' | tr" />
+      <input class="sheet_search" type="search" [(ngModel)]="query" [placeholder]="'Search a person…' | tr" [attr.aria-label]="'Search a person…' | tr" />
       <h3 *ngIf="friends.length">{{ 'Your friends' | tr }}</h3>
       <p class="sheet_note" *ngIf="friends.length">{{ 'Select several approved friends, then send the recipe to each of them.' | tr }}</p>
       <button type="button" class="sheet_ghost sheet_select-all" *ngIf="friends.length > 1" (click)="toggleAllFriends()">{{ 'Select all friends' | tr }}</button>

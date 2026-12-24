@@ -4,7 +4,6 @@
    titre, temps, auteur — plus de gros bloc blanc avec texte en bas.
    Même carte pour liste, recherche et favoris. */
 .card {
-  position: relative;
   width: min(270px, 78vw);
   max-width: 100%;
   box-sizing: border-box;
@@ -12,7 +11,6 @@
   border-radius: 22px;
   overflow: hidden;
   box-shadow: rgba(0, 0, 0, .20) 0 10px 28px;
-  transition: transform .35s ease, box-shadow .35s ease;
   /* Hover discret : ombre + légère élévation, aucun cadre/fond orange. */
   &:hover, &:focus-within, &:active { transform: translateY(-4px); box-shadow: rgba(0, 0, 0, .26) 0 16px 36px; border: none; outline: none; }
 }
@@ -35,11 +33,10 @@
   overflow: hidden; overflow-wrap: break-word;
 }
 .card_information--author {
-  display: flex; align-items: center; gap: 7px;
   margin: 0 0 6px; font-size: .88rem; font-weight: 600;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.card_price { margin-left: auto; color: $primaryColor; font-weight: 800; }
+.card_price { color: $primaryColor; font-weight: 800; }
 .card_author-avatar, .card_author-photo {
   width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -52,8 +49,7 @@
   overflow: hidden;
 }
 .card_fav {
-  position: absolute; top: 12px; right: 12px;
-  width: 44px; height: 44px; border-radius: 50%; border: none;
+  position: absolute; top: 12px; right: 12px; border-radius: 50%; border: none;
   background: rgba(255, 255, 255, .92); color: #555;
   font-size: 20px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;

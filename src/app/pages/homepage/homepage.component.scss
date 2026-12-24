@@ -7,19 +7,13 @@
   margin: 0;
   max-width: 100%;
   display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .contents {
   position: relative;
-  height: 81vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  margin: 0;
-  text-align: center;
 
   &_img {
     max-width: 250px;
@@ -48,34 +42,26 @@
   left: 0;
   width: 100%;
   height: 100%;
-  /* Arturo 2026-12-22 : léger voile blanc uniforme sur toute l'image,
-     pour le contraste des lettres orange sur le plat orange.
-     Aucun cadre ni carte sous l'animation. */
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)),
-    url("^assets/banners/hero-accueil.webp");
   background-repeat: no-repeat;
   background-size: cover;
   z-index: -1;
 }
 
 /* RESPONSIVE AUDIT 2026-12-21 */
-.contents { width: 100%; max-width: 100vw; padding: 16px; box-sizing: border-box; height: auto; min-height: 81vh; }
+.contents { box-sizing: border-box; }
 .contents .button { max-width: 92vw; text-align: center; overflow-wrap: break-word; }
-.contents_img { max-width: min(250px, 70vw); height: auto; }
+.contents_img { height: auto; }
 
 /* Correctifs esthétiques Arturo 2026-12-21 : accueil plus discret,
    plus petit, posé sur un côté. */
 .page-title { font-size: 1.35rem; margin: 14px auto 4px; }
-.page-container { justify-content: flex-start; align-items: flex-start; }
+.page-container { justify-content: flex-start; }
 .contents {
   align-items: flex-start; text-align: left;
   min-height: 0; height: auto;
   max-width: 620px; width: min(620px, 94vw);
   margin: 18px 0 28px clamp(12px, 5vw, 72px);
   padding: 18px 20px;
-  /* Arturo 2026-12-22 : aucun fond translucide/flouté, rien dessous. */
-  background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: none;
@@ -95,12 +81,9 @@
 .page-container { min-height: calc(100dvh - 150px); align-items: center; background: transparent; }
 .contents { background: transparent; margin-top: auto; margin-bottom: auto; }
 :host-context(body.dark-mode)::before {
-  background-image:
-    linear-gradient(rgba(23,18,15,.55), rgba(23,18,15,.55)),
-    url("^assets/banners/hero-accueil.webp");
 }
 @media (max-width: 768px) {
-  .page-container { min-height: calc(100dvh - 260px); }
+  .page-container { }
 }
 
 /* Mobile stable au scroll (retour Arturo 2026-12-22, vidéo accueil) :
@@ -128,9 +111,9 @@
 
 /* Contenu éditable Admin > Contenu du site */
 .home-banner { width: min(620px, 92vw); max-height: 260px; object-fit: cover; border-radius: 20px; margin: .5rem 0; }
-.home-slogan { font-weight: 700; font-size: 1.15rem; margin: .4rem 0 0; color: var(--cc-primary, $cc-orange); }
+.home-slogan { font-weight: 700; margin: .4rem 0 0; }
 .home-subtitle { margin: .3rem 0 .2rem; max-width: 560px; }
-.contents .button { background: var(--cc-primary, $cc-orange); border-color: var(--cc-primary, $cc-orange); }
+.contents .button { border-color: var(--cc-primary, $cc-orange); }
 
 /* Lisibilité accueil (Arturo 2026-12-24, capture mobile) : lettres
    illisibles sur la photo. Voile sombre dégradé, léger en haut pour

@@ -7,22 +7,19 @@ import { AllRecipesComponent } from './pages/all-recipes/all-recipes.component';
 import { FavoritesComponent } from './pages/favorites/favorites.component';
 import { RecipeFormComponent } from './pages/recipe-form/recipe-form.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
-import { CommunityComponent } from './pages/community/community.component';
-import { ProfileComponent } from './pages/profile/profile.component';
-import { MyProfileComponent } from './pages/my-profile/my-profile.component';
 
-const routes: Routes = [
+export const routes: Routes = [
   { path: '', component: HomepageComponent },
   { path: 'recipes', component: AllRecipesComponent },
   { path: 'recipes/:name', component: SingleRecipeComponent },
   { path: 'favourites/:name', component: SingleRecipeComponent },
   { path: 'about', component: AboutComponent },
-  { path: 'community', component: CommunityComponent },
-  { path: 'conversations', component: CommunityComponent, data: { conversationsPage: true } },
-  { path: 'profile/:name', component: ProfileComponent },
+  { path: 'community', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule) },
+  { path: 'conversations', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule), data: { conversationsPage: true } },
+  { path: 'profile/:name', loadChildren: () => import('./pages/profile/profile.module').then((m) => m.ProfileModule) },
   { path: 'favourites', component: FavoritesComponent },
   { path: 'add-recipe', component: RecipeFormComponent },
-  { path: 'mon-profil', component: MyProfileComponent },
+  { path: 'mon-profil', loadChildren: () => import('./pages/my-profile/my-profile.module').then((m) => m.MyProfileModule) },
   { path: 'admin', loadChildren: () => import('./pages/admin/admin.module').then((m) => m.AdminModule) },
   { path: 'confirmation-suppression', loadChildren: () => import('./pages/deletion-confirm/deletion-confirm.module').then((m) => m.DeletionConfirmModule) },
   { path: 'logout', redirectTo: '/', pathMatch: 'full' },

@@ -1,11 +1,11 @@
 <app-back-button></app-back-button>
-<section class="page-banner page-banner--ajouter"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'Plate it like a chef' | tr }}</h2><p>{{ 'Share a recipe with precision, pride and a love of detail.' | tr }}</p></div></section>
+<section class="page-banner page-banner--ajouter"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><p class="page-banner__title">{{ 'Plate it like a chef' | tr }}</p><p>{{ 'Share a recipe with precision, pride and a love of detail.' | tr }}</p></div></section>
 <div class="container">
   <div class="video-container">
     <!-- Vidéo retirée du DOM : 6,2 Mo téléchargés pour un élément masqué. Bannière image seule. -->
   </div>
   <div class="video-overlay">
-    <h2 class="video-title">{{ (editing ? 'Edit my recipe' : 'Add your recipe') | tr }}</h2>
+    <h1 class="video-title">{{ (editing ? 'Edit my recipe' : 'Add your recipe') | tr }}</h1>
     <p class="video-subtitle">{{ 'Four easy steps · only * fields are required' | tr }}</p>
   </div>
   <div class="form-container">
