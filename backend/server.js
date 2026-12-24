@@ -157,7 +157,7 @@ async function createMessage(conversation, sender, text, recipeId = null, opts =
   const shared = recipeId ? recipes.find((r) => String(r.id) === String(recipeId)) : null;
   const message = {
     id: token().slice(0, 16), conversationId: conversation.id,
-    senderId: sender.id, recipientId, senderName: displayName(sender),
+    senderId: sender.id, recipientId, senderName: sender.role === 'admin' ? 'ChefCompass (admin)' : displayName(sender),
     text: cleanText(text, 2000), recipeId: recipeId ? String(recipeId) : null,
     recipeName: recipeLabel(shared), recipeSlug: shared ? (shared.slug || shared.recipeSlug || '') : '',
     moderationStatus: 'approved', system: opts.system === true, readAt: null, createdAt: new Date().toISOString(),
@@ -167,7 +167,7 @@ async function createMessage(conversation, sender, text, recipeId = null, opts =
   await store.saveMessage(message);
   await store.saveConversation(conversation);
   await notify(recipientId, opts.notifyType || 'message-received', {
-    actorId: sender.id, actorName: displayName(sender), conversationId: conversation.id,
+    actorId: sender.id, actorName: sender.role === 'admin' ? 'ChefCompass (admin)' : displayName(sender), conversationId: conversation.id,
     messageId: message.id, recipeId: message.recipeId, recipeName: message.recipeName,
     ...(opts.notifyType === 'admin-announcement' ? { text: message.text } : {}),
   });
@@ -742,7 +742,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         unreadCount: thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
         lastMessage: last ? publicMessage(last) : null,
         otherId: other ? other.id : (c.from === user.id ? c.to : c.from),
-        otherName: other ? displayName(other) : '', otherPhoto: other ? (other.photo || null) : null,
+        otherName: other ? (other.role === 'admin' ? 'ChefCompass (admin)' : displayName(other)) : '', otherRole: other ? other.role : '', otherPhoto: other && other.role !== 'admin' ? (other.photo || null) : null,
         recipeName: shared ? (shared.name || shared.title || shared.recipe_name || '') : (c.recipeName || '') };
     }).sort((a, b) => String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);

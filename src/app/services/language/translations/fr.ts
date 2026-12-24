@@ -2,7 +2,7 @@
 // Séparés du service pour garder language.service.ts lisible :
 // ici uniquement des données, aucune logique.
 
-export const FR: Record<string, string> = {
+export const FR: Record<string, string> = {'My conversations': 'Mes conversations',
 'Site content': 'Contenu du site',
 'Edit the home texts, banner, main colour and maintenance banner here, no code needed.': 'Modifie ici les textes de l’accueil, la bannière, la couleur principale et le bandeau maintenance, sans code.',
 'Home title': 'Titre de l’accueil', 'Home slogan': 'Slogan de l’accueil', 'Home subtitle': 'Sous-titre de l’accueil',

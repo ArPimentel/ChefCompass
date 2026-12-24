@@ -122,7 +122,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     }
     this.close();
     if ((n.type === 'message-received' || n.type === 'admin-announcement') && n.actorName) {
-      await this.router.navigate(['/community'], { queryParams: { with: n.actorName } });
+      await this.router.navigate(['/community'], { queryParams: n.conversationId ? { conversation: n.conversationId } : { with: n.actorName } });
       return;
     }
     if (n.type === 'comment-created' && n.recipeSlug) {

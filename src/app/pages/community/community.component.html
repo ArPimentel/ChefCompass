@@ -27,6 +27,7 @@
   </nav>
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
+    <ng-container *ngIf="!withName && inboxConversations.length"><h2 class="people_title">{{ 'My conversations' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let c of inboxConversations" (click)="openConversationById(c)"><span class="people_text"><strong>{{ c.otherName }}</strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
     <ng-container *ngIf="!withName && sentRequests.length"><h2 class="people_title">{{ 'Conversations and requests' | tr }}</h2><div class="people_list"><button type="button" class="people_item" *ngFor="let person of sentRequests" (click)="openConversation(person.name)"><span class="people_text"><strong>{{ person.name }}</strong><small>{{ (person.requestStatus === 'approved' ? 'Request approved' : 'Request sent — waiting for approval') | tr }}<ng-container *ngIf="person.attachedRecipe"> · {{ person.attachedRecipe }}</ng-container><ng-container *ngIf="person.isDemo"> · {{ 'Example profile' | tr }}</ng-container></small></span><span class="unread_badge" *ngIf="person.unreadCount">{{ person.unreadCount > 9 ? '9+' : person.unreadCount }}</span><span aria-hidden="true">→</span></button></div></ng-container>
     <!-- Parcours d'envoi d'une recette : choisir le destinataire d'abord -->
     <ng-container *ngIf="pendingRecipe && !withName">
@@ -104,7 +105,7 @@
           <strong>{{ withName }}</strong>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
-          <small><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
+          <small *ngIf="!withConversation?.adminDirect"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
 

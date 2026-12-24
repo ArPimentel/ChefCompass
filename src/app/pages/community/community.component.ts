@@ -41,6 +41,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   recipientName = '';
   shareSent = false;    
   withName = '';
+  withConversationId = '';
   private pendingShareSlug = '';
   /** Profils approuvés renvoyés par l'API (vide si aucun / injoignable). */
   apiProfiles: any[] = [];
@@ -74,9 +75,10 @@ export class CommunityComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
     this.withName = this.route.snapshot.queryParamMap.get('with') || '';
+    this.withConversationId = this.route.snapshot.queryParamMap.get('conversation') || '';
     const authorParam = this.route.snapshot.queryParamMap.get('author') || '';
     if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
-    if (this.withName || this.pendingShareSlug) this.tab = 'chat';
+    if (this.withName || this.withConversationId || this.pendingShareSlug) this.tab = 'chat';
     void this.loadApiCommunity();
     this.messageTimer = setInterval(() => {
       if (this.tab === 'chat' && this.canChat) void this.loadMessages(false);
@@ -122,7 +124,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
         this.ownRecipeCount = Array.isArray(mine) ? mine.length : null;
       } catch { this.ownRecipeCount = null; }
     }
-    if (this.withName) await this.loadMessages(true);
+    if (this.withConversationId) { const c = this.conversationsList.find((x) => String(x.id) === this.withConversationId); if (c) this.withName = c.otherName || this.withName; }
+    if (this.withName || this.withConversationId) await this.loadMessages(true);
   }
   async loadConversations(): Promise<void> {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
@@ -234,11 +237,19 @@ export class CommunityComponent implements OnInit, OnDestroy {
   get withIsReal(): boolean { return !!this.withPerson?.id && !this.withPerson?.isDemo; }
   get withStatus(): string { return this.withPerson?.requestStatus || ''; }
   get withConversation(): any | null {
+    if (this.withConversationId) return this.conversationsList.find((c) => String(c.id) === this.withConversationId) || null;
     const person = this.withPerson;
     return person?.id ? this.conversationWith(person.id) : null;
   }
+  get inboxConversations(): any[] {
+    return this.conversationsList.filter((c) => c.status === 'approved');
+  }
+  openConversationById(c: any): void {
+    this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass (admin)';
+    this.tab = 'chat'; this.messages = []; void this.loadMessages(true);
+  }
   get canChat(): boolean {
-    return !!this.withConversation && this.withConversation.status === 'approved' && this.withIsReal && !this.withIsOwn;
+    return !!this.withConversation && this.withConversation.status === 'approved' && (this.withIsReal || !!this.withConversationId) && !(this.withIsOwn && !this.withConversationId);
   }
   async loadMessages(markRead: boolean): Promise<void> {
     const conversation = this.withConversation;
@@ -384,7 +395,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (name === this.recipientName) this.shareSent = false;
   }
 
-  openConversation(name: string): void { this.withName = name; this.tab = 'chat'; this.messages = []; void this.loadMessages(true); }
+  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.messages = []; void this.loadMessages(true); }
 
 
 
