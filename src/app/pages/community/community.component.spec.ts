@@ -308,36 +308,46 @@ describe('CommunityComponent — menu discussion animé', () => {
     } finally { jasmine.clock().uninstall(); }
   });
 
-  it('appui long tactile message : menu à 450 ms, relâchement ne ferme pas', () => {
+  it('appui long tactile message : menu seulement à 2 s, permanent après relâchement', () => {
     jasmine.clock().install();
     try {
       const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
         { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
-      const touch = (type: string, x = 100, y = 100) => ({ type, pointerType: 'touch', clientX: x, clientY: y,
-        target: document.createElement('div'), preventDefault: () => {}, stopPropagation: () => {} }) as any;
+      const touch = (type: string, x = 100, y = 100) => ({ type, pointerId: 7, pointerType: 'touch', detail: 1, clientX: x, clientY: y,
+        target: document.createElement('div'), currentTarget: document.createElement('div'),
+        preventDefault: () => {}, stopPropagation: () => {} }) as any;
       const msg = { id: 'm1', moderationStatus: 'approved' };
-      // Doigt maintenu (même 2 s) : menu ouvert dès 450 ms, petit
-      // tremblement de 10 px toléré, relâchement + click ne ferment pas.
       c.startMessagePress(msg, touch('pointerdown'));
       c.moveMessagePress(touch('pointermove', 108, 106));
-      jasmine.clock().tick(2000);
+      jasmine.clock().tick(1999);
+      c.openMessageMenu(msg, touch('contextmenu'));
+      expect(c.menuMessage).toBeNull();
+      jasmine.clock().tick(1);
       expect(c.menuMessage?.id).toBe('m1');
+      expect(c.menuReleaseGuard).toBeTrue();
+      const backdrop = document.createElement('div');
+      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: performance.now() + 1000, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeMessageMenu());
       c.endMessagePress();
       c.openMessageMenu(msg, touch('click'));
+      c.onMenuGuardRelease(touch('pointerup'));
+      jasmine.clock().tick(399);
       expect(c.menuMessage?.id).toBe('m1');
       expect(c.menuClosing).toBeFalse();
-      // Navigateur qui annule le geste après 350 ms sans mouvement :
-      // le menu s'ouvre quand même au lieu de disparaître.
-      c.menuMessage = null;
+      jasmine.clock().tick(1);
+      expect(c.menuReleaseGuard).toBeFalse();
+      expect(c.menuMessage?.id).toBe('m1');
+      c.onEscape();
+      jasmine.clock().tick(280);
+      expect(c.menuMessage).toBeNull();
       c.startMessagePress(msg, touch('pointerdown'));
       jasmine.clock().tick(350);
       c.cancelMessagePress(touch('pointercancel'));
-      expect(c.menuMessage?.id).toBe('m1');
-      // Vrai déplacement (scroll) : pas de menu.
-      c.menuMessage = null;
+      c.openMessageMenu(msg, touch('click'));
+      jasmine.clock().tick(2000);
+      expect(c.menuMessage).toBeNull();
       c.startMessagePress(msg, touch('pointerdown'));
       c.moveMessagePress(touch('pointermove', 100, 160));
-      jasmine.clock().tick(1000);
+      jasmine.clock().tick(2000);
       expect(c.menuMessage).toBeNull();
     } finally { jasmine.clock().uninstall(); }
   });

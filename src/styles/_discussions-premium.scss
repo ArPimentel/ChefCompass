@@ -596,3 +596,58 @@ body.dark-mode app-navbar header .nav-fav--active lucide-icon svg {
     text-decoration: none;
   }
 }
+
+/* Arturo 2026-12-24 : appui long chat 2 s, liste permanente.
+   Tant que le geste qui a ouvert n'est pas relâché (+400 ms),
+   le fond et la feuille sont inertes : le relâchement et son
+   click parasite ne ferment jamais. Fermeture ensuite par X,
+   nouvel appui extérieur, Échap ou choix dans la liste. */
+body app-community .chat_menu-backdrop.menu-release-guard,
+body app-community .conv_menu-backdrop.menu-release-guard { pointer-events: none !important; }
+body app-community .chat_menu,
+body app-community .conv_menu { position: relative !important; }
+body app-community .menu_close {
+  position: absolute !important; top: 8px !important; right: 8px !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+  background: transparent !important; color: inherit !important;
+  font-size: 1.05rem !important; line-height: 1 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important; z-index: 2 !important;
+}
+body app-community .chat_bubble {
+  touch-action: pan-y !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* Header mobile hors accueil : Favoris et cloche séparés,
+   chacun 44px dans sa colonne, langue après. Règle finale
+   répétée pour verrouiller la cascade de cette base. */
+@media (max-width: 640px),
+       (max-width: 900px) and (pointer: coarse) and (max-height: 500px) {
+  body app-navbar header:not(.header--home) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto !important;
+    column-gap: 6px !important;
+    align-items: center !important;
+  }
+  body app-navbar header:not(.header--home) .chefs-compass { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
+  body app-navbar header:not(.header--home) .nav-fav { grid-column: 2 !important; grid-row: 1 !important; }
+  body app-navbar header:not(.header--home) .nav-bell { grid-column: 3 !important; grid-row: 1 !important; }
+  body app-navbar header:not(.header--home) .nav-lang { grid-column: 4 !important; grid-row: 1 !important; margin: 0 !important; }
+  body app-navbar header:not(.header--home) .nav-fav,
+  body app-navbar header:not(.header--home) .nav-bell,
+  body app-navbar header:not(.header--home) .nav-bell .bell-wrap,
+  body app-navbar header:not(.header--home) .nav-bell .bell-btn {
+    position: relative !important; transform: none !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    box-sizing: border-box !important;
+    justify-self: center !important; align-self: center !important;
+  }
+}

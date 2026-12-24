@@ -116,6 +116,15 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   private menuOpenedAtPerf = 0;
   /** Ouverture souris dès l'appui : le click du relâchement est avalé. */
   private menuOpenedByMouseAt = 0;
+  /** Menu ouvert pendant que le doigt/bouton est encore appuyé :
+      le fond reste inerte jusqu'au relâchement complet, sinon le
+      click/pointerup du relâchement tombe sur le fond inséré sous
+      le doigt et referme aussitôt la liste (bug vidéo Arturo). */
+  menuReleaseGuard = false;
+  private menuGuardPointerId: number | null = null;
+  private menuGuardTimer: any = null;
+  private messagePressPointerId: number | null = null;
+  private messagePressPointerType = '';
   private menuDragStartY: number | null = null;
   private chatStickToBottom = true;
   private chatBodyClassOn = false;
@@ -238,7 +247,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -493,7 +502,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
      interrompue, menuClosing reste vrai et le menu suivant s'ouvre
      invisible (bug ordinateur Arturo : 1er clic rien, 2e clic liste
      qui disparaît). Ces fonctions ne gèrent que l'appui long. */
-  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
+  startLongPress(c: any, event?: Event): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); const pointerId = (event as PointerEvent | undefined)?.pointerId; this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.armMenuReleaseGuard(pointerId); this.showConversationMenu(c); }, 550); }
   cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
   /* Trois points : souris = ouverture dès l'appui (pointerdown), le
      click du relâchement est avalé, le menu reste ouvert. Tactile et
@@ -503,6 +512,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (event.type === 'pointerdown') {
       if ((event as PointerEvent).pointerType !== 'mouse') return;
       this.menuOpenedByMouseAt = Date.now();
+      this.armMenuReleaseGuard((event as PointerEvent).pointerId);
       this.showConversationMenu(c);
       return;
     }
@@ -652,33 +662,37 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (message?.moderationStatus !== 'approved') return;
     const e = event as PointerEvent;
     /* Souris (ordinateur) : menu dès l'appui, comme les trois points.
-       Tactile inchangé : appui long 450 ms ou tap (click). */
+       Tactile : appui maintenu 2 s, tap court sans menu. */
     if (e.pointerType === 'mouse' && !(event.target as HTMLElement)?.closest('a')) {
       event.preventDefault(); event.stopPropagation();
       this.menuOpenedByMouseAt = Date.now();
+      this.armMenuReleaseGuard(e.pointerId);
       this.cancelMenuClose(); clearTimeout(this.messagePressTimer);
       this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay();
       return;
     }
-    /* Appui long tactile fiable (bug Arturo : 2 s sans menu) :
-       - seuil de mouvement large (24 px) : le doigt qui tremble un peu
-         n'annule plus l'appui ;
-       - la bulle interdit sélection de texte et menu natif du téléphone
-         (CSS), qui volaient le geste et envoyaient pointercancel ;
-       - si le navigateur annule quand même le geste après 300 ms sans
-         mouvement (pointercancel), on ouvre le menu au lieu d'annuler ;
-       - le relâchement et son click ne referment jamais le menu. */
+    /* Décision Arturo : appui tactile maintenu 2 secondes, puis
+       liste affichée en permanence. Pas d'ouverture anticipée par
+       tap, contextmenu natif ou pointercancel avant 2 s.
+       Seuil de mouvement 24 px : petit tremblement toléré, vrai
+       scroll annule. Capture du pointeur sur la bulle : le
+       relâchement reste rattaché au message, pas au fond du menu
+       inséré dessous. */
     this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
     this.messagePressMessage = message;
     this.messagePressStartedAt = Date.now();
     this.messagePressFired = false;
+    this.messagePressPointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+    this.messagePressPointerType = e.pointerType || '';
+    try { (event.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId); } catch { /* capture optionnelle */ }
     clearTimeout(this.messagePressTimer);
-    this.messagePressTimer = setTimeout(() => this.fireMessagePress(), 450);
+    this.messagePressTimer = setTimeout(() => this.fireMessagePress(), 2000);
   }
   private fireMessagePress(): void {
     const message = this.messagePressMessage;
     if (!message || message.moderationStatus !== 'approved') return;
     this.messagePressFired = true;
+    this.armMenuReleaseGuard(this.messagePressPointerId ?? undefined);
     clearTimeout(this.messagePressTimer);
     this.cancelMenuClose(); this.markMenuOpened();
     this.menuMessage = message; this.syncMenuOverlay();
@@ -687,20 +701,33 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   moveMessagePress(event: Event): void { const e = event as PointerEvent; if (this.messagePressStart && Math.hypot((e.clientX||0)-this.messagePressStart.x,(e.clientY||0)-this.messagePressStart.y) > 24) this.cancelMessagePress(); }
   /* Relâchement normal : on arrête seulement le minuteur, le menu déjà
      ouvert reste ouvert. */
-  endMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
+  endMessagePress(): void {
+    clearTimeout(this.messagePressTimer); this.messagePressStart = null;
+    if (!this.messagePressFired) { this.messagePressMessage = null; this.messagePressPointerId = null; this.messagePressPointerType = ''; }
+  }
   cancelMessagePress(event?: Event): void {
     const held = Date.now() - this.messagePressStartedAt;
     if (event?.type === 'pointercancel' && !this.messagePressFired
-      && this.messagePressMessage && held >= 300) { this.fireMessagePress(); return; }
-    clearTimeout(this.messagePressTimer); this.messagePressStart = null; this.messagePressMessage = null;
+      && this.messagePressMessage && held >= 2000) { this.fireMessagePress(); return; }
+    clearTimeout(this.messagePressTimer); this.messagePressStart = null;
+    if (!this.messagePressFired) { this.messagePressMessage = null; this.messagePressPointerId = null; this.messagePressPointerType = ''; }
   }
   openMessageMenu(message: any, event: Event): void {
     if ((event.target as HTMLElement)?.closest('a')) return; event.preventDefault(); event.stopPropagation();
     /* Click du relâchement après appui long : avalé, menu stable.
        Menu natif (contextmenu) déjà ouvert par l'appui long : on ne
        réinitialise pas l'horodatage d'ouverture. */
-    if (event.type === 'click' && this.messagePressFired) { this.messagePressFired = false; return; }
+    if (event.type === 'click' && this.messagePressFired) return;
+    /* Tap tactile court : aucun menu, seuls les 2 s ouvrent.
+       Click clavier (detail 0) gardé pour l'accessibilité. */
+    if (event.type === 'click' && ((event as PointerEvent).pointerType === 'touch'
+      || this.messagePressPointerType === 'touch') && (event as MouseEvent).detail !== 0) return;
+    /* Menu natif tactile avant 2 s : supprimé, il ne doit ni ouvrir
+       en avance ni voler le geste. Clic droit souris : ouverture. */
+    if (event.type === 'contextmenu' && this.messagePressPointerType === 'touch'
+      && Date.now() - this.messagePressStartedAt < 2000) return;
     if (event.type === 'contextmenu' && this.menuMessage?.id === message?.id) return;
+    if (event.type === 'contextmenu') this.armMenuReleaseGuard();
     /* Click du relâchement après ouverture souris : avalé, menu stable. */
     if (event.type === 'click' && Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
@@ -728,7 +755,32 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       Règle simple : on ferme sur le pointerdown d'un NOUVEL appui
       (son horodatage est après l'ouverture), jamais sur le click du
       relâchement de l'appui qui a ouvert. */
+  private armMenuReleaseGuard(pointerId?: number): void {
+    clearTimeout(this.menuGuardTimer);
+    this.menuReleaseGuard = true;
+    this.menuGuardPointerId = typeof pointerId === 'number' ? pointerId : null;
+  }
+  /** Relâchement du geste qui a ouvert : on garde le fond inerte
+      encore 400 ms pour avaler click/contextmenu parasites, puis
+      seuls X, nouvel appui extérieur, Échap ou choix ferment. */
+  @HostListener('window:pointerup', ['$event'])
+  @HostListener('window:pointercancel', ['$event'])
+  onMenuGuardRelease(event: PointerEvent): void {
+    if (!this.menuReleaseGuard) return;
+    if (this.menuGuardPointerId !== null && event.pointerId !== this.menuGuardPointerId) return;
+    clearTimeout(this.menuGuardTimer);
+    this.menuGuardTimer = setTimeout(() => {
+      this.menuReleaseGuard = false;
+      this.menuGuardPointerId = null;
+      this.messagePressFired = false;
+      this.messagePressMessage = null;
+      this.messagePressPointerId = null;
+      this.messagePressPointerType = '';
+      this.menuOpenedByMouseAt = 0;
+    }, 400);
+  }
   onMenuBackdropPointerDown(event: PointerEvent, close: () => void): void {
+    if (this.menuReleaseGuard) return;
     if (event.target !== event.currentTarget) return;
     if (event.timeStamp <= this.menuOpenedAtPerf) return;
     event.preventDefault(); event.stopPropagation();
@@ -1224,6 +1276,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.menuMessage) { this.closeMessageMenu(); return; }
     if (this.confirmDeleteConversation) { this.closeConfirmDelete(); return; }
     if (this.menuConversation) { this.closeConversationMenu(); return; }
     if (window.innerWidth < 901) return;
