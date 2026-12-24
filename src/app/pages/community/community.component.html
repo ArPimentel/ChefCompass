@@ -149,6 +149,11 @@
         </div>
       </header>
 
+      <div class="chat_pinned" *ngIf="pinnedMessage && canChat">
+        <span aria-hidden="true">📌</span>
+        <span class="chat_pinned-text"><strong>{{ 'Pinned' | tr }}</strong> {{ pinnedMessage.text || pinnedMessage.recipeName }}</span>
+        <button type="button" (click)="togglePinMessage(pinnedMessage)" [attr.aria-label]="'Unpin' | tr">✕</button>
+      </div>
       <div class="chat_thread">
         <div class="chat_bubble chat_bubble--system" *ngIf="withIsOwn">
           <p>{{ 'This is your own profile. Conversations here are with other community members, from their profile.' | tr }}</p>
@@ -173,20 +178,27 @@
                 <span *ngIf="!messageIsBrand(message) && !messageAvatarPhoto(message)" class="chat_avatar-initials" [style.background]="messageAvatarColor(message)" aria-hidden="true">{{ messageAvatarInitials(message) }}</span>
               </span>
               <div class="chat_message-main">
-              <div class="chat_bubble" [class.chat_bubble--own]="isOwnMessage(message)">
+              <div class="chat_bubble" [class.chat_bubble--own]="isOwnMessage(message)"
+                   (pointerdown)="startMessagePress(message, $event)" (pointerup)="cancelMessagePress()" (pointerleave)="cancelMessagePress()" (pointercancel)="cancelMessagePress()"
+                   (contextmenu)="openMessageMenu(message, $event)">
+                <div class="chat_quote" *ngIf="message.replyTo">
+                  <strong>{{ message.replyTo.senderName }}</strong>
+                  <span>{{ replyQuoteText(message) }}</span>
+                </div>
                 <p *ngIf="message.moderationStatus === 'hidden'"><em>{{ 'This message was hidden after moderation.' | tr }}</em></p>
                 <p *ngIf="message.moderationStatus === 'deleted'"><em>{{ 'Message deleted.' | tr }}</em></p>
                 <p *ngIf="message.text">{{ message.text }}</p>
+                <p class="chat_translated" *ngIf="translatedMessages[message.id]"><em>{{ translatedMessages[message.id] }}</em></p>
                 <a class="chat_recipe-link" *ngIf="message.recipeId && message.moderationStatus === 'approved'" [routerLink]="message.recipeSlug ? ['/recipes', message.recipeSlug] : ['/recipes']">
                   🍽 {{ message.recipeName || ('Shared recipe' | tr) }}
                 </a>
                 <small *ngIf="isOwnMessage(message) && message.readAt">{{ 'Read' | tr }}</small>
               </div>
-              <div class="chat_message-actions" *ngIf="message.moderationStatus === 'approved'">
-                <button type="button" *ngIf="isOwnMessage(message)" (click)="deleteMessage(message)">{{ 'Delete' | tr }}</button>
-                <button type="button" *ngIf="!isOwnMessage(message) && !reportedMessages.has(message.id)" (click)="reportMessage(message)">{{ 'Report' | tr }}</button>
-                <span *ngIf="!isOwnMessage(message) && reportedMessages.has(message.id)">{{ 'Reported. Thank you.' | tr }}</span>
+              <div class="chat_reactions" *ngIf="reactionSummary(message).length">
+                <button type="button" *ngFor="let r of reactionSummary(message)" [class.chat_reaction--mine]="r.mine"
+                        (click)="reactToMessage(message, r.emoji)" [attr.aria-label]="r.emoji">{{ r.emoji }}<span *ngIf="r.count > 1">{{ r.count }}</span></button>
               </div>
+              <span class="chat_reported" *ngIf="!isOwnMessage(message) && reportedMessages.has(message.id)">{{ 'Reported. Thank you.' | tr }}</span>
               </div>
             </div>
             </ng-container>
@@ -213,6 +225,10 @@
         </ng-container>
       </div>
 
+      <div class="chat_reply-bar" *ngIf="canChat && replyingTo">
+        <span>↩ <strong>{{ messageAuthorName(replyingTo) }}</strong> {{ replyingTo.text || replyingTo.recipeName }}</span>
+        <button type="button" (click)="cancelReply()" [attr.aria-label]="'Cancel' | tr">✕</button>
+      </div>
       <form class="chat_composer" *ngIf="canChat" (ngSubmit)="sendMessage()">
         <button type="button" class="chat_attach" [disabled]="!pendingRecipe || messageBusy" (click)="sendPendingRecipeMessage()" [attr.title]="(pendingRecipe ? 'Send this recipe' : 'Choose a recipe to share first') | tr" [attr.aria-label]="'Send a recipe' | tr">＋</button>
         <input type="text" name="message" [(ngModel)]="messageDraft" maxlength="2000" autocomplete="off" [attr.placeholder]="'Write a private message…' | tr" [attr.aria-label]="'Private message' | tr" />
@@ -224,6 +240,33 @@
         <button type="button" class="chat_send" disabled>{{ 'Send' | tr }}</button>
       </div>
     </ng-container>
+
+    <div class="chat_menu-backdrop" *ngIf="menuMessage" (click)="closeMessageMenu()">
+      <div class="chat_menu" role="menu" (click)="$event.stopPropagation()">
+        <div class="chat_menu-reactions">
+          <button type="button" *ngFor="let e of reactionEmojis" (click)="reactToMessage(menuMessage, e)" [attr.aria-label]="e">{{ e }}</button>
+        </div>
+        <p class="chat_menu-date">{{ messageMenuDate(menuMessage) }}</p>
+        <ng-container *ngIf="!forwardMessageTarget">
+          <button type="button" role="menuitem" (click)="replyToMessage(menuMessage)">↩ {{ 'Reply' | tr }}</button>
+          <button type="button" role="menuitem" (click)="startForward(menuMessage)">➤ {{ 'Forward' | tr }}</button>
+          <button type="button" role="menuitem" (click)="copyMessage(menuMessage)">⧉ {{ 'Copy' | tr }}</button>
+          <button type="button" role="menuitem" (click)="translateMessage(menuMessage)">🌐 {{ 'Translate' | tr }}</button>
+          <button type="button" role="menuitem" class="chat_menu-danger" *ngIf="isOwnMessage(menuMessage)" (click)="deleteMessage(menuMessage)">🗑 {{ 'Remove for everyone' | tr }}</button>
+          <button type="button" role="menuitem" *ngIf="!isOwnMessage(menuMessage)" (click)="hideMessageForMe(menuMessage)">🗑 {{ 'Delete for you' | tr }}</button>
+          <button type="button" role="menuitem" class="chat_menu-danger" *ngIf="!isOwnMessage(menuMessage) && !reportedMessages.has(menuMessage.id)" (click)="reportMessage(menuMessage)">⚠ {{ 'Report' | tr }}</button>
+          <button type="button" role="menuitem" (click)="togglePinMessage(menuMessage)">📌 {{ (pinnedMessage?.id === menuMessage.id ? 'Unpin' : 'Pin') | tr }}</button>
+        </ng-container>
+        <ng-container *ngIf="forwardMessageTarget">
+          <p class="chat_menu-date">{{ 'Forward to' | tr }}</p>
+          <p *ngIf="!forwardChoices.length">{{ 'No other approved conversation yet.' | tr }}</p>
+          <label class="chat_forward-choice" *ngFor="let c of forwardChoices">
+            <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /> {{ c.otherName }}
+          </label>
+          <button type="button" [disabled]="!forwardSelected.size || messageBusy" (click)="sendForward()">➤ {{ 'Forward' | tr }} ({{ forwardSelected.size }})</button>
+        </ng-container>
+      </div>
+    </div>
   </section>
 
   <ng-container *ngIf="!conversationsPage && tab === 'recipes'">

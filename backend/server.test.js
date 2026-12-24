@@ -429,6 +429,37 @@ const server = require('./server');
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-mode');
     r = await call('/admin/announcement', 'POST', { text: 'Canal invalide', channel: 'sms' }, bossToken);
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-channel');
+    // Chat style Instagram : réactions, réponse citation, épingle, masquer, transfert
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Message a reagir' }, token);
+    assert.strictEqual(r.status, 201); const reactMsgId = r.data.id;
+    r = await call('/messages/' + reactMsgId + '/reaction', 'POST', { emoji: '❤️' }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.message.reactions.length, 1);
+    r = await call('/messages/' + reactMsgId + '/reaction', 'POST', { emoji: '😂' }, bossToken);
+    assert.strictEqual(r.data.message.reactions.length, 1); assert.strictEqual(r.data.message.reactions[0].emoji, '😂'); // remplace
+    r = await call('/messages/' + reactMsgId + '/reaction', 'POST', { emoji: '😂' }, bossToken);
+    assert.strictEqual(r.data.message.reactions.length, 0); // re-clic retire
+    r = await call('/messages/' + reactMsgId + '/reaction', 'POST', { emoji: '🔥' }, bossToken);
+    assert.strictEqual(r.status, 400);
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Reponse citee', replyToId: reactMsgId }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.replyTo.id, reactMsgId); assert.strictEqual(r.data.replyTo.text, 'Message a reagir');
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Mauvaise citation', replyToId: 'inexistant' }, bossToken);
+    assert.strictEqual(r.status, 400);
+    r = await call('/messages/' + reactMsgId + '/pin', 'POST', { pinned: true }, token);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.pinnedMessageId, reactMsgId);
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken);
+    assert.strictEqual(r.data.pinnedMessage.id, reactMsgId); // bandeau épinglé partagé
+    r = await call('/messages/' + reactMsgId + '/forward', 'POST', { userIds: [testUser.id] }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.results[0].ok, true); // transfert dans le fil approuvé
+    r = await call('/messages/' + reactMsgId + '/hide', 'POST', {}, bossToken);
+    assert.strictEqual(r.status, 200);
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken);
+    assert.ok(!r.data.messages.some((m) => m.id === reactMsgId)); // supprimé pour vous (admin)
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(r.data.messages.some((m) => m.id === reactMsgId)); // toujours là pour l'autre
+    r = await call('/messages/' + reactMsgId + '/pin', 'POST', { pinned: false }, token);
+    assert.strictEqual(r.data.pinnedMessageId, null);
+    r = await call('/messages/' + reactMsgId + '/translate', 'POST', { targetLang: 'en' }, token);
+    assert.strictEqual(r.status, 501); assert.strictEqual(r.data.configured, false); // honnête sans provider
     r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
     assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
     // Contenu du site éditable : public en lecture, admin connecté en écriture

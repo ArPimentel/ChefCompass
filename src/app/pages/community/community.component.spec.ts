@@ -129,3 +129,18 @@ describe('CommunityComponent — séparateur heure chat regroupé', () => {
     expect(c.timeSeparatorLabel({ createdAt: now.toISOString() })).toMatch(/14[:h]32/);
   });
 });
+
+describe('CommunityComponent — réactions message', () => {
+  it('regroupe les réactions et marque la mienne', () => {
+    const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any,
+      { lang: 'fr', t: (x: string) => x, formatDate: (x: string) => x } as any, {} as any,
+      { hasToken: false, currentUser: { id: 'me' } } as any, {} as any);
+    const summary = c.reactionSummary({ reactions: [
+      { userId: 'me', emoji: '❤️' }, { userId: 'other', emoji: '❤️' }, { userId: 'other', emoji: '😂' },
+    ] });
+    expect(summary).toEqual([
+      { emoji: '❤️', count: 2, mine: true },
+      { emoji: '😂', count: 1, mine: false },
+    ]);
+  });
+});

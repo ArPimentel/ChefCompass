@@ -363,6 +363,8 @@ function publicMessage(message) {
     recipeName: message.recipeName || recipeLabel(shared),
     recipeSlug: message.recipeSlug || (shared ? (shared.slug || shared.recipeSlug || '') : ''),
     moderationStatus: message.moderationStatus || 'approved', system: message.system === true,
+    reactions: Array.isArray(message.reactions) ? message.reactions.map((r) => ({ userId: r.userId, emoji: r.emoji })) : [],
+    replyTo: message.replyTo || null,
     readAt: message.readAt || null, createdAt: message.createdAt,
   };
 }
@@ -375,6 +377,8 @@ async function createMessage(conversation, sender, text, recipeId = null, opts =
     text: cleanText(text, 2000), recipeId: recipeId ? String(recipeId) : null,
     recipeName: recipeLabel(shared), recipeSlug: shared ? (shared.slug || shared.recipeSlug || '') : '',
     moderationStatus: 'approved', system: opts.system === true, readAt: null, createdAt: new Date().toISOString(),
+    reactions: [], hiddenFor: [],
+    replyTo: opts.replyTo ? { id: opts.replyTo.id, senderId: opts.replyTo.senderId, senderName: senderDisplayName(userById(opts.replyTo.senderId) || { firstName: opts.replyTo.senderName }), text: cleanText(opts.replyTo.text, 300), recipeName: opts.replyTo.recipeName || null } : null,
   };
   messages.push(message);
   conversation.updatedAt = message.createdAt;
@@ -1111,7 +1115,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const shared = c.recipeId ? recipes.find((r) => String(r.id) === String(c.recipeId)) : null;
       const prefs = convPrefs(c, user.id);
       const deletedAt = prefs.deletedAt || null;
-      const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved' && (!deletedAt || String(m.createdAt) > String(deletedAt)))
+      const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved' && !(Array.isArray(m.hiddenFor) && m.hiddenFor.includes(user.id)) && (!deletedAt || String(m.createdAt) > String(deletedAt)))
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
       const last = thread[thread.length - 1] || null;
       const { prefs: _prefs, ...publicConv } = c;
@@ -1187,9 +1191,10 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.role === 'admin' && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); if (!conversation.adminDirect && otherUser && otherUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); }
     if (req.method === 'GET') {
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
-      const deletedAt = convPrefs(conversation, user.id).deletedAt || null; const list = messages.filter((m) => m.conversationId === conversation.id && (!deletedAt || String(m.createdAt) > String(deletedAt)))
+      const deletedAt = convPrefs(conversation, user.id).deletedAt || null; const list = messages.filter((m) => m.conversationId === conversation.id && !(Array.isArray(m.hiddenFor) && m.hiddenFor.includes(user.id)) && (!deletedAt || String(m.createdAt) > String(deletedAt)))
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-limit);
-      return send(res, 200, { conversationId: conversation.id, messages: list.map(publicMessage),
+      const pinnedMsg = conversation.pinnedMessageId ? messages.find((m) => m.id === conversation.pinnedMessageId && (m.moderationStatus || 'approved') === 'approved') : null;
+      return send(res, 200, { conversationId: conversation.id, messages: list.map(publicMessage), pinnedMessage: pinnedMsg ? publicMessage(pinnedMsg) : null,
         unreadCount: list.filter((m) => m.recipientId === user.id && !m.readAt && (m.moderationStatus || 'approved') === 'approved').length });
     }
     if (contentRateLimited('message:' + user.id, 60)) return send(res, 429, { error: 'rate-limited' });
@@ -1200,7 +1205,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const shared = recipes.find((r) => String(r.id) === recipeId);
       if (!shared || shared.moderationStatus !== 'approved') return send(res, 404, { error: 'recipe-not-found' });
     }
-    const message = await createMessage(conversation, user, text, recipeId);
+    let replyTo = null;
+    if (b.replyToId) { replyTo = messages.find((m) => m.id === String(b.replyToId) && m.conversationId === conversation.id && (m.moderationStatus || 'approved') === 'approved'); if (!replyTo) return send(res, 400, { error: 'reply-target-not-found' }); }
+    const message = await createMessage(conversation, user, text, recipeId, { replyTo });
     return send(res, 201, publicMessage(message));
   }
   const threadRead = url.pathname.match(/^\/conversations\/([^/]+)\/read$/);
@@ -1213,6 +1220,56 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       message.readAt = new Date().toISOString(); marked++; await store.saveMessage(message);
     }
     return send(res, 200, { ok: true, marked, unreadCount: 0 });
+  }
+  const messageAction = url.pathname.match(/^\/messages\/([^/]+)\/(reaction|pin|hide|forward|translate)$/);
+  if (messageAction && req.method === 'POST') {
+    const message = messages.find((m) => m.id === messageAction[1] && (m.moderationStatus || 'approved') === 'approved');
+    if (!message) return send(res, 404, { error: 'not-found' });
+    if (message.senderId !== user.id && message.recipientId !== user.id) return send(res, 403, { error: 'forbidden' });
+    const conversation = conversations.find((c) => c.id === message.conversationId);
+    if (messageAction[2] === 'reaction') {
+      const allowed = ['❤️','😂','😮','😢','😡','👍'];
+      if (!allowed.includes(b.emoji)) return send(res, 400, { error: 'invalid-reaction' });
+      if (!Array.isArray(message.reactions)) message.reactions = [];
+      const mine = message.reactions.find((r) => r.userId === user.id);
+      if (mine && mine.emoji === b.emoji) message.reactions = message.reactions.filter((r) => r.userId !== user.id);
+      else if (mine) mine.emoji = b.emoji;
+      else message.reactions.push({ userId: user.id, emoji: b.emoji });
+      await store.saveMessage(message);
+      return send(res, 200, { ok: true, message: publicMessage(message) });
+    }
+    if (messageAction[2] === 'pin') {
+      if (!conversation) return send(res, 404, { error: 'not-found' });
+      conversation.pinnedMessageId = b.pinned === false ? null : message.id;
+      await store.saveConversation(conversation);
+      return send(res, 200, { ok: true, pinnedMessageId: conversation.pinnedMessageId, pinnedMessage: conversation.pinnedMessageId ? publicMessage(message) : null });
+    }
+    if (messageAction[2] === 'hide') {
+      if (!Array.isArray(message.hiddenFor)) message.hiddenFor = [];
+      if (!message.hiddenFor.includes(user.id)) message.hiddenFor.push(user.id);
+      await store.saveMessage(message);
+      return send(res, 200, { ok: true, hiddenForMe: true });
+    }
+    if (messageAction[2] === 'translate') {
+      const targetLang = ['fr', 'en', 'es'].includes(b.targetLang) ? b.targetLang : null;
+      if (!targetLang) return send(res, 400, { error: 'invalid-target-lang', fields: ['targetLang'] });
+      if (!message.text) return send(res, 400, { error: 'nothing-to-translate' });
+      const result = await translateTexts([message.text], targetLang, 'auto');
+      if (!result.ok) return send(res, result.configured ? 502 : 501, { error: result.error, configured: result.configured });
+      return send(res, 200, { ok: true, configured: true, targetLang, translatedText: result.translations[0] });
+    }
+    // forward : vers membres avec conversation approuvée seulement
+    const ids = [...new Set((Array.isArray(b.userIds) ? b.userIds : [b.userId]).map(String).filter((id) => id && id !== user.id))].slice(0, 20);
+    if (!ids.length) return send(res, 400, { error: 'invalid-recipient' });
+    const results = [];
+    for (const rid of ids) {
+      const recipient = userById(rid);
+      const conv = conversations.find((c) => c.status === 'approved' && ((c.from === user.id && c.to === rid) || (c.to === user.id && c.from === rid)));
+      if (!recipient || !conv || recipient.moderationStatus !== 'approved' || isPaused(recipient) || isBanned(recipient) || eitherBlocked(user, recipient) || (recipient.role === 'admin' && user.role !== 'admin')) { results.push({ userId: rid, ok: false, error: 'connection-not-approved' }); continue; }
+      const fwd = await createMessage(conv, user, message.text || '', message.recipeId || null);
+      results.push({ userId: rid, ok: true, conversationId: conv.id, message: publicMessage(fwd) });
+    }
+    return send(res, results.some((r) => r.ok) ? 201 : 403, { ok: results.every((r) => r.ok), results });
   }
   const messageReport = url.pathname.match(/^\/messages\/([^/]+)\/report$/);
   if (messageReport && req.method === 'POST') {

@@ -12,7 +12,7 @@ import { ConverterRecipesService } from '../../services/converter/converter-reci
  * (demandes reçues/approuvées/refusées/annulées, recette approuvée/
  * refusée, profil, compte vérifié), lu/non-lu, tout marquer lu.
  * Données réelles via GET /notifications (Neon), rafraîchi à
- * l'ouverture, à la connexion et toutes les 45 s. Invité : la cloche
+ * l'ouverture, à la connexion et toutes les 12 s. Invité : la cloche
  * reste visible et invite à se connecter, rien n'est simulé.
  */
 @Component({
@@ -48,6 +48,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   panelLeft: number | null = null;
   panelTop: number | null = null;
   private timer: any = null;
+  private unlockListeners: (() => void) | null = null;
   private subs = new Subscription();
 
   constructor(
@@ -61,8 +62,14 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // Déblocage audio dès la première interaction n'importe où sur la page
+    // (règle navigateur), pas seulement au clic sur la cloche.
+    const unlock = () => this.unlockAudio();
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+    this.unlockListeners = unlock;
     this.refresh();
-    this.timer = setInterval(() => this.refresh(), 45000);
+    this.timer = setInterval(() => this.refresh(), 12000);
     this.subs.add(this.auth.loginSuccessEvent.subscribe(() => this.refresh()));
     this.subs.add(this.auth.sessionEndedEvent.subscribe(() => {
       this.notifications = []; this.unreadCount = 0; this.open = false; this.knownIds = null;
@@ -70,6 +77,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
+    if (this.unlockListeners) {
+      document.removeEventListener('pointerdown', this.unlockListeners);
+      document.removeEventListener('keydown', this.unlockListeners);
+    }
     this.subs.unsubscribe();
   }
 
@@ -312,7 +323,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   playSound(): void {
     try {
       this.unlockAudio();
-      if (!this.audioCtx || this.audioCtx.state !== 'running') return;
+      if (!this.audioCtx) return;
+      if (this.audioCtx.state !== 'running') {
+        // resume() est asynchrone : jouer après reprise, pas en silence.
+        void this.audioCtx.resume().then(() => this.playSound()).catch(() => undefined);
+        return;
+      }
       const ctx = this.audioCtx; const t0 = ctx.currentTime;
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, t0);

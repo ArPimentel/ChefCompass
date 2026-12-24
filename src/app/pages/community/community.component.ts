@@ -72,6 +72,15 @@ export class CommunityComponent implements OnInit, OnDestroy {
   private longPressTimer: any = null;
   private menuOverlay: OverlayScrollHandle | null = null;
   private longPressFired = false;
+  /** Menu message style Instagram (appui long / clic droit). */
+  menuMessage: any | null = null;
+  replyingTo: any | null = null;
+  pinnedMessage: any | null = null;
+  forwardMessageTarget: any | null = null;
+  forwardSelected = new Set<string>();
+  translatedMessages: Record<string, string> = {};
+  readonly reactionEmojis = ['❤️', '😂', '😮', '😢', '😡', '👍'];
+  private messagePressTimer: any = null;
 
   constructor(
     private recipesService: RecipesService,
@@ -121,7 +130,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -356,8 +365,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
       return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d);
     } catch { return this.language.formatDate(raw); }
   }
-  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
-  cancelLongPress(): void { clearTimeout(this.longPressTimer); }
+  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
+  cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
   openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.showConversationMenu(c); }
   /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
   showConversationMenu(c: any): void { this.menuConversation = c; this.syncMenuOverlay(); }
@@ -365,7 +374,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   askDeleteConversation(): void { this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
   closeConfirmDelete(): void { this.confirmDeleteConversation = null; this.syncMenuOverlay(); }
   private syncMenuOverlay(): void {
-    const open = !!(this.menuConversation || this.confirmDeleteConversation);
+    const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
     if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: true });
     if (!open && this.menuOverlay) { this.menuOverlay.release(); this.menuOverlay = null; }
   }
@@ -388,7 +397,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (markRead) this.messagesLoading = true;
     try {
       const data = await this.api.messages(String(conversation.id));
-      this.messages = Array.isArray(data?.messages) ? data.messages : [];
+      this.messages = Array.isArray(data?.messages) ? data.messages : []; this.pinnedMessage = data?.pinnedMessage || null;
       this.messageError = '';
       if (markRead || Number(data?.unreadCount || 0) > 0) {
         await this.api.markConversationRead(String(conversation.id)).catch(() => null);
@@ -404,9 +413,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (!conversation || !this.canChat || !text || this.messageBusy) return;
     this.messageBusy = true; this.messageError = '';
     try {
-      const sent = await this.api.sendMessage(String(conversation.id), { text });
+      const sent = await this.api.sendMessage(String(conversation.id), { text, ...(this.replyingTo ? { replyToId: String(this.replyingTo.id) } : {}) });
       this.messages = [...this.messages, sent];
-      this.messageDraft = '';
+      this.messageDraft = ''; this.replyingTo = null;
       await this.loadConversations();
     } catch {
       this.messageError = 'Your message was not sent. Please try again.';
@@ -482,7 +491,102 @@ export class CommunityComponent implements OnInit, OnDestroy {
       return day + ' · ' + time;
     } catch { return day; }
   }
+  startMessagePress(message: any, event: Event): void {
+    if (message?.moderationStatus !== 'approved') return;
+    clearTimeout(this.messagePressTimer);
+    this.messagePressTimer = setTimeout(() => { this.menuMessage = message; this.syncMenuOverlay(); }, 650);
+  }
+  cancelMessagePress(): void { clearTimeout(this.messagePressTimer); }
+  openMessageMenu(message: any, event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+    if (message?.moderationStatus === 'approved') { this.menuMessage = message; this.syncMenuOverlay(); }
+  }
+  closeMessageMenu(): void { this.menuMessage = null; this.forwardMessageTarget = null; this.syncMenuOverlay(); }
+  messageMenuDate(message: any): string {
+    const d = new Date(message?.createdAt); if (isNaN(d.getTime())) return '';
+    try { return new Intl.DateTimeFormat(this.language.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d); }
+    catch { return this.language.formatDate(message?.createdAt); }
+  }
+  reactionSummary(message: any): { emoji: string; count: number; mine: boolean }[] {
+    const map = new Map<string, { emoji: string; count: number; mine: boolean }>();
+    for (const r of (Array.isArray(message?.reactions) ? message.reactions : [])) {
+      const cur = map.get(r.emoji) || { emoji: r.emoji, count: 0, mine: false };
+      cur.count++; if (String(r.userId) === String(this.myId)) cur.mine = true;
+      map.set(r.emoji, cur);
+    }
+    return [...map.values()];
+  }
+  async reactToMessage(message: any, emoji: string): Promise<void> {
+    this.closeMessageMenu();
+    try {
+      const r: any = await this.api.reactMessage(String(message.id), emoji);
+      const updated = r?.message; if (updated) this.messages = this.messages.map((m) => String(m.id) === String(updated.id) ? updated : m);
+    } catch { this.messageError = 'The reaction was not saved. Please try again.'; }
+  }
+  replyToMessage(message: any): void { this.replyingTo = message; this.closeMessageMenu(); }
+  cancelReply(): void { this.replyingTo = null; }
+  replyQuoteText(message: any): string {
+    return String(message?.replyTo?.text || message?.replyTo?.recipeName || '');
+  }
+  async copyMessage(message: any): Promise<void> {
+    const text = String(message?.text || message?.recipeName || '');
+    this.closeMessageMenu();
+    try { await navigator.clipboard.writeText(text); this.messageError = 'Copied.'; }
+    catch { this.messageError = 'Copy failed. Please try again.'; }
+  }
+  get forwardChoices(): any[] {
+    const currentOther = String(this.withConversation?.otherId || '');
+    const seen = new Set<string>();
+    return this.conversationsList.filter((c) => {
+      const id = String(c.otherId || '');
+      if (!id || id === currentOther || c.status !== 'approved' || seen.has(id)) return false;
+      seen.add(id); return true;
+    });
+  }
+  startForward(message: any): void { this.forwardMessageTarget = message; this.forwardSelected = new Set(); }
+  toggleForward(id: string): void {
+    const key = String(id);
+    if (this.forwardSelected.has(key)) this.forwardSelected.delete(key); else this.forwardSelected.add(key);
+  }
+  async sendForward(): Promise<void> {
+    if (!this.forwardMessageTarget || !this.forwardSelected.size || this.messageBusy) return;
+    this.messageBusy = true;
+    try {
+      const r: any = await this.api.forwardMessage(String(this.forwardMessageTarget.id), [...this.forwardSelected]);
+      this.messageError = r?.ok ? 'Forwarded.' : 'Forwarded to some members only.';
+      this.closeMessageMenu(); await this.loadConversations();
+    } catch { this.messageError = 'The message was not forwarded. Please try again.'; }
+    finally { this.messageBusy = false; }
+  }
+  async translateMessage(message: any): Promise<void> {
+    this.closeMessageMenu();
+    try {
+      const r: any = await this.api.translateMessage(String(message.id), this.language.lang);
+      if (r?.translatedText) this.translatedMessages[String(message.id)] = r.translatedText;
+    } catch (e: any) {
+      this.messageError = e?.status === 501 || e?.body?.configured === false
+        ? 'Translation is not available yet. The original message stays as it is.'
+        : 'Translation failed. The original message stays as it is.';
+    }
+  }
+  async togglePinMessage(message: any): Promise<void> {
+    const pin = String(this.pinnedMessage?.id || '') !== String(message.id);
+    this.closeMessageMenu();
+    try {
+      const r: any = await this.api.pinMessage(String(message.id), pin);
+      this.pinnedMessage = r?.pinnedMessage || null;
+    } catch { this.messageError = 'The pin was not saved. Please try again.'; }
+  }
+  async hideMessageForMe(message: any): Promise<void> {
+    this.closeMessageMenu();
+    try {
+      await this.api.hideMessage(String(message.id));
+      this.messages = this.messages.filter((m) => String(m.id) !== String(message.id));
+      if (String(this.pinnedMessage?.id || '') === String(message.id)) this.pinnedMessage = null;
+    } catch { this.messageError = 'The message was not hidden. Please try again.'; }
+  }
   async reportMessage(message: any): Promise<void> {
+    this.closeMessageMenu();
     if (!message?.id || this.reportedMessages.has(String(message.id))) return;
     try {
       await this.api.reportMessage(String(message.id));
@@ -490,6 +594,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     } catch { this.messageError = 'The report was not sent. Please try again.'; }
   }
   async deleteMessage(message: any): Promise<void> {
+    this.closeMessageMenu();
     if (!message?.id || !this.isOwnMessage(message)) return;
     try {
       await this.api.deleteMessage(String(message.id));

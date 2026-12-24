@@ -210,13 +210,18 @@ export class ApiService {
   rejectConversation(id: string) { return this.post('/conversations/' + encodeURIComponent(id) + '/reject', {}); }
   friends() { return this.request('/friends'); }
   messages(conversationId: string) { return this.request('/conversations/' + encodeURIComponent(conversationId) + '/messages'); }
-  sendMessage(conversationId: string, body: { text?: string; recipeId?: string }) {
+  sendMessage(conversationId: string, body: { text?: string; recipeId?: string; replyToId?: string }) {
     return this.post('/conversations/' + encodeURIComponent(conversationId) + '/messages', body);
   }
   conversationPreferences(id: string, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }) { return this.post('/conversations/' + encodeURIComponent(id) + '/preferences', prefs); }
   markConversationRead(conversationId: string) { return this.post('/conversations/' + encodeURIComponent(conversationId) + '/read', {}); }
   reportMessage(id: string) { return this.post('/messages/' + encodeURIComponent(id) + '/report', {}); }
   deleteMessage(id: string) { return this.request('/messages/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  reactMessage(id: string, emoji: string) { return this.post('/messages/' + encodeURIComponent(id) + '/reaction', { emoji }); }
+  pinMessage(id: string, pinned: boolean) { return this.post('/messages/' + encodeURIComponent(id) + '/pin', { pinned }); }
+  hideMessage(id: string) { return this.post('/messages/' + encodeURIComponent(id) + '/hide', {}); }
+  forwardMessage(id: string, userIds: string[]) { return this.post('/messages/' + encodeURIComponent(id) + '/forward', { userIds }); }
+  translateMessage(id: string, targetLang: string) { return this.post('/messages/' + encodeURIComponent(id) + '/translate', { targetLang }); }
   cancelConversation(id: string) { return this.request('/conversations/' + encodeURIComponent(id), { method: 'DELETE' }); }
   notifications() { return this.request('/notifications'); }
   markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
