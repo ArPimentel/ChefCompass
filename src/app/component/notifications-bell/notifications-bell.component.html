@@ -60,6 +60,7 @@
             [value]="soundVolume * 100" (input)="setVolume($event)" (change)="saveSoundPrefs(true)">
           <button type="button" class="bell-test-sound" (click)="testSound()">{{ 'Test sound' | tr }}</button>
         </div>
+        <p class="bell-settings-note" *ngIf="soundBlocked">{{ 'Sound blocked by your browser. Check silent mode and media volume, then tap Test again.' | tr }}</p>
         <div class="bell-setting-row" *ngIf="isTouchDevice">
           <span class="bell-setting-label"><lucide-icon name="bell" aria-hidden="true"></lucide-icon>{{ 'Vibration' | tr }}</span>
           <button type="button" class="bell-switch" role="switch" [class.bell-switch--on]="vibrationEnabled"

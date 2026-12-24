@@ -47,6 +47,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   browserPermission: string = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   private knownIds: Set<string> | null = null;
   private audioCtx: AudioContext | null = null;
+  soundBlocked = false;
+  private dingUri: string | null = null;
   panelLeft: number | null = null;
   panelTop: number | null = null;
   private timer: any = null;
@@ -360,7 +362,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       if (!this.audioCtx) return;
       if (this.audioCtx.state !== 'running') {
         // resume() est asynchrone : jouer après reprise, pas en silence.
-        void this.audioCtx.resume().then(() => this.playSound()).catch(() => undefined);
+        void this.audioCtx.resume().then(() => { if (this.audioCtx?.state === 'running') this.playSound(); else void this.playFallback(); }).catch(() => { void this.playFallback(); });
         return;
       }
       const ctx = this.audioCtx; const t0 = ctx.currentTime;
@@ -376,8 +378,47 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       });
     } catch { /* audio non disponible */ }
   }
-  /** Bouton Tester : débloque l'audio dans le geste puis joue le ding. */
-  testSound(): void { this.unlockAudio(); this.playSound(); }
+  /** Ding WAV généré en mémoire : lecture HTMLAudio dans le geste, fiable sur mobile. */
+  private dingDataUri(): string {
+    if (this.dingUri) return this.dingUri;
+    const rate = 22050, seconds = 0.65, count = Math.floor(rate * seconds);
+    const bytes = new Uint8Array(44 + count * 2);
+    const view = new DataView(bytes.buffer);
+    const writeText = (offset: number, text: string) => { for (let i = 0; i < text.length; i++) bytes[offset + i] = text.charCodeAt(i); };
+    writeText(0, 'RIFF'); view.setUint32(4, 36 + count * 2, true); writeText(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeText(36, 'data'); view.setUint32(40, count * 2, true);
+    for (let i = 0; i < count; i++) {
+      const t = i / rate;
+      const env = Math.min(1, t / 0.015) * Math.exp(-3.2 * t);
+      const second = t >= 0.12 ? Math.exp(-3.2 * (t - 0.12)) : 0;
+      const sample = env * Math.sin(2 * Math.PI * 880 * t) * 0.65 + second * Math.sin(2 * Math.PI * 1318.5 * (t - 0.12)) * 0.55;
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+    }
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    this.dingUri = 'data:audio/wav;base64,' + btoa(binary);
+    return this.dingUri;
+  }
+  private async playFallback(minVolume = 0): Promise<boolean> {
+    try {
+      const audio = new Audio(this.dingDataUri());
+      audio.volume = Math.min(1, Math.max(minVolume, this.soundVolume, 0.05));
+      await audio.play();
+      this.soundBlocked = false;
+      return true;
+    } catch { return false; }
+  }
+  /** Bouton Tester : lecture directe dans le geste, repli WebAudio, message si bloqué. */
+  async testSound(): Promise<void> {
+    this.soundBlocked = false;
+    if (await this.playFallback(0.7)) { this.unlockAudio(); return; }
+    this.unlockAudio();
+    try { await this.audioCtx?.resume(); } catch { /* bloqué */ }
+    if (this.audioCtx?.state === 'running') { this.playSound(); return; }
+    this.soundBlocked = true;
+  }
   async toggleSound(): Promise<void> {
     this.soundEnabled = !this.soundEnabled;
     if (this.soundEnabled) this.playSound();

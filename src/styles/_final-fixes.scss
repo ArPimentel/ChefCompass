@@ -2266,3 +2266,13 @@ body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_b
 body app-community .community_tabs button, body app-community .chat_back{-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 body app-community .community_tabs button:active, body app-community .community_tabs button:focus, body app-community .chat_back:active, body app-community .chat_back:focus{transform:none!important}
 body app-community .community_tabs button:focus:not(:focus-visible), body app-community .chat_back:focus:not(:focus-visible){outline:none!important}
+
+/* Notifications : grille stricte, avatar 40px et texte toujours même colonne, aucune indentation. */
+body app-notifications-bell .bell-list{list-style:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-list>li{width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-item{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;justify-items:stretch!important;column-gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:6px 4px!important;box-sizing:border-box!important;text-align:left!important}
+body app-notifications-bell .bell-avatar{grid-column:1!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;margin:0!important;justify-self:start!important;align-self:center!important}
+body app-notifications-bell .bell-body{grid-column:2!important;min-width:0!important;width:100%!important;margin:0!important;padding:0!important;text-align:left!important;justify-self:stretch!important}
+body app-notifications-bell .bell-text{display:-webkit-box!important;text-align:left!important;margin:0!important;padding:0!important;text-indent:0!important}
+body app-notifications-bell .bell-time{display:inline!important;white-space:nowrap!important}
+body app-notifications-bell .bell-dot{grid-column:3!important;position:static!important;margin:0!important;justify-self:end!important;align-self:center!important}
