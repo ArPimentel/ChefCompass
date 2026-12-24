@@ -173,6 +173,7 @@
         <div class="actions">
           <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-recipes'" (click)="previewBulkRecipes()">{{ 'Preview changes' | tr }}</button>
           <button type="button" class="btn btn--primary" *ngIf="bulkPreview" [disabled]="busyId === 'bulk-recipes' || !bulkPreview.changedCount" (click)="applyBulkRecipes()">{{ 'Apply changes' | tr }} ({{ bulkPreview.changedCount }})</button>
+          <button type="button" class="btn btn--neutral" *ngIf="hasPreparedBulkChanges" [disabled]="busyId === 'bulk-recipes'" (click)="cancelBulkChanges()">{{ 'Cancel changes' | tr }}</button>
           <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-recipes'" (click)="exportSelectedRecipes()">{{ 'Export selected as JSON' | tr }}</button>
           <label class="btn btn--neutral bulk-import">{{ 'Import JSON' | tr }}<input type="file" accept="application/json,.json" (change)="onImportRecipesFile($event)" /></label>
           <button type="button" class="btn btn--primary" *ngIf="importPreview" [disabled]="busyId === 'bulk-recipes' || !importPreview.changedCount" (click)="applyImportRecipes()">{{ 'Apply JSON import' | tr }} ({{ importPreview.changedCount }})</button>

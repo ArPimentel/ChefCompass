@@ -473,6 +473,20 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
     return patch;
   }
+  get hasPreparedBulkChanges(): boolean {
+    if (this.bulkPreview || this.importPreview) return true;
+    return Object.keys(this.bulkValues).some((field) => this.bulkEnabled[field]
+      || (field === 'moderationStatus' ? this.bulkValues[field] !== 'approved' : !!this.bulkValues[field].trim()));
+  }
+  cancelBulkChanges(): void {
+    if (!this.hasPreparedBulkChanges || this.busyId === 'bulk-recipes') return;
+    if (!this.confirmAction('Cancel these prepared changes? Nothing will be applied and your selection will be kept.')) return;
+    this.bulkEnabled = {};
+    this.bulkValues = { recipe_type: '', country_of_origin: '', difficulty: '', prep_time: '', cook_time: '', price: '', moderationStatus: 'approved', allergens: '', diet: '', tags: '' };
+    this.bulkPreview = null; this.bulkPatch = null;
+    this.importPreview = null; this.importPayload = null;
+    this.error = ''; this.message = 'Changes cancelled. Nothing was applied; your selection is kept.';
+  }
   async previewBulkRecipes(): Promise<void> {
     const ids = [...this.selectedRecipeIds]; const patch = this.buildBulkPatch();
     if (!ids.length || !Object.keys(patch).length) { this.error = 'Select recipes and at least one field to change.'; return; }
