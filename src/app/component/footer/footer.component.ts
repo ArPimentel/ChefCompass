@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { faMoon, faPeopleGroup, faSun} from "@fortawesome/free-solid-svg-icons";
 import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
 
@@ -7,22 +7,26 @@ import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
 })
-export class FooterComponent implements OnInit {
+export class FooterComponent implements OnInit, OnDestroy {
     faMoon = faMoon;
     faSun = faSun;
     faPeopleGroup = faPeopleGroup;
     faFacebook = faFacebook;
     faInstagram = faInstagram;
     dark = false;
+    private themeListener = (event: Event) => { this.dark = !!(event as CustomEvent).detail; };
     ngOnInit(): void {
       const saved = localStorage.getItem('chefcompass-dark');
       this.dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === '1';
       this.apply();
+      window.addEventListener('chefcompass-theme', this.themeListener);
     }
+    ngOnDestroy(): void { window.removeEventListener('chefcompass-theme', this.themeListener); }
     toggleDark(): void {
       this.dark = !this.dark;
       localStorage.setItem('chefcompass-dark', this.dark ? '1' : '0');
       this.apply();
+      window.dispatchEvent(new CustomEvent('chefcompass-theme', { detail: this.dark }));
     }
     private apply(): void { document.body.classList.toggle('dark-mode', this.dark); }
 }

@@ -68,6 +68,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private filtersTouchStart: { x: number; y: number } | null = null;
   private filtersOverlay: OverlayScrollHandle | null = null;
   currentPath = '/';
+  dark = false;
+  private themeListener = (event: Event) => { this.dark = !!(event as CustomEvent).detail; };
 
   constructor(
     private recipesService: RecipesService,
@@ -83,6 +85,10 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const savedTheme = localStorage.getItem('chefcompass-dark');
+    this.dark = savedTheme === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : savedTheme === '1';
+    document.body.classList.toggle('dark-mode', this.dark);
+    window.addEventListener('chefcompass-theme', this.themeListener);
     // Le panneau filtres ne reste jamais bloqué sur un autre onglet.
     this.currentPath = this.pathOf(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
@@ -123,9 +129,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener('chefcompass-theme', this.themeListener);
     this.loginSuccessSubscription.unsubscribe();
     this.sessionEndedSubscription.unsubscribe();
     this.closeFilters(false, false);
+  }
+
+  toggleDark(): void {
+    this.dark = !this.dark;
+    localStorage.setItem('chefcompass-dark', this.dark ? '1' : '0');
+    document.body.classList.toggle('dark-mode', this.dark);
+    window.dispatchEvent(new CustomEvent('chefcompass-theme', { detail: this.dark }));
   }
 
   showLoginModal(): void {

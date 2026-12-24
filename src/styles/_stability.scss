@@ -1348,3 +1348,304 @@ main, .route-outlet, router-outlet + * { animation: cc-fade .18s ease both; }
     background: transparent !important; box-shadow: none !important; font-size: 22px !important;
   }
 }
+
+/* Desktop header invariant, toutes sections (Arturo 2026-12-24).
+   Une seule grille : zone marque/Cook now reservee | nav largeur
+   fixe | recherche ou emplacement vide | Favoris etoile | Admin
+   ecrou | cloche | langue. L'accueil ne change plus les pistes :
+   logo + Cook now tiennent dans la meme zone marque, la recherche
+   absente garde sa piste, l'ecrou absent garde aussi la sienne.
+   Les boutons nav ont des largeurs fixes : actif, survol et
+   changement de section ne deplacent rien. */
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --cc-fixed-brand-zone: 352px;
+    --cc-fixed-brand: 208px;
+    --cc-fixed-cook: 128px;
+    --cc-fixed-nav: 620px;
+    --cc-fixed-search: 360px;
+  }
+
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100% !important; max-width: 100% !important;
+    height: var(--cc-header-height) !important;
+    min-height: var(--cc-header-height) !important;
+    max-height: var(--cc-header-height) !important;
+    margin: 0 !important;
+    padding: 0 var(--cc-header-side) !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns:
+      var(--cc-fixed-brand-zone)
+      var(--cc-fixed-nav)
+      minmax(0, 1fr)
+      44px 44px 44px var(--cc-header-lang) !important;
+    grid-template-rows: var(--cc-header-height) !important;
+    column-gap: 10px !important; row-gap: 0 !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Zone marque identique : hors accueil, l'emplacement Cook now
+     reste vide a droite du logo, sans deplacer la nav. */
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass,
+  body .wrapper--home app-navbar header.header--home .chefs-compass.chefs-compass.chefs-compass {
+    grid-column: 1 !important; grid-row: 1 !important;
+    display: flex !important;
+    width: var(--cc-fixed-brand) !important;
+    min-width: var(--cc-fixed-brand) !important;
+    max-width: var(--cc-fixed-brand) !important;
+    margin: 0 !important;
+    justify-self: start !important; align-self: center !important;
+    visibility: visible !important; opacity: 1 !important;
+    transform: none !important;
+  }
+  body app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    grid-column: 1 !important; grid-row: 1 !important;
+    display: inline-flex !important;
+    width: var(--cc-fixed-cook) !important;
+    min-width: var(--cc-fixed-cook) !important;
+    max-width: var(--cc-fixed-cook) !important;
+    min-height: 48px !important; max-height: 48px !important;
+    margin: 0 !important; padding-inline: 12px !important;
+    box-sizing: border-box !important;
+    align-items: center !important; justify-content: center !important;
+    justify-self: end !important; align-self: center !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+
+  /* Nav : piste et boutons de largeurs fixes, jamais recalcules. */
+  body app-navbar header .links_menu.links_menu.links_menu,
+  body .wrapper--home app-navbar header.header--home .links_menu.links_menu.links_menu {
+    grid-column: 2 !important; grid-row: 1 !important;
+    position: static !important;
+    left: auto !important; right: auto !important;
+    top: auto !important; bottom: auto !important;
+    width: var(--cc-fixed-nav) !important;
+    min-width: var(--cc-fixed-nav) !important;
+    max-width: var(--cc-fixed-nav) !important;
+    height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+    margin: 0 !important; padding: 0 !important;
+    display: flex !important;
+    align-items: center !important; justify-content: center !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important; transition: none !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu ul {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    display: flex !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: space-between !important;
+    gap: 4px !important; list-style: none !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button {
+    flex: 0 0 auto !important;
+    margin: 0 !important; padding: 0 !important;
+    transform: none !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(1) { width: 96px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(2) { width: 112px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(3) { width: 88px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(4) { width: 136px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li.nav-myprofile,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button.nav-tab--login { width: 128px !important; }
+  body app-navbar header .links_menu .nav-item--secondary.nav-item--secondary { display: none !important; }
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button.nav-tab.nav-tab {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+    margin: 0 !important; padding: 0 10px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important; flex-direction: row !important;
+    align-items: center !important; justify-content: center !important;
+    gap: 7px !important; white-space: nowrap !important;
+    font-weight: 750 !important;
+    transform: none !important;
+    transition: background-color .16s ease, color .16s ease !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab:hover,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab:active,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab--active {
+    transform: none !important;
+  }
+
+  /* Recherche : meme piste presente ou absente, bord droit fixe. */
+  body app-navbar header .search.search.search,
+  body app-navbar header .search-slot.search-slot.search-slot,
+  body .wrapper--home app-navbar header.header--home .search-slot.search-slot.search-slot {
+    grid-column: 3 !important; grid-row: 1 !important;
+    display: flex !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+    margin: 0 !important; box-sizing: border-box !important;
+    align-items: center !important; justify-content: flex-end !important;
+    transform: none !important;
+  }
+  body app-navbar header .search-slot.search-slot.search-slot {
+    visibility: hidden !important; pointer-events: none !important;
+  }
+  body app-navbar header .search.search.search .search-bar {
+    width: min(var(--cc-fixed-search), 100%) !important;
+    max-width: 100% !important;
+    margin: 0 0 0 auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Droite fixe : etoile Favoris hors nav, ecrou Admin, cloche, langue. */
+  body app-navbar header .nav-fav.nav-fav.nav-fav {
+    grid-column: 4 !important; grid-row: 1 !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+    align-items: center !important; justify-content: center !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+    visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+  }
+  body app-navbar header .nav-admin-gear.nav-admin-gear.nav-admin-gear {
+    grid-column: 5 !important; grid-row: 1 !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+    align-items: center !important; justify-content: center !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell,
+  body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell.nav-bell {
+    grid-column: 6 !important; grid-row: 1 !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+    align-items: center !important; justify-content: center !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+    visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang {
+    grid-column: 7 !important; grid-row: 1 !important;
+    width: var(--cc-header-lang) !important;
+    min-width: var(--cc-header-lang) !important;
+    max-width: var(--cc-header-lang) !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+    justify-self: end !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1450px) and (pointer: fine) {
+  :root {
+    --cc-fixed-brand-zone: 300px;
+    --cc-fixed-brand: 180px;
+    --cc-fixed-cook: 112px;
+    --cc-fixed-nav: 540px;
+    --cc-fixed-search: 300px;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(1) { width: 84px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(2) { width: 98px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(3) { width: 76px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(4) { width: 120px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li.nav-myprofile,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button.nav-tab--login { width: 112px !important; }
+}
+
+@media (min-width: 1024px) and (max-width: 1180px) and (pointer: fine) {
+  :root {
+    --cc-fixed-brand-zone: 184px;
+    --cc-fixed-brand: 44px;
+    --cc-fixed-cook: 128px;
+    --cc-fixed-nav: 480px;
+    --cc-fixed-search: 220px;
+  }
+  body app-navbar header .brand-name.brand-name { display: none !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(1) { width: 76px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(2) { width: 88px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(3) { width: 68px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li:nth-child(4) { width: 108px !important; }
+  body app-navbar header .links_menu.links_menu.links_menu ul > li.nav-myprofile,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button.nav-tab--login { width: 104px !important; }
+}
+
+/* Voir plus / Retour haut : jamais pleine largeur desktop.
+   Plafond 320px, centres ; mobile meme plafond raisonnable. */
+body app-community .community_more.community_more.community_more,
+body app-community .community_top.community_top.community_top,
+body app-profile .profile_more-btn.profile_more-btn.profile_more-btn,
+body app-my-profile .my-recipes__more.my-recipes__more.my-recipes__more {
+  display: block !important;
+  width: min(320px, calc(100% - 32px)) !important;
+  min-width: 0 !important;
+  max-width: 320px !important;
+  min-height: 52px !important;
+  margin: 18px auto !important;
+  padding: 12px 20px !important;
+  box-sizing: border-box !important;
+  justify-self: center !important;
+  align-self: center !important;
+  flex: 0 0 auto !important;
+}
+
+/* Theme desktop haut droite : piste fixe entre ecrou Admin et
+   cloche, avant langue. Nav et recherche ne bougent pas. */
+body app-navbar header .nav-theme { display: none !important; }
+@media (min-width: 1024px) and (pointer: fine) {
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns:
+      var(--cc-fixed-brand-zone)
+      var(--cc-fixed-nav)
+      minmax(0, 1fr)
+      44px 44px 44px 44px var(--cc-header-lang) !important;
+  }
+  body app-navbar header .nav-theme.nav-theme.nav-theme {
+    grid-column: 6 !important; grid-row: 1 !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+    align-items: center !important; justify-content: center !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+    border-radius: 14px !important; cursor: pointer !important;
+    visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+  }
+  body app-navbar header .nav-theme lucide-icon,
+  body app-navbar header .nav-theme lucide-icon svg {
+    width: 24px !important; height: 24px !important;
+    color: inherit !important; stroke: currentColor !important; fill: none !important;
+  }
+  body:not(.dark-mode) app-navbar header .nav-theme.nav-theme.nav-theme {
+    color: #3a2a20 !important;
+    background: rgba(255,233,214,.65) !important;
+    border: 1.5px solid rgba(154,61,0,.35) !important;
+    box-shadow: none !important;
+  }
+  body.dark-mode app-navbar header .nav-theme.nav-theme.nav-theme {
+    color: #f7ead9 !important;
+    background: rgba(74,44,20,.65) !important;
+    border: 1.5px solid rgba(255,207,158,.35) !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell,
+  body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell.nav-bell { grid-column: 7 !important; }
+  body app-navbar header .nav-lang.nav-lang.nav-lang { grid-column: 8 !important; }
+}
