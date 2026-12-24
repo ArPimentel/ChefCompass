@@ -120,7 +120,13 @@ async function notify(userId, type, data = {}) {
 }
 
 const userById = (id) => [...users.values()].find((u) => u.id === id) || null;
-const recipeLabel = (r) => r ? (r.name || r.title || r.recipeName || r.recipe_name || '') : '';
+// Titre affichable : les recettes de départ stockent un slug (Grilled-Shrimp-Skewers),
+// on le reformate en titre propre ; un vrai titre membre (avec espaces) reste intact.
+const recipeLabel = (r) => {
+  const raw = r ? String(r.name || r.title || r.recipeName || r.recipe_name || '').trim() : '';
+  if (!raw || raw.includes(' ') || !raw.includes('-')) return raw;
+  return raw.replace(/-/g, ' ').toLowerCase().replace(/(^|\s)(\S)/g, (_m, s, l) => s + l.toUpperCase());
+};
 const cleanText = (value, max) => String(value || '').replace(/\u0000/g, '').trim().slice(0, max);
 const contentAttempts = new Map();
 function contentRateLimited(key, limit = 30) {

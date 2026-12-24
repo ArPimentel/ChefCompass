@@ -497,6 +497,17 @@ const server = require('./server');
       r = await call('/notifications/' + received.id + '/read', 'POST', {}, otherUser.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.notification.read, true);
       r = await call('/conversations/' + notifConvId + '/approve', 'POST', {}, otherUser.token); assert.strictEqual(r.status, 200);
+      // Partage recette de départ (titre slug) : notification avec titre propre, sans tirets
+      r = await call('/recipes');
+      const slugRecipe = r.data.find((x) => x.recipe_name === 'Grilled-Shrimp-Skewers') || r.data.find((x) => /^[A-Za-z]+(-[A-Za-z]+)+$/.test(x.recipe_name || ''));
+      assert.ok(slugRecipe, 'recette slug de départ introuvable');
+      r = await call('/conversations/share-recipe', 'POST', { userId: otherUser.id, recipeId: slugRecipe.id }, delUser.token);
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      assert.ok(!r.data.message.recipeName.includes('-'), r.data.message.recipeName);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      const shareNotif = r.data.notifications.find((n) => n.recipeName);
+      assert.ok(shareNotif); assert.ok(!shareNotif.recipeName.includes('-'), shareNotif.recipeName);
+      if (slugRecipe.recipe_name === 'Grilled-Shrimp-Skewers') assert.strictEqual(shareNotif.recipeName, 'Grilled Shrimp Skewers');
       r = await call('/notifications', 'GET', null, delUser.token);
       assert.ok(r.data.notifications.some((n) => n.type === 'request-approved'));
       r = await call('/notifications/read-all', 'POST', {}, delUser.token);

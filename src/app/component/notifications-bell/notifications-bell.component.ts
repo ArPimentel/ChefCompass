@@ -5,6 +5,7 @@ import { ApiService } from '../../services/api/api.service';
 import { AuthUserService } from '../../services/auth-user/auth-user.service';
 import { LanguageService } from '../../services/language/language.service';
 import { LoginModalService } from '../../services/login-modal/login-modal.service';
+import { ConverterRecipesService } from '../../services/converter/converter-recipes.service';
 
 /**
  * Cloche de notifications du header : badge des non-lues, panneau
@@ -37,6 +38,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     private loginModal: LoginModalService,
     private router: Router,
     private host: ElementRef<HTMLElement>,
+    private converter: ConverterRecipesService,
   ) {}
 
   ngOnInit(): void {
@@ -93,7 +95,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   /** Texte simple, traduit FR/EN/ES, avec le nom de la personne/recette. */
   text(n: any): string {
     const actor = n.actorName || this.language.t('A member');
-    const recipe = n.recipeName ? '« ' + this.language.t(n.recipeName) + ' »' : '';
+    // Anciennes notifications : recipeName peut être le slug (Grilled-Shrimp-Skewers).
+    // On le reformate en titre propre avant traduction dans la langue du destinataire.
+    const rawName = String(n.recipeName || '').trim();
+    const title = rawName && !rawName.includes(' ') && rawName.includes('-')
+      ? this.converter.getFormattedRecipeName(rawName) : rawName;
+    const recipe = title ? '« ' + this.language.t(title) + ' »' : '';
     switch (n.type) {
       case 'request-received': return actor + ' ' + this.language.t('sent you a connection request.') + (recipe ? ' ' + recipe : '');
       case 'request-approved': return actor + ' ' + this.language.t('accepted your connection request.');
