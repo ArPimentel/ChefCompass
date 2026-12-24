@@ -388,13 +388,25 @@ const server = require('./server');
     r = await call('/admin/users/' + ghost.id, 'DELETE'); assert.strictEqual(r.status, 401); // token absent
     r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'wrong-token'); assert.strictEqual(r.status, 401); // token refusé
     r = await call('/admin/users/' + ghost.id, 'DELETE', null, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-required'); // modérateur refusé
-    r = await call('/admin/users/' + testUser.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true); // niveau 2, pas de suppression directe
+    // Motif obligatoire avant le niveau 2 : sans motif, refus, rien demandé
+    r = await call('/admin/users/' + ghost.id, 'DELETE', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'deletion-reason-required');
+    r = await call('/deletions/request', 'POST', { items: [{ type: 'user', id: ghost.id }] }, bossToken); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'deletion-reason-required');
+    r = await call('/admin/users/' + testUser.id, 'DELETE', { reason: 'Compte de test à nettoyer' }, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true); // niveau 2, pas de suppression directe
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(r.data.some((u) => u.id === testUser.id)); assert.ok(r.data.some((u) => u.id === ghost.id)); // rien supprimé
-    r = await call('/admin/users/' + ghost.id, 'DELETE', null, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true);
+    r = await call('/admin/users/' + ghost.id, 'DELETE', { reason: 'Faux profil jamais vérifié' }, null, 'test-admin-token'); assert.strictEqual(r.status, 202); assert.strictEqual(r.data.deletionRequested, true);
     const ghostMail = earlyEmails.filter((e) => (e.subject || '').includes('confirmation de suppression')).at(-1);
+    assert.ok(ghostMail.text.includes('Faux profil jamais vérifié'), 'motif dans le corps de l’e-mail de confirmation admin');
     const ghostToken = ghostMail.text.match(/confirmation-suppression\?token=([a-f0-9]+)/)[1];
     r = await call('/deletions/confirm', 'POST', { token: ghostToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, 1);
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.ok(!r.data.some((u) => u.email === 'sneaky@example.com')); // fantôme purgé
+    // E-mail à la personne avec le motif + historique permanent visible Admin
+    const ghostDeletedMail = earlyEmails.filter((e) => e.to && e.to.includes('sneaky@example.com')).at(-1);
+    assert.ok(ghostDeletedMail && ghostDeletedMail.text.includes('Faux profil jamais vérifié'), 'motif dans l’e-mail à la personne');
+    r = await call('/admin/deletion-history', 'GET', null, token); assert.strictEqual(r.status, 403); // modérateur refusé
+    r = await call('/admin/deletion-history', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 200);
+    const ghostHistory = r.data.history.find((h) => h.email === 'sneaky@example.com');
+    assert.ok(ghostHistory && ghostHistory.reason === 'Faux profil jamais vérifié' && ghostHistory.status === 'deleted' && ghostHistory.deletedAt && ghostHistory.personEmailSent === true, 'trace permanente motif + statut');
+    assert.ok(r.data.history.some((h) => h.reason === 'Compte de test à nettoyer' && h.status === 'requested'), 'demande non confirmée aussi tracée');
     r = await call('/auth/register', 'POST', { email: 'sneaky@example.com', password: 'motdepasse1' }); assert.strictEqual(r.status, 201); // recréable aussitôt
     r = await call('/recipes'); assert.strictEqual(r.status, 200); // invité lecture
     r = await call('/unknown', 'GET', null, token); assert.strictEqual(r.status, 404);

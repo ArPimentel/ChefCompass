@@ -1,7 +1,7 @@
 // Modèles e-mails éditables depuis Admin > E-mails du site.
 // Texte brut uniquement : aucun HTML accepté, rendu échappé dans emails.js.
 const LANGS = ['fr', 'en', 'es'];
-const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'profilePhotoRejected', 'reset', 'announcement', 'blank', 'commentWarning', 'commentMuted', 'banned', 'unbanned'];
+const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'profilePhotoRejected', 'reset', 'announcement', 'blank', 'commentWarning', 'commentMuted', 'banned', 'unbanned', 'profileDeleted'];
 const VARIABLES = ['prenom', 'lien', 'annonce', 'motif', 'date_fin', 'duree'];
 
 const DEFAULTS = {
@@ -61,6 +61,13 @@ const DEFAULTS = {
     fr: { subject: 'Chefs’ Compass — ton compte est suspendu', body: 'Bonjour {{prenom}},\n\nTon compte Chefs’ Compass est suspendu {{duree}}.\n\nMotif : {{motif}}\n\nFin de la suspension : {{date_fin}}\n\nTu es déconnecté et tu ne pourras pas te reconnecter avant cette date. Respecte les règles de politesse et de bon usage pour revenir dans la communauté.\n\nChefs’ Compass : {{lien}}' },
     en: { subject: 'Chefs’ Compass — your account is suspended', body: 'Hello {{prenom}},\n\nYour Chefs’ Compass account is suspended {{duree}}.\n\nReason: {{motif}}\n\nSuspension ends: {{date_fin}}\n\nYou have been signed out and cannot sign in again before that date. Please respect the community rules when you return.\n\nChefs’ Compass: {{lien}}' },
     es: { subject: 'Chefs’ Compass — tu cuenta está suspendida', body: 'Hola {{prenom}},\n\nTu cuenta de Chefs’ Compass está suspendida {{duree}}.\n\nMotivo: {{motif}}\n\nFin de la suspensión: {{date_fin}}\n\nSe cerró tu sesión y no podrás volver a entrar antes de esa fecha. Respeta las normas de la comunidad al volver.\n\nChefs’ Compass: {{lien}}' },
+  },
+  /* Suppression d'un profil par l'admin : le motif écrit avant la
+     suppression part dans le corps de l'e-mail à la personne. */
+  profileDeleted: {
+    fr: { subject: 'Chefs’ Compass — ton compte a été supprimé', body: 'Bonjour {{prenom}},\n\nTon compte Chefs’ Compass a été supprimé par l’administration.\n\nMotif : {{motif}}\n\nTes données personnelles ont été effacées. Si tu penses qu’il s’agit d’une erreur, contacte-nous en répondant à cet e-mail.\n\nChefs’ Compass : {{lien}}' },
+    en: { subject: 'Chefs’ Compass — your account has been deleted', body: 'Hello {{prenom}},\n\nYour Chefs’ Compass account has been deleted by the administration.\n\nReason: {{motif}}\n\nYour personal data has been erased. If you think this is a mistake, contact us by replying to this email.\n\nChefs’ Compass: {{lien}}' },
+    es: { subject: 'Chefs’ Compass — tu cuenta ha sido eliminada', body: 'Hola {{prenom}},\n\nTu cuenta de Chefs’ Compass ha sido eliminada por la administración.\n\nMotivo: {{motif}}\n\nTus datos personales han sido borrados. Si crees que es un error, contáctanos respondiendo a este correo.\n\nChefs’ Compass: {{lien}}' },
   },
   unbanned: {
     fr: { subject: 'Chefs’ Compass — ton compte est réactivé', body: 'Bonjour {{prenom}},\n\nBonne nouvelle : la suspension de ton compte Chefs’ Compass est levée. Tu peux te reconnecter dès maintenant.\n\nSe connecter : {{lien}}' },

@@ -5,6 +5,7 @@
   <ng-container *ngIf="!loading && !done && items.length">
     <p>{{ 'Nothing is deleted yet. Enter the admin account password and type exactly SUPPRIMER to delete for good:' | tr }}</p>
     <ul><li *ngFor="let item of items">{{ item.label }}</li></ul>
+    <p *ngIf="reason"><strong>{{ 'Deletion reason' | tr }} :</strong> {{ reason }}</p>
     <label>{{ 'Admin password' | tr }}<input type="password" [(ngModel)]="password" autocomplete="current-password" /></label>
     <label>SUPPRIMER<input type="text" [(ngModel)]="confirmation" autocomplete="off" autocapitalize="characters" /></label>
     <button type="button" class="del__btn" [disabled]="busy || !password || confirmation !== 'SUPPRIMER'" (click)="submit()">{{ 'Delete for good' | tr }}</button>

@@ -19,7 +19,7 @@ const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [] };
+const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [] };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
 const emailTemplates = () => mergedTemplates(state.emailTemplates);
@@ -750,6 +750,11 @@ async function purgeAccount(user, recipesChoice) {
 // -> page confirmation : mot de passe admin vérifié backend + SUPPRIMER.
 const deletionRequests = () => { if (!Array.isArray(state.deletionRequests)) state.deletionRequests = []; return state.deletionRequests; };
 async function persistDeletionRequests() { const ok = await store.saveSetting('deletion-requests', deletionRequests()); return store.mode !== 'postgres' || ok; }
+/* Historique permanent des suppressions de profil par l'admin :
+   motif obligatoire, trace gardée même après purge du compte,
+   visible dans Admin > Membres. Jamais effacé par la purge. */
+const deletionHistory = () => { if (!Array.isArray(state.deletionHistory)) state.deletionHistory = []; return state.deletionHistory; };
+async function persistDeletionHistory() { const ok = await store.saveSetting('deletion-history', deletionHistory()); return store.mode !== 'postgres' || ok; }
 function deletionTarget(item) {
   if (!item || !item.id) return null;
   if (item.type === 'recipe') return recipes.find((r) => String(r.id) === String(item.id)) || null;
@@ -776,22 +781,49 @@ function canRequestDeletion(requester, item) {
   if (item.type === 'user') return requester.role === 'admin' && t.id !== requester.id && t.role !== 'admin' && !isAdminEmail(t.email);
   return false;
 }
-async function createDeletionRequest(requester, rawItems) {
+async function createDeletionRequest(requester, rawItems, rawReason) {
   const items = [...new Map((Array.isArray(rawItems) ? rawItems : []).slice(0, 50).map((x) => [x && x.type + ':' + x.id, { type: String(x && x.type || ''), id: String(x && x.id || '') }])).values()];
   if (!items.length) return { status: 400, body: { error: 'deletion-items-required' } };
   for (const item of items) {
     if (!deletionTarget(item)) return { status: 404, body: { error: 'not-found', item } };
     if (!canRequestDeletion(requester, item)) return { status: 403, body: { error: 'forbidden', item } };
   }
+  /* Suppression d'un profil : motif obligatoire AVANT le niveau 2.
+     Il part dans l'e-mail de confirmation admin, dans l'e-mail à la
+     personne après suppression, et dans l'historique permanent. */
+  const reason = cleanText(rawReason, 500);
+  if (items.some((x) => x.type === 'user') && reason.length < 3) {
+    return { status: 400, body: { error: 'deletion-reason-required', fields: ['reason'], message: 'Écris le motif de la suppression : il sera envoyé à la personne et gardé dans l’historique.' } };
+  }
   const raw = token();
-  const request = { id: token().slice(0, 12), tokenHash: hash(raw), items: items.map((x) => ({ ...x, label: deletionLabel(x) })), requestedBy: requester.id, createdAt: new Date().toISOString(), expiresAt: Date.now() + 3600000, usedAt: null };
+  const request = { id: token().slice(0, 12), tokenHash: hash(raw), reason: reason || null, items: items.map((x) => {
+    const t = deletionTarget(x);
+    // Instantané avant purge : de quoi écrire à la personne après.
+    return x.type === 'user'
+      ? { ...x, label: deletionLabel(x), reason, targetEmail: t.email, targetFirstName: t.firstName || '', targetName: [t.firstName, t.lastName].filter(Boolean).join(' '), targetLang: normalizeLang(t.lang) }
+      : { ...x, label: deletionLabel(x) };
+  }), requestedBy: requester.id, createdAt: new Date().toISOString(), expiresAt: Date.now() + 3600000, usedAt: null };
+  const historyEntries = request.items.filter((x) => x.type === 'user').map((x) => ({
+    id: request.id + ':' + x.id, requestId: request.id, type: 'user', userId: x.id,
+    name: x.targetName, email: x.targetEmail, reason,
+    requestedBy: requester.id, requestedAt: request.createdAt,
+    status: 'requested', deletedAt: null, personEmailSent: null,
+  }));
   deletionRequests().push(request);
-  if (!(await persistDeletionRequests())) { deletionRequests().splice(deletionRequests().indexOf(request), 1); return { status: 503, body: { error: 'persistence-failed' } }; }
+  deletionHistory().push(...historyEntries);
+  if (!(await persistDeletionRequests()) || !(await persistDeletionHistory())) {
+    deletionRequests().splice(deletionRequests().indexOf(request), 1);
+    for (const entry of historyEntries) deletionHistory().splice(deletionHistory().indexOf(entry), 1);
+    await persistDeletionRequests(); await persistDeletionHistory();
+    return { status: 503, body: { error: 'persistence-failed' } };
+  }
   const link = frontendUrl() + '/confirmation-suppression?token=' + encodeURIComponent(raw);
   const summary = request.items.map((x) => x.label).join(', ');
-  const sent = await notifyAdmin({ type: 'deletion-confirmation', link, deletionSummary: summary, createdAt: request.createdAt });
+  const sent = await notifyAdmin({ type: 'deletion-confirmation', link, deletionSummary: summary, deletionReason: reason, createdAt: request.createdAt });
   if (!sent.sent) {
     deletionRequests().splice(deletionRequests().indexOf(request), 1); await persistDeletionRequests();
+    for (const entry of historyEntries) deletionHistory().splice(deletionHistory().indexOf(entry), 1);
+    await persistDeletionHistory();
     return { status: 503, body: { error: 'deletion-email-not-sent', message: 'E-mail de confirmation non envoyé : rien n’a été supprimé.' } };
   }
   console.info('[deletion] request created', { id: request.id, count: items.length, by: requester.id });
@@ -822,7 +854,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const raw = String(url.searchParams.get('token') || '');
     const request = raw ? deletionRequests().find((x) => x.tokenHash === hash(raw)) : null;
     if (!request || request.usedAt || request.expiresAt <= Date.now()) return send(res, 400, { error: 'deletion-link-invalid' });
-    return send(res, 200, { ok: true, items: request.items, count: request.items.length, expiresAt: new Date(request.expiresAt).toISOString() });
+    return send(res, 200, { ok: true, items: request.items, count: request.items.length, reason: request.reason || null, expiresAt: new Date(request.expiresAt).toISOString() });
   }
   if (url.pathname === '/deletions/confirm' && req.method === 'POST') {
     if (rateLimited('deletion-confirm:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
@@ -834,8 +866,23 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (!admin || !admin.passwordHash || !verifyPassword(b.password || '', admin.passwordHash)) return send(res, 401, { error: 'invalid-password', fields: ['password'] });
     request.usedAt = new Date().toISOString(); request.tokenHash = null;
     if (!(await persistDeletionRequests())) return send(res, 503, { error: 'persistence-failed' });
+    const itemsSnapshot = [...request.items]; // la purge peut vider la demande en cours
     const results = [];
-    for (const item of request.items) results.push(await executeDeletionItem(item));
+    for (const item of itemsSnapshot) results.push(await executeDeletionItem(item));
+    /* Profil supprimé : trace permanente à jour + e-mail à la
+       personne avec le motif, dans sa langue, même design. */
+    let historyChanged = false;
+    for (let i = 0; i < itemsSnapshot.length; i++) {
+      const item = itemsSnapshot[i];
+      if (item.type !== 'user' || !results[i].ok) continue;
+      const entry = deletionHistory().find((x) => x.requestId === request.id && x.userId === item.id);
+      const person = { email: item.targetEmail, firstName: item.targetFirstName || '', lang: item.targetLang || 'fr' };
+      const personEmailSent = person.email
+        ? await sendTemplateEmail(person, 'deleted', emailTemplate('profileDeleted', person.lang), { reason: item.reason || request.reason || '', link: frontendUrl() + '/?lang=' + normalizeLang(person.lang) })
+        : false;
+      if (entry) { entry.status = 'deleted'; entry.deletedAt = new Date().toISOString(); entry.personEmailSent = personEmailSent; historyChanged = true; }
+    }
+    if (historyChanged) await persistDeletionHistory();
     console.info('[deletion] confirmed', { id: request.id, count: results.filter((x) => x.ok).length });
     return send(res, 200, { ok: true, deleted: results.filter((x) => x.ok).length, results });
   }
@@ -1150,6 +1197,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 201, { ok: true, recipients: recipients.length, mode, channel, replyable: mode === 'chat' && b.replyable === true, notificationsSent, emailsSent, emailsFailed });
     }
+    // Historique permanent des suppressions de profil (motif inclus).
+    if (url.pathname === '/admin/deletion-history' && req.method === 'GET') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      return send(res, 200, { history: [...deletionHistory()].reverse() });
+    }
     // Purge admin d'un compte (fantôme non vérifié à recréer, par ex.).
     // Même garde que les autres routes /admin/* (X-Admin-Token ou session
     // admin approuvée), modérateur refusé. Compte vérifié protégé :
@@ -1162,7 +1214,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!target) return send(res, 404, { error: 'not-found' });
       if (target.role === 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-delete-admin' }); if (session && target.id === session.id) return send(res, 400, { error: 'cannot-delete-self' });
       const requester = session && session.role === 'admin' ? session : { id: 'admin-token', role: 'admin' };
-      const out = await createDeletionRequest(requester, [{ type: 'user', id: target.id }]);
+      const out = await createDeletionRequest(requester, [{ type: 'user', id: target.id }], b.reason ?? b.motif);
       return send(res, out.status, out.body);
     }
     // Pouvoirs admin sur un membre : bannir/débannir, retirer la photo.
@@ -1359,7 +1411,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   // demandes/conversations, avis et file de modération sont effacés.
   if (url.pathname === '/deletions/request' && req.method === 'POST') {
     if (rateLimited('deletion-request:' + user.id + ':' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
-    const out = await createDeletionRequest(user, b.items);
+    const out = await createDeletionRequest(user, b.items, b.reason ?? b.motif);
     return send(res, out.status, out.body);
   }
   if ((url.pathname === '/account' || url.pathname === '/profile') && req.method === 'DELETE') {

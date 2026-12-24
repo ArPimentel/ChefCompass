@@ -408,7 +408,7 @@ const ADMIN_COPY = {
     subject: 'Chefs’ Compass — confirmation de suppression requise',
     eyebrow: 'Suppression sécurisée',
     title: 'Confirme cette suppression',
-    body: (e) => `Une suppression définitive a été demandée : ${clean(e.deletionSummary || 'élément Chefs’ Compass', 300)}. Rien n'a encore été supprimé.`,
+    body: (e) => `Une suppression définitive a été demandée : ${clean(e.deletionSummary || 'élément Chefs’ Compass', 300)}.${e.deletionReason ? ` Motif : ${clean(e.deletionReason, 500)}.` : ''} Rien n'a encore été supprimé.`,
     todo: 'Ouvre le lien sécurisé, saisis le mot de passe du compte administrateur, puis tape exactement SUPPRIMER. Lien valable 1 heure, utilisable une seule fois.',
   },
   'profile-pending-approval': {
@@ -483,6 +483,7 @@ function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {
   if (name) details.push({ label: 'Membre', value: name });
   if (event.email) details.push({ label: 'E-mail', value: clean(event.email, 160) });
   if (event.recipeName) details.push({ label: 'Recette', value: clean(event.recipeName, 160) });
+  if (event.deletionReason) details.push({ label: 'Motif de suppression', value: clean(event.deletionReason, 500) });
   if (event.reporterName && event.type === 'content-report') details.push({ label: 'Signalé par', value: clean(event.reporterName, 100) });
   const date = formatDateFr(event.createdAt);
   if (date) details.push({ label: 'Date', value: date });

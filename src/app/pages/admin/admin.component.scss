@@ -294,3 +294,70 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
   .admin_fieldset { transition: none; }
   .admin_fieldset--swiping { transform: none !important; }
 }
+
+/* Arturo 2026-12-24 : boutons Admin jamais blancs/invisibles au
+   survol. Priorite mode clair, sombre aussi. Fond + texte +
+   bordure explicites a chaque etat, plat, aucun glow. */
+.admin .btn--neutral, .admin label.btn--neutral {
+  background: #ece5dc; color: #33231a; -webkit-text-fill-color: #33231a;
+  border: 2px solid #b39a7d; box-shadow: none;
+}
+.admin .btn--neutral:hover:not(:disabled), .admin .btn--neutral:focus-visible,
+.admin label.btn--neutral:hover {
+  background: #d9c7ae; color: #241710; -webkit-text-fill-color: #241710;
+  border-color: #8a6f52;
+}
+.admin .btn--neutral:active:not(:disabled) { background: #cbb493; color: #241710; -webkit-text-fill-color: #241710; }
+.admin .btn--approve { background: #1c6b3a; color: #fff; -webkit-text-fill-color: #fff; border-color: #14522c; }
+.admin .btn--approve:hover:not(:disabled), .admin .btn--approve:focus-visible { background: #14522c; color: #fff; -webkit-text-fill-color: #fff; }
+.admin .btn--danger { background: #b3261e; color: #fff; -webkit-text-fill-color: #fff; border-color: #8f1d17; }
+.admin .btn--danger:hover:not(:disabled), .admin .btn--danger:focus-visible { background: #8f1d17; color: #fff; -webkit-text-fill-color: #fff; }
+.admin .btn--primary { background: #c6530a; color: #fff; -webkit-text-fill-color: #fff; border-color: #9a3f06; }
+.admin .btn--primary:hover:not(:disabled), .admin .btn--primary:focus-visible { background: #9a3f06; color: #fff; -webkit-text-fill-color: #fff; }
+.admin .btn:disabled { opacity: .65; }
+.admin .admin_tab, .admin .recipe-chip {
+  background: #fff4e6; color: #33231a; -webkit-text-fill-color: #33231a; border-color: #b39a7d;
+}
+.admin .admin_tab:hover, .admin .admin_tab:focus-visible,
+.admin .recipe-chip:hover, .admin .recipe-chip:focus-visible {
+  background: #ecd9bd; color: #241710; -webkit-text-fill-color: #241710; border-color: #8a6f52;
+}
+.admin .admin_tab--active, .admin .recipe-chip--active {
+  background: #c6530a; color: #fff; -webkit-text-fill-color: #fff; border-color: #9a3f06;
+}
+.admin .admin_tab--active:hover, .admin .recipe-chip--active:hover { background: #9a3f06; color: #fff; -webkit-text-fill-color: #fff; }
+:host-context(body.dark-mode) .admin .btn--neutral,
+:host-context(body.dark-mode) .admin label.btn--neutral {
+  background: #3d2c1e; color: #f7ead9; -webkit-text-fill-color: #f7ead9; border-color: #8a6a48;
+}
+:host-context(body.dark-mode) .admin .btn--neutral:hover:not(:disabled),
+:host-context(body.dark-mode) .admin .btn--neutral:focus-visible,
+:host-context(body.dark-mode) .admin label.btn--neutral:hover {
+  background: #54402c; color: #fff7ec; -webkit-text-fill-color: #fff7ec; border-color: #b08a5e;
+}
+:host-context(body.dark-mode) .admin .admin_tab,
+:host-context(body.dark-mode) .admin .recipe-chip {
+  background: #33261d; color: #f7ead9; -webkit-text-fill-color: #f7ead9; border-color: #8a6a48;
+}
+:host-context(body.dark-mode) .admin .admin_tab:hover,
+:host-context(body.dark-mode) .admin .recipe-chip:hover {
+  background: #4a382a; color: #fff7ec; -webkit-text-fill-color: #fff7ec;
+}
+/* Recettes simplifiees : recherche + Filtres, reste replie. */
+.recipe-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 0 0 12px; }
+.recipe-search { flex: 1 1 220px; }
+.recipe-toolbar .btn { flex: 0 1 auto; min-height: 48px; }
+.recipe-active-filters { margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+.recipe-countries { border: 0; margin: 0; padding: 0; min-width: 0; }
+.recipe-countries legend { font-weight: 700; margin-bottom: 7px; padding: 0; }
+.recipe-countries-list {
+  display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto;
+  padding: 8px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--field);
+}
+.recipe-countries-list label {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+  padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--soft); color: var(--ink); font-weight: 700; cursor: pointer;
+}
+.recipe-countries-list input { width: 18px; height: 18px; min-height: 18px; flex: 0 0 auto; }
+.recipe-detail { margin-top: 6px; }

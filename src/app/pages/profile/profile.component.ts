@@ -166,6 +166,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   adminError = '';
   adminMessageText = '';
   adminBanReason = '';
+  adminDeleteReason = '';
   adminBanDuration = '7';
   get canAdminAct(): boolean {
     return this.isAdmin && !!this.apiProfile?.id && !this.isOwnProfile
@@ -250,9 +251,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
       'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   requestDeleteMember(): void {
+    if (this.adminDeleteReason.trim().length < 3) {
+      this.adminError = 'Write the deletion reason: it will be emailed to the person and kept in the history.';
+      return;
+    }
+    const reason = this.adminDeleteReason.trim();
     void this.runAdmin(
-      () => this.api.adminDeleteUser(this.apiProfile.id),
-      'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+      () => this.api.adminDeleteUser(this.apiProfile.id, reason),
+      'Deletion requested: check the admin email to confirm. Nothing is deleted yet.',
+      () => { this.adminDeleteReason = ''; });
   }
   get canUseInvitations(): boolean { return !this.isAdmin && this.apiProfile?.contactable !== false; }
   get isRealProfile(): boolean { return !!this.apiProfile; }

@@ -182,7 +182,8 @@ export class ApiService {
   translateRecipe(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate', { targetLang }); }
   reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
-  requestDeletions(items: {type:string;id:string}[]) { return this.post('/deletions/request', { items }); }
+  requestDeletions(items: {type:string;id:string}[], reason?: string) { return this.post('/deletions/request', { items, reason }); }
+  adminDeletionHistory(adminToken?: string) { return this.request('/admin/deletion-history', { headers: this.adminHeaders(adminToken) }); }
   adminRecipesExport(ids: string[], token?: string) { return this.post('/admin/recipes/export', { ids }, token ? { 'X-Admin-Token': token } : undefined); }
   adminRecipesBulkPreview(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-preview', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
   adminRecipesBulkApply(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-apply', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
@@ -270,8 +271,9 @@ export class ApiService {
   adminRemovePhoto(id: string, adminToken?: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
   }
-  adminDeleteUser(id: string, adminToken?: string) {
-    return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
+  /* Motif obligatoire : envoyé à la personne et gardé dans l'historique. */
+  adminDeleteUser(id: string, reason: string, adminToken?: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', body: JSON.stringify({ reason }), headers: this.adminHeaders(adminToken) });
   }
   adminUpdateReview(id: string, body: { rating?: number; content?: string }) {
     return this.request('/admin/reviews/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) });

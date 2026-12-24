@@ -86,6 +86,9 @@
     </div>
 
     <div class="profile_admin-panel" *ngIf="adminPanel === 'delete'">
+      <label>{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
+        <textarea [(ngModel)]="adminDeleteReason" rows="2" maxlength="500" [placeholder]="'Example: fake profile, repeated rude comments…' | tr"></textarea>
+      </label>
       <p>{{ 'Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.' | tr }}</p>
       <div class="profile_admin-buttons">
         <button type="button" class="profile_admin-danger" [disabled]="adminBusy" (click)="requestDeleteMember()">{{ 'Yes, request deletion' | tr }}</button>

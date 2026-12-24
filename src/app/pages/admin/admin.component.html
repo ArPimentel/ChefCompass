@@ -124,21 +124,18 @@
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'recipes'">
       <h2>{{ 'All recipes' | tr }} <span class="count">{{ filteredRecipes.length }} / {{ allRecipes.length }}</span></h2>
-      <div class="recipe-groups" *ngIf="allRecipes.length">
-        <button type="button" class="recipe-chip" [class.recipe-chip--active]="recipeFilters.taste === 'savoury'" (click)="setRecipeGroupFilter('taste', 'savoury')">{{ 'Savoury' | tr }} ({{ recipeGroupCount('taste', 'savoury') }})</button>
-        <button type="button" class="recipe-chip" [class.recipe-chip--active]="recipeFilters.taste === 'sweet'" (click)="setRecipeGroupFilter('taste', 'sweet')">{{ 'Sweet' | tr }} ({{ recipeGroupCount('taste', 'sweet') }})</button>
-        <button type="button" class="recipe-chip" [class.recipe-chip--active]="recipeFilters.taste === 'spicy'" (click)="setRecipeGroupFilter('taste', 'spicy')">{{ 'Spicy' | tr }} ({{ recipeGroupCount('taste', 'spicy') }})</button>
-        <button type="button" class="recipe-chip" [class.recipe-chip--active]="recipeFilters.taste === 'fresh'" (click)="setRecipeGroupFilter('taste', 'fresh')">{{ 'Fresh' | tr }} ({{ recipeGroupCount('taste', 'fresh') }})</button>
-        <button type="button" class="recipe-chip" *ngFor="let option of recipeCategoryOptions" [class.recipe-chip--active]="recipeFilters.category === option" (click)="setRecipeGroupFilter('category', option)">{{ option | tr }} ({{ recipeGroupCount('category', option) }})</button>
-        <button type="button" class="recipe-chip" *ngFor="let option of recipeStatusOptions" [class.recipe-chip--active]="recipeFilters.status === option" (click)="setRecipeGroupFilter('status', option)">{{ option | tr }} ({{ recipeGroupCount('status', option) }})</button>
+      <div class="recipe-toolbar" *ngIf="allRecipes.length">
+        <label class="bulk-field recipe-search"><span>{{ 'Search recipes' | tr }}</span><input type="search" [(ngModel)]="recipeFilters.search" /></label>
+        <button type="button" class="btn btn--neutral" [attr.aria-expanded]="recipeFiltersOpen" (click)="recipeFiltersOpen = !recipeFiltersOpen">{{ 'Filters' | tr }}<ng-container *ngIf="activeRecipeFilterCount"> ({{ activeRecipeFilterCount }})</ng-container> {{ recipeFiltersOpen ? '▴' : '▾' }}</button>
+        <button type="button" class="btn btn--neutral" *ngIf="activeRecipeFilterCount || recipeFilters.search" (click)="clearRecipeFilters()">{{ 'Clear all filters' | tr }}</button>
       </div>
-      <div class="bulk-panel recipe-filters" *ngIf="allRecipes.length">
+      <p class="recipe-active-filters" *ngIf="allRecipes.length && !recipeFiltersOpen && activeRecipeFilterCount" role="status">{{ activeRecipeFilterCount }} {{ 'active filter(s)' | tr }}<ng-container *ngIf="recipeFilters.countries.length"> · {{ recipeFilters.countries.join(', ') }}</ng-container></p>
+      <div class="bulk-panel recipe-filters" *ngIf="allRecipes.length && recipeFiltersOpen">
         <h3>{{ 'Filter and sort recipes' | tr }}</h3>
         <div class="bulk-grid">
-          <label class="bulk-field"><span>{{ 'Search recipes' | tr }}</span><input type="search" [(ngModel)]="recipeFilters.search" /></label>
           <label class="bulk-field"><span>{{ 'Sweet or savoury' | tr }}</span><select [(ngModel)]="recipeFilters.taste"><option value="">{{ 'All' | tr }}</option><option value="savoury">{{ 'Savoury' | tr }}</option><option value="sweet">{{ 'Sweet' | tr }}</option><option value="spicy">{{ 'Spicy' | tr }}</option><option value="fresh">{{ 'Fresh' | tr }}</option></select></label>
           <label class="bulk-field"><span>{{ 'Dish type / category' | tr }}</span><select [(ngModel)]="recipeFilters.category"><option value="">{{ 'All' | tr }}</option><option *ngFor="let option of recipeCategoryOptions" [value]="option">{{ option | tr }}</option></select></label>
-          <label class="bulk-field"><span>{{ 'Country' | tr }}</span><select [(ngModel)]="recipeFilters.country"><option value="">{{ 'All' | tr }}</option><option *ngFor="let option of recipeCountryOptions" [value]="option">{{ option | tr }}</option></select></label>
+          <fieldset class="bulk-field recipe-countries"><legend>{{ 'Countries' | tr }} ({{ recipeFilters.countries.length }})</legend><div class="recipe-countries-list"><label *ngFor="let option of recipeCountryOptions"><input type="checkbox" [checked]="recipeFilters.countries.includes(option)" (change)="toggleRecipeCountry(option, $any($event.target).checked)" /> {{ option | tr }}</label></div></fieldset>
           <label class="bulk-field"><span>{{ 'Difficulty' | tr }}</span><select [(ngModel)]="recipeFilters.difficulty"><option value="">{{ 'All' | tr }}</option><option value="easy">{{ 'Easy' | tr }}</option><option value="medium">{{ 'Medium' | tr }}</option><option value="hard">{{ 'Hard' | tr }}</option></select></label>
           <label class="bulk-field"><span>{{ 'Budget (€)' | tr }}</span><select [(ngModel)]="recipeFilters.budget"><option value="">{{ 'All' | tr }}</option><option value="low">≤ 10 €</option><option value="mid">10–20 €</option><option value="high">&gt; 20 €</option><option value="unknown">{{ 'Not set' | tr }}</option></select></label>
           <label class="bulk-field"><span>{{ 'Diet' | tr }}</span><select [(ngModel)]="recipeFilters.diet"><option value="">{{ 'All' | tr }}</option><option *ngFor="let option of recipeDietOptions" [value]="option">{{ option | tr }}</option></select></label>
@@ -155,9 +152,10 @@
         <button type="button" class="btn btn--neutral" [disabled]="!filteredRecipes.length" (click)="selectFilteredRecipes()">{{ 'Select filtered group' | tr }} ({{ filteredRecipes.length }})</button>
         <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size" (click)="clearSelectedRecipes()">{{ 'Clear selection' | tr }}</button>
         <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
+        <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size" [attr.aria-expanded]="bulkEditOpen" (click)="bulkEditOpen = !bulkEditOpen">{{ 'Edit selection' | tr }} {{ bulkEditOpen ? '▴' : '▾' }}</button>
         <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedRecipes()">{{ 'Request deletion' | tr }} ({{ selectedRecipeIds.size }})</button>
       </div>
-      <div class="bulk-panel" *ngIf="allRecipes.length">
+      <div class="bulk-panel" *ngIf="allRecipes.length && bulkEditOpen">
         <h3>{{ 'Edit selected recipes in bulk' | tr }}</h3>
         <p>{{ 'Tick only the fields to change. Preview first: nothing is written before confirmation.' | tr }}</p>
         <div class="bulk-grid">
@@ -202,16 +200,19 @@
           <span class="member_email">{{ recipeOwnerLabel(r) | tr }}<ng-container *ngIf="r.moderationStatus"> · {{ r.moderationStatus | tr }}</ng-container></span>
           <span class="recipe-meta">
             <span *ngIf="recipeCategory(r)">{{ recipeCategory(r) | tr }}</span>
-            <span>{{ (recipeTaste(r) === 'sweet' ? 'Sweet' : recipeTaste(r) === 'spicy' ? 'Spicy' : recipeTaste(r) === 'fresh' ? 'Fresh' : 'Savoury') | tr }}</span>
             <span *ngIf="recipeCountry(r)">{{ recipeCountry(r) | tr }}</span>
-            <span>{{ (recipeDifficultyValue(r) === 'easy' ? 'Easy' : recipeDifficultyValue(r) === 'medium' ? 'Medium' : 'Hard') | tr }}</span>
             <span *ngIf="recipePrice(r) !== null">{{ recipePrice(r) }} €</span>
             <span *ngIf="recipeTotalMinutes(r) !== null">{{ recipeTotalMinutes(r) }} min</span>
+          </span>
+          <span class="recipe-meta recipe-detail" *ngIf="recipeDetailId === '' + r.id">
+            <span>{{ (recipeTaste(r) === 'sweet' ? 'Sweet' : recipeTaste(r) === 'spicy' ? 'Spicy' : recipeTaste(r) === 'fresh' ? 'Fresh' : 'Savoury') | tr }}</span>
+            <span>{{ (recipeDifficultyValue(r) === 'easy' ? 'Easy' : recipeDifficultyValue(r) === 'medium' ? 'Medium' : 'Hard') | tr }}</span>
             <span *ngFor="let value of recipeDiets(r)">{{ value | tr }}</span>
             <span *ngFor="let value of recipeAllergens(r)">{{ value | tr }}</span>
             <span *ngFor="let value of recipeTags(r)">#{{ value }}</span>
           </span>
           <span class="actions recipe-actions">
+            <button type="button" class="btn btn--neutral" [attr.aria-expanded]="recipeDetailId === '' + r.id" (click)="toggleRecipeDetail(r)">{{ (recipeDetailId === '' + r.id ? 'Hide details' : 'Details') | tr }}</button>
             <button type="button" class="btn btn--neutral" (click)="startEditRecipe(r)">{{ 'Edit this recipe' | tr }}</button>
             <button type="button" class="btn btn--danger" [disabled]="busyId === 'bulk-delete'" (click)="deleteOneRecipe(r)">{{ 'Request deletion' | tr }}</button>
           </span>
@@ -461,6 +462,9 @@
         <span aria-live="polite">{{ selectedUserIds.size }} {{ 'selected' | tr }}</span>
         <button type="button" class="btn btn--danger" [disabled]="!selectedUserIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedUsers()">{{ 'Request deletion' | tr }} ({{ selectedUserIds.size }})</button>
       </div>
+      <label class="field" *ngIf="selectedUserIds.size">{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
+        <textarea [(ngModel)]="deleteReason" rows="2" maxlength="500" [placeholder]="'Example: fake profile, repeated rude comments…' | tr"></textarea>
+      </label>
       <article *ngFor="let u of users" class="member_card">
         <div class="member_head">
           <label class="select-check" *ngIf="isSelectableUser(u)" [attr.aria-label]="'Select' | tr"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" [attr.aria-label]="'Select' | tr" /></label>
@@ -490,7 +494,7 @@
           <button type="button" class="btn btn--neutral" *ngIf="!u.profilePaused && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="pauseUser(u)">{{ 'Pause profile' | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="banFormId = banFormId === u.id ? '' : u.id">{{ 'Ban' | tr }}</button>
-          <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Request deletion' | tr }}</button>
+          <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteFormId = deleteFormId === u.id ? '' : u.id">{{ 'Request deletion' | tr }}</button>
         </div>
         <div class="member_card" *ngIf="banFormId === u.id">
           <label class="field">{{ 'Ban reason (sent by email)' | tr }}
@@ -509,6 +513,16 @@
             <button type="button" class="btn btn--neutral" (click)="banFormId = ''">{{ 'Cancel' | tr }}</button>
           </div>
         </div>
+        <div class="member_card" *ngIf="deleteFormId === u.id">
+          <label class="field">{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
+            <textarea [(ngModel)]="deleteReason" rows="2" maxlength="500" [placeholder]="'Example: fake profile, repeated rude comments…' | tr"></textarea>
+          </label>
+          <p class="member_spec">{{ 'Nothing is deleted yet: an email with this reason is sent to the admin, and deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER. The person then receives an email with this reason.' | tr }}</p>
+          <div class="actions">
+            <button type="button" class="btn btn--danger" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Request deletion' | tr }}</button>
+            <button type="button" class="btn btn--neutral" (click)="deleteFormId = ''">{{ 'Cancel' | tr }}</button>
+          </div>
+        </div>
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'banned'">{{ 'Banned' | tr }}<ng-container *ngIf="u.banReason"> — {{ u.banReason }}</ng-container><ng-container *ngIf="u.bannedUntil"> · {{ 'until' | tr }} {{ u.bannedUntil | date:'medium' }}</ng-container><ng-container *ngIf="!u.bannedUntil"> · {{ 'permanent' | tr }}</ng-container></p>
         <div class="member_role">
           <label>{{ 'Role' | tr }}
@@ -520,6 +534,20 @@
           </label>
           <button type="button" class="btn btn--neutral" [disabled]="busyId === 'role-' + u.id" (click)="setRole(u.id, r.value)">{{ 'Apply' | tr }}</button>
         </div>
+      </article>
+    </section>
+
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
+      <h2>{{ 'Profile deletion history' | tr }} <span class="count">{{ deletionHistory.length }}</span></h2>
+      <p class="member_spec" *ngIf="!deletionHistory.length">{{ 'No profile deletion yet. Every deletion reason will stay here permanently.' | tr }}</p>
+      <article *ngFor="let h of deletionHistory" class="member_card">
+        <p class="member_bio"><strong>{{ h.name || h.email }}</strong> · {{ h.email }}</p>
+        <p class="member_spec">{{ 'Deletion reason' | tr }} : {{ h.reason }}</p>
+        <p class="member_spec">
+          {{ 'Requested on' | tr }} {{ h.requestedAt | date:'medium' }}
+          <ng-container *ngIf="h.status === 'deleted'"> · {{ 'Deleted on' | tr }} {{ h.deletedAt | date:'medium' }} · {{ 'Email to the person' | tr }} : {{ (h.personEmailSent ? 'sent' : 'not sent') | tr }}</ng-container>
+          <ng-container *ngIf="h.status !== 'deleted'"> · {{ 'Awaiting admin confirmation' | tr }}</ng-container>
+        </p>
       </article>
     </section>
 

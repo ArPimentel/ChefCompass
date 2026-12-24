@@ -21,6 +21,11 @@ export class AdminComponent implements OnInit, OnDestroy {
   token = '';
   queue: any = null;
   users: any[] = [];
+  /* Suppression de profil : motif obligatoire avant le niveau 2,
+     historique permanent des motifs (Admin > Membres). */
+  deleteFormId = '';
+  deleteReason = '';
+  deletionHistory: any[] = [];
   allRecipes: any[] = [];
   selectedRecipeIds = new Set<string>();
   bulkEnabled: Record<string, boolean> = {};
@@ -34,7 +39,13 @@ export class AdminComponent implements OnInit, OnDestroy {
      (type, pays, prix, temps, allergènes, régime, statut, étiquettes).
      Sucré/salé et difficulté sont estimés comme dans Recettes, car
      aucun champ dédié n'existe pour toutes les recettes. */
-  recipeFilters = { search: '', taste: '', category: '', country: '', difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+  recipeFilters: { search: string; taste: string; category: string; countries: string[]; difficulty: string; budget: string; diet: string; allergen: string; time: string; status: string; tag: string; owner: string } =
+    { search: '', taste: '', category: '', countries: [], difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+  /* Simplification UX : filtres et modification en lot replies par
+     defaut, detail recette seulement a la demande. */
+  recipeFiltersOpen = false;
+  bulkEditOpen = false;
+  recipeDetailId = '';
   recipeSort = 'title';
   editingRecipeId = '';
   editValues: Record<string, string> = {};
@@ -85,6 +96,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'commentMuted', label: 'Comments blocked 24 hours (rude language)' },
     { id: 'banned', label: 'Account suspended (ban)' },
     { id: 'unbanned', label: 'Ban lifted' },
+    { id: 'profileDeleted', label: 'Profile deleted by admin (with reason)' },
   ];
 
   /* Onglets Admin par page du site : chaque fonction existante vit dans
@@ -316,6 +328,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       } catch { /* stockage indisponible */ }
       this.queue = await this.api.adminQueue(this.token || undefined);
       this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
+      this.deletionHistory = this.isAdmin ? (await this.api.adminDeletionHistory(this.token || undefined).catch(() => ({ history: [] }))).history || [] : [];
       this.allRecipes = this.isAdmin ? await this.api.recipes() : [];
       this.selectedRecipeIds = new Set([...this.selectedRecipeIds].filter((id) => this.allRecipes.some((r) => String(r.id) === id)));
       if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
@@ -433,8 +446,10 @@ export class AdminComponent implements OnInit, OnDestroy {
   clearSelectedRecipes(): void { this.selectedRecipeIds.clear(); }
   deleteSelectedUsers(): Promise<void> | void {
     const ids = [...this.selectedUserIds]; if (!ids.length) return;
+    if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
     if (!this.confirmAction('Request deletion of the selected profiles? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
-    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id }))); this.selectedUserIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+    const reason = this.deleteReason.trim();
+    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id })), reason); this.selectedUserIds.clear(); this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   recipeTitle(r: any): string { return String(r?.name || r?.title || r?.recipe_name || r?.id || ''); }
   toggleSelectedRecipe(id: string, checked: boolean): void {
@@ -623,7 +638,20 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (kind === 'status') this.recipeFilters.status = this.recipeFilters.status === value ? '' : value;
   }
   clearRecipeFilters(): void {
-    this.recipeFilters = { search: '', taste: '', category: '', country: '', difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+    this.recipeFilters = { search: '', taste: '', category: '', countries: [], difficulty: '', budget: '', diet: '', allergen: '', time: '', status: '', tag: '', owner: '' };
+  }
+  toggleRecipeCountry(country: string, checked: boolean): void {
+    this.recipeFilters.countries = checked
+      ? [...new Set([...this.recipeFilters.countries, country])]
+      : this.recipeFilters.countries.filter((c) => c !== country);
+  }
+  get activeRecipeFilterCount(): number {
+    const f = this.recipeFilters;
+    return [f.taste, f.category, f.difficulty, f.budget, f.diet, f.allergen, f.time, f.status, f.tag, f.owner]
+      .filter(Boolean).length + (f.countries.length ? 1 : 0);
+  }
+  toggleRecipeDetail(r: any): void {
+    this.recipeDetailId = this.recipeDetailId === String(r.id) ? '' : String(r.id);
   }
   get filteredRecipes(): any[] {
     const cacheKey = JSON.stringify(this.recipeFilters) + '|' + this.recipeSort;
@@ -638,7 +666,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       return (!tokens.length || tokens.every((token) => haystack.includes(token)))
         && (!f.taste || this.recipeTaste(r) === f.taste)
         && (!f.category || this.recipeCategory(r) === f.category)
-        && (!f.country || this.recipeCountry(r) === f.country)
+        && (!f.countries.length || f.countries.includes(this.recipeCountry(r)))
         && (!f.difficulty || this.recipeDifficultyValue(r) === f.difficulty)
         && (!f.budget || (f.budget === 'unknown' ? price === null
           : price !== null && (f.budget === 'low' ? price <= 10 : f.budget === 'mid' ? price > 10 && price <= 20 : price > 20)))
@@ -744,8 +772,10 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   deleteUser(u: any): Promise<void> | void {
+    if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
     if (!this.confirmAction('Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
-    return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+    const reason = this.deleteReason.trim();
+    return this.run('member-' + u.id, async () => { const r = await this.api.adminDeleteUser(u.id, reason, this.token || undefined); this.deleteFormId = ''; this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   resumeUser(u: any): Promise<void> {
     return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');

@@ -79,7 +79,7 @@ describe('AdminComponent recipe classification', () => {
       { id: '2', recipe_name: 'Beef stew', recipe_type: 'MainDish', country_of_origin: 'France', price: 18, prep_time: 20, cook_time: 90, allergens: [], diet: [], tags: [], moderationStatus: 'pending', steps: ['a', 'b'], ingredients: [] },
       { id: '3', recipe_name: 'Apple tart', recipe_type: 'Dessert', country_of_origin: 'France', price: 8, prep_time: 10, cook_time: 20, allergens: ['Gluten'], diet: ['vegetarian'], tags: ['birthday'], moderationStatus: 'approved', steps: ['a'], ingredients: [] },
     ];
-    admin.recipeFilters = { ...admin.recipeFilters, taste: 'sweet', category: 'Dessert', country: 'France', budget: 'low', time: 'fast', status: 'approved', tag: 'birthday', diet: 'vegetarian', allergen: 'Gluten' };
+    admin.recipeFilters = { ...admin.recipeFilters, taste: 'sweet', category: 'Dessert', countries: ['France', 'Italy'], budget: 'low', time: 'fast', status: 'approved', tag: 'birthday', diet: 'vegetarian', allergen: 'Gluten' };
     expect(admin.filteredRecipes.map((r: any) => r.id)).toEqual(['3']);
     admin.clearRecipeFilters();
     admin.recipeSort = 'price-desc';

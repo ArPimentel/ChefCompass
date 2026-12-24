@@ -614,3 +614,22 @@ body .wrapper--home app-navbar header.header--home .nav-lang {
     max-height: 64px !important;
   }
 }
+
+/* Arturo 2026-12-24 : footer mode clair BLANC (pas marron),
+   mode sombre marron. Smartphone en priorite, meme regle
+   partout hors accueil (accueil : lettres sur la photo,
+   aucun fond, regle precedente gardee). */
+body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer,
+body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer footer,
+body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer .content {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #3b2a20 !important;
+}
+body.dark-mode:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer,
+body.dark-mode:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer footer,
+body.dark-mode:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer .content {
+  background: #211914 !important;
+  background-color: #211914 !important;
+  color: #f3e9df !important;
+}

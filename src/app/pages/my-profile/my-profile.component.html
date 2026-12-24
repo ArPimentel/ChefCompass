@@ -7,7 +7,6 @@
   <button type="button" class="btn btn--neutral" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
 
   <nav class="profile-quick" *ngIf="!loading && !needsLogin" [attr.aria-label]="'My profile' | tr">
-    <a class="btn btn--neutral" routerLink="/favourites">⭐ {{ 'Favourites' | tr }}</a>
     <a class="btn btn--neutral" routerLink="/conversations" [queryParams]="{from:'profile'}">💬 {{ 'My discussions' | tr }}</a>
     <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" routerLink="/admin">🛡️ Admin</a>
   </nav>
