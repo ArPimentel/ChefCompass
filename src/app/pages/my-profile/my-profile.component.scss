@@ -179,19 +179,6 @@ textarea { min-height: 104px; resize: vertical; }
 .my-recipe__edit, .my-recipe__delete, .my-recipe__keep { width: 100%; padding: 10px 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Demandes de connexion */
-.my-request {
-  display: flex; gap: 14px; align-items: flex-start; padding: 16px; box-sizing: border-box;
-  border: 1.5px solid var(--mp-card-border); border-radius: 16px; background: var(--mp-subcard);
-}
-.my-request__img { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; flex: 0 0 auto; }
-.my-request__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
-.my-request__body strong, .my-request__body span { overflow-wrap: break-word; }
-.my-request__state { font-weight: 700; color: var(--mp-muted); }
-.my-request__state--ok { color: #1c6b3a; }
-:host-context(body.dark-mode) .my-request__state--ok { color: #7ee2a0; }
-.my-request__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-.my-request__actions .btn { flex: 1 1 160px; }
 
 /* Zone danger */
 .danger-zone { border-color: #b3261e; }
@@ -215,8 +202,6 @@ textarea { min-height: 104px; resize: vertical; }
   .photo--initials { font-size: 1.6rem; }
   .setting-row > .btn, .list-row .btn, .device-session .btn { width: 100%; }
   .my-recipes__grid { grid-template-columns: 1fr; }
-  .my-request { flex-direction: column; }
-  .my-request__actions .btn { flex-basis: 100%; }
 }
 @media (min-width: 900px) {
   .my-recipes__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

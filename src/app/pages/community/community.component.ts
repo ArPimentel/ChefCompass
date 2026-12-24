@@ -1,5 +1,5 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RecipesService, recipeAuthor, authorInitials, storedAuthorName, authorColor, isDemoProfileName, DEMO_PROFILES, demoProfile, optimizedRecipeImage, recipeImageFallback } from 'src/app/services/recipes/recipes.service';
 import { UsersService, DemoComment } from 'src/app/services/users/users.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
@@ -69,7 +69,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     private recipesService: RecipesService,
     public userService: UsersService,
     public converter: ConverterRecipesService,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute, private router: Router,
     public language: LanguageService, private loginModal: LoginModalService, private api: ApiService, private overlayScroll: OverlayScrollService
   ) {}
 
@@ -420,6 +420,14 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
+  /** Marche arrière du fil : retour à la liste Mes conversations. */
+  backToConversations(): void {
+    this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = '';
+    this.tab = 'chat'; this.view = 'conversations';
+    void this.loadConversations();
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { with: null, conversation: null }, queryParamsHandling: 'merge' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
 
 

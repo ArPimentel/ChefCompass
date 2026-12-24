@@ -115,6 +115,7 @@
     </ng-container>
 
     <ng-container *ngIf="view === 'conversations' && withName">
+      <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my conversations' | tr">← {{ 'Back' | tr }} · {{ 'My conversations' | tr }}</button>
       <header class="chat_with">
         <img *ngIf="withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
         <div>

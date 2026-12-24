@@ -73,7 +73,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
     void this.loadApiProfile();
-    void this.loadRealSentRequests();
   }
 
   async loadApiProfile(): Promise<void> {
@@ -214,28 +213,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get pagedDisplayRecipes(): Recipe[] { return this.displayRecipes.slice(0, this.sharedShown); }
   get sharedRemaining(): number { return Math.max(0, this.displayRecipes.length - this.sharedShown); }
   showMoreShared(): void { this.sharedShown += 24; }
-  get sentRequests(): { name: string; recipeName: string }[] {
-    return Object.entries(this.readRequests()).map(([name, r]) => ({ name, recipeName: r.recipeName || '' }));
-  }
-  /** Demandes réelles envoyées (API), pour mon profil connecté. */
-  realSentRequests: { name: string; status: string }[] = [];
-  async loadRealSentRequests(): Promise<void> {
-    if (!this.api.hasToken) { this.realSentRequests = []; return; }
-    try {
-      const [list, profiles] = await Promise.all([this.api.conversations(), this.api.communityProfiles()]);
-      const myId = this.api.currentUser?.id || '';
-      const nameById = new Map<string, string>((Array.isArray(profiles) ? profiles : []).map((profile: any) => [
-        String(profile.id), [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim(),
-      ]));
-      this.realSentRequests = (Array.isArray(list) ? list : [])
-        .filter((c: any) => !c.adminDirect && c.from === myId)
-        .map((c: any) => ({ name: nameById.get(String(c.to)) || 'Approved member', status: c.status || 'pending' }));
-    } catch { this.realSentRequests = []; }
-  }
-  cancelSentRequest(name: string): void {
-    const all = this.readRequests(); delete all[name];
-    try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch {}
-  }
   private localProfile(): { name: string; specialty: string; photo: string } {
     try { return JSON.parse(localStorage.getItem('chefcompass-local-profile') || '{}'); } catch { return { name: '', specialty: '', photo: '' }; }
   }

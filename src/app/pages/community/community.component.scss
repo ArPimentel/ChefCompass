@@ -394,6 +394,13 @@
   &.active { background: #1d4ed8; color: #fff; }
 }
 .invitation_accept { width: auto; min-height: 48px; background: #1d4ed8; }
+/* Marche arrière du fil vers la liste Mes conversations (Arturo 2026-12-24) */
+.chat_back {
+  display: inline-flex; align-items: center; min-height: 52px; margin: 4px 0 2px;
+  padding: 12px 20px; border: 2px solid $primaryColor; border-radius: 999px;
+  background: #fff; color: $primaryColor; font: inherit; font-weight: 800; cursor: pointer;
+}
+:host-context(body.dark-mode) .chat_back { background: #2b2018; color: #ffb37a; border-color: #ffb37a; }
 :host-context(body.dark-mode) {
   .community_tabs-link { background: #2b2018; }
   .community_tabs .tab-invitations { border-color: #93c5fd; color: #93c5fd; &.active { background: #1d4ed8; color: #fff; } }

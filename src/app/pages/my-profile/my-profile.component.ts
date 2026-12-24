@@ -66,12 +66,6 @@ export class MyProfileComponent implements OnInit {
   recipeStatusFilter: 'all' | 'approved' | 'pending' | 'rejected' = 'all';
   visibleRecipeCount = 8;
   readonly recipePageSize = 8;
-  // Demandes de connexion reçues / envoyées (état réel via l'API)
-  requests: any[] = [];
-  requestsLoading = false;
-  requestsError = '';
-  requestMessage = '';
-  actingRequestId: string | null = null;
   // Zone danger : suppression définitive du compte
   dangerOpen = false;
   deletePassword = '';
@@ -139,7 +133,7 @@ export class MyProfileComponent implements OnInit {
       });
       this.hasPassword = profile.hasPassword !== false;
       if (profile.photoPending) this.message = 'Photo pending moderation, current photo stays visible';
-      if (this.role !== 'admin') await Promise.all([this.loadMyRecipes(), this.loadRequests()]);
+      if (this.role !== 'admin') await this.loadMyRecipes();
     } catch (e) {
       const err = e as ApiError;
       if (err?.status === 401) {
@@ -477,41 +471,6 @@ export class MyProfileComponent implements OnInit {
     } finally { this.deletingRecipeId = null; }
   }
 
-  // ---- Demandes reçues / envoyées : accepter, refuser, annuler ----
-  async loadRequests(): Promise<void> {
-    this.requestsLoading = true; this.requestsError = '';
-    try {
-      const list = await this.api.conversations();
-      this.requests = Array.isArray(list) ? list : [];
-    } catch {
-      this.requests = [];
-      this.requestsError = 'Your connection requests could not be loaded. Please try again.';
-    } finally { this.requestsLoading = false; }
-  }
-  get receivedRequests(): any[] { return this.requests.filter((r) => !r.adminDirect && r.direction === 'received'); }
-  get sentRequests(): any[] { return this.requests.filter((r) => !r.adminDirect && r.direction === 'sent'); }
-  requestState(r: any): string {
-    if (r.status === 'approved') return 'Accepted — you can now talk to each other.';
-    if (r.status === 'rejected') return r.direction === 'received' ? 'You declined this request.' : 'Declined.';
-    return r.direction === 'received' ? 'Waiting for your answer.' : 'Sent — waiting for their answer.';
-  }
-  private async actOnRequest(r: any, action: 'approve' | 'reject' | 'cancel'): Promise<void> {
-    if (this.actingRequestId) return;
-    this.actingRequestId = String(r.id); this.requestsError = ''; this.requestMessage = '';
-    try {
-      if (action === 'approve') await this.api.approveConversation(String(r.id));
-      else if (action === 'reject') await this.api.rejectConversation(String(r.id));
-      else await this.api.cancelConversation(String(r.id));
-      this.requestMessage = action === 'approve' ? 'Request accepted.'
-        : action === 'reject' ? 'Request declined.' : 'Request cancelled.';
-      await this.loadRequests();
-    } catch {
-      this.requestsError = 'Nothing changed. Please try again.';
-    } finally { this.actingRequestId = null; }
-  }
-  approveRequest(r: any): Promise<void> { return this.actOnRequest(r, 'approve'); }
-  rejectRequest(r: any): Promise<void> { return this.actOnRequest(r, 'reject'); }
-  cancelRequest(r: any): Promise<void> { return this.actOnRequest(r, 'cancel'); }
 
   async requestPasswordChange(): Promise<void> {
     if (this.requestingPasswordChange) return;

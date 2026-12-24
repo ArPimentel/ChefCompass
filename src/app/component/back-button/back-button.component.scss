@@ -35,11 +35,6 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.back-button__btn--home {
-  background: #f96b11;
-  border-color: #f96b11;
-  color: #fff;
-}
 .back-button__btn:focus-visible {
   outline: 3px solid #f96b11;
   outline-offset: 2px;
@@ -48,9 +43,4 @@
   background: #241a14;
   border-color: rgba(245, 158, 76, .65);
   color: #f7ead9;
-}
-:host-context(body.dark-mode) .back-button__btn--home {
-  background: #f96b11;
-  border-color: #f96b11;
-  color: #fff;
 }
