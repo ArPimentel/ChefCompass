@@ -70,6 +70,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   menuConversation: any | null = null;
   confirmDeleteConversation: any | null = null;
   private longPressTimer: any = null;
+  private menuOverlay: OverlayScrollHandle | null = null;
   private longPressFired = false;
 
   constructor(
@@ -108,7 +109,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -326,11 +327,21 @@ export class CommunityComponent implements OnInit, OnDestroy {
       return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d);
     } catch { return this.language.formatDate(raw); }
   }
-  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.menuConversation = c; }, 550); }
+  startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.showConversationMenu(c); }, 550); }
   cancelLongPress(): void { clearTimeout(this.longPressTimer); }
-  openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.menuConversation = c; }
+  openConversationMenu(c: any, event: Event): void { event.stopPropagation(); this.showConversationMenu(c); }
+  /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
+  showConversationMenu(c: any): void { this.menuConversation = c; this.syncMenuOverlay(); }
+  closeConversationMenu(): void { this.menuConversation = null; this.syncMenuOverlay(); }
+  askDeleteConversation(): void { this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
+  closeConfirmDelete(): void { this.confirmDeleteConversation = null; this.syncMenuOverlay(); }
+  private syncMenuOverlay(): void {
+    const open = !!(this.menuConversation || this.confirmDeleteConversation);
+    if (open && !this.menuOverlay) this.menuOverlay = this.overlayScroll.acquire({ lockPage: true });
+    if (!open && this.menuOverlay) { this.menuOverlay.release(); this.menuOverlay = null; }
+  }
   async setConversationPref(c: any, prefs: { pinned?: boolean; muted?: boolean; deleted?: boolean }): Promise<void> {
-    this.menuConversation = null; this.confirmDeleteConversation = null;
+    this.menuConversation = null; this.confirmDeleteConversation = null; this.syncMenuOverlay();
     try { await this.api.conversationPreferences(String(c.id), prefs); await this.loadConversations(); }
     catch { this.contactError = 'Nothing was changed. Please try again.'; }
   }
@@ -638,6 +649,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.confirmDeleteConversation) { this.closeConfirmDelete(); return; }
+    if (this.menuConversation) { this.closeConversationMenu(); return; }
     if (window.innerWidth < 901) return;
     Object.keys(this.openComments).forEach((id) => {
       if (this.openComments[Number(id)]) this.closeComments(Number(id), true);

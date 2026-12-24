@@ -411,8 +411,10 @@
 .conv_main { flex: 1; min-width: 0; -webkit-touch-callout: none; user-select: none; }
 .conv_dots { flex: 0 0 52px; min-height: 52px; border: none; border-radius: 16px; background: rgba(255,255,255,.75); color: inherit; font-size: 1.4rem; font-weight: 800; cursor: pointer; box-shadow: rgba(0,0,0,.12) 0 3px 10px; }
 .conv_flag { font-size: .85rem; }
-.conv_menu-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
-.conv_menu { width: min(100%, 520px); box-sizing: border-box; background: #fff; color: #2b2018; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
+/* Feuille bas AU-DESSUS de tout : nav basse (z 2000/3000), cloche
+   (4001), modales (4010) — sinon le footer/nav passe dessus/dedans. */
+.conv_menu-backdrop { position: fixed; inset: 0; z-index: 6000; background: rgba(24,14,8,.62); display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; touch-action: none; }
+.conv_menu { width: min(100%, 520px); box-sizing: border-box; background: #fff; opacity: 1; color: #2b2018; box-shadow: 0 -12px 40px rgba(0,0,0,.35); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
 .conv_menu strong { padding: 6px 10px 12px; font-size: 1.05rem; }
 .conv_menu p { padding: 0 10px 10px; margin: 0; }
 .conv_menu button { min-height: 52px; padding: 12px 10px; border: none; border-top: 1px solid rgba(0,0,0,.08); background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
