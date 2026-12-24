@@ -131,3 +131,58 @@
 .home-slogan { font-weight: 700; font-size: 1.15rem; margin: .4rem 0 0; color: var(--cc-primary, #f96b11); }
 .home-subtitle { margin: .3rem 0 .2rem; max-width: 560px; }
 .contents .button { background: var(--cc-primary, #f96b11); border-color: var(--cc-primary, #f96b11); }
+
+/* Lisibilité accueil (Arturo 2026-12-24, capture mobile) : lettres
+   illisibles sur la photo. Voile sombre dégradé, léger en haut pour
+   garder la photo et le logo, plus fort en bas sous slogan,
+   sous-titre et bouton. Aucune carte, photo toujours visible. */
+:host::before {
+  background-image:
+    linear-gradient(180deg,
+      rgba(20, 12, 8, .08) 0%,
+      rgba(20, 12, 8, .18) 38%,
+      rgba(20, 12, 8, .58) 68%,
+      rgba(20, 12, 8, .78) 100%),
+    url("^assets/banners/hero-accueil.webp");
+}
+:host-context(body.dark-mode)::before {
+  background-image:
+    linear-gradient(180deg,
+      rgba(10, 7, 5, .30) 0%,
+      rgba(10, 7, 5, .45) 38%,
+      rgba(10, 7, 5, .72) 68%,
+      rgba(10, 7, 5, .88) 100%),
+    url("^assets/banners/hero-accueil.webp");
+}
+/* Halo clair discret derrière les lettres du logo animé. */
+app-logo-and-greeting {
+  filter: drop-shadow(0 2px 10px rgba(255, 244, 230, .55));
+}
+.home-slogan {
+  color: #ffc79b;
+  font-size: clamp(1.2rem, 4.6vw, 1.5rem);
+  line-height: 1.25;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .9);
+}
+.home-subtitle {
+  color: #fff8f1;
+  font-size: clamp(1rem, 3.8vw, 1.12rem);
+  line-height: 1.45;
+  font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .95);
+}
+.contents .button {
+  background: #9a3412;
+  border: 2px solid rgba(255, 248, 241, .9);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+.contents .button:hover,
+.contents .button:focus-visible {
+  background: #7c2d12;
+  color: #ffffff;
+  text-decoration: none;
+}
