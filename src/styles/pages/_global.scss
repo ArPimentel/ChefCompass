@@ -324,11 +324,23 @@ app-login-modal .modal, app-login-modal .modal-content { backdrop-filter:none; }
 @media(min-width:761px){
   /* Page notifications plein écran : aucun panneau ancré, quelle que
      soit la taille d'écran (remplace l'ancien overlay 380px). */
+  /* Desktop : panneau flottant a droite, slider depuis la droite,
+     jamais pleine page. Mobile <=760 inchange. */
+  @keyframes cc-bell-slide-in{from{transform:translateX(calc(100% + 24px));opacity:.4}to{transform:translateX(0);opacity:1}}
+  @keyframes cc-bell-slide-out{from{transform:translateX(0);opacity:1}to{transform:translateX(calc(100% + 24px));opacity:.4}}
   body app-notifications-bell .bell-panel{
-    position:fixed!important;inset:0!important;width:100%!important;
-    min-width:0!important;max-width:none!important;height:100dvh!important;
-    max-height:none!important;overflow:hidden!important;
-    box-sizing:border-box!important;padding:0!important;z-index:6000!important;
+    position:fixed!important;top:76px!important;right:20px!important;left:auto!important;bottom:auto!important;
+    width:400px!important;min-width:0!important;max-width:calc(100vw - 40px)!important;
+    height:auto!important;max-height:calc(100dvh - 96px)!important;
+    overflow:hidden!important;box-sizing:border-box!important;padding:0!important;
+    border-radius:20px!important;z-index:6000!important;
+    animation:cc-bell-slide-in .28s cubic-bezier(.32,.72,.24,1)!important;
+  }
+  body app-notifications-bell .bell-panel--closing{animation:cc-bell-slide-out .26s cubic-bezier(.32,.72,.24,1) forwards!important}
+  body app-notifications-bell .bell-page{
+    width:100%!important;max-width:100%!important;height:auto!important;
+    max-height:calc(100dvh - 96px)!important;margin:0!important;
+    padding:12px 14px 14px!important;box-sizing:border-box!important;
   }
   body app-notifications-bell .bell-list,body app-notifications-bell .bell-item{
     width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;

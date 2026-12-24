@@ -349,4 +349,283 @@
     max-width: var(--cc-uw-content) !important;
     margin-inline: auto !important;
   }
+
+  /* ---------- Correctif Favoris / Recettes ultrawide ----------
+     Cause capture Arturo : parent Favoris plafonne a 1180px,
+     section forcee a 2040px dedans -> debordement a droite,
+     banniere/titre dans colonne etroite, cartes etirees.
+     Tout est realigne sur la meme colonne centree, cartes
+     bornees a 300px, aucun depassement horizontal. */
+  body app-favorites,
+  body app-all-recipes {
+    width: min(var(--cc-uw-content), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-content) !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-favorites .page-banner--favoris.page-banner--favoris {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px auto 20px !important;
+    padding: 24px 32px !important;
+    box-sizing: border-box !important;
+  }
+  body app-favorites .page-banner--favoris .page-banner__veil {
+    width: min(760px, 100%) !important;
+    max-width: 760px !important;
+    margin-inline: 0 !important;
+  }
+  body app-favorites .page-title,
+  body app-favorites .favorites-sync,
+  body app-favorites .favorites-empty {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-favorites app-recipesdisplay,
+  body app-all-recipes app-recipesdisplay,
+  body app-favorites .favourites-layout,
+  body app-favorites .favourites-layout .allrecipes,
+  body app-favorites .favourites-layout section,
+  body app-all-recipes .allrecipes,
+  body app-all-recipes section {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-favorites .allrecipes_container,
+  body app-all-recipes .allrecipes_container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: 64px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  body app-favorites .allrecipes_container > .infinite-scroll,
+  body app-all-recipes .allrecipes_container > .infinite-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 4px 0 14px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    transform: none !important;
+  }
+  /* Favoris : vraie grille bornee, cartes 300px centrees. */
+  body app-favorites .favourites-layout .allrecipes_container--card {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 300px) !important;
+    justify-content: center !important;
+    align-items: start !important;
+    gap: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+  }
+  /* Recettes : rangee bornee dans la colonne, pas d'etirement. */
+  body app-all-recipes .allrecipes_container--card {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    gap: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-favorites .allrecipes_container--card > app-card-recipes,
+  body app-all-recipes .allrecipes_container--card > app-card-recipes {
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-favorites app-card-recipes .card,
+  body app-all-recipes app-card-recipes .card {
+    width: 300px !important;
+    max-width: 300px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  body app-favorites app-card-recipes .card_information,
+  body app-all-recipes app-card-recipes .card_information {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body app-favorites app-card-recipes .card_information--title,
+  body app-favorites app-card-recipes .card_information--author,
+  body app-favorites app-card-recipes .card_information--description,
+  body app-all-recipes app-card-recipes .card_information--title,
+  body app-all-recipes app-card-recipes .card_information--author,
+  body app-all-recipes app-card-recipes .card_information--description {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  /* Admin + Communaute ultrawide : meme colonne bornee,
+     boutons/champs tailles normales, aucun etirement. */
+  body app-admin { display:block !important; width:100% !important; max-width:100% !important; margin-inline:auto !important; padding-inline:0 !important; box-sizing:border-box !important; overflow-x:clip !important; }
+  body app-admin .admin.admin {
+    width: min(1440px, calc(100vw - 256px)) !important;
+    max-width: 1440px !important;
+    margin-inline: auto !important;
+    padding: 32px 0 100px !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-admin .admin_head, body app-admin .admin_search,
+  body app-admin .admin_tabs, body app-admin .admin_section,
+  body app-admin .admin_card, body app-admin .member_card {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+  body app-admin .admin_search { max-width: 720px !important; }
+  body app-admin .admin_tabs { display:flex !important; flex-wrap:wrap !important; justify-content:flex-start !important; gap:8px !important; }
+  body app-admin .admin_tab { flex:0 0 auto !important; width:auto !important; max-width:320px !important; min-height:48px !important; padding:10px 18px !important; }
+  body app-admin .actions, body app-admin .bulk-bar, body app-admin .recipe-toolbar {
+    display:flex !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+    align-items:center !important; gap:10px !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+  }
+  body app-admin .btn, body app-admin label.btn {
+    flex:0 0 auto !important; width:auto !important; min-width:0 !important; max-width:340px !important;
+    min-height:48px !important; padding:10px 18px !important; font-size:15px !important;
+    white-space:normal !important; overflow-wrap:break-word !important; box-sizing:border-box !important;
+  }
+  body app-admin .admin_reload { width:auto !important; max-width:340px !important; }
+  body app-admin input[type="text"], body app-admin input[type="url"],
+  body app-admin input[type="search"], body app-admin input[type="email"],
+  body app-admin input[type="number"], body app-admin select {
+    width:100% !important; max-width:560px !important; min-height:48px !important; box-sizing:border-box !important;
+  }
+  body app-admin .recipe-search { flex:0 1 520px !important; max-width:520px !important; }
+  body app-admin textarea, body app-admin .email_preview, body app-admin .content_preview {
+    width:100% !important; max-width:900px !important; box-sizing:border-box !important;
+  }
+  body app-admin .bulk-grid, body app-admin .fields-grid {
+    display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
+    gap:14px 18px !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+  }
+  body app-admin .bulk-field, body app-admin .field { min-width:0 !important; max-width:100% !important; box-sizing:border-box !important; }
+  body app-admin .member_card, body app-admin .admin_card { padding:20px !important; }
+  body app-admin .recipe-select-card { max-width:100% !important; }
+  body app-admin .thumb { width:64px !important; height:64px !important; flex:0 0 64px !important; }
+  body app-admin img { max-width:100% !important; }
+
+  body app-community, body app-profile {
+    width: min(var(--cc-uw-content), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-content) !important;
+    margin-inline:auto !important; padding-inline:0 !important;
+    box-sizing:border-box !important; overflow-x:clip !important;
+  }
+  body app-community .community, body app-community .community_filter,
+  body app-community .community_grid, body app-community .community_share,
+  body app-profile .profile, body app-profile .profile_grid {
+    width:100% !important; max-width:100% !important; margin-inline:0 !important;
+    padding-inline:0 !important; box-sizing:border-box !important;
+  }
+  body .community_grid, body app-profile .profile_grid, body app-my-profile .my-recipes__grid {
+    grid-template-columns:repeat(5, minmax(0, 1fr)) !important; gap:24px !important;
+  }
+  body .community_card, body .community_card-link { min-width:0 !important; max-width:100% !important; box-sizing:border-box !important; }
+
+  /* Audit 2560 toutes sections : meme colonne centree,
+     aucun enfant plus large que son parent. */
+  body app-homepage, body app-all-recipes, body app-recipe-form,
+  body app-community, body app-admin, body app-favorites,
+  body app-my-profile, body app-profile, body app-about,
+  body app-single-recipe {
+    max-width: var(--cc-uw-content) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-community .community_hero.page-banner,
+  body app-community .community_tabs,
+  body app-community .community_filter,
+  body app-community .people_list,
+  body app-community .community_grid,
+  body app-community .community_top,
+  body app-community .community_more {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+  body app-community .community_hero.page-banner {
+    padding-inline: 48px !important; border-radius: 24px !important;
+  }
+  body app-community .community_hero .page-banner__veil,
+  body app-community .community_intro, body app-community .community_stats {
+    width: min(1040px, 100%) !important; max-width: 1040px !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+  body app-community .community_tabs { max-width: 720px !important; margin-inline: auto !important; }
+  body app-community .community_filter input { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  body app-community .people_list {
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+  body app-community .people_item { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+  /* Grille recettes Communaute : 5 colonnes dans la colonne,
+     5e carte entiere, aucune coupure a droite. */
+  body app-community .community_grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 24px !important; overflow: visible !important;
+  }
+  body app-community .community_card, body app-community .community_card-link,
+  body app-community .community_card img {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  /* Ajouter : etapes + formulaire + photo dans colonne centree. */
+  body app-recipe-form {
+    width: min(1240px, calc(100vw - 256px)) !important; max-width: 1240px !important;
+    padding-inline: 0 !important;
+  }
+  body app-recipe-form .page-banner--ajouter,
+  body app-recipe-form .form-container, body app-recipe-form .recipe-form,
+  body app-recipe-form .recipe-progress, body app-recipe-form .recipe-step-nav,
+  body app-recipe-form .form-section, body app-recipe-form .photo-drop {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+  body app-recipe-form .page-banner--ajouter { margin-bottom: 20px !important; padding: 28px 36px !important; }
+  body app-recipe-form .form-row, body app-recipe-form .ingredient-row,
+  body app-recipe-form .step-field, body app-recipe-form .photo-url-row {
+    max-width: 100% !important; box-sizing: border-box !important; min-width: 0 !important;
+  }
+  body app-recipe-form .form_input, body app-recipe-form .form_select,
+  body app-recipe-form .form_textarea, body app-recipe-form .photo-drop-text,
+  body app-recipe-form .photo-drop-hint {
+    max-width: 100% !important; box-sizing: border-box !important;
+    white-space: normal !important; overflow-wrap: break-word !important;
+  }
+  body app-recipe-form .form-actions { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  body app-recipe-form .form-button { width: auto !important; max-width: 340px !important; }
+  /* Profil / detail / accueil : bornes coherentes. */
+  body app-my-profile, body app-profile, body app-about, body app-single-recipe {
+    width: min(var(--cc-uw-readable), calc(100vw - 128px)) !important;
+    max-width: var(--cc-uw-readable) !important; padding-inline: 0 !important;
+  }
+  body app-my-profile .my-profile, body app-profile .profile,
+  body app-about .container, body app-single-recipe .recipe {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
 }

@@ -1,0 +1,402 @@
+/* Stabilité desktop 2026-12-24 : géométrie unique du header.
+   Logo/Cook now, navigation, emplacement recherche réservé,
+   cloche et langue gardent exactement les mêmes cases sur
+   toutes les sections. La recherche peut apparaître ou
+   disparaître sans déplacer un seul bouton. */
+html { scrollbar-gutter: stable; }
+
+@media (min-width: 641px), (pointer: fine) and (hover: hover) {
+  :root {
+    --cc-header-height: 64px;
+    --cc-header-side: 16px;
+    --cc-header-brand: 216px;
+    --cc-header-search: clamp(240px, 19vw, 360px);
+    --cc-header-lang: 64px;
+  }
+
+  /* Header réellement fixe, même hauteur accueil et sections. */
+  body app-navbar header.header--home,
+  body app-navbar header:not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home) {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: var(--cc-header-height) !important;
+    min-height: var(--cc-header-height) !important;
+    max-height: var(--cc-header-height) !important;
+    margin: 0 !important;
+    padding: 0 var(--cc-header-side) !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns:
+      var(--cc-header-brand)
+      minmax(0, 1fr)
+      var(--cc-header-search)
+      44px
+      var(--cc-header-lang) !important;
+    grid-template-rows: var(--cc-header-height) !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 0 !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+    z-index: 600 !important;
+  }
+
+  /* Le contenu réserve une fois la hauteur du header fixe.
+     L'accueil garde son image dès le premier pixel. */
+  body .wrapper:not(.wrapper--home) .pages {
+    padding-top: var(--cc-header-height) !important;
+    box-sizing: border-box !important;
+  }
+  body .wrapper--home .pages { padding-top: 0 !important; }
+  body main { padding-top: 0 !important; }
+
+  /* Case 1 : logo ou Cook now, même emplacement. */
+  body app-navbar header .chefs-compass,
+  body app-navbar header .home-cook-now {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  body app-navbar header.header--home .chefs-compass { display: none !important; }
+  body app-navbar header .home-cook-now {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Case 2 : navigation centrée dans l'espace restant, jamais
+     recalculée selon la présence de la recherche. */
+  body app-navbar header .links_menu {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  body app-navbar header .links_menu ul {
+    width: max-content !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body app-navbar header .links_menu li,
+  body app-navbar header .links_menu ul > button {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  body app-navbar header .links_menu .nav-tab,
+  body app-navbar header .links_menu ul > button.nav-tab {
+    transform: none !important;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+  }
+  body app-navbar header .links_menu .nav-tab:hover,
+  body app-navbar header .links_menu .nav-tab:active,
+  body app-navbar header .links_menu ul > button.nav-tab:hover,
+  body app-navbar header .links_menu ul > button.nav-tab:active {
+    transform: none !important;
+  }
+
+  /* Case 3 : recherche ou espace réservé de même taille. */
+  body app-navbar header .search,
+  body app-navbar header .search-slot {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+    transform: none !important;
+  }
+  body app-navbar header .search {
+    display: flex !important;
+    align-items: center !important;
+  }
+  body app-navbar header .search-slot {
+    display: block !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body app-navbar header .search-bar,
+  body app-navbar header .search_module {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Cases 4 et 5 : cloche et langue toujours au même endroit.
+     Sur l'accueil la cloche reste réservée mais invisible,
+     comme avant, pour ne pas décaler la navigation. */
+  body app-navbar header .nav-bell {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    max-width: 44px !important;
+    max-height: 44px !important;
+    margin: 0 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    transform: none !important;
+  }
+  body app-navbar header.header--home .nav-bell {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body app-navbar header .nav-fav { display: none !important; }
+  body app-navbar header .nav-lang {
+    grid-column: 5 !important;
+    grid-row: 1 !important;
+    width: var(--cc-header-lang) !important;
+    min-width: var(--cc-header-lang) !important;
+    max-width: var(--cc-header-lang) !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    margin: 0 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    transform: none !important;
+  }
+
+  /* Transition de section : fondu d'opacité seulement.
+     Aucun déplacement, aucune ancienne section superposée :
+     Angular remplace le composant, le nouveau apparaît
+     doucement à sa place définitive. */
+  @keyframes cc-route-fade {
+    from { opacity: .35; }
+    to { opacity: 1; }
+  }
+  body main > router-outlet + * {
+    display: block !important;
+    position: relative !important;
+    z-index: 0 !important;
+    transform: none !important;
+    animation: cc-route-fade .18s ease-out !important;
+  }
+  body .reveal,
+  body.immersive .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Chat desktop : colonne contenue, aucun bord coupé.
+     Le composer, le fil et l'en-tête partagent la même
+     largeur, avec marges internes des deux côtés. */
+  body app-community .community {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-community .chat.chat--open {
+    width: min(1040px, calc(100% - 32px)) !important;
+    max-width: calc(100% - 32px) !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+  body app-community .chat--open .chat_topbar,
+  body app-community .chat--open .chat_thread,
+  body app-community .chat--open .chat_reply-bar,
+  body app-community .chat--open .chat_composer {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+  }
+  body app-community .chat--open .chat_thread {
+    padding-inline: 16px !important;
+    overflow-x: hidden !important;
+  }
+  body app-community .chat--open .chat_message,
+  body app-community .chat--open .chat_message-main,
+  body app-community .chat--open .chat_bubble {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat--open .chat_composer {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    overflow: visible !important;
+  }
+  body app-community .chat--open .chat_composer input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding-inline: 16px !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .chat--open .chat_composer .chat_send,
+  body app-community .chat--open .chat_composer .chat_attach {
+    flex: 0 0 auto !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+
+  /* En-tête chat / paramètres : retour, identité et actions
+     dans des cases séparées, jamais sous la langue ni
+     coupés par le bord gauche. */
+  body app-community .chat--open .chat_topbar {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    padding: 10px 12px !important;
+    overflow: visible !important;
+  }
+  body app-community .chat--open .chat_handle {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  body app-community .chat--open .chat_back {
+    grid-column: 1 !important;
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+  body app-community .chat--open header.chat_with {
+    grid-column: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body app-community .chat--open .chat_with-profile {
+    max-width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+  body app-community .user_sheet-backdrop {
+    padding: 16px !important;
+    box-sizing: border-box !important;
+    overflow: auto !important;
+  }
+  body app-community .user_sheet {
+    width: min(560px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+    margin: auto !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    transform: none !important;
+  }
+  body app-community .user_sheet-actions,
+  body app-community .user_sheet-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Paramètres notifications : bouton Filtre/paramètres
+     toujours visible dans le panneau, sous le header fixe,
+     sans chevauchement avec langue ou cloche. */
+  body app-notifications-bell .bell-panel {
+    top: calc(var(--cc-header-height) + 8px) !important;
+    right: 16px !important;
+    max-height: calc(100dvh - var(--cc-header-height) - 24px) !important;
+    box-sizing: border-box !important;
+  }
+  body app-notifications-bell .bell-head {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-notifications-bell .bell-filter-btn {
+    min-height: 44px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1180px) {
+  :root {
+    --cc-header-side: 12px;
+    --cc-header-brand: 44px;
+    --cc-header-search: clamp(150px, 20vw, 220px);
+    --cc-header-lang: 56px;
+  }
+  body app-navbar header .brand-name { display: none !important; }
+}
+
+@media (min-width: 2100px) {
+  :root {
+    --cc-header-height: 72px;
+    --cc-header-side: max(64px, calc((100vw - 2040px) / 2));
+    --cc-header-brand: 240px;
+    --cc-header-search: 420px;
+    --cc-header-lang: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body main > router-outlet + * { animation: none !important; }
+}
