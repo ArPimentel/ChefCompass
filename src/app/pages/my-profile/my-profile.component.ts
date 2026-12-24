@@ -32,6 +32,7 @@ export class MyProfileComponent implements OnInit {
   bio = '';
   readonly bioMinLength = 30;
   bioSaveAttempted = false;
+  saveAttempted = false;
   specialties = '';
   photo = '';
   currentPhoto = '';
@@ -161,6 +162,24 @@ export class MyProfileComponent implements OnInit {
 
   get bioLength(): number { return this.bio.trim().length; }
   get bioValid(): boolean { return this.bioLength >= this.bioMinLength; }
+  get specialtiesList(): string[] { return this.specialties.split(',').map((x) => x.trim()).filter(Boolean); }
+  /** Champs obligatoires manquants, dans l'ordre du formulaire. */
+  get missingFields(): string[] {
+    const missing: string[] = [];
+    if (!this.firstName.trim()) missing.push('firstName');
+    if (!this.lastName.trim()) missing.push('lastName');
+    if (!this.bioValid) missing.push('bio');
+    if (!this.specialtiesList.length) missing.push('specialties');
+    return missing;
+  }
+  get shownMissingFields(): string[] { return this.saveAttempted ? this.missingFields : []; }
+  fieldInvalid(field: string): boolean { return this.saveAttempted && this.missingFields.includes(field); }
+  missingLabel(field: string): string {
+    return field === 'firstName' ? 'First name'
+      : field === 'lastName' ? 'Last name'
+      : field === 'bio' ? 'Description (at least 30 characters)'
+      : 'At least one specialty';
+  }
   get initials(): string { return [this.firstName, this.lastName].filter(Boolean).map((x) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC'; }
   openLogin(): void { this.loginModal.open(); }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
@@ -243,12 +262,15 @@ export class MyProfileComponent implements OnInit {
   async save(): Promise<void> {
     if (this.saving || this.photoProcessing) return; // anti double tap
     this.bioSaveAttempted = true;
-    if (!this.bioValid) {
-      // Nom/prénom seuls insuffisants : sauvegarde bloquée, message clair,
-      // focus sur la bio. Rien n'est envoyé au serveur.
-      this.error = 'Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.';
+    this.saveAttempted = true;
+    if (this.missingFields.length) {
+      // Profil incomplet : on reste sur la page, liste des manquants
+      // affichée, champs en erreur, focus sur le premier. Rien n'est envoyé.
+      this.error = 'Complete your profile before saving. Still missing:';
       this.message = '';
-      document.getElementById('profile-bio')?.focus();
+      const firstId: string = ({ firstName: 'profile-first-name', lastName: 'profile-last-name', bio: 'profile-bio', specialties: 'profile-specialties' }[this.missingFields[0]] || 'profile-bio');
+      document.getElementById(firstId)?.focus();
+      document.getElementById(firstId)?.scrollIntoView({ block: 'center' });
       return;
     }
     this.saving = true; // bouton désactivé + texte changé avant tout réseau
@@ -274,14 +296,19 @@ export class MyProfileComponent implements OnInit {
         photo: this.currentPhoto || null, bio: this.bio,
         specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
       });
-      this.message = verified.photoPending
-        ? 'Photo pending moderation, current photo stays visible'
-        : 'Profile saved';
+      this.saveAttempted = false;
+      // Sauvegarde vérifiée serveur : on quitte la page vers Communauté,
+      // confirmation en bandeau flash à l'arrivée.
+      try { sessionStorage.setItem('chefcompass-flash', verified.photoPending ? 'Photo pending moderation, current photo stays visible' : 'Profile saved'); } catch {}
+      void this.router.navigate(['/community']);
     } catch (e) {
       const err = e as ApiError;
-      if (err?.code === 'bio-required') {
-        this.error = 'Add a short description (at least 30 characters) so your profile can be visible. First and last name alone are not enough. Nothing was saved.';
-        document.getElementById('profile-bio')?.focus();
+      if (err?.code === 'profile-incomplete' || err?.code === 'bio-required') {
+        this.saveAttempted = true;
+        this.error = 'Complete your profile before saving. Still missing:';
+        const firstMissing = this.missingFields[0] || 'bio';
+        const firstId: string = ({ firstName: 'profile-first-name', lastName: 'profile-last-name', bio: 'profile-bio', specialties: 'profile-specialties' }[firstMissing] || 'profile-bio');
+        document.getElementById(firstId)?.focus();
       } else if (err?.code === 'persistence-failed') {
         this.error = 'Your profile was not saved on the server. Your text is kept here, please try again.';
       } else if (err?.status === 403) {

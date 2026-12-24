@@ -101,15 +101,16 @@ const server = require('./server');
     // Admin peut approuver sans bio, mais profil invisible tant que bio < 30.
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
-    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required'); assert.strictEqual(r.data.minBioLength, 30);
+    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.ok(r.data.fields.includes('bio')); assert.ok(r.data.fields.includes('specialties')); assert.strictEqual(r.data.minBioLength, 30);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     // Profil pending vérifié peut compléter sa bio, puis approbation = visible.
-    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Cuisinier passionné, je partage mes recettes maison.' }, token); assert.strictEqual(r.status, 200);
+    r = await call('/profile', 'PUT', { firstName: 'Arturo', lastName: 'Pimentel', bio: 'Cuisinier passionné, je partage mes recettes maison.', specialties: ['Cuisine maison'] }, token); assert.strictEqual(r.status, 200);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); // déjà approuvé, bio complétée
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.bio, 'Cuisinier passionné, je partage mes recettes maison.'); // bio relue serveur après sauvegarde
-    r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'bio-required');
+    r = await call('/profile', 'PUT', { bio: 'Court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.deepStrictEqual(r.data.fields, ['bio']);
+    r = await call('/profile', 'PUT', { firstName: '', lastName: '', bio: '', specialties: [] }, token); assert.strictEqual(r.status, 400); assert.deepStrictEqual(r.data.fields, ['firstName', 'lastName', 'bio', 'specialties']);
     // Pause profil : invisible, recettes/demandes bloquées, réactivation membre puis admin.
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, true); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
@@ -343,7 +344,7 @@ const server = require('./server');
         assert.strictEqual(x.status, 200);
         x = await call('/auth/login', 'POST', { email, password: 'motdepasse1' }); assert.strictEqual(x.status, 200);
         const t = x.data.token; const id = x.data.user.id;
-        x = await call('/profile', 'PUT', { bio: 'Membre de test avec une description complète.' }, t); assert.strictEqual(x.status, 200);
+        x = await call('/profile', 'PUT', { firstName: 'Del', lastName: 'Test', bio: 'Membre de test avec une description complète.', specialties: ['Test'] }, t); assert.strictEqual(x.status, 200);
         x = await call('/admin/moderation/profiles/' + id + '/approve', 'POST', {}, null, 'test-admin-token');
         assert.strictEqual(x.data.moderationStatus, 'approved');
         return { token: t, id };

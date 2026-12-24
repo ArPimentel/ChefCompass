@@ -69,3 +69,11 @@ button{box-sizing:border-box;min-height:50px;padding:12px 24px;border-radius:999
 .photo--initials { display:inline-flex; align-items:center; justify-content:center; width:96px; height:96px; border-radius:50%; background:#5b3416; color:#fff7ed; font-size:2rem; font-weight:800; }
 .bio-help{margin:-6px 0 0;font-size:.95rem;line-height:1.5;opacity:.88;overflow-wrap:break-word}
 .bio-help--error{color:#b3261e;opacity:1;font-weight:700}
+
+.field--error{color:#b3261e;font-weight:700}
+.field--error input,.field--error textarea{border-color:#b3261e!important;box-shadow:0 0 0 3px rgba(179,38,30,.18)}
+.missing-fields{background:#fdecea;color:#7a1a14;border:1.5px solid #b3261e;border-radius:14px;padding:12px 16px;line-height:1.45}
+.missing-fields p{margin:0;font-weight:700}
+.missing-fields ul{margin:6px 0 0;padding-left:20px}
+body.dark-mode .field--error{color:#ff9d94}
+body.dark-mode .missing-fields{background:#3a1712;color:#ffd9d4}

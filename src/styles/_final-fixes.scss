@@ -2043,3 +2043,32 @@ app-navbar header.header--profile .search{display:none!important}
     grid-template-rows:48px!important;row-gap:0!important;
   }
 }
+
+/* Arturo 2026-12-24 : nav basse mobile, onglets inactifs
+   presque invisibles/blanchis sur Mon profil. Cause : classe
+   active réelle .nav-tab--active (pas .active) et couleurs
+   inactives écrasées selon la page/thème. Correctif final :
+   inactifs brun foncé lisible (crème en sombre), actif
+   orange plein texte blanc, icônes héritent, opacité 1.
+   Grille auto : 6 entrées, 7 avec Admin, jamais écrasées. */
+@media (max-width:1450px){
+  body app-navbar header .links_menu ul{
+    grid-template-columns:none!important;grid-auto-flow:column!important;
+    grid-auto-columns:minmax(0,1fr)!important;
+  }
+  body app-navbar header .links_menu .nav-tab{
+    color:#5b3a22!important;opacity:1!important;background:transparent!important;
+    font-weight:700!important;text-decoration:none!important;
+  }
+  body app-navbar header .links_menu .nav-tab div,
+  body app-navbar header .links_menu .nav-tab .links_menu-icon,
+  body app-navbar header .links_menu .nav-tab svg{
+    color:inherit!important;opacity:1!important;
+  }
+  body app-navbar header .links_menu .nav-tab--active{
+    background:linear-gradient(135deg,#f59e4c,#f96b11)!important;color:#fff!important;
+    border-radius:14px!important;box-shadow:0 6px 16px rgba(249,107,17,.35)!important;
+  }
+  body.dark-mode app-navbar header .links_menu .nav-tab{color:#f3d9b8!important}
+  body.dark-mode app-navbar header .links_menu .nav-tab--active{color:#fff!important}
+}
