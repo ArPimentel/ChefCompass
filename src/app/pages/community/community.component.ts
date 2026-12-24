@@ -596,6 +596,19 @@ export class CommunityComponent implements OnInit, OnDestroy {
   async deleteMessage(message: any): Promise<void> {
     this.closeMessageMenu();
     if (!message?.id || !this.isOwnMessage(message)) return;
+    // Admin, propre message : confirmation simple directe, pas d'e-mail niveau 2.
+    if (this.isAdmin) {
+      let confirmed = false;
+      try { confirmed = window.confirm(this.language.t('Delete this message for everyone?')); } catch { confirmed = false; }
+      if (!confirmed) return;
+      try {
+        await this.api.deleteMessage(String(message.id));
+        this.messages = this.messages.filter((m: any) => String(m.id) !== String(message.id));
+        if (String(this.pinnedMessage?.id || '') === String(message.id)) this.pinnedMessage = null;
+        this.messageError = 'Message deleted.';
+      } catch { this.messageError = 'The message was not deleted. Please try again.'; }
+      return;
+    }
     try {
       await this.api.deleteMessage(String(message.id));
       this.messageError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';

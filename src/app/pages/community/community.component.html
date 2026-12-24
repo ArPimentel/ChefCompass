@@ -258,12 +258,12 @@
           <button type="button" role="menuitem" (click)="togglePinMessage(menuMessage)">📌 {{ (pinnedMessage?.id === menuMessage.id ? 'Unpin' : 'Pin') | tr }}</button>
         </ng-container>
         <ng-container *ngIf="forwardMessageTarget">
-          <p class="chat_menu-date">{{ 'Forward to' | tr }}</p>
-          <p *ngIf="!forwardChoices.length">{{ 'No other approved conversation yet.' | tr }}</p>
+          <h3 class="chat_forward-title">{{ 'Forward to' | tr }}</h3>
+          <p class="chat_forward-empty" *ngIf="!forwardChoices.length">{{ 'No other approved conversation yet.' | tr }}</p>
           <label class="chat_forward-choice" *ngFor="let c of forwardChoices">
-            <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /> {{ c.otherName }}
+            <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /><span>{{ c.otherName }}</span>
           </label>
-          <button type="button" [disabled]="!forwardSelected.size || messageBusy" (click)="sendForward()">➤ {{ 'Forward' | tr }} ({{ forwardSelected.size }})</button>
+          <button type="button" class="chat_forward-send" [disabled]="!forwardSelected.size || messageBusy" (click)="sendForward()">➤ {{ 'Forward' | tr }} ({{ forwardSelected.size }})</button>
         </ng-container>
       </div>
     </div>

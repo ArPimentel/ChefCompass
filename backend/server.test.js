@@ -460,6 +460,21 @@ const server = require('./server');
     assert.strictEqual(r.data.pinnedMessageId, null);
     r = await call('/messages/' + reactMsgId + '/translate', 'POST', { targetLang: 'en' }, token);
     assert.strictEqual(r.status, 501); assert.strictEqual(r.data.configured, false); // honnête sans provider
+    // Admin propre message : suppression directe sans e-mail niveau 2 ; membre : niveau 2 inchangé
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Message admin a supprimer direct' }, bossToken);
+    assert.strictEqual(r.status, 201); const adminOwnMsgId = r.data.id;
+    const emailsBeforeDirectDelete = earlyEmails.length;
+    r = await call('/messages/' + adminOwnMsgId, 'DELETE', null, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, true); assert.strictEqual(r.data.direct, true);
+    assert.strictEqual(earlyEmails.length, emailsBeforeDirectDelete); // aucun e-mail niveau 2
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(!r.data.messages.some((m) => m.id === adminOwnMsgId)); // disparu pour l'autre aussi
+    r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Message membre niveau 2' }, token);
+    assert.strictEqual(r.status, 201); const memberOwnMsgId = r.data.id;
+    r = await call('/messages/' + memberOwnMsgId, 'DELETE', null, token);
+    assert.strictEqual(r.status, 202); // membre : demande niveau 2, rien supprimé
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(r.data.messages.some((m) => m.id === memberOwnMsgId));
     r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
     assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
     // Contenu du site éditable : public en lecture, admin connecté en écriture

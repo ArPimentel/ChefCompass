@@ -1198,7 +1198,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (req.method === 'POST') { const otherUser = userById(conversation.from === user.id ? conversation.to : conversation.from); if (!conversation.adminDirect && isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.role === 'admin' && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && (isPaused(otherUser) || isBanned(otherUser))) return send(res, 403, { error: 'recipient-unavailable' }); if (!conversation.adminDirect && eitherBlocked(user, otherUser)) return send(res, 403, { error: 'blocked' }); if (!conversation.adminDirect && otherUser && otherUser.role === 'admin' && user.role !== 'admin') return send(res, 403, { error: 'admin-contact-only' }); }
     if (req.method === 'GET') {
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
-      const deletedAt = convPrefs(conversation, user.id).deletedAt || null; const list = messages.filter((m) => m.conversationId === conversation.id && !(Array.isArray(m.hiddenFor) && m.hiddenFor.includes(user.id)) && (!deletedAt || String(m.createdAt) > String(deletedAt)))
+      const deletedAt = convPrefs(conversation, user.id).deletedAt || null; const list = messages.filter((m) => m.conversationId === conversation.id && (m.moderationStatus || 'approved') !== 'deleted' && !(Array.isArray(m.hiddenFor) && m.hiddenFor.includes(user.id)) && (!deletedAt || String(m.createdAt) > String(deletedAt)))
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-limit);
       const pinnedMsg = conversation.pinnedMessageId ? messages.find((m) => m.id === conversation.pinnedMessageId && (m.moderationStatus || 'approved') === 'approved') : null;
       return send(res, 200, { conversationId: conversation.id, messages: list.map(publicMessage), pinnedMessage: pinnedMsg ? publicMessage(pinnedMsg) : null,
@@ -1292,6 +1292,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const message = messages.find((m) => m.id === messageDelete[1]);
     if (!message) return send(res, 404, { error: 'not-found' });
     if (message.senderId !== user.id && !['admin', 'moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' });
+    // Admin connecté supprimant son propre message : direct après confirmation simple côté interface, sans e-mail niveau 2.
+    if (user.role === 'admin' && message.senderId === user.id) {
+      message.text = ''; message.recipeId = null; message.recipeName = ''; message.recipeSlug = '';
+      message.moderationStatus = 'deleted'; message.deletedAt = new Date().toISOString();
+      await store.saveMessage(message);
+      const conv = conversations.find((c) => c.id === message.conversationId);
+      if (conv && conv.pinnedMessageId === message.id) { conv.pinnedMessageId = null; await store.saveConversation(conv); }
+      return send(res, 200, { ok: true, deleted: true, direct: true, id: message.id });
+    }
     const out = await createDeletionRequest(user, [{ type: 'message', id: message.id }]); return send(res, out.status, out.body);
   }
   const convPrefsMatch = url.pathname.match(/^\/conversations\/([^/]+)\/preferences$/);

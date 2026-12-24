@@ -2198,10 +2198,9 @@ app-navbar header .links_menu .nav-tab--active,
 }
 
 /* Menu message style Instagram : appui long / clic droit */
-.chat_bubble { -webkit-touch-callout: none; user-select: none; }
-.chat_bubble p, .chat_quote span { user-select: text; }
+.chat_bubble, .chat_bubble p, .chat_bubble span, .chat_bubble small, .chat_quote span { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .chat_quote { border-left: 3px solid rgba(198,83,10,.55); padding: 4px 8px; margin-bottom: 6px; border-radius: 6px; background: rgba(0,0,0,.06); font-size: .85rem; display: flex; flex-direction: column; }
-.chat_message--own .chat_quote { border-left-color: rgba(255,255,255,.7); background: rgba(255,255,255,.16); }
+.chat_message--own .chat_quote { border-left-color: rgba(61,36,18,.55); background: rgba(255,243,228,.55); color: #3d2412; }
 .chat_reactions { display: flex; gap: 4px; margin-top: -8px; z-index: 1;
   button { border: 1px solid rgba(198,83,10,.35); background: #fff7f0; border-radius: 999px; padding: 2px 8px; font-size: .95rem; cursor: pointer; min-height: 32px; }
   .chat_reaction--mine { background: #ffe1c7; border-color: #d94f00; }
@@ -2215,22 +2214,33 @@ app-navbar header .links_menu .nav-tab--active,
   span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   button { border: 0; background: transparent; cursor: pointer; min-width: 44px; min-height: 44px; }
 }
-.chat_menu-backdrop { position: fixed; inset: 0; z-index: 6000; background: rgba(20,10,4,.55); display: flex; align-items: flex-end; justify-content: center; }
-.chat_menu { width: min(440px, 100%); max-height: 82dvh; overflow-y: auto; background: #2b2018; color: #f7ead9; border-radius: 22px 22px 0 0; padding: 14px 10px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
-  > button { text-align: left; border: 0; background: transparent; color: inherit; font-size: 1.05rem; padding: 14px 16px; border-radius: 12px; cursor: pointer; min-height: 52px; }
-  > button:hover, > button:focus-visible { background: rgba(255,179,122,.14); }
+.chat_menu-backdrop { position: fixed; inset: 0; z-index: 6000; background: rgba(20,10,4,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; box-sizing: border-box; }
+.chat_menu { width: min(360px, calc(100vw - 24px)); max-width: 360px; max-height: min(78dvh, 560px); overflow-y: auto; background: #fffaf3; color: #3d2412; border: 1px solid rgba(198,83,10,.25); border-radius: 20px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 18px 44px rgba(58,42,32,.35);
+  > button { text-align: left; border: 0; background: transparent; color: inherit; -webkit-text-fill-color: currentColor; font-size: 1rem; padding: 10px 14px; border-radius: 12px; cursor: pointer; min-height: 48px; }
+  > button:hover, > button:focus-visible { background: rgba(217,79,0,.10); }
   > button:disabled { opacity: .5; cursor: not-allowed; }
-  .chat_menu-danger { color: #ff8a7a; }
+  .chat_menu-danger { color: #b3261e; }
+  p, h3, label, span { color: inherit; -webkit-text-fill-color: currentColor; }
 }
-.chat_menu-reactions { display: flex; justify-content: space-around; background: rgba(255,255,255,.07); border-radius: 999px; padding: 6px 4px; margin-bottom: 8px;
-  button { border: 0; background: transparent; font-size: 1.7rem; cursor: pointer; min-width: 48px; min-height: 48px; border-radius: 999px; }
-  button:hover, button:focus-visible { transform: scale(1.18); background: rgba(255,179,122,.18); }
+.chat_menu-reactions { display: flex; justify-content: space-between; background: rgba(217,79,0,.08); border-radius: 999px; padding: 4px; margin-bottom: 6px;
+  button { border: 0; background: transparent; font-size: 1.45rem; cursor: pointer; min-width: 44px; min-height: 44px; padding: 2px; border-radius: 999px; }
+  button:hover, button:focus-visible { transform: scale(1.14); background: rgba(217,79,0,.14); }
 }
-.chat_menu-date { margin: 4px 16px 8px; opacity: .7; font-size: .9rem; text-transform: capitalize; }
-.chat_forward-choice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 1.05rem; cursor: pointer; min-height: 52px;
-  input { width: 22px; height: 22px; accent-color: #d94f00; }
+.chat_menu-date { margin: 4px 14px 6px; opacity: .8; font-size: .92rem; font-weight: 600; text-transform: capitalize; }
+.chat_forward-title { margin: 6px 14px 8px; font-size: 1.05rem; font-weight: 800; }
+.chat_forward-empty { margin: 4px 14px 10px; font-size: .95rem; opacity: .85; }
+.chat_forward-choice { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-size: 1rem; cursor: pointer; min-height: 48px; border-radius: 12px; box-sizing: border-box;
+  &:hover { background: rgba(217,79,0,.08); }
+  input { width: 22px; height: 22px; flex: 0 0 22px; accent-color: #d94f00; }
+  span { min-width: 0; overflow-wrap: anywhere; }
 }
+.chat_menu > button.chat_forward-send { text-align: center; background: #d94f00; color: #fff; -webkit-text-fill-color: #fff; font-weight: 800; margin-top: 8px; }
+.chat_menu > button.chat_forward-send:hover:not(:disabled), .chat_menu > button.chat_forward-send:focus-visible { background: #c75008; }
 body.dark-mode {
+  .chat_menu { background: #2b2018; color: #f7ead9; border-color: rgba(255,179,122,.30); }
+  .chat_menu > button:hover, .chat_menu > button:focus-visible, .chat_forward-choice:hover { background: rgba(255,179,122,.14); }
+  .chat_menu-reactions { background: rgba(255,255,255,.07); }
+  .chat_menu .chat_menu-danger { color: #ff8a7a; }
   .chat_pinned, .chat_reply-bar { background: #34251a; color: #f7ead9; }
   .chat_reactions button { background: #34251a; color: #f7ead9; }
   .chat_reactions .chat_reaction--mine { background: #5a3418; }
@@ -2246,7 +2256,13 @@ body app-profile a.profile_message-btn--active{display:flex!important;align-item
 body.dark-mode app-profile a.profile_message-btn--active{background:#d94f00!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 body app-profile .profile_remove-connection{display:block!important;margin:8px auto 0!important;padding:8px 12px!important;min-height:44px!important;background:transparent!important;border:0!important;color:inherit!important;opacity:.65!important;font-size:.9rem!important;text-decoration:underline!important;cursor:pointer!important}
 
-/* Bulles chat : moi orange texte blanc, autre crème texte brun foncé, clair et sombre. */
-body app-community .chat_message--own .chat_bubble,body app-community .chat_message--own .chat_bubble p{color:#fff!important;-webkit-text-fill-color:#fff!important}
-body app-community .chat_message--own .chat_bubble small{color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:rgba(255,255,255,.85)!important;opacity:1!important}
+/* Bulles chat : moi orange doux texte brun foncé, autre crème texte brun foncé, clair et sombre. */
+body app-community .chat_message--own .chat_bubble{background:#f3a261!important;border-color:rgba(61,36,18,.18)!important}
+body app-community .chat_message--own .chat_bubble,body app-community .chat_message--own .chat_bubble p{color:#3d2412!important;-webkit-text-fill-color:#3d2412!important}
+body app-community .chat_message--own .chat_bubble small{color:rgba(61,36,18,.75)!important;-webkit-text-fill-color:rgba(61,36,18,.75)!important;opacity:1!important}
 body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble,body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble p{color:#3d2412!important;-webkit-text-fill-color:#3d2412!important}
+
+/* Onglets conversations : aucun flash au clic (tap highlight, scale, transition). */
+body app-community .community_tabs button, body app-community .chat_back{-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
+body app-community .community_tabs button:active, body app-community .community_tabs button:focus, body app-community .chat_back:active, body app-community .chat_back:focus{transform:none!important}
+body app-community .community_tabs button:focus:not(:focus-visible), body app-community .chat_back:focus:not(:focus-visible){outline:none!important}
