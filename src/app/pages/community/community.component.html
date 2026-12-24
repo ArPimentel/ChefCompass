@@ -205,7 +205,7 @@
                 <p *ngIf="message.text">{{ message.text }}</p>
                 <p class="chat_translated" *ngIf="translatedMessages[message.id]"><em>{{ translatedMessages[message.id] }}</em></p>
                 <a class="chat_recipe-link" *ngIf="message.recipeId && message.moderationStatus === 'approved'" [routerLink]="['/recipes', message.recipeSlug || message.recipeName]" [queryParams]="{ recipeId: message.recipeId }">
-                  🍽 {{ message.recipeName ? (converter.getFormattedRecipeName(message.recipeName) | tr) : ('Shared recipe' | tr) }}
+                  <lucide-icon class="user_sheet-icon user_sheet-icon--row" name="utensils" aria-hidden="true"></lucide-icon>{{ message.recipeName ? (converter.getFormattedRecipeName(message.recipeName) | tr) : ('Shared recipe' | tr) }}
                 </a>
                 <small *ngIf="isOwnMessage(message) && message.readAt">{{ 'Read' | tr }}</small>
               </div>
@@ -275,37 +275,37 @@
             <p *ngIf="withIsBrand">{{ 'Official Chefs’ Compass account' | tr }}</p>
           </div>
           <div class="user_sheet-actions">
-            <a *ngIf="!withIsBrand && !withOtherDeleted" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
-            <button type="button" class="user_sheet-action" (click)="openChatSearch()"><span aria-hidden="true">🔍</span>{{ 'Search' | tr }}</button>
-            <button type="button" class="user_sheet-action" *ngIf="withConversation && !withIsBrand" [disabled]="sheetBusy" (click)="toggleSheetMute()" [attr.aria-pressed]="withMuted"><span aria-hidden="true">{{ withMuted ? '🔕' : '🔔' }}</span>{{ (withMuted ? 'Unmute' : 'Mute') | tr }}</button>
-            <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn && !isAdmin" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><span aria-hidden="true">•••</span>{{ 'Options' | tr }}</button>
+            <a *ngIf="!withIsBrand && !withOtherDeleted" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><lucide-icon class="user_sheet-icon" name="user" aria-hidden="true"></lucide-icon>{{ 'Profile' | tr }}</a>
+            <button type="button" class="user_sheet-action" (click)="openChatSearch()"><lucide-icon class="user_sheet-icon" name="search" aria-hidden="true"></lucide-icon>{{ 'Search' | tr }}</button>
+            <button type="button" class="user_sheet-action" *ngIf="withConversation && !withIsBrand" [disabled]="sheetBusy" (click)="toggleSheetMute()" [attr.aria-pressed]="withMuted"><lucide-icon class="user_sheet-icon" [name]="withMuted ? 'bell-off' : 'bell'" aria-hidden="true"></lucide-icon>{{ (withMuted ? 'Unmute' : 'Mute') | tr }}</button>
+            <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn && !isAdmin" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><lucide-icon class="user_sheet-icon" name="more-horizontal" aria-hidden="true"></lucide-icon>{{ 'Options' | tr }}</button>
           </div>
           <p class="user_sheet-notice" *ngIf="sheetNotice" role="status">{{ sheetNotice | tr }}</p>
           <div class="user_sheet-options" *ngIf="sheetOptionsOpen && !withIsBrand && !withIsOwn && !isAdmin">
-            <button type="button" class="user_sheet-row user_sheet-row--danger" *ngIf="!sheetConfirmBlock" [disabled]="sheetBusy || !withOtherId" (click)="sheetConfirmBlock = true"><span aria-hidden="true">🚫</span>{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
+            <button type="button" class="user_sheet-row user_sheet-row--danger" *ngIf="!sheetConfirmBlock" [disabled]="sheetBusy || !withOtherId" (click)="sheetConfirmBlock = true"><lucide-icon class="user_sheet-icon user_sheet-icon--row" name="ban" aria-hidden="true"></lucide-icon>{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
             <div class="user_sheet-confirm" *ngIf="sheetConfirmBlock">
               <p>{{ (withBlocked ? 'Unblock this member?' : 'Block this member? They will no longer be able to contact you.') | tr }}</p>
               <div><button type="button" class="user_sheet-confirm-yes" [disabled]="sheetBusy" (click)="toggleSheetBlock()">{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
               <button type="button" (click)="sheetConfirmBlock = false">{{ 'Cancel' | tr }}</button></div>
             </div>
-            <button type="button" class="user_sheet-row user_sheet-row--danger" [disabled]="sheetBusy || !lastOtherMessage || reportedMessages.has(lastOtherMessage.id)" (click)="reportFromSheet()"><span aria-hidden="true">⚠</span>{{ 'Report' | tr }}<small *ngIf="!lastOtherMessage">{{ 'No message to report yet' | tr }}</small><small *ngIf="lastOtherMessage && reportedMessages.has(lastOtherMessage.id)">{{ 'Reported. Thank you.' | tr }}</small></button>
+            <button type="button" class="user_sheet-row user_sheet-row--danger" [disabled]="sheetBusy || !lastOtherMessage || reportedMessages.has(lastOtherMessage.id)" (click)="reportFromSheet()"><lucide-icon class="user_sheet-icon user_sheet-icon--row" name="alert-triangle" aria-hidden="true"></lucide-icon>{{ 'Report' | tr }}<small *ngIf="!lastOtherMessage">{{ 'No message to report yet' | tr }}</small><small *ngIf="lastOtherMessage && reportedMessages.has(lastOtherMessage.id)">{{ 'Reported. Thank you.' | tr }}</small></button>
           </div>
-          <button type="button" class="user_sheet-row" (click)="sheetPrivacyOpen = !sheetPrivacyOpen" [attr.aria-expanded]="sheetPrivacyOpen"><span aria-hidden="true">🔒</span>{{ 'Privacy and security' | tr }}<span class="user_sheet-row-chevron" aria-hidden="true">{{ sheetPrivacyOpen ? '⌄' : '›' }}</span></button>
+          <button type="button" class="user_sheet-row" (click)="sheetPrivacyOpen = !sheetPrivacyOpen" [attr.aria-expanded]="sheetPrivacyOpen"><lucide-icon class="user_sheet-icon user_sheet-icon--row" name="lock" aria-hidden="true"></lucide-icon>{{ 'Privacy and security' | tr }}<lucide-icon class="user_sheet-icon user_sheet-row-chevron" [name]="sheetPrivacyOpen ? 'chevron-down' : 'chevron-right'" aria-hidden="true"></lucide-icon></button>
           <div class="user_sheet-privacy" *ngIf="sheetPrivacyOpen">
             <p>{{ 'Only you two can read this discussion. Muting stops notifications for this discussion; blocking stops all contact; reporting sends the last message received to moderation.' | tr }}</p>
             <a routerLink="/mon-profil">{{ 'Manage blocked members' | tr }}</a>
           </div>
           <div class="user_sheet-tabs" role="tablist">
-            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'media'" [class.user_sheet-tab--active]="sheetTab === 'media'" (click)="sheetTab = 'media'">🖼 {{ 'Shared media & recipes' | tr }}</button>
-            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'links'" [class.user_sheet-tab--active]="sheetTab === 'links'" (click)="sheetTab = 'links'">🔗 {{ 'Links' | tr }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'media'" [class.user_sheet-tab--active]="sheetTab === 'media'" (click)="sheetTab = 'media'"><lucide-icon class="user_sheet-icon user_sheet-icon--tab" name="image" aria-hidden="true"></lucide-icon>{{ 'Shared media & recipes' | tr }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="sheetTab === 'links'" [class.user_sheet-tab--active]="sheetTab === 'links'" (click)="sheetTab = 'links'"><lucide-icon class="user_sheet-icon user_sheet-icon--tab" name="link" aria-hidden="true"></lucide-icon>{{ 'Links' | tr }}</button>
           </div>
           <div class="user_sheet-media" *ngIf="sheetTab === 'media'">
             <p class="chat_empty" *ngIf="!sharedRecipes.length">{{ 'No recipe shared in this discussion yet.' | tr }}</p>
-            <a class="user_sheet-recipe" *ngFor="let m of sharedRecipes" [routerLink]="['/recipes', m.recipeSlug || m.recipeName]" [queryParams]="{ recipeId: m.recipeId }">🍽 {{ m.recipeName ? (converter.getFormattedRecipeName(m.recipeName) | tr) : ('Shared recipe' | tr) }}</a>
+            <a class="user_sheet-recipe" *ngFor="let m of sharedRecipes" [routerLink]="['/recipes', m.recipeSlug || m.recipeName]" [queryParams]="{ recipeId: m.recipeId }"><lucide-icon class="user_sheet-icon user_sheet-icon--row" name="utensils" aria-hidden="true"></lucide-icon>{{ m.recipeName ? (converter.getFormattedRecipeName(m.recipeName) | tr) : ('Shared recipe' | tr) }}</a>
           </div>
           <div class="user_sheet-links" *ngIf="sheetTab === 'links'">
             <p class="chat_empty" *ngIf="!sharedLinks.length">{{ 'No link shared in this discussion yet.' | tr }}</p>
-            <a class="user_sheet-link" *ngFor="let l of sharedLinks" [href]="l.url" target="_blank" rel="noopener noreferrer">🔗 {{ l.url }}</a>
+            <a class="user_sheet-link" *ngFor="let l of sharedLinks" [href]="l.url" target="_blank" rel="noopener noreferrer"><lucide-icon class="user_sheet-icon user_sheet-icon--row" name="link" aria-hidden="true"></lucide-icon>{{ l.url }}</a>
           </div>
         </section>
       </div>

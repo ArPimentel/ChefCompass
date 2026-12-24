@@ -61,3 +61,24 @@ body.dark-mode .user_sheet-confirm .user_sheet-confirm-yes { background: #b3261e
   .chat_menu-backdrop.menu-closing, .conv_menu-backdrop.menu-closing,
   .menu-closing .chat_menu, .menu-closing .conv_menu { animation: none; }
 }
+
+/* Icônes ligne Lucide, un seul style dans la fiche discussion. */
+.user_sheet-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; color: #8a6a55; }
+.user_sheet-icon svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.user_sheet-icon--row, .user_sheet-icon--row svg { width: 19px; height: 19px; flex-basis: 19px; }
+.user_sheet-icon--tab, .user_sheet-icon--tab svg { width: 18px; height: 18px; flex-basis: 18px; }
+.user_sheet-action { transition: background-color .18s ease, color .18s ease; }
+.user_sheet-action:hover, .user_sheet-action:focus-visible { background: rgba(249,107,17,.08); color: #9a3412; outline: none; }
+.user_sheet-action:hover .user_sheet-icon, .user_sheet-action:focus-visible .user_sheet-icon { color: #c6530a; }
+.user_sheet-row .user_sheet-icon { color: #8a6a55; }
+.user_sheet-row--danger .user_sheet-icon { color: currentColor; }
+.user_sheet-row-chevron { margin-left: auto; width: 18px; height: 18px; flex-basis: 18px; }
+.user_sheet-row-chevron svg { width: 18px; height: 18px; }
+.user_sheet-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.user_sheet-tabs .user_sheet-icon { color: #8a6a55; }
+.user_sheet-tabs .user_sheet-tab--active .user_sheet-icon { color: #c6530a; }
+.user_sheet-recipe, .user_sheet-link { display: flex; align-items: center; gap: 10px; }
+body.dark-mode .user_sheet-icon { color: #c9a98c; }
+body.dark-mode .user_sheet-action:hover, body.dark-mode .user_sheet-action:focus-visible { background: rgba(249,107,17,.14); color: #ffcf9e; }
+body.dark-mode .user_sheet-action:hover .user_sheet-icon, body.dark-mode .user_sheet-action:focus-visible .user_sheet-icon,
+body.dark-mode .user_sheet-tabs .user_sheet-tab--active .user_sheet-icon { color: #f59e4c; }
