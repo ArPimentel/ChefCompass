@@ -291,7 +291,12 @@ const server = require('./server');
     const pendingVerifyToken = pendingMail.text.match(/verify-email-token=([a-f0-9]+)/)[1];
     r = await call('/auth/verify-email?token=' + pendingVerifyToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.moderationStatus, 'pending'); const pendingToken = r.data.token;
     r = await call('/admin/users', 'GET', null, bossToken); const pendingUser = r.data.find((u) => u.email === 'pending@example.com'); assert.ok(pendingUser);
+    // Admin : ni envoi ni réception d'invitations (demande + partage créant une demande refusés)
+    r = await call('/conversations/requests', 'POST', { userId: pendingUser.id }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // admin ne peut pas envoyer d'invitation
+    r = await call('/conversations/share-recipe', 'POST', { userId: pendingUser.id, recipeId: anyRecipeId }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage admin sans fil approuvé refusé
     r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 201); // direct individuel toujours possible
+    r = await call('/conversations', 'GET', null, bossToken); assert.ok(!r.data.some((c) => c.status === 'pending' && !c.adminDirect)); // aucune invitation dans la boîte admin
+    r = await call('/notifications', 'GET', null, bossToken); assert.ok(!r.data.notifications.some((n) => String(n.type).startsWith('request-'))); // aucune notification d'invitation admin
     r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct

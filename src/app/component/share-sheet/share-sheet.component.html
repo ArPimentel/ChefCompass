@@ -30,7 +30,7 @@
       </button>
       <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
       <button type="button" class="sheet_send sheet_send-selected" *ngIf="friends.length" [disabled]="!selectedFriends.length || busy" (click)="sendSelected()">{{ busy ? ('Sending…' | tr) : ('Send to selected friends' | tr) }} ({{ selectedFriends.length }})</button>
-      <h3>{{ 'Community' | tr }}</h3>
+      <h3 *ngIf="others.length">{{ 'Community' | tr }}</h3>
       <button type="button" class="sheet_person" *ngFor="let p of others" (click)="choose(p)">
         <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
         <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile' : 'Member profile') | tr }}</small></span>

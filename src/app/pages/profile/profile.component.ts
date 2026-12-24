@@ -153,6 +153,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
         (c.to === myId && String(c.from) === String(this.apiProfile.id))) || null;
     } catch { this.conversation = null; }
   }
+  get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+  get canUseInvitations(): boolean { return !this.isAdmin && this.apiProfile?.contactable !== false; }
   get isRealProfile(): boolean { return !!this.apiProfile; }
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
   get realBio(): string { return this.apiProfile?.bio || ''; }
@@ -299,6 +301,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   async sendConnectRequest(): Promise<void> {
+    if (!this.canUseInvitations) return;
     this.contactError = '';
     if (this.isRealProfile) {
       if (this.isGuest) { localStorage.setItem('chefcompass-pending-chat', this.name); this.openGuestGate(); return; }

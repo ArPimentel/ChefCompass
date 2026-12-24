@@ -108,8 +108,9 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       .filter((person) => !this.query || person.name.toLowerCase().includes(this.query.toLowerCase()))
       .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(b.isFriend) - Number(a.isFriend) || a.name.localeCompare(b.name));
   }
+  get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
-  get others(): Person[] { return this.people.filter(p => !p.isFriend); }
+  get others(): Person[] { return this.isAdmin ? [] : this.people.filter(p => !p.isFriend); }
   get selectedFriends(): Person[] { return this.friends.filter((p) => p.id && this.selectedIds.has(p.id)); }
   isSelected(p: Person): boolean { return !!p.id && this.selectedIds.has(p.id); }
   toggle(p: Person): void {
@@ -138,8 +139,9 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       this.sendError = 'Nothing has been sent. Please try again.';
     } finally { this.busy = false; }
   }
-  choose(p: Person): void { if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
+  choose(p: Person): void { if (this.isAdmin && !p.isFriend) return; if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
   async send(): Promise<void> {
+    if (this.isAdmin && !this.chosen?.isFriend) { this.sendError = 'Admins do not send or receive invitations. Nothing was sent.'; return; }
     if (!this.auth.isLoggedIn() || !this.chosen || !this.recipe || this.busy || this.myNames().has(this.normalizeName(this.chosen.name))) { this.sendError = 'Sign in to send your request. Nothing has been sent.'; return; }
     this.sendError = '';
     if (this.chosen.id && !this.chosen.isDemo) {

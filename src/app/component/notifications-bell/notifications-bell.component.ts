@@ -26,13 +26,15 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   error = '';
   notifications: any[] = [];
   unreadCount = 0;
-  readonly categories = [
+  private readonly allCategories = [
     { id: 'messages', label: 'Messages', icon: 'message-circle' },
     { id: 'invitations', label: 'Invitations', icon: 'user-plus' },
     { id: 'recipes', label: 'Recipes', icon: 'chef-hat' },
     { id: 'comments', label: 'Comments', icon: 'message-square' },
     { id: 'account', label: 'Account', icon: 'user' },
   ];
+  get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+  get categories() { return this.isAdmin ? this.allCategories.filter((c) => c.id !== 'invitations') : this.allCategories; }
   activeFilter = 'all';
   filterOpen = false;
   mutedCategories: string[] = [];
@@ -165,7 +167,8 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   }
   isMuted(n: any): boolean { return this.mutedCategories.includes(this.categoryOf(n)); }
   get visible(): any[] {
-    return this.activeFilter === 'all' ? this.notifications : this.notifications.filter((n) => this.categoryOf(n) === this.activeFilter);
+    const list = this.isAdmin ? this.notifications.filter((n) => this.categoryOf(n) !== 'invitations') : this.notifications;
+    return this.activeFilter === 'all' || (this.isAdmin && this.activeFilter === 'invitations') ? list : list.filter((n) => this.categoryOf(n) === this.activeFilter);
   }
   /** Groupes style Instagram : Aujourd'hui / 7 jours / 30 jours / Plus ancien. */
   get groups(): { label: string; items: any[] }[] {
@@ -197,12 +200,13 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     if (d < 30) { const w = Math.floor(d / 7); return lang === 'en' ? w + 'w' : w + ' sem'; }
     return this.date(n);
   }
-  readonly settingGroups = [
+  private readonly allSettingGroups = [
     { id: 'messages', label: 'Messages', icon: 'message-circle', cats: ['messages'] },
     { id: 'invitations', label: 'Invitations', icon: 'user-plus', cats: ['invitations'] },
     { id: 'recipes-comments', label: 'Recipes and comments', icon: 'chef-hat', cats: ['recipes', 'comments'] },
     { id: 'account', label: 'Account', icon: 'user', cats: ['account'] },
   ];
+  get settingGroups() { return this.isAdmin ? this.allSettingGroups.filter((g) => g.id !== 'invitations') : this.allSettingGroups; }
   get allEnabled(): boolean { return this.mutedCategories.length === 0; }
   groupEnabled(cats: string[]): boolean { return cats.some((c) => !this.mutedCategories.includes(c)); }
   async toggleAll(): Promise<void> {
@@ -250,7 +254,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     const type = String(n.type || '');
     const conversation = n.conversationId ? { conversation: n.conversationId } : (n.actorName ? { with: n.actorName } : null);
     // Invitation reçue/refusée/annulée : onglet Invitations.
-    if (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled') {
+    if (!this.isAdmin && (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled')) {
       await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
       return;
     }
@@ -274,7 +278,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       await this.router.navigate(['/community']);
       return;
     }
-    if (type.startsWith('request-')) {
+    if (!this.isAdmin && type.startsWith('request-')) {
       await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
       return;
     }

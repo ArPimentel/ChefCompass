@@ -27,3 +27,19 @@ describe('CommunityComponent — retour du fil vers la liste', () => {
     }));
   });
 });
+
+describe('CommunityComponent — admin sans invitations', () => {
+  it('masque les invitations reçues et envoyées pour un admin', () => {
+    const component = new CommunityComponent(
+      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      { hasToken: true, currentUser: { id: 'admin-1', role: 'admin' } } as any, {} as any,
+    );
+    component.conversationsList = [
+      { id: '1', from: 'member-1', to: 'admin-1', status: 'pending', otherName: 'Membre' },
+      { id: '2', from: 'admin-1', to: 'member-2', status: 'pending', otherName: 'Autre membre' },
+    ];
+    expect(component.isAdmin).toBeTrue();
+    expect(component.incomingRequests).toEqual([]);
+    expect(component.sentInvitations).toEqual([]);
+  });
+});

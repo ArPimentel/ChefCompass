@@ -30,7 +30,7 @@
   </nav>
   <nav class="community_tabs" *ngIf="conversationsPage" [attr.aria-label]="'Conversation' | tr">
     <button type="button" [class.active]="view === 'conversations'" (click)="view = 'conversations'">{{ 'My conversations' | tr }}</button>
-    <button type="button" class="tab-invitations" [class.active]="view === 'invitations'" (click)="view = 'invitations'">{{ 'Invitations' | tr }}<span class="unread_badge" *ngIf="incomingRequests.length">{{ incomingRequests.length }}</span></button>
+    <button type="button" class="tab-invitations" *ngIf="!isAdmin" [class.active]="view === 'invitations'" (click)="view = 'invitations'">{{ 'Invitations' | tr }}<span class="unread_badge" *ngIf="incomingRequests.length">{{ incomingRequests.length }}</span></button>
   </nav>
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
@@ -111,7 +111,7 @@
       </div>
     </ng-container>
 
-    <ng-container *ngIf="view === 'invitations' && !withName">
+    <ng-container *ngIf="!isAdmin && view === 'invitations' && !withName">
       <h2 class="people_title">{{ 'Received invitations' | tr }}</h2>
       <p class="chat_empty" *ngIf="!incomingRequests.length">{{ 'No invitation received for now.' | tr }}</p>
       <div class="people_list" *ngIf="incomingRequests.length">

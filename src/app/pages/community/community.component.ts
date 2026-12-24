@@ -86,7 +86,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.conversationsPage = this.route.snapshot.data['conversationsPage'] === true;
     if (this.conversationsPage) this.tab = 'chat';
-    if (this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
+    if (!this.isAdmin && this.route.snapshot.queryParamMap.get('view') === 'invitations') this.view = 'invitations';
     this.pendingShareSlug = this.route.snapshot.queryParamMap.get('share') || '';
     this.withName = this.route.snapshot.queryParamMap.get('with') || '';
     this.withConversationId = this.route.snapshot.queryParamMap.get('conversation') || '';
@@ -131,6 +131,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
           await this.api.session();
           const me = await this.api.profile();
           this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
+          if (this.isAdmin) this.view = 'conversations';
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
         } catch (e) { if ((e as ApiError)?.status === 401) this.api.clearSession(); }
       }
@@ -185,6 +186,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       this.conversationsList = Array.isArray(list) ? list : [];
     } catch { this.conversationsList = []; }
   }
+  get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
   get myId(): string { return this.api.currentUser?.id || ''; }
   get myStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
   conversationWith(userId: string): any | null {
@@ -194,6 +196,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   /** Demandes entrantes en attente, à approuver/refuser via l'API. */
   get incomingRequests(): { id: string; name: string; recipeName: string }[] {
+    if (this.isAdmin) return [];
     return this.conversationsList
       .filter((c) => !c.adminDirect && c.to === this.myId && c.status === 'pending')
       .map((c) => {
@@ -205,6 +208,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   /** Invitations envoyées en attente (jamais le fil admin direct). */
   get sentInvitations(): { id: string; name: string; recipeName: string; to: string }[] {
+    if (this.isAdmin) return [];
     return this.conversationsList
       .filter((c) => !c.adminDirect && c.from === this.myId && c.status === 'pending')
       .map((c) => {
@@ -254,8 +258,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
         online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '', profilePaused: profile.profilePaused === true,
-        requested: !!conversation && !conversation.adminDirect && conversation.status !== 'rejected',
-        requestStatus: conversation && !conversation.adminDirect ? conversation.status : '',
+        requested: !this.isAdmin && !!conversation && !conversation.adminDirect && conversation.status !== 'rejected',
+        requestStatus: conversation?.adminDirect ? conversation.status : (conversation && !(this.isAdmin && conversation.status === 'pending') ? conversation.status : ''),
         attachedRecipe: conversation?.recipeId
           ? (this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))
               ? this.converter.getFormattedRecipeName(this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))!.recipeName)
@@ -279,8 +283,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
           color: authorColor(name), isDemo: !!demoProfileEntry, isOwn,
           specialty: demoProfileEntry?.specialty || (isOwn ? 'Your recipes' : 'Recipe creator'),
           online: isOwn ? true : !!demoProfileEntry?.online, photo: '', bio: '',
-          requested: this.hasConnectRequest(name), requestStatus: this.hasConnectRequest(name) ? 'pending' : '',
-          attachedRecipe: this.attachedRecipeName(name), unreadCount: 0,
+          requested: !this.isAdmin && this.hasConnectRequest(name), requestStatus: !this.isAdmin && this.hasConnectRequest(name) ? 'pending' : '',
+          attachedRecipe: this.isAdmin ? '' : this.attachedRecipeName(name), unreadCount: 0,
         };
       });
     // 3) Mon profil en attente de validation : visible pour moi, pas public.
@@ -486,7 +490,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   get recipientProfile() { return this.profiles.find((p) => p.name === this.recipientName) || null; }
   /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
   get recipientSearchIsSelf() { const q=this.recipientFilter.trim().toLowerCase(); return !!q && this.profiles.some(p=>p.isOwn && p.name.toLowerCase().includes(q)); }
-  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !p.isOwn && (!q || p.name.toLowerCase().includes(q))).slice(0, 20); }
+  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !p.isOwn && (!this.isAdmin || p.requestStatus === 'approved') && (!q || p.name.toLowerCase().includes(q))).slice(0, 20); }
 
   chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;     }
   backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;     }
@@ -498,6 +502,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
    */
   async sendRequestWithRecipe(): Promise<void> {
     if (!this.recipientName || !this.pendingRecipe || this.contactBusy) return;
+    if (this.isAdmin && this.recipientProfile?.requestStatus !== 'approved') { this.contactError = 'Admins do not send or receive invitations. Nothing was sent.'; return; }
     this.contactError = '';
     const recipient = this.recipientProfile;
     if (recipient?.id && !recipient.isDemo) {
