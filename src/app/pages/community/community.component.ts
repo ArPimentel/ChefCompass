@@ -144,7 +144,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   /** Demandes entrantes en attente, à approuver/refuser via l'API. */
   get incomingRequests(): { id: string; name: string; recipeName: string }[] {
     return this.conversationsList
-      .filter((c) => c.to === this.myId && c.status === 'pending')
+      .filter((c) => !c.adminDirect && c.to === this.myId && c.status === 'pending')
       .map((c) => {
         const sender = this.apiProfiles.find((profile) => String(profile.id) === String(c.from));
         const name = sender ? [sender.firstName, sender.lastName].filter(Boolean).join(' ').trim() : 'Approved member';
@@ -186,8 +186,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
         online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '', profilePaused: profile.profilePaused === true,
-        requested: !!conversation && conversation.status !== 'rejected',
-        requestStatus: conversation?.status || '',
+        requested: !!conversation && !conversation.adminDirect && conversation.status !== 'rejected',
+        requestStatus: conversation && !conversation.adminDirect ? conversation.status : '',
         attachedRecipe: conversation?.recipeId
           ? (this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))
               ? this.converter.getFormattedRecipeName(this.recipes.find((r) => (r.apiId || String(r.id)) === String(conversation.recipeId))!.recipeName)

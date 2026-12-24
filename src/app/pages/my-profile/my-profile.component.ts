@@ -479,8 +479,8 @@ export class MyProfileComponent implements OnInit {
       this.requestsError = 'Your connection requests could not be loaded. Please try again.';
     } finally { this.requestsLoading = false; }
   }
-  get receivedRequests(): any[] { return this.requests.filter((r) => r.direction === 'received'); }
-  get sentRequests(): any[] { return this.requests.filter((r) => r.direction === 'sent'); }
+  get receivedRequests(): any[] { return this.requests.filter((r) => !r.adminDirect && r.direction === 'received'); }
+  get sentRequests(): any[] { return this.requests.filter((r) => !r.adminDirect && r.direction === 'sent'); }
   requestState(r: any): string {
     if (r.status === 'approved') return 'Accepted — you can now talk to each other.';
     if (r.status === 'rejected') return r.direction === 'received' ? 'You declined this request.' : 'Declined.';

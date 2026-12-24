@@ -228,7 +228,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         String(profile.id), [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim(),
       ]));
       this.realSentRequests = (Array.isArray(list) ? list : [])
-        .filter((c: any) => c.from === myId)
+        .filter((c: any) => !c.adminDirect && c.from === myId)
         .map((c: any) => ({ name: nameById.get(String(c.to)) || 'Approved member', status: c.status || 'pending' }));
     } catch { this.realSentRequests = []; }
   }

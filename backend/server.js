@@ -738,7 +738,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const thread = messages.filter((m) => m.conversationId === c.id && (m.moderationStatus || 'approved') === 'approved')
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
       const last = thread[thread.length - 1] || null;
-      return { ...c, direction: c.from === user.id ? 'sent' : 'received',
+      return { ...c, isConnectionRequest: !c.adminDirect, direction: c.from === user.id ? 'sent' : 'received',
         unreadCount: thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
         lastMessage: last ? publicMessage(last) : null,
         otherId: other ? other.id : (c.from === user.id ? c.to : c.from),
