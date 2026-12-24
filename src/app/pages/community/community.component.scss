@@ -10,7 +10,7 @@
   &_hero {
     text-align: center;
     margin-bottom: 32px;
-    h1 { font-size: 50px; margin: 0 0 16px; b { color: $primaryColor; } }
+    h1 { font-size: clamp(2rem,5vw,2.6rem); line-height: 1.12; margin: 0 0 16px; b { color: $primaryColor; } }
   }
   &_intro { max-width: 760px; margin: 0 auto 20px; font-size: 1.1rem; line-height: 1.5; }
   &_cta {
@@ -58,7 +58,7 @@
   }
   &_author { color: $primaryColor; font-weight: bold; }
   &_comments {
-    margin-top: auto; padding: 10px 18px 18px; border-top: 1px solid #f0f0f0;
+    margin-top: auto; padding: 10px 18px 18px; border-top: 1px solid transparent;
     &-toggle {
       background: none; border: none; color: $primaryColor; font-weight: bold;
       cursor: pointer; padding: 4px 0; font-size: 0.98rem;
@@ -383,7 +383,7 @@
 }
 
 /* Page Conversation à part + Invitations bleues (Arturo 2026-12-24) */
-.conversations_head { text-align: center; margin: 12px auto 18px; h1 { margin: 0; font-size: clamp(1.8rem,6vw,2.6rem); } }
+.conversations_head { text-align: center; margin: 4px auto 10px; h1 { margin: 0; font-size: clamp(1.35rem,4vw,1.6rem); line-height: 1.15; } }
 .community_tabs-link {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
   box-sizing: border-box; padding: 12px 18px; border: 2px solid $primaryColor; border-radius: 25px;
@@ -475,19 +475,19 @@
   flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 12px;
   color: inherit; text-decoration: none; border-radius: 14px;
 }
-.people_profile-link:hover strong { text-decoration: underline; }
+.people_profile-link:hover strong { color: #c6530a; }
 .community_card-author-row { padding-top: 0; }
 .community_author-link {
   min-height: 44px; padding: 6px 8px 6px 0; border-radius: 999px;
   color: inherit; text-decoration: none;
 }
-.community_author-link:hover { text-decoration: underline; }
+.community_author-link:hover { color: #c6530a; }
 .community_author-link .community_author-avatar { width: 32px; height: 32px; font-size: .8rem; }
 .chat_with-profile {
   display: inline-flex; align-items: center; gap: 12px; min-height: 52px;
   color: inherit; text-decoration: none; border-radius: 14px;
 }
-.chat_with-profile:hover strong { text-decoration: underline; }
+.chat_with-profile:hover strong { color: #c6530a; }
 .chat_with-profile:focus-visible { outline: 3px solid #f96b11; outline-offset: 3px; }
 
 /* Conversation : avatar auteur à chaque message, côtés/couleurs opposés. */
@@ -546,17 +546,48 @@
   .chat_message .chat_bubble p, .chat_message .chat_bubble small { color: inherit; }
 }
 
-/* Conversation ouverte : panneau adapté au contenu, pas un grand vide.
-   Desktop 760px max / 640px de haut max ; saisie intégrée sous les
-   messages (jamais collée au bas de l'écran). Mobile plein écran normal. */
+/* Fenêtre chat flottante (demande Arturo 2026-12-24) : hauteur limitée,
+   scroll interne fluide de la conversation, swipe doux sur la poignée
+   pour réduire / masquer / agrandir. Saisie toujours visible, la page
+   ne s'élargit jamais à cause d'un fil trop long. */
 .chat--open {
   display: flex; flex-direction: column;
-  .chat_back, .chat_with, .chat_composer { flex: 0 0 auto; }
+  width: min(760px, calc(100% - 24px)) !important; max-width: 760px !important;
+  margin-inline: auto !important; box-sizing: border-box;
+  border-radius: 24px; padding: 8px 16px 16px;
+  box-shadow: rgba(61,36,18,.22) 0 18px 44px, rgba(61,36,18,.10) 0 4px 14px;
+  transform: translateY(var(--chat-drag, 0px));
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s ease;
+  &.chat--dragging { transition: none; box-shadow: rgba(61,36,18,.28) 0 24px 54px, rgba(61,36,18,.12) 0 6px 18px; }
+  .chat_back, .chat_with, .chat_composer, .chat_handle { flex: 0 0 auto; }
+  .chat_handle {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 34px; margin: 0 -6px 2px; cursor: grab; touch-action: none;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+    &:active { cursor: grabbing; }
+    &-bar {
+      width: 52px; height: 5px; border-radius: 999px;
+      background: rgba(198,83,10,.35); transition: background .25s ease, width .25s ease;
+    }
+    &:hover &-bar, &:active &-bar { background: rgba(198,83,10,.65); width: 64px; }
+    &-btn {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent;
+      color: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: .65;
+      &:hover, &:focus-visible { opacity: 1; }
+    }
+  }
   .chat_thread {
     flex: 0 1 auto; min-height: 0; height: auto;
-    /* Mobile/tablette : pas de piège de scroll interne, la page défile librement. */
-    overflow: visible; overscroll-behavior: auto; touch-action: pan-y;
-    padding: 6px 4px;
+    max-height: min(52dvh, 480px);
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth; scrollbar-width: thin;
+    padding: 6px 4px; opacity: 1;
+    transition: max-height .5s cubic-bezier(.22,1,.36,1), opacity .35s ease, padding .5s cubic-bezier(.22,1,.36,1);
+  }
+  .chat_pinned, .chat_reply-bar {
+    transition: opacity .3s ease;
   }
   .chat_composer {
     position: static; bottom: auto; z-index: auto;
@@ -569,7 +600,6 @@
   .chat_message:not(.chat_message--own) { flex-direction: row; justify-content: flex-start; }
   .chat_message--own { flex-direction: row-reverse; justify-content: flex-start; }
   .chat_avatar { position: relative; z-index: 1; opacity: 1; visibility: visible; }
-  /* Supprimer / Signaler discrets, sous la bulle du bon côté. */
   .chat_message-actions {
     width: 100%; justify-content: flex-start; gap: 4px;
     font-size: .78rem; line-height: 1.2;
@@ -580,23 +610,28 @@
     span { opacity: .55; padding: 4px 6px; }
   }
   .chat_message--own .chat_message-actions { justify-content: flex-end; }
-}
-@media (min-width: 1024px) {
-  .chat.chat--open {
-    width: min(760px, 100%) !important; max-width: 760px !important;
-    max-height: min(640px, calc(100dvh - 190px));
-    margin-inline: auto !important; padding: 18px 20px;
+  /* Réduite : on voit les derniers échanges, saisie visible. */
+  &.chat--compact .chat_thread { max-height: min(26dvh, 200px); }
+  /* Masquée : en-tête + saisie seulement, le fil glisse hors de vue. */
+  &.chat--hidden {
+    .chat_thread { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; pointer-events: none; }
+    .chat_pinned, .chat_reply-bar { display: none; }
+    .chat_with { margin-bottom: 2px; }
   }
-  /* Desktop seulement : scroll interne si beaucoup de messages. */
-  .chat--open .chat_thread { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
-}
-@media (min-width: 769px) and (max-width: 1023px) {
-  .chat.chat--open { width: min(760px, calc(100% - 32px)) !important; max-width: 760px !important; margin-inline: auto !important; max-height: none; }
-  .chat--open .chat_thread { max-height: none; overflow: visible; }
 }
 @media (max-width: 768px) {
-  .chat.chat--open { width: auto !important; max-width: 100% !important; max-height: none; }
-  .chat--open .chat_thread { max-height: none; overflow: visible; overscroll-behavior: auto; touch-action: pan-y; }
+  .chat.chat--open { width: calc(100% - 16px) !important; padding: 6px 12px 14px; border-radius: 22px; }
+  .chat--open .chat_thread { max-height: min(50dvh, 440px); }
+  .chat--open.chat--compact .chat_thread { max-height: min(24dvh, 180px); }
+}
+:host-context(body.dark-mode) .chat--open {
+  box-shadow: rgba(0,0,0,.55) 0 18px 44px, rgba(0,0,0,.35) 0 4px 14px;
+  .chat_handle-bar { background: rgba(255,179,122,.4); }
+  .chat_handle:hover .chat_handle-bar, .chat_handle:active .chat_handle-bar { background: rgba(255,179,122,.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat--open, .chat--open .chat_thread, .chat--open .chat_handle-bar { transition: none; }
+  .chat--open .chat_thread { scroll-behavior: auto; }
 }
 
 /* Séparateur jour/heure regroupé du chat (début + écart >= 1 h). */

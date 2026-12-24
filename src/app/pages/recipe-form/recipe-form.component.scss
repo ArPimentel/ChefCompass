@@ -37,7 +37,7 @@
   }
 }
 .form { display: flex; flex-direction: column;
-  &_error { text-decoration: underline 2px red; font-size: 1.1rem; font-weight: bold; margin: 6px 0; }
+  &_error { color: #b3261e; background: rgba(179,38,30,.08); border-radius: 12px; padding: 8px 12px; font-size: 1.1rem; font-weight: bold; margin: 6px 0; }
   &_select { width: 100%; margin: 6px 0; box-sizing: border-box; }
   &_input { width: 100%; display: flex; box-sizing: border-box; gap: 8px; margin: 6px 0;
     &--ingredient { flex: 1 1 0; min-width: 0; } }

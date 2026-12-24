@@ -41,6 +41,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'welcome', label: 'Welcome after confirmation' },
     { id: 'profileApproved', label: 'Profile approved' },
     { id: 'profileRejected', label: 'Profile refused' },
+    { id: 'profilePhotoRejected', label: 'Profile photo refused' },
     { id: 'reset', label: 'Forgot password' },
     { id: 'announcement', label: 'Announcement to everyone (email)' },
     { id: 'banned', label: 'Account suspended (ban)' },
@@ -51,10 +52,10 @@ export class AdminComponent implements OnInit, OnDestroy {
      un seul onglet, aucun doublon. */
   adminTabs = [
     { id: 'home', label: 'Home', keywords: 'accueil inicio home banner banniere titre slogan sous-titre couleur couleurs maintenance contenu site texte textes forme formes' },
-    { id: 'community', label: 'Community', keywords: 'communaute comunidad community profils attente approuver refuser signalements commentaires messages moderation membres' },
-    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris photos images cartes moderation' },
+    { id: 'community', label: 'Community', keywords: 'communaute comunidad community profils attente approuver refuser signalements commentaires messages moderation membres photo photos profil membre avatar' },
+    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris photos recette images cartes moderation' },
     { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images photos' },
-    { id: 'profile', label: 'User profile', keywords: 'profil perfil profile utilisateur photo confidentialite compte pause' },
+    { id: 'profile', label: 'User profile', keywords: 'profil perfil profile utilisateur photo photos membre avatar confidentialite compte pause moderation' },
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
     { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre header footer haut bas pied en-tete onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
@@ -166,6 +167,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   get isAdmin(): boolean { return this.role === 'admin'; }
   get profiles(): any[] { return this.queue?.profiles || []; }
   get images(): any[] { return this.queue?.images || []; }
+  get profilePhotos(): any[] { return this.queue?.profilePhotos || this.images.filter((i) => i.kind === 'profile-photo'); }
+  get recipePhotos(): any[] { return this.queue?.recipePhotos || this.images.filter((i) => i.kind !== 'profile-photo'); }
   get reports(): any[] { return this.queue?.reports || []; }
 
   async load(): Promise<void> {
@@ -226,6 +229,23 @@ export class AdminComponent implements OnInit, OnDestroy {
   rejectImage(id: string): Promise<void> {
     return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject', this.token || undefined), 'Image rejected.');
   }
+  async rejectProfilePhoto(id: string): Promise<void> {
+    const reason = String(this.photoRejectReasons[id] || '').trim();
+    if (reason.length < 3) { this.error = 'Write the reason for refusing this profile photo: it will be sent to the member by email and notification.'; return; }
+    if (this.readOnlyAdmin === false || true) { /* action mobile autorisée comme les autres photos */ }
+    if (this.busyId) return;
+    this.busyId = 'image-' + id; this.error = ''; this.message = '';
+    try {
+      const result = await this.api.adminImageAction(id, 'reject', this.token || undefined, reason);
+      delete this.photoRejectReasons[id];
+      await this.load();
+      if (result?.emailSent === false) this.error = 'Profile photo refused and member notified on the site, but the email could not be sent. Check the email service.';
+      else this.message = 'Profile photo refused. The member received the reason by email and notification.';
+    } catch (e) {
+      const err = e as ApiError;
+      this.error = err?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.';
+    } finally { this.busyId = ''; }
+  }
   hideReported(id: string): Promise<void> {
     return this.run('report-' + id, () => this.api.adminContentAction(id, 'approve', this.token || undefined), 'Content hidden.');
   }
@@ -242,6 +262,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (!this.confirmAction('Request deletion of the selected profiles? An admin email confirmation will be required.')) return;
     return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id }))); this.selectedUserIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
+  photoRejectReasons: Record<string, string> = {};
   banFormId = ''; banReason = ''; banDuration = '7';
   banUser(u: any): Promise<void> | void {
     if (this.banReason.trim().length < 3) { this.error = 'Write the ban reason: it will be sent to the member by email.'; return; }
@@ -357,9 +378,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   get emailPreviewButton(): string {
     const labels: any = {
-      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir ChefCompass', banned: 'Ouvrir ChefCompass', unbanned: 'Se connecter' },
-      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', reset: 'Reset my password', announcement: 'Open ChefCompass', banned: 'Open ChefCompass', unbanned: 'Sign in' },
-      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', reset: 'Restablecer mi contraseña', announcement: 'Abrir ChefCompass', banned: 'Abrir ChefCompass', unbanned: 'Iniciar sesión' },
+      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', profilePhotoRejected: 'Changer ma photo', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir ChefCompass', banned: 'Ouvrir ChefCompass', unbanned: 'Se connecter' },
+      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', profilePhotoRejected: 'Change my photo', reset: 'Reset my password', announcement: 'Open ChefCompass', banned: 'Open ChefCompass', unbanned: 'Sign in' },
+      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', profilePhotoRejected: 'Cambiar mi foto', reset: 'Restablecer mi contraseña', announcement: 'Abrir ChefCompass', banned: 'Abrir ChefCompass', unbanned: 'Iniciar sesión' },
     };
     return labels[this.emailLang]?.[this.emailKind] || 'ChefCompass';
   }

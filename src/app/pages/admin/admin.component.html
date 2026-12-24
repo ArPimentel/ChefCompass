@@ -72,15 +72,39 @@
       </article>
     </section>
 
-    <section class="admin_section" *ngIf="activeTab === 'recipes'">
-      <h2>{{ 'Photos awaiting moderation' | tr }} <span class="count">{{ images.length }}</span></h2>
-      <p class="empty" *ngIf="!images.length">{{ 'No photo awaiting moderation.' | tr }}</p>
-      <article *ngFor="let i of images" class="member_card">
+    <section class="admin_section" *ngIf="activeTab === 'community'">
+      <h2>{{ 'Profile photos awaiting moderation' | tr }} <span class="count">{{ profilePhotos.length }}</span></h2>
+      <p class="empty" *ngIf="!profilePhotos.length">{{ 'No profile photo awaiting moderation.' | tr }}</p>
+      <article *ngFor="let i of profilePhotos" class="member_card">
         <div class="member_head">
           <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" loading="lazy" decoding="async" />
           <div class="member_id">
-            <strong>{{ (i.kind === 'profile-photo' ? 'Profile photo' : 'Recipe photo') | tr }}</strong>
-            <span class="member_email">{{ i.recipeId || i.ownerId }} — {{ i.reason }}</span>
+            <strong>{{ 'Profile photo' | tr }}</strong>
+            <a *ngIf="i.ownerName" class="member_name-link" [routerLink]="['/profile', i.ownerName]">{{ i.ownerName }}</a>
+            <span class="member_email" *ngIf="i.ownerEmail">{{ i.ownerEmail }}</span>
+            <span class="member_view" *ngIf="i.ownerName">{{ 'View full profile' | tr }} →</span>
+          </div>
+        </div>
+        <label class="field">{{ 'Reason for refusing (sent to the member)' | tr }}
+          <textarea [(ngModel)]="photoRejectReasons[i.id]" rows="2" maxlength="500" [placeholder]="'Example: photo too blurry, please send a clear photo of you' | tr"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn--approve btn--mobile-allowed" [disabled]="busyId === 'image-' + i.id" (click)="approveImage(i.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="btn btn--neutral btn--mobile-allowed" [disabled]="busyId === 'image-' + i.id" (click)="rejectProfilePhoto(i.id)">{{ 'Refuse' | tr }}</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin_section" *ngIf="activeTab === 'recipes'">
+      <h2>{{ 'Recipe photos awaiting moderation' | tr }} <span class="count">{{ recipePhotos.length }}</span></h2>
+      <p class="empty" *ngIf="!recipePhotos.length">{{ 'No recipe photo awaiting moderation.' | tr }}</p>
+      <article *ngFor="let i of recipePhotos" class="member_card">
+        <div class="member_head">
+          <img *ngIf="i.image" [src]="i.image" alt="" class="thumb" loading="lazy" decoding="async" />
+          <div class="member_id">
+            <strong>{{ 'Recipe photo' | tr }}</strong>
+            <span class="member_email" *ngIf="i.recipeName">{{ i.recipeName }}</span>
+            <a *ngIf="i.ownerName" class="member_name-link" [routerLink]="['/profile', i.ownerName]">{{ i.ownerName }}</a>
           </div>
         </div>
         <div class="actions">
@@ -307,14 +331,16 @@
     <section class="admin_section" *ngIf="activeTab === 'add'">
       <h2>{{ 'Add a recipe' | tr }}</h2>
       <div class="member_card">
-        <p class="member_bio">{{ 'New recipe and profile photos wait for moderation in the Recipes and favorites tab before they appear on the site.' | tr }}</p>
-        <p class="member_spec">{{ 'Photos awaiting moderation' | tr }}: {{ images.length }}</p>
+        <p class="member_bio">{{ 'New recipe photos wait for moderation in the Recipes and favorites tab. Profile photos are moderated in the Community tab.' | tr }}</p>
+        <p class="member_spec">{{ 'Recipe photos awaiting moderation' | tr }}: {{ recipePhotos.length }} · {{ 'Profile photos awaiting moderation' | tr }}: {{ profilePhotos.length }}</p>
       </div>
     </section>
     <section class="admin_section" *ngIf="isAdmin && activeTab === 'profile'">
       <h2>{{ 'User profile' | tr }}</h2>
       <div class="member_card">
-        <p class="member_bio">{{ 'Profiles awaiting approval are in the Community tab. Roles, bans, photos and deletion are in the Members tab.' | tr }}</p>
+        <p class="member_bio">{{ 'Profiles awaiting approval and profile photos are in the Community tab. Roles, bans and deletion are in the Members tab.' | tr }}</p>
+        <p class="member_spec">{{ 'Profile photos awaiting moderation' | tr }}: {{ profilePhotos.length }}</p>
+        <div class="actions" *ngIf="profilePhotos.length"><button type="button" class="btn btn--primary" (click)="selectTab('community')">{{ 'Moderate profile photos' | tr }}</button></div>
         <p class="member_spec">{{ 'Members' | tr }}: {{ users.length }} · {{ 'Approved' | tr }}: {{ approvedCount }} · {{ 'Paused' | tr }}: {{ pausedCount }} · {{ 'Banned' | tr }}: {{ bannedCount }} · {{ 'Profiles awaiting approval' | tr }}: {{ profiles.length }}</p>
       </div>
     </section>

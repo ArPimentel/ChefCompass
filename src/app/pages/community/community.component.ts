@@ -81,6 +81,43 @@ export class CommunityComponent implements OnInit, OnDestroy {
   translatedMessages: Record<string, string> = {};
   readonly reactionEmojis = ['❤️', '😂', '😮', '😢', '😡', '👍'];
   private messagePressTimer: any = null;
+  /** Fenêtre chat flottante : agrandie / réduite / masquée (saisie toujours visible). */
+  chatWindowState: 'expanded' | 'compact' | 'hidden' = 'expanded';
+  /** Décalage vertical pendant le swipe sur la poignée (suivi du doigt, doux). */
+  chatDragDelta = 0;
+  private chatDragStartY: number | null = null;
+  private chatDragMoved = false;
+
+  /** Swipe bas = réduire puis masquer ; swipe haut = rouvrir puis agrandir. */
+  stepChatWindow(direction: 1 | -1): void {
+    const order: Array<'expanded' | 'compact' | 'hidden'> = ['expanded', 'compact', 'hidden'];
+    const next = Math.min(order.length - 1, Math.max(0, order.indexOf(this.chatWindowState) + direction));
+    this.chatWindowState = order[next];
+  }
+  toggleChatWindow(): void {
+    this.chatWindowState = this.chatWindowState === 'expanded' ? 'compact' : 'expanded';
+  }
+  onChatHandlePointerDown(event: PointerEvent): void {
+    this.chatDragStartY = event.clientY; this.chatDragDelta = 0; this.chatDragMoved = false;
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  }
+  onChatHandlePointerMove(event: PointerEvent): void {
+    if (this.chatDragStartY === null) return;
+    const delta = event.clientY - this.chatDragStartY;
+    if (Math.abs(delta) > 6) this.chatDragMoved = true;
+    /* Suivi amorti du doigt : la fenêtre accompagne sans sauter. */
+    this.chatDragDelta = Math.max(-90, Math.min(90, delta * 0.55));
+  }
+  onChatHandlePointerUp(event: PointerEvent): void {
+    if (this.chatDragStartY === null) return;
+    const delta = event.clientY - this.chatDragStartY;
+    this.chatDragStartY = null; this.chatDragDelta = 0;
+    if (delta >= 44) this.stepChatWindow(1);
+    else if (delta <= -44) this.stepChatWindow(-1);
+    else if (!this.chatDragMoved) this.toggleChatWindow();
+    this.chatDragMoved = false;
+  }
+  onChatHandlePointerCancel(): void { this.chatDragStartY = null; this.chatDragDelta = 0; this.chatDragMoved = false; }
 
   constructor(
     private recipesService: RecipesService,
@@ -386,6 +423,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   openConversationById(c: any): void {
     if (this.longPressFired) { this.longPressFired = false; return; }
     this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass';
+    this.chatWindowState = 'expanded';
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
   get canChat(): boolean {
@@ -712,7 +750,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     void this.router.navigate(person.isOwn ? ['/mon-profil'] : ['/profile', person.name]);
   }
 
-  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
+  openConversation(name: string): void { this.withConversationId = ''; this.withName = name; this.chatWindowState = 'expanded'; this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true); }
   /** Marche arrière du fil : retour à la liste Mes conversations. */
   backToConversations(): void {
     this.withName = ''; this.withConversationId = ''; this.messages = []; this.messageError = '';

@@ -20,7 +20,7 @@
     height: 68px !important;
     padding: 0 clamp(24px, 4vw, 64px) !important;
     background: rgba(255,255,255,.96) !important;
-    border-bottom: 1px solid #f0e4d8;
+    border-bottom: 1px solid transparent;
     box-shadow: 0 1px 0 rgba(58,42,32,.04) !important;
     backdrop-filter: blur(10px);
   }
@@ -55,7 +55,7 @@
   .page-title {
     max-width: none; margin: 54px 0 8px; padding: 0 0 18px;
     font-size: 3rem; font-weight: 600; letter-spacing: -.5px; color: #2b211a;
-    border-bottom: 1px solid #f0e4d8; position: relative;
+    border-bottom: 1px solid transparent; position: relative;
   }
   .page-title::after {
     content: ""; position: absolute; left: 0; bottom: -1px;

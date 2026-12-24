@@ -239,8 +239,8 @@ export class ApiService {
   adminProfileAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
-  adminImageAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
-    return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  adminImageAction(id: string, action: 'approve' | 'reject', adminToken?: string, reason = '') {
+    return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, { reason }, this.adminHeaders(adminToken));
   }
   adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));

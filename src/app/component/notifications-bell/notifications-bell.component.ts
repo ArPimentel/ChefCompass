@@ -46,9 +46,11 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   soundVolume = 0.7;
   browserPermission: string = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   private knownIds: Set<string> | null = null;
-  private audioCtx: AudioContext | null = null;
   soundBlocked = false;
-  private dingUri: string | null = null;
+  /** Son de notification choisi par Arturo (fichier du site). */
+  private readonly soundUrl = 'assets/notification-sound.mp3';
+  private soundAudio: HTMLAudioElement | null = null;
+  private audioUnlocked = false;
   panelLeft: number | null = null;
   panelTop: number | null = null;
   private timer: any = null;
@@ -184,6 +186,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'profile-banned': return this.language.t('Your account was suspended by the administrator.');
       case 'profile-unbanned': return this.language.t('Your account is active again.');
       case 'profile-resumed': return this.language.t('Your profile is active again.');
+      case 'profile-photo-rejected': return this.language.t('Your profile photo was refused.') + (n.reason ? ' ' + this.language.t('Reason:') + ' ' + n.reason : '');
       case 'profile-photo-removed': return this.language.t('Your profile photo was removed by the administrator.');
       default: return this.language.t('New notification');
     }
@@ -339,85 +342,48 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       try { new Notification('ChefCompass', { body: this.text(fresh[0]), icon: 'assets/bimi-logo.svg' }); } catch { /* navigateur sans support */ }
     }
   }
-  private unlockAudio(): void {
-    try {
-      if (!this.audioCtx) this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const ctx = this.audioCtx;
-      if (ctx.state !== 'running') void ctx.resume();
-      // Mobile (Chrome Android / Safari) : jouer un buffer silencieux
-      // DANS le geste utilisateur débloque vraiment la sortie audio,
-      // sinon le contexte reste suspendu et le ding est muet (la
-      // vibration, elle, fonctionne toujours).
-      const buffer = ctx.createBuffer(1, 1, 22050);
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(ctx.destination);
-      source.start(0);
-    } catch { /* audio non disponible */ }
-  }
-  /** Son ChefCompass court généré (deux notes chaudes), aucun fichier. */
-  playSound(): void {
-    try {
-      this.unlockAudio();
-      if (!this.audioCtx) return;
-      if (this.audioCtx.state !== 'running') {
-        // resume() est asynchrone : jouer après reprise, pas en silence.
-        void this.audioCtx.resume().then(() => { if (this.audioCtx?.state === 'running') this.playSound(); else void this.playFallback(); }).catch(() => { void this.playFallback(); });
-        return;
-      }
-      const ctx = this.audioCtx; const t0 = ctx.currentTime;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.05, this.soundVolume * 0.9), t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
-      gain.connect(ctx.destination);
-      [[880, 0], [1318.5, 0.12]].forEach(([freq, delay]) => {
-        const osc = ctx.createOscillator();
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t0 + delay);
-        osc.connect(gain); osc.start(t0 + delay); osc.stop(t0 + 0.6);
-      });
-    } catch { /* audio non disponible */ }
-  }
-  /** Ding WAV généré en mémoire : lecture HTMLAudio dans le geste, fiable sur mobile. */
-  private dingDataUri(): string {
-    if (this.dingUri) return this.dingUri;
-    const rate = 22050, seconds = 0.65, count = Math.floor(rate * seconds);
-    const bytes = new Uint8Array(44 + count * 2);
-    const view = new DataView(bytes.buffer);
-    const writeText = (offset: number, text: string) => { for (let i = 0; i < text.length; i++) bytes[offset + i] = text.charCodeAt(i); };
-    writeText(0, 'RIFF'); view.setUint32(4, 36 + count * 2, true); writeText(8, 'WAVEfmt ');
-    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-    writeText(36, 'data'); view.setUint32(40, count * 2, true);
-    for (let i = 0; i < count; i++) {
-      const t = i / rate;
-      const env = Math.min(1, t / 0.015) * Math.exp(-3.2 * t);
-      const second = t >= 0.12 ? Math.exp(-3.2 * (t - 0.12)) : 0;
-      const sample = env * Math.sin(2 * Math.PI * 880 * t) * 0.65 + second * Math.sin(2 * Math.PI * 1318.5 * (t - 0.12)) * 0.55;
-      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+  private audio(): HTMLAudioElement {
+    if (!this.soundAudio) {
+      this.soundAudio = new Audio(this.soundUrl);
+      this.soundAudio.preload = 'auto';
     }
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    this.dingUri = 'data:audio/wav;base64,' + btoa(binary);
-    return this.dingUri;
+    return this.soundAudio;
   }
-  private async playFallback(minVolume = 0): Promise<boolean> {
+  /** Déblocage dans un geste : lecture muette brève de l'élément qui
+   *  servira ensuite aux notifications (règle autoplay mobile/desktop). */
+  private unlockAudio(): void {
+    if (this.audioUnlocked) return;
     try {
-      const audio = new Audio(this.dingDataUri());
-      audio.volume = Math.min(1, Math.max(minVolume, this.soundVolume, 0.05));
+      const audio = this.audio();
+      audio.muted = true;
+      void audio.play().then(() => {
+        // Ne pas couper un vrai son lancé entre-temps (bouton Tester).
+        if (audio.muted) { audio.pause(); audio.currentTime = 0; audio.muted = false; }
+        this.audioUnlocked = true;
+      }).catch(() => { audio.muted = false; });
+    } catch { /* audio non disponible */ }
+  }
+  /** Son ChefCompass choisi par Arturo : fichier MP3 du site,
+   *  volume réglé respecté exactement (0 = silencieux). */
+  playSound(): void {
+    void this.playFile();
+  }
+  private async playFile(): Promise<boolean> {
+    try {
+      const audio = this.audio();
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+      audio.volume = Math.min(1, Math.max(0, this.soundVolume));
       await audio.play();
+      this.audioUnlocked = true;
       this.soundBlocked = false;
       return true;
     } catch { return false; }
   }
-  /** Bouton Tester : lecture directe dans le geste, repli WebAudio, message si bloqué. */
+  /** Bouton Tester : même fichier, même volume, lecture dans le geste. */
   async testSound(): Promise<void> {
-    this.soundBlocked = false;
-    if (await this.playFallback(0.7)) { this.unlockAudio(); return; }
-    this.unlockAudio();
-    try { await this.audioCtx?.resume(); } catch { /* bloqué */ }
-    if (this.audioCtx?.state === 'running') { this.playSound(); return; }
-    this.soundBlocked = true;
+    this.soundBlocked = !(await this.playFile());
   }
   async toggleSound(): Promise<void> {
     this.soundEnabled = !this.soundEnabled;

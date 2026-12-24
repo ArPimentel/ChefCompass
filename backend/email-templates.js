@@ -1,7 +1,7 @@
 // Modèles e-mails éditables depuis Admin > E-mails du site.
 // Texte brut uniquement : aucun HTML accepté, rendu échappé dans emails.js.
 const LANGS = ['fr', 'en', 'es'];
-const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'reset', 'announcement', 'banned', 'unbanned'];
+const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'profilePhotoRejected', 'reset', 'announcement', 'banned', 'unbanned'];
 const VARIABLES = ['prenom', 'lien', 'annonce', 'motif', 'date_fin', 'duree'];
 
 const DEFAULTS = {
@@ -24,6 +24,11 @@ const DEFAULTS = {
     fr: { subject: 'ChefCompass — ton profil n’a pas été validé', body: 'Bonjour {{prenom}},\n\nTon profil ChefCompass n’a pas été validé pour le moment. Vérifie ta description et tes spécialités, puis réessaie.\n\nCompléter mon profil : {{lien}}' },
     en: { subject: 'ChefCompass — your profile was not approved', body: 'Hello {{prenom}},\n\nYour ChefCompass profile was not approved for now. Check your description and specialties, then try again.\n\nComplete my profile: {{lien}}' },
     es: { subject: 'ChefCompass — tu perfil no ha sido validado', body: 'Hola {{prenom}},\n\nTu perfil de ChefCompass no ha sido validado por ahora. Revisa tu descripción y tus especialidades, y vuelve a intentarlo.\n\nCompletar mi perfil: {{lien}}' },
+  },
+  profilePhotoRejected: {
+    fr: { subject: 'ChefCompass — ta photo de profil n’a pas été validée', body: 'Bonjour {{prenom}},\n\nTa photo de profil ChefCompass n’a pas été validée.\n\nMotif : {{motif}}\n\nTu peux envoyer une autre photo depuis ton profil : {{lien}}' },
+    en: { subject: 'ChefCompass — your profile photo was not approved', body: 'Hello {{prenom}},\n\nYour ChefCompass profile photo was not approved.\n\nReason: {{motif}}\n\nYou can send another photo from your profile: {{lien}}' },
+    es: { subject: 'ChefCompass — tu foto de perfil no ha sido validada', body: 'Hola {{prenom}},\n\nTu foto de perfil de ChefCompass no ha sido validada.\n\nMotivo: {{motif}}\n\nPuedes enviar otra foto desde tu perfil: {{lien}}' },
   },
   reset: {
     fr: { subject: 'ChefCompass — réinitialise ton mot de passe', body: 'Bonjour {{prenom}},\n\nTu as demandé à réinitialiser ton mot de passe ChefCompass.\n\nRéinitialiser mon mot de passe : {{lien}}\n\nLien valable 1 heure, personnel et à usage unique. Si tu n’es pas à l’origine de cette demande, ignore cet e-mail.' },

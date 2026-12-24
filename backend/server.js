@@ -977,7 +977,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 404, { error: 'not-found' });
     }
-    if (url.pathname === '/admin/moderation/queue' && req.method === 'GET') return send(res, 200, { role: isAdminUser ? 'admin' : 'moderator', profiles: isAdminUser ? [...users.values()].filter((u) => u.moderationStatus === 'pending' && !emailBlocked(u)).map((u) => ({ ...publicProfile(u), ...communityVisibility(u), email: u.email, createdAt: u.createdAt, verified: u.verified === true })) : [], images: moderationQueue.filter((x) => x.status === 'pending' && x.kind !== 'content-report'), reports: moderationQueue.filter((x) => x.status === 'pending' && x.kind === 'content-report') });
+    if (url.pathname === '/admin/moderation/queue' && req.method === 'GET') {
+      const pendingImages = moderationQueue.filter((x) => x.status === 'pending' && x.kind !== 'content-report').map((x) => {
+        const owner = x.ownerId ? userById(x.ownerId) : null;
+        const recipe = x.recipeId ? recipes.find((r) => String(r.id) === String(x.recipeId)) : null;
+        const { reason, ...safe } = x;
+        return { ...safe, ownerName: owner ? displayName(owner) : '', ownerEmail: isAdminUser && owner ? owner.email : '', recipeName: recipe ? (recipe.name || recipe.title || recipe.recipeName || recipe.recipe_name || '') : '' };
+      });
+      return send(res, 200, { role: isAdminUser ? 'admin' : 'moderator', profiles: isAdminUser ? [...users.values()].filter((u) => u.moderationStatus === 'pending' && !emailBlocked(u)).map((u) => ({ ...publicProfile(u), ...communityVisibility(u), email: u.email, createdAt: u.createdAt, verified: u.verified === true })) : [], images: pendingImages, profilePhotos: pendingImages.filter((x) => x.kind === 'profile-photo'), recipePhotos: pendingImages.filter((x) => x.kind !== 'profile-photo'), reports: moderationQueue.filter((x) => x.status === 'pending' && x.kind === 'content-report') });
+    }
     const profMatch = url.pathname.match(/^\/admin\/moderation\/profiles\/([^/]+)\/(approve|reject)$/);
     if (profMatch && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const u = [...users.values()].find((x) => x.id === profMatch[1]); if (!u) return send(res, 404, { error: 'not-found' }); if (isBanned(u)) return send(res, 409, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); if (profMatch[2] === 'approve') { const missing = []; if (!hasValidProfileBio(u.bio)) missing.push('bio'); if (!Array.isArray(u.specialties) || !u.specialties.some((x) => String(x || '').trim())) missing.push('specialties'); if (missing.length) return send(res, 409, { error: 'profile-incomplete', fields: missing, minBioLength: PROFILE_BIO_MIN_LENGTH }); } u.moderationStatus = profMatch[2] === 'approve' ? 'approved' : 'rejected'; await store.saveUser(u); await notify(u.id, u.moderationStatus === 'approved' ? 'profile-approved' : 'profile-rejected', {}); const kind = u.moderationStatus === 'approved' ? 'profileApproved' : 'profileRejected'; await sendTemplateEmail(u, kind, emailTemplate(kind, u.lang), { link: frontendUrl() + (kind === 'profileApproved' ? '/community' : '/mon-profil') + '?lang=' + normalizeLang(u.lang) }); return send(res, 200, publicProfile(u)); }
 
@@ -1004,10 +1012,27 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 200, item);
     }
     const imgMatch = url.pathname.match(/^\/admin\/moderation\/images\/([^/]+)\/(approve|reject)$/);
-    if (imgMatch && req.method === 'POST') { const item = moderationQueue.find((x) => x.id === imgMatch[1]); if (!item) return send(res, 404, { error: 'not-found' }); item.status = imgMatch[2] === 'approve' ? 'approved' : 'rejected'; const r = recipes.find((x) => x.id === item.recipeId); if (r) { r.moderationStatus = item.status; r.moderationReason = 'admin-' + item.status; } let owner = null; if (item.kind === 'profile-photo' && item.status === 'approved') { owner = [...users.values()].find((x) => x.id === item.ownerId); if (owner) owner.photo = item.image; } await store.saveModerationItem(item); if (r) await store.saveRecipe(r); if (owner) await store.saveUser(owner);
-    const notifyOwnerId = item.ownerId || (r && r.ownerId);
-    if (notifyOwnerId && item.kind === 'image') await notify(notifyOwnerId, item.status === 'approved' ? 'recipe-approved' : 'recipe-rejected', { recipeId: r ? String(r.id) : (item.recipeId || null), recipeName: r ? (r.name || r.title || '') : '' });
-    return send(res, 200, item); }
+    if (imgMatch && req.method === 'POST') {
+      const item = moderationQueue.find((x) => x.id === imgMatch[1]); if (!item) return send(res, 404, { error: 'not-found' });
+      if (item.status !== 'pending') return send(res, 409, { error: 'already-decided', status: item.status });
+      const rejectionReason = cleanText(b.reason || '', 500);
+      if (item.kind === 'profile-photo' && imgMatch[2] === 'reject' && rejectionReason.length < 3) return send(res, 400, { error: 'reason-required', fields: ['reason'] });
+      item.status = imgMatch[2] === 'approve' ? 'approved' : 'rejected';
+      if (item.kind === 'profile-photo' && item.status === 'rejected') item.rejectionReason = rejectionReason;
+      const r = recipes.find((x) => x.id === item.recipeId); if (r) { r.moderationStatus = item.status; r.moderationReason = 'admin-' + item.status; }
+      let owner = item.ownerId ? userById(item.ownerId) : null;
+      if (item.kind === 'profile-photo' && item.status === 'approved' && owner) owner.photo = item.image;
+      await store.saveModerationItem(item); if (r) await store.saveRecipe(r); if (owner && item.status === 'approved') await store.saveUser(owner);
+      const notifyOwnerId = item.ownerId || (r && r.ownerId);
+      let emailSent = null;
+      if (notifyOwnerId && item.kind === 'image') await notify(notifyOwnerId, item.status === 'approved' ? 'recipe-approved' : 'recipe-rejected', { recipeId: r ? String(r.id) : (item.recipeId || null), recipeName: r ? (r.name || r.title || r.recipe_name || '') : '' });
+      if (owner && item.kind === 'profile-photo' && item.status === 'rejected') {
+        await notify(owner.id, 'profile-photo-rejected', { reason: rejectionReason, actorName: 'ChefCompass' });
+        emailSent = await sendTemplateEmail(owner, 'profilePhotoRejected', emailTemplate('profilePhotoRejected', owner.lang), { reason: rejectionReason, link: frontendUrl() + '/mon-profil?lang=' + normalizeLang(owner.lang) });
+      }
+      const { reason, image, ...safeItem } = item;
+      return send(res, 200, { ...safeItem, emailSent, emailWarning: emailSent === false ? 'email-not-sent' : null });
+    }
     return send(res, 404, { error: 'not-found' });
   }
   const authResult = authState(req); const user = authResult.user;

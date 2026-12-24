@@ -35,3 +35,28 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
 - Rendu 320/390/768/1024/1450/1920px, Safari iPhone, zoom 200%.
 - Parcours complets connecté membre et admin sur appareils réels.
 - Bundle initial ~2,0 Mo : candidat optimisation ultérieure.
+
+## Lot fenêtre chat + épuration (24 décembre 2026, matin)
+- Conversation ouverte : fenêtre flottante compacte (760px max,
+  marges 12px mobile), hauteur fil limitée (52dvh/480px desktop,
+  50dvh/440px mobile), scroll interne fluide (overscroll contain),
+  poignée swipe doux : bas = réduire (26dvh/200px) puis masquer
+  (en-tête + saisie seulement), haut = rouvrir/agrandir, tap =
+  bascule, bouton ⌄/⌃ accessible, suivi du doigt amorti,
+  transitions cubic-bezier, reduced-motion respecté.
+  Saisie toujours visible, page jamais élargie par le fil.
+- Doublons conversation : fil ouvert = un seul Retour
+  (« ← Retour · Mes conversations »), titre « Conversation » et
+  onglets Mes conversations/Invitations masqués, fil prioritaire.
+  Titre liste compact (1,35–1,6rem au lieu de 2,6rem).
+- Lignes démodées retirées : aucun soulignement de lien sur tout
+  le site (hover = couleur orange foncée), bordures pleines
+  header/nav/carte/desktop → transparentes, erreur formulaire
+  en pastille douce au lieu du soulignement rouge.
+- Check global code : aucun h1 en double simultané (conditionnels
+  exclusifs), un seul bouton retour par page, overflow-x clip
+  global, images max-width 100%, tap-highlight transparent,
+  titre hero Communauté clamp 2–2,6rem (était 50px fixe).
+- Limites : pas de test navigateur/téléphone réel dans ce lot ;
+  swipe poignée, scroll interne et rendu 320–1920px à confirmer
+  après déploiement. Karma non lancé (specs compilées tsc).

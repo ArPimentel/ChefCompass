@@ -2254,7 +2254,7 @@ body app-notifications-bell .bell-setting-row{min-height:36px!important}
 /* Profil approuvé : Message actif orange, retirer connexion discret. */
 body app-profile a.profile_message-btn--active{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-height:52px!important;margin:12px 0 0!important;padding:12px 20px!important;box-sizing:border-box!important;background:#d94f00!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700!important;text-decoration:none!important;cursor:pointer!important;border-radius:999px!important}
 body.dark-mode app-profile a.profile_message-btn--active{background:#d94f00!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-body app-profile .profile_remove-connection{display:block!important;margin:8px auto 0!important;padding:8px 12px!important;min-height:44px!important;background:transparent!important;border:0!important;color:inherit!important;opacity:.65!important;font-size:.9rem!important;text-decoration:underline!important;cursor:pointer!important}
+body app-profile .profile_remove-connection{display:block!important;margin:8px auto 0!important;padding:8px 12px!important;min-height:44px!important;background:transparent!important;border:0!important;color:inherit!important;opacity:.65!important;font-size:.9rem!important;text-decoration:none!important;cursor:pointer!important}
 
 /* Bulles chat : moi orange doux texte brun foncé, autre crème texte brun foncé, clair et sombre. */
 body app-community .chat_message--own .chat_bubble{background:#f3a261!important;border-color:rgba(61,36,18,.18)!important}
@@ -2276,3 +2276,10 @@ body app-notifications-bell .bell-body{grid-column:2!important;min-width:0!impor
 body app-notifications-bell .bell-text{display:-webkit-box!important;text-align:left!important;margin:0!important;padding:0!important;text-indent:0!important}
 body app-notifications-bell .bell-time{display:inline!important;white-space:nowrap!important}
 body app-notifications-bell .bell-dot{grid-column:3!important;position:static!important;margin:0!important;justify-self:end!important;align-self:center!important}
+
+/* Style moderne épuré (check global 2026-12-24) : aucun soulignement de lien,
+   distinction par couleur/poids, focus visible conservé. Images jamais débordantes. */
+a{text-decoration:none!important}
+a:hover,a:focus{text-decoration:none!important}
+img{max-width:100%}
+button{-webkit-tap-highlight-color:transparent}
