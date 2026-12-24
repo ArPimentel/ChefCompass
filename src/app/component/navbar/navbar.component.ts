@@ -199,7 +199,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   /** Mot court sur Recettes : la barre au repos est réduite de moitié. */
   get searchPlaceholder(): string {
-    return this.currentPath === '/recipes' ? 'Dish…' : 'Dishes, ingredients...';
+    return this.currentPath === '/recipes' ? 'Dish,…' : 'Dishes, ingredients...';
   }
 
   /** Mon profil / profil membre : jamais de barre de recherche. */

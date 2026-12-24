@@ -252,6 +252,7 @@ export class ApiService {
     return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
   }
   adminMessageUser(id: string, text: string, mode: string = 'chat', channel: string = 'site', replyable: boolean = false) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text, mode, channel, replyable }); }
+  adminBlankEmail(payload: { subject: string; title: string; eyebrow: string; body: string; channel: string }) { return this.post('/admin/blank-email', payload); }
   adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat', replyable: boolean = false) { return this.post('/admin/announcement', { text, channel, mode, replyable }); }
   setConversationReplyable(id: string, replyable: boolean) { return this.request('/conversations/' + encodeURIComponent(id) + '/replyable', { method: 'PATCH', body: JSON.stringify({ replyable }) }); }
   siteContent() { return this.request('/site-content', {}, 8000); }

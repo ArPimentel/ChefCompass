@@ -193,7 +193,7 @@
               </span>
               <div class="chat_message-main">
               <div class="chat_bubble" [class.chat_bubble--own]="isOwnMessage(message)"
-                   (pointerdown)="startMessagePress(message, $event)" (pointermove)="moveMessagePress($event)" (pointerup)="cancelMessagePress()" (pointercancel)="cancelMessagePress()" (click)="openMessageMenu(message, $event)"
+                   (pointerdown)="startMessagePress(message, $event)" (pointermove)="moveMessagePress($event)" (pointerup)="endMessagePress()" (pointercancel)="cancelMessagePress($event)" (click)="openMessageMenu(message, $event)"
                    (contextmenu)="openMessageMenu(message, $event)">
                 <div class="chat_quote" *ngIf="message.replyTo">
                   <strong>{{ displayNameKey(message.replyTo.senderName) }}</strong>
@@ -277,10 +277,10 @@
             <a *ngIf="!withIsBrand && !withOtherDeleted" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
             <button type="button" class="user_sheet-action" (click)="openChatSearch()"><span aria-hidden="true">🔍</span>{{ 'Search' | tr }}</button>
             <button type="button" class="user_sheet-action" *ngIf="withConversation && !withIsBrand" [disabled]="sheetBusy" (click)="toggleSheetMute()" [attr.aria-pressed]="withMuted"><span aria-hidden="true">{{ withMuted ? '🔕' : '🔔' }}</span>{{ (withMuted ? 'Unmute' : 'Mute') | tr }}</button>
-            <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><span aria-hidden="true">•••</span>{{ 'Options' | tr }}</button>
+            <button type="button" class="user_sheet-action" *ngIf="!withIsBrand && !withIsOwn && !isAdmin" (click)="sheetOptionsOpen = !sheetOptionsOpen" [attr.aria-expanded]="sheetOptionsOpen"><span aria-hidden="true">•••</span>{{ 'Options' | tr }}</button>
           </div>
           <p class="user_sheet-notice" *ngIf="sheetNotice" role="status">{{ sheetNotice | tr }}</p>
-          <div class="user_sheet-options" *ngIf="sheetOptionsOpen && !withIsBrand && !withIsOwn">
+          <div class="user_sheet-options" *ngIf="sheetOptionsOpen && !withIsBrand && !withIsOwn && !isAdmin">
             <button type="button" class="user_sheet-row user_sheet-row--danger" *ngIf="!sheetConfirmBlock" [disabled]="sheetBusy || !withOtherId" (click)="sheetConfirmBlock = true"><span aria-hidden="true">🚫</span>{{ (withBlocked ? 'Unblock' : 'Block') | tr }}</button>
             <div class="user_sheet-confirm" *ngIf="sheetConfirmBlock">
               <p>{{ (withBlocked ? 'Unblock this member?' : 'Block this member? They will no longer be able to contact you.') | tr }}</p>

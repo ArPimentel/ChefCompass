@@ -263,3 +263,34 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .recipe-actions{margin-top:10px}
 .recipe-edit{margin-top:14px;width:100%}
 .recipe-edit>.bulk-field{margin-top:12px}
+
+/* Arturo 2026-12-24 : bouton Retour Modération/Admin décollé du
+   header, jamais chevauché ni collé aux éléments du haut. */
+.admin app-back-button {
+  display: block;
+  position: relative;
+  z-index: 0;
+  margin: 10px 0 22px;
+}
+@media (max-width: 640px) {
+  .admin { padding-top: 28px; }
+  .admin app-back-button { margin: 12px 0 24px; }
+}
+
+/* Arturo 2026-12-24 : swipe Admin sur la carte/le champ entiers.
+   Couche transparente de geste : pan-y partout laisse le scroll
+   vertical natif et les touchers simples (boutons, champs), le
+   glissement horizontal suit le doigt puis revient en douceur. */
+.admin_fieldset {
+  touch-action: pan-y;
+  transition: transform .22s ease-out;
+}
+.admin_fieldset :where(button, a, input, select, textarea, label, [role="button"], [contenteditable="true"]) {
+  touch-action: pan-y;
+}
+.admin_fieldset input[type="range"] { touch-action: pan-x pan-y; }
+.admin_fieldset--swiping { transition: none; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .admin_fieldset { transition: none; }
+  .admin_fieldset--swiping { transform: none !important; }
+}

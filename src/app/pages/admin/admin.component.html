@@ -46,7 +46,8 @@
     <span *ngFor="let t of visibleTabs" class="admin_dot" [class.admin_dot--active]="activeTab === t.id"></span>
   </div>
   <fieldset class="admin_fieldset" *ngIf="queue"
-    (touchstart)="onAdminTouchStart($event)" (touchend)="onAdminTouchEnd($event)"
+    (touchstart)="onAdminTouchStart($event)" (touchmove)="onAdminTouchMove($event)"
+    (touchend)="onAdminTouchEnd($event)" (touchcancel)="onAdminTouchCancel($event)"
     (click.capture)="onAdminClickCapture($event)">
     <section class="admin_section" *ngIf="isAdmin && activeTab === 'community'">
       <h2>{{ 'Profiles awaiting approval' | tr }} <span class="count">{{ profiles.length }}</span></h2>
@@ -277,7 +278,7 @@
         <label class="field" *ngIf="sendTarget === 'one'">{{ 'Member' | tr }}
           <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
             <option value="">{{ 'Choose a member' | tr }}</option>
-            <option *ngFor="let u of messageRecipients" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}{{ u.role === 'admin' ? ' (admin)' : '' }}</option>
+            <option *ngFor="let u of messageRecipients" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
           </select>
         </label>
         <label class="field">{{ 'How should they receive it?' | tr }}
@@ -319,6 +320,12 @@
         <label class="field">{{ 'Subject' | tr }}
           <input type="text" maxlength="160" [(ngModel)]="currentTemplate.subject" />
         </label>
+        <label class="field" *ngIf="emailKind === 'blank'">{{ 'Coloured label' | tr }}
+          <input type="text" maxlength="60" [(ngModel)]="currentTemplate.eyebrow" [placeholder]="'Example: News, Event, Important…' | tr" />
+        </label>
+        <label class="field" *ngIf="emailKind === 'blank'">{{ 'Title' | tr }}
+          <input type="text" maxlength="120" [(ngModel)]="currentTemplate.title" />
+        </label>
         <label class="field">{{ 'Text' | tr }}
           <textarea rows="8" maxlength="4000" [(ngModel)]="currentTemplate.body"></textarea>
         </label>
@@ -348,6 +355,18 @@
             <a href="https://chef-compass.fr/" target="_blank" rel="noopener">chef-compass.fr</a>
           </footer>
         </article>
+        <div class="member_card" *ngIf="emailKind === 'blank'">
+          <p class="member_bio">{{ 'Recipients: all approved members.' | tr }}</p>
+          <label class="field">{{ 'How should they receive it?' | tr }}
+            <select [(ngModel)]="blankChannel">
+              <option value="both">{{ 'Site + email' | tr }}</option>
+              <option value="email">{{ 'Email only' | tr }}</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn--primary" [disabled]="!canSendBlankEmail || busyId === 'blank-email'" (click)="sendBlankEmail()">{{ 'Send to all approved members' | tr }}</button>
+          </div>
+        </div>
         <div class="actions">
           <button type="button" class="btn btn--approve" [disabled]="busyId === 'email-templates'" (click)="saveEmailTemplates()">{{ 'Save emails' | tr }}</button>
           <button type="button" class="btn btn--primary" [disabled]="busyId === 'email-test'" (click)="testEmail()">{{ 'Send me a test' | tr }}</button>
@@ -361,9 +380,10 @@
       <h2>{{ 'Site content' | tr }}</h2>
       <div class="member_card">
         <p class="member_bio">{{ 'Edit the home texts, banner, main colour and maintenance banner here, no code needed.' | tr }}</p>
-        <label class="field">{{ 'Language' | tr }}
+        <label class="field">{{ 'Language of the texts to edit' | tr }}
           <select [(ngModel)]="contentLang"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></select>
         </label>
+        <p class="member_bio">{{ 'This only chooses which language version you are editing below (title, slogan, subtitle and maintenance text). Visitors see the version in their own language. The banner image, main colour and showing the maintenance banner are the same for every language.' | tr }}</p>
         <label class="field">{{ 'Home title' | tr }}
           <input type="text" maxlength="90" [(ngModel)]="currentHome.title" />
         </label>
@@ -386,6 +406,16 @@
           <input type="color" [(ngModel)]="siteContent.primaryColor" />
           <input type="text" maxlength="7" [(ngModel)]="siteContent.primaryColor" aria-label="hex" />
         </label>
+        <div class="field" *ngIf="siteContent.bannerImage">
+          <span>{{ 'Current banner image' | tr }}</span>
+          <img decoding="async" loading="lazy" [src]="siteContent.bannerImage" [alt]="bannerImageName" class="content_preview-banner" />
+          <span class="member_spec">{{ bannerImageName }}</span>
+          <span class="actions">
+            <a class="btn btn--neutral" [href]="siteContent.bannerImage" target="_blank" rel="noopener">{{ 'Open image' | tr }}</a>
+            <a class="btn btn--neutral" [href]="siteContent.bannerImage" [attr.download]="bannerDownloadName">{{ 'Download image' | tr }}</a>
+          </span>
+        </div>
+        <p class="member_bio" *ngIf="!siteContent.bannerImage">{{ 'No banner image yet: the default home image is shown.' | tr }}</p>
         <label class="field">{{ 'Home banner image (upload, compressed automatically)' | tr }}
           <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onBannerFile($event)" />
         </label>

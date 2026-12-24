@@ -1,7 +1,7 @@
 // Modèles e-mails éditables depuis Admin > E-mails du site.
 // Texte brut uniquement : aucun HTML accepté, rendu échappé dans emails.js.
 const LANGS = ['fr', 'en', 'es'];
-const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'profilePhotoRejected', 'reset', 'announcement', 'banned', 'unbanned'];
+const KINDS = ['verify', 'welcome', 'profileApproved', 'profileRejected', 'profilePhotoRejected', 'reset', 'announcement', 'blank', 'commentWarning', 'commentMuted', 'banned', 'unbanned'];
 const VARIABLES = ['prenom', 'lien', 'annonce', 'motif', 'date_fin', 'duree'];
 
 const DEFAULTS = {
@@ -40,6 +40,23 @@ const DEFAULTS = {
     en: { subject: 'Chefs’ Compass — community announcement', body: 'Hello {{prenom}},\n\n{{annonce}}' },
     es: { subject: 'Chefs’ Compass — anuncio a la comunidad', body: 'Hola {{prenom}},\n\n{{annonce}}' },
   },
+  /* Type vide : l'admin écrit sujet, intitulé coloré, titre et texte
+     libre au moment de l'envoi. Vide par défaut, jamais envoyé tel quel. */
+  blank: {
+    fr: { subject: '', eyebrow: '', title: '', body: '' },
+    en: { subject: '', eyebrow: '', title: '', body: '' },
+    es: { subject: '', eyebrow: '', title: '', body: '' },
+  },
+  commentWarning: {
+    fr: { subject: 'Chefs’ Compass — avertissement : langage dans un commentaire', body: 'Bonjour {{prenom}},\n\nTon commentaire contenait un langage grossier ou inapproprié, il n’a donc pas été publié.\n\nCeci est un avertissement. Au prochain commentaire de ce type, tu ne pourras plus commenter pendant 24 heures, puis ton compte pourra être suspendu 7 jours.\n\nMerci de garder des échanges respectueux avec la communauté.\n\nChefs’ Compass : {{lien}}' },
+    en: { subject: 'Chefs’ Compass — warning: language in a comment', body: 'Hello {{prenom}},\n\nYour comment contained rude or inappropriate language, so it was not published.\n\nThis is a warning. Next time, you will not be able to comment for 24 hours, and after that your account may be suspended for 7 days.\n\nPlease keep exchanges respectful with the community.\n\nChefs’ Compass: {{lien}}' },
+    es: { subject: 'Chefs’ Compass — aviso: lenguaje en un comentario', body: 'Hola {{prenom}},\n\nTu comentario contenía un lenguaje grosero o inapropiado, por lo que no se publicó.\n\nEsto es un aviso. La próxima vez no podrás comentar durante 24 horas, y después tu cuenta podrá ser suspendida 7 días.\n\nGracias por mantener un trato respetuoso con la comunidad.\n\nChefs’ Compass: {{lien}}' },
+  },
+  commentMuted: {
+    fr: { subject: 'Chefs’ Compass — commentaires bloqués pendant 24 heures', body: 'Bonjour {{prenom}},\n\nTon commentaire contenait un langage grossier ou inapproprié, il n’a donc pas été publié.\n\nAprès un premier avertissement, tu ne peux plus commenter pendant 24 heures.\n\nFin du blocage des commentaires : {{date_fin}}\n\nAu prochain commentaire de ce type, ton compte sera suspendu 7 jours.\n\nChefs’ Compass : {{lien}}' },
+    en: { subject: 'Chefs’ Compass — comments blocked for 24 hours', body: 'Hello {{prenom}},\n\nYour comment contained rude or inappropriate language, so it was not published.\n\nAfter a first warning, you cannot comment for 24 hours.\n\nComment block ends: {{date_fin}}\n\nNext time, your account will be suspended for 7 days.\n\nChefs’ Compass: {{lien}}' },
+    es: { subject: 'Chefs’ Compass — comentarios bloqueados durante 24 horas', body: 'Hola {{prenom}},\n\nTu comentario contenía un lenguaje grosero o inapropiado, por lo que no se publicó.\n\nTras un primer aviso, no puedes comentar durante 24 horas.\n\nFin del bloqueo de comentarios: {{date_fin}}\n\nLa próxima vez, tu cuenta será suspendida 7 días.\n\nChefs’ Compass: {{lien}}' },
+  },
   banned: {
     fr: { subject: 'Chefs’ Compass — ton compte est suspendu', body: 'Bonjour {{prenom}},\n\nTon compte Chefs’ Compass est suspendu {{duree}}.\n\nMotif : {{motif}}\n\nFin de la suspension : {{date_fin}}\n\nTu es déconnecté et tu ne pourras pas te reconnecter avant cette date. Respecte les règles de politesse et de bon usage pour revenir dans la communauté.\n\nChefs’ Compass : {{lien}}' },
     en: { subject: 'Chefs’ Compass — your account is suspended', body: 'Hello {{prenom}},\n\nYour Chefs’ Compass account is suspended {{duree}}.\n\nReason: {{motif}}\n\nSuspension ends: {{date_fin}}\n\nYou have been signed out and cannot sign in again before that date. Please respect the community rules when you return.\n\nChefs’ Compass: {{lien}}' },
@@ -67,7 +84,7 @@ function mergedTemplates(saved) {
   if (!saved || typeof saved !== 'object') return out;
   for (const kind of KINDS) for (const lang of LANGS) {
     const t = saved[kind] && saved[kind][lang];
-    if (t && typeof t.subject === 'string' && typeof t.body === 'string') out[kind][lang] = { subject: t.subject, body: t.body };
+    if (t && typeof t.subject === 'string' && typeof t.body === 'string') out[kind][lang] = { subject: t.subject, body: t.body, ...(typeof t.title === 'string' ? { title: t.title } : {}), ...(typeof t.eyebrow === 'string' ? { eyebrow: t.eyebrow } : {}) };
   }
   return fixBrandDeep(out);
 }
@@ -81,15 +98,22 @@ function validateTemplates(input) {
       const t = input[kind] && input[kind][lang];
       const subject = t && typeof t.subject === 'string' ? t.subject.trim() : '';
       const body = t && typeof t.body === 'string' ? t.body.trim() : '';
-      const bad = !subject || subject.length > 160 || /[\r\n<>]/.test(subject)
+      const title = t && typeof t.title === 'string' ? t.title.trim() : '';
+      const eyebrow = t && typeof t.eyebrow === 'string' ? t.eyebrow.trim() : '';
+      /* Le type vide peut rester vide en brouillon ; l'envoi, lui,
+         exige sujet + titre + texte (contrôlé à l'envoi). */
+      const blankDraft = kind === 'blank' && !subject && !title && !eyebrow && !body;
+      const bad = !blankDraft && (!subject || subject.length > 160 || /[\r\n<>]/.test(subject)
+        || title.length > 120 || /[\r\n<>]/.test(title)
+        || eyebrow.length > 60 || /[\r\n<>]/.test(eyebrow)
         || body.length < 10 || body.length > 4000 || /<\/?[a-z][^>]*>/i.test(body)
-        || /javascript\s*:/i.test(body);
+        || /javascript\s*:/i.test(body));
       const vars = [...(subject + body).matchAll(/\{\{\s*([a-zA-Z]+)\s*\}\}/g)].map((m) => m[1]);
       const unknown = vars.some((v) => !VARIABLES.includes(v));
       const needsLink = ['verify', 'reset'].includes(kind) && !body.includes('{{lien}}');
       const needsAnnouncement = kind === 'announcement' && !body.includes('{{annonce}}');
       if (bad || unknown || needsLink || needsAnnouncement) errors.push(kind + '.' + lang);
-      out[kind][lang] = { subject, body };
+      out[kind][lang] = { subject, body, ...(title ? { title } : {}), ...(eyebrow ? { eyebrow } : {}) };
     }
   }
   return errors.length ? { ok: false, errors } : { ok: true, templates: fixBrandDeep(out) };

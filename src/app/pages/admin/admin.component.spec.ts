@@ -92,3 +92,51 @@ describe('AdminComponent recipe classification', () => {
     expect(admin.editValues.prep_time).toBe('20');
   });
 });
+
+describe('AdminComponent swipe on the whole card/field', () => {
+  function touch(x: number, y: number, target: any, currentTarget: any = null): any {
+    return {
+      target, currentTarget, cancelable: true,
+      changedTouches: [{ clientX: x, clientY: y }],
+      preventDefault: jasmine.createSpy('preventDefault'),
+    };
+  }
+  function makeAdmin(): AdminComponent {
+    const admin = new AdminComponent({} as any, { t: (x: string) => x } as any, {} as any);
+    admin.queue = { role: 'admin' };
+    admin.activeTab = 'community';
+    return admin;
+  }
+
+  it('changes category when the swipe starts on a field', () => {
+    const admin = makeAdmin();
+    const field = document.createElement('input');
+    const surface = document.createElement('fieldset');
+    admin.onAdminTouchStart(touch(200, 100, field, surface));
+    admin.onAdminTouchMove(touch(140, 104, field, surface));
+    expect(surface.classList.contains('admin_fieldset--swiping')).toBeTrue();
+    admin.onAdminTouchEnd(touch(120, 105, field, surface));
+    expect(admin.activeTab).toBe('recipes');
+    expect(surface.style.transform).toBe('');
+  });
+
+  it('keeps vertical scrolling: no category change on a vertical gesture', () => {
+    const admin = makeAdmin();
+    const card = document.createElement('article');
+    admin.onAdminTouchStart(touch(200, 100, card));
+    admin.onAdminTouchMove(touch(206, 190, card));
+    admin.onAdminTouchEnd(touch(208, 260, card));
+    expect(admin.activeTab).toBe('community');
+  });
+
+  it('keeps a simple tap on a button: no swipe, click not suppressed', () => {
+    const admin = makeAdmin();
+    const button = document.createElement('button');
+    admin.onAdminTouchStart(touch(100, 100, button));
+    admin.onAdminTouchEnd(touch(102, 101, button));
+    expect(admin.activeTab).toBe('community');
+    const click: any = { preventDefault: jasmine.createSpy('preventDefault'), stopPropagation: jasmine.createSpy('stopPropagation') };
+    admin.onAdminClickCapture(click);
+    expect(click.preventDefault).not.toHaveBeenCalled();
+  });
+});

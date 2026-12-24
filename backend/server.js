@@ -14,6 +14,7 @@ const { validateRecipePayload } = require('./recipe-validation');
 const { exportRecipe, prepareBulk, prepareImport } = require('./admin-recipe-bulk');
 const { DEFAULTS: CONTENT_DEFAULTS, mergedContent, validateContent } = require('./site-content');
 const { translateTexts } = require('./translation');
+const { checkCommentLanguage } = require('./profanity');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
@@ -323,10 +324,59 @@ function expireBan(u) {
   if (!u || u.moderationStatus !== 'banned' || !u.bannedUntil || Date.parse(u.bannedUntil) > Date.now()) return false;
   u.moderationStatus = hasValidProfileBio(u.bio) && u.verified ? 'approved' : 'pending';
   u.bannedUntil = null; u.banReason = null; u.bannedAt = null; u.accountStatus = accountStatusOf(u);
+  u.commentOffenses = 0; u.commentMutedUntil = null; u.lastCommentOffenseAt = null;
   store.saveUser(u).catch(() => {}); notify(u.id, 'profile-unbanned', {}).catch(() => {});
   sendTemplateEmail(u, 'unbanned', emailTemplate('unbanned', u.lang), { link: frontendUrl() + '/?lang=' + normalizeLang(u.lang) }).catch(() => {});
   return true;
 }
+// Sanctions automatiques langage grossier en commentaire (validées par Arturo) :
+// 1 = avertissement, 2 = commentaires bloqués 24 h, 3 = ban 7 jours,
+// grave (injure raciste/homophobe, menace) = ban direct 7 jours.
+// À chaque mesure : notification sur le site + e-mail automatique à la
+// personne, même design, dans sa langue. Le commentaire n'est jamais publié.
+// Compteur remis à zéro après 90 jours sans faute, et après un ban purgé.
+const formatSanctionDate = (iso, lang) => new Intl.DateTimeFormat(
+  lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : 'en-GB',
+  { timeZone: 'Europe/Paris', dateStyle: 'full', timeStyle: 'short' }).format(new Date(iso));
+async function applyCommentSanction(user, severe) {
+  const lang = normalizeLang(user.lang);
+  const last = Date.parse(user.lastCommentOffenseAt || '');
+  if (!Number.isFinite(last) || Date.now() - last > 90 * 86400000) user.commentOffenses = 0;
+  user.commentOffenses = (Number(user.commentOffenses) || 0) + 1;
+  user.lastCommentOffenseAt = new Date().toISOString();
+  const link = frontendUrl() + '/?lang=' + lang;
+  const reason = lang === 'fr' ? 'Langage grossier ou inapproprié dans un commentaire'
+    : lang === 'es' ? 'Lenguaje grosero o inapropiado en un comentario'
+    : 'Rude or inappropriate language in a comment';
+  let sanction = 'warning';
+  if (severe || user.commentOffenses >= 3) {
+    sanction = 'banned';
+    user.moderationStatus = 'banned'; user.accountStatus = 'banned';
+    user.banReason = reason; user.bannedAt = new Date().toISOString();
+    user.bannedUntil = new Date(Date.now() + 7 * 86400000).toISOString();
+    user.sessions = []; user.sessionTokenHash = null; // déconnexion immédiate
+    await store.saveUser(user);
+    await notify(user.id, 'profile-banned', { banReason: reason, bannedUntil: user.bannedUntil });
+    const duration = lang === 'fr' ? 'pour 7 jours' : lang === 'es' ? 'durante 7 días' : 'for 7 days';
+    await sendTemplateEmail(user, 'banned', emailTemplate('banned', lang),
+      { reason, endDate: formatSanctionDate(user.bannedUntil, lang), duration, link });
+  } else if (user.commentOffenses === 2) {
+    sanction = 'muted';
+    user.commentMutedUntil = new Date(Date.now() + 24 * 3600000).toISOString();
+    await store.saveUser(user);
+    await notify(user.id, 'comment-muted', { mutedUntil: user.commentMutedUntil });
+    await sendTemplateEmail(user, 'commentMuted', emailTemplate('commentMuted', lang),
+      { endDate: formatSanctionDate(user.commentMutedUntil, lang), link });
+  } else {
+    await store.saveUser(user);
+    await notify(user.id, 'comment-warning', {});
+    await sendTemplateEmail(user, 'commentWarning', emailTemplate('commentWarning', lang), { link });
+  }
+  return { sanction, offenseCount: user.commentOffenses,
+    mutedUntil: user.commentMutedUntil || null, bannedUntil: user.bannedUntil || null };
+}
+const commentMutedUntil = (u) => (u && u.commentMutedUntil && Date.parse(u.commentMutedUntil) > Date.now())
+  ? u.commentMutedUntil : null;
 const isPaused = (u) => Boolean(u) && u.profilePaused === true;
 const blockedIdsOf = (u) => Array.isArray(u?.blockedIds) ? u.blockedIds.map(String) : [];
 const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).includes(String(otherId));
@@ -357,8 +407,8 @@ const communityVisibility = (u) => ({
   hasPhoto: Boolean(u?.photo),
 });
 // Annonce à tous : seulement les membres approuvés au profil complet et
-// visible dans la communauté. Le message admin individuel reste possible
-// vers un profil en attente/incomplet vérifié.
+// visible dans la communauté. Le message admin individuel va à tout
+// membre approuvé inscrit, même non ami ou profil incomplet.
 const isAnnouncementRecipient = (u) => Boolean(u) && u.id && u.role !== 'admin' && u.verified === true && u.moderationStatus === 'approved' && !isPaused(u) && !isBanned(u) && !emailBlocked(u) && String(u.firstName || '').trim() && String(u.lastName || '').trim() && hasValidProfileBio(u.bio) && Array.isArray(u.specialties) && u.specialties.some((x) => String(x || '').trim());
 // Recette visible publiquement : validée et auteur non banni.
 const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
@@ -1022,7 +1072,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 201, { ok: true, id: user.id, email, isTestProfile: true, moderationStatus: user.moderationStatus, verificationEmailSent: false });
     }
     if (url.pathname === '/admin/users' && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const email = normalizeEmail(b.email); if (!validEmail(email) || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields' }); if (users.has(email)) return send(res, 409, { error: 'email-already-used' }); const user = { id: token().slice(0, 12), email, firstName: String(b.firstName || '').slice(0, 60), lastName: String(b.lastName || '').slice(0, 60), role: isAdminEmail(email) ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: false, emailVerificationRequired: true, accountStatus: 'pending_email_verification', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang) }; users.set(email, user); const verification = await issueVerification(user); return send(res, 201, { ok: true, id: user.id, email, role: user.role, verificationEmailSent: verification.sent }); }
-    if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, [...users.values()].map((u) => { expireBan(u); return { ...publicProfile(u), ...communityVisibility(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u), banReason: u.banReason || '', bannedUntil: u.bannedUntil || null }; })); }
+    if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, [...users.values()].map((u) => { expireBan(u); return { ...publicProfile(u), ...communityVisibility(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u), banReason: u.banReason || '', bannedUntil: u.bannedUntil || null, commentOffenses: Number(u.commentOffenses) || 0, commentMutedUntil: commentMutedUntil(u) }; })); }
     // Message admin direct : sans demande d'amitié préalable.
     // Session admin connectée exigée (l'expéditeur est l'admin) ;
     // destinataire banni/en pause/refusé/non vérifié respecté.
@@ -1031,7 +1081,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const target = userById(adminMsg[1]); if (!target) return send(res, 404, { error: 'not-found' });
       if (target.id === session.id) return send(res, 400, { error: 'invalid-recipient' });
-      if (!target.verified || isBanned(target) || isPaused(target) || target.moderationStatus === 'rejected') return send(res, 403, { error: 'recipient-unavailable' });
+      if (target.role === 'admin' || !target.verified || emailBlocked(target) || isBanned(target) || isPaused(target) || target.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
       const mode = b.mode === undefined ? 'chat' : b.mode;
       const channel = b.channel === undefined ? 'site' : b.channel;
@@ -1044,6 +1094,41 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       if (channel !== 'site') emailSent = await sendTemplateEmail(target, 'announcement', emailTemplate('announcement', target.lang), { announcement: text, link: frontendUrl() + '/community?lang=' + normalizeLang(target.lang) });
       return send(res, 201, { ok: true, mode, channel, emailSent, replyable: mode === 'chat' && b.replyable === true, ...(conversation ? { conversationId: conversation.id, message: publicMessage(message) } : {}), ...(notification ? { notificationId: notification.id } : {}) });
+    }
+    // E-mail type vide : sujet + intitulé coloré + titre + texte libre,
+    // même design backend. Destinataires : tous les membres approuvés
+    // inscrits (même non amis / profil incomplet), admin seulement.
+    // Canal : 'both' = discussion privée sur le site + e-mail,
+    // 'email' = e-mail seulement. Aucun envoi si un champ manque.
+    if (url.pathname === '/admin/blank-email' && req.method === 'POST') {
+      if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
+      const subject = cleanText(b.subject, 160);
+      const title = cleanText(b.title, 120);
+      const eyebrow = cleanText(b.eyebrow, 60);
+      const text = cleanText(b.body ?? b.text, 4000);
+      const channel = b.channel === undefined ? 'both' : b.channel;
+      if (!['both', 'email'].includes(channel)) return send(res, 400, { error: 'invalid-channel', fields: ['channel'] });
+      const fields = [];
+      if (!subject || /[<\r\n]/.test(subject)) fields.push('subject');
+      if (!title || /[<\r\n]/.test(title)) fields.push('title');
+      if (eyebrow && /[<\r\n]/.test(eyebrow)) fields.push('eyebrow');
+      if (text.length < 10 || /<\/?[a-z][^>]*>/i.test(text)) fields.push('body');
+      if (fields.length) return send(res, 400, { error: 'invalid-blank-email', fields });
+      const recipients = [...users.values()].filter((u) => u.id !== session.id && u.role !== 'admin'
+        && u.verified === true && !emailBlocked(u) && u.moderationStatus === 'approved'
+        && (expireBan(u), !isPaused(u) && !isBanned(u)));
+      let emailsSent = 0, emailsFailed = 0, siteSent = 0;
+      for (const target of recipients) {
+        if (channel === 'both') {
+          const conversation = await adminConversation(session, target, b.replyable === true);
+          await createMessage(conversation, session, title + '\n\n' + text, null, { system: true, notifyType: 'admin-announcement' });
+          siteSent++;
+        }
+        const ok = await sendTemplateEmail(target, 'blank', { subject, title, eyebrow, body: text },
+          { link: frontendUrl() + '/community?lang=' + normalizeLang(target.lang) });
+        if (ok) emailsSent++; else emailsFailed++;
+      }
+      return send(res, 201, { ok: true, channel, recipients: recipients.length, siteSent, emailsSent, emailsFailed });
     }
     // Annonce admin aux seuls membres approuvés, profil complet et
     // visible communauté : notification in-app + message système.
@@ -1111,6 +1196,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!isBanned(target)) return send(res, 409, { error: 'not-banned', moderationStatus: target.moderationStatus });
       target.moderationStatus = hasValidProfileBio(target.bio) && target.verified ? 'approved' : 'pending';
       target.bannedUntil = null; target.banReason = null; target.bannedAt = null;
+      target.commentOffenses = 0; target.commentMutedUntil = null; target.lastCommentOffenseAt = null;
       target.accountStatus = accountStatusOf(target);
       await store.saveUser(target);
       await notify(target.id, 'profile-unbanned', {});
@@ -1329,6 +1415,13 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (recipe.ownerId && eitherBlocked(user, userById(recipe.ownerId))) return send(res, 403, { error: 'blocked' });
     const content = cleanText(b.content ?? b.comment, 1000);
     if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
+    const mutedUntil = commentMutedUntil(user);
+    if (mutedUntil) return send(res, 403, { error: 'comment-muted', mutedUntil });
+    const languageCheck = checkCommentLanguage(content);
+    if (languageCheck.blocked) {
+      const result = await applyCommentSanction(user, languageCheck.severe);
+      return send(res, 403, { error: 'comment-language-blocked', ...result });
+    }
     const rating = b.rating === undefined || b.rating === null || b.rating === '' ? 0 : Number(b.rating);
     if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
     const r = { id: token().slice(0, 16), recipeId: String(recipe.id), userId: user.id, authorName: displayName(user), rating, comment: content, content, moderationStatus: 'approved', createdAt: new Date().toISOString() };
@@ -1356,6 +1449,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const target = userById(blockMatch[1]);
     if (!target || target.id === user.id) return send(res, 400, { error: 'invalid-user' });
     if (blockMatch[2] === 'block') {
+      if (user.role === 'admin' || target.role === 'admin') return send(res, 403, { error: 'cannot-block-admin' });
       user.blockedIds = [...new Set([...blockedIdsOf(user), target.id])];
       await store.saveUser(user);
       const removedIds = [];

@@ -307,6 +307,40 @@ describe('CommunityComponent — menu discussion animé', () => {
       expect(c.menuClosing).toBeFalse();
     } finally { jasmine.clock().uninstall(); }
   });
+
+  it('appui long tactile message : menu à 450 ms, relâchement ne ferme pas', () => {
+    jasmine.clock().install();
+    try {
+      const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+        { hasToken: true, currentUser: { id: 'me' } } as any, { acquire: () => ({ release: () => {} }) } as any);
+      const touch = (type: string, x = 100, y = 100) => ({ type, pointerType: 'touch', clientX: x, clientY: y,
+        target: document.createElement('div'), preventDefault: () => {}, stopPropagation: () => {} }) as any;
+      const msg = { id: 'm1', moderationStatus: 'approved' };
+      // Doigt maintenu (même 2 s) : menu ouvert dès 450 ms, petit
+      // tremblement de 10 px toléré, relâchement + click ne ferment pas.
+      c.startMessagePress(msg, touch('pointerdown'));
+      c.moveMessagePress(touch('pointermove', 108, 106));
+      jasmine.clock().tick(2000);
+      expect(c.menuMessage?.id).toBe('m1');
+      c.endMessagePress();
+      c.openMessageMenu(msg, touch('click'));
+      expect(c.menuMessage?.id).toBe('m1');
+      expect(c.menuClosing).toBeFalse();
+      // Navigateur qui annule le geste après 350 ms sans mouvement :
+      // le menu s'ouvre quand même au lieu de disparaître.
+      c.menuMessage = null;
+      c.startMessagePress(msg, touch('pointerdown'));
+      jasmine.clock().tick(350);
+      c.cancelMessagePress(touch('pointercancel'));
+      expect(c.menuMessage?.id).toBe('m1');
+      // Vrai déplacement (scroll) : pas de menu.
+      c.menuMessage = null;
+      c.startMessagePress(msg, touch('pointerdown'));
+      c.moveMessagePress(touch('pointermove', 100, 160));
+      jasmine.clock().tick(1000);
+      expect(c.menuMessage).toBeNull();
+    } finally { jasmine.clock().uninstall(); }
+  });
 });
 
 describe('CommunityComponent — fil ChefCompass non répondable par défaut', () => {

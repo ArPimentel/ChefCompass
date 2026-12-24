@@ -86,6 +86,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   translatedMessages: Record<string, string> = {};
   readonly reactionEmojis = ['❤️', '😂', '😮', '😢', '😡', '👍'];
   private messagePressTimer: any = null; private messagePressStart: {x:number;y:number}|null = null;
+  private messagePressMessage: any = null; private messagePressStartedAt = 0; private messagePressFired = false;
   /** Fenêtre chat flottante : agrandie / réduite / masquée (saisie toujours visible). */
   chatWindowState: 'expanded' | 'compact' | 'hidden' = 'expanded';
   /** Décalage vertical pendant le swipe sur la poignée (suivi du doigt, doux). */
@@ -659,14 +660,47 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay();
       return;
     }
+    /* Appui long tactile fiable (bug Arturo : 2 s sans menu) :
+       - seuil de mouvement large (24 px) : le doigt qui tremble un peu
+         n'annule plus l'appui ;
+       - la bulle interdit sélection de texte et menu natif du téléphone
+         (CSS), qui volaient le geste et envoyaient pointercancel ;
+       - si le navigateur annule quand même le geste après 300 ms sans
+         mouvement (pointercancel), on ouvre le menu au lieu d'annuler ;
+       - le relâchement et son click ne referment jamais le menu. */
     this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
+    this.messagePressMessage = message;
+    this.messagePressStartedAt = Date.now();
+    this.messagePressFired = false;
     clearTimeout(this.messagePressTimer);
-    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }, 450);
+    this.messagePressTimer = setTimeout(() => this.fireMessagePress(), 450);
   }
-  moveMessagePress(event: Event): void { const e = event as PointerEvent; if (this.messagePressStart && Math.hypot((e.clientX||0)-this.messagePressStart.x,(e.clientY||0)-this.messagePressStart.y) > 14) this.cancelMessagePress(); }
-  cancelMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
+  private fireMessagePress(): void {
+    const message = this.messagePressMessage;
+    if (!message || message.moderationStatus !== 'approved') return;
+    this.messagePressFired = true;
+    clearTimeout(this.messagePressTimer);
+    this.cancelMenuClose(); this.markMenuOpened();
+    this.menuMessage = message; this.syncMenuOverlay();
+    try { navigator.vibrate?.(10); } catch { /* vibration optionnelle */ }
+  }
+  moveMessagePress(event: Event): void { const e = event as PointerEvent; if (this.messagePressStart && Math.hypot((e.clientX||0)-this.messagePressStart.x,(e.clientY||0)-this.messagePressStart.y) > 24) this.cancelMessagePress(); }
+  /* Relâchement normal : on arrête seulement le minuteur, le menu déjà
+     ouvert reste ouvert. */
+  endMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
+  cancelMessagePress(event?: Event): void {
+    const held = Date.now() - this.messagePressStartedAt;
+    if (event?.type === 'pointercancel' && !this.messagePressFired
+      && this.messagePressMessage && held >= 300) { this.fireMessagePress(); return; }
+    clearTimeout(this.messagePressTimer); this.messagePressStart = null; this.messagePressMessage = null;
+  }
   openMessageMenu(message: any, event: Event): void {
     if ((event.target as HTMLElement)?.closest('a')) return; event.preventDefault(); event.stopPropagation();
+    /* Click du relâchement après appui long : avalé, menu stable.
+       Menu natif (contextmenu) déjà ouvert par l'appui long : on ne
+       réinitialise pas l'horodatage d'ouverture. */
+    if (event.type === 'click' && this.messagePressFired) { this.messagePressFired = false; return; }
+    if (event.type === 'contextmenu' && this.menuMessage?.id === message?.id) return;
     /* Click du relâchement après ouverture souris : avalé, menu stable. */
     if (event.type === 'click' && Date.now() - this.menuOpenedByMouseAt < 1000) { this.menuOpenedByMouseAt = 0; return; }
     if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
@@ -1216,7 +1250,13 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
           author: created.authorName || 'Approved member', userId: created.userId, server: true,
         }];
       } catch (e) {
-        this.commentErrors[recipe.id] = (e as ApiError)?.status === 403
+        const err = e as ApiError;
+        this.commentErrors[recipe.id] = err?.code === 'comment-language-blocked'
+          ? (err.body?.sanction === 'banned' ? 'Your comment was not published: rude language. Your account is suspended for 7 days.'
+            : err.body?.sanction === 'muted' ? 'Your comment was not published: rude language. Your comments are now blocked for 24 hours.'
+            : 'Your comment was not published: rude language. This is a warning: next time, comments will be blocked for 24 hours.')
+          : err?.code === 'comment-muted' ? 'Your comments are blocked for 24 hours after rude language. Nothing was published.'
+          : err?.status === 403
           ? 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.'
           : 'Your comment was not published. Please try again.';
         return;

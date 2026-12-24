@@ -517,6 +517,10 @@
 .chat_message--own .chat_message-main { align-items: flex-end; }
 .chat_message .chat_bubble {
   max-width: 100%; box-sizing: border-box; padding: 10px 14px;
+  /* Appui long = menu du message : pas de sélection de texte ni de
+     menu natif du téléphone, scroll vertical toujours possible. */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: pan-y; -webkit-tap-highlight-color: transparent;
   background: #fff7f0; color: $cc-brown-800; border: 1px solid rgba(198,83,10,.20);
   border-radius: 18px 18px 18px 6px;
 }

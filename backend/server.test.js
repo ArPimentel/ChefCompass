@@ -32,6 +32,12 @@ for (const lang of ['fr','en','es']) {
   assert.ok(mail.text.includes('contact@chef-compass.fr') && mail.text.includes('https://chef-compass.fr'), lang + ' texte signature');
   assert.ok(mail.html.includes('Annonce &lt;test&gt; à tous') && !mail.html.includes('Annonce <test>'), lang + ' annonce échappée');
 }
+for (const lang of ['fr','en','es']) {
+  const mail = buildEmail('blank', lang, { name: 'Arturo', link: 'https://chef-compass.fr/community?lang=' + lang,
+    template: { subject: 'Sujet <libre>', eyebrow: 'Nouveauté <x>', title: 'Titre <libre>', body: 'Bonjour {{prenom}},\n\nTexte libre <test>.' } });
+  assert.ok(mail.html.includes('Nouveauté &lt;x&gt;') && mail.html.includes('Titre &lt;libre&gt;'), lang + ' intitulé/titre vide échappés');
+  assert.ok(mail.html.includes('Texte libre &lt;test&gt;') && mail.html.includes('Chefs’ <span'), lang + ' texte libre même design');
+}
 for (const type of ['profile-pending-approval','profile-photo-pending','image-pending','content-report','translation-report','password-reset-no-email','inconnu']) {
   const mail = buildAdminEmail({ type, firstName: '<Arturo>', lastName: 'PIMENTEL', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
   assert.ok(mail.subject.includes('Chefs’ Compass'), type);
@@ -413,8 +419,8 @@ const server = require('./server');
     r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé
     r = await call('/conversations/share-recipe', 'POST', { userIds: [bossId], recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.results[0].ok, false); // partage en lot aussi
     r = await call('/friends', 'GET', null, token); assert.ok(r.data.length === 0); // pas devenu ami pour autant
-    // Profil en attente/incomplet type devops : message admin individuel
-    // possible, mais exclu de l'annonce à tous.
+    // Profil en attente/incomplet : exclu des destinataires admin
+    // (seuls les membres approuvés inscrits sont listés/joignables).
     r = await call('/auth/register', 'POST', { email: 'pending@example.com', password: 'motdepasse1', firstName: 'Pending' }); assert.strictEqual(r.status, 201);
     const pendingMail = earlyEmails.filter((e) => e.to && e.to.includes('pending@example.com')).at(-1); assert.ok(pendingMail);
     const pendingVerifyToken = pendingMail.text.match(/verify-email-token=([a-f0-9]+)/)[1];
@@ -423,10 +429,10 @@ const server = require('./server');
     // Admin : ni envoi ni réception d'invitations (demande + partage créant une demande refusés)
     r = await call('/conversations/requests', 'POST', { userId: pendingUser.id }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // admin ne peut pas envoyer d'invitation
     r = await call('/conversations/share-recipe', 'POST', { userId: pendingUser.id, recipeId: anyRecipeId }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage admin sans fil approuvé refusé
-    r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 201); // direct individuel toujours possible
+    r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // approuvés seulement
     r = await call('/conversations', 'GET', null, bossToken); assert.ok(!r.data.some((c) => c.status === 'pending' && !c.adminDirect)); // aucune invitation dans la boîte admin
     r = await call('/notifications', 'GET', null, bossToken); assert.ok(!r.data.notifications.some((n) => String(n.type).startsWith('request-'))); // aucune notification d'invitation admin
-    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'message-received'));
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct
     r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, token); assert.strictEqual(r.status, 401); // sessions révoquées par la pause
@@ -453,6 +459,23 @@ const server = require('./server');
     r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 1);
     assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Annonce par e-mail'));
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
+    // E-mail type vide : tous approuvés, site+e-mail ou e-mail seul,
+    // aucun envoi réel (boîte de test locale earlyEmails seulement).
+    r = await call('/admin/blank-email', 'POST', { subject: '', title: '', body: '', channel: 'email' }, bossToken);
+    assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('subject') && r.data.fields.includes('title') && r.data.fields.includes('body'));
+    r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre', title: 'Titre libre', eyebrow: 'Nouveauté', body: 'Texte libre pour tous.', channel: 'sms' }, bossToken);
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-channel');
+    r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre', title: 'Titre libre', eyebrow: 'Nouveauté', body: 'Texte libre e-mail seul.', channel: 'email' }, token);
+    assert.strictEqual(r.status, 403); // admin seulement
+    r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre', title: 'Titre libre', eyebrow: 'Nouveauté', body: 'Texte libre e-mail seul.', channel: 'email' }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 1); assert.strictEqual(r.data.siteSent, 0); assert.strictEqual(r.data.emailsSent, 1);
+    assert.ok(earlyEmails[earlyEmails.length - 1].html.includes('Titre libre') && earlyEmails[earlyEmails.length - 1].html.includes('Nouveauté'));
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(!r.data.messages.some((m) => m.text.includes('Texte libre e-mail seul'))); // e-mail seul, pas de site
+    r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre 2', title: 'Titre libre 2', eyebrow: 'Événement', body: 'Texte libre site et e-mail.', channel: 'both' }, bossToken);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.siteSent, 1); assert.strictEqual(r.data.emailsSent, 1);
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
+    assert.ok(r.data.messages.some((m) => m.text.includes('Titre libre 2') && m.text.includes('Texte libre site et e-mail'))); // site + e-mail
     // Envoi admin : une personne/tous × chat répondable / notification seule
     r = await call('/conversations', 'GET', null, bossToken); const convCountBefore = r.data.length;
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Notif perso sans reponse', mode: 'notification' }, bossToken);
@@ -880,6 +903,60 @@ const server = require('./server');
       assert.ok(r.data.some((c) => c.content.includes('Merci')));
       r = await call('/notifications', 'GET', null, delUser.token);
       assert.ok(r.data.notifications.some((n) => n.type === 'comment-hidden'));
+
+      // Filtre langage grossier + sanctions automatiques (commentaires) :
+      // 1 avertissement, 2 silence 24 h, grave = ban direct 7 jours.
+      // E-mail automatique + notification à chaque mesure, commentaire
+      // jamais publié, faux positifs cuisine épargnés.
+      const rudeUser = await makeApprovedUser('rude@example.com');
+      const rudeMails = () => capturedEmails.filter((e) => e.to && e.to.includes('rude@example.com'));
+      const mailsBeforeRude = rudeMails().length;
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'Recette culinaire con pollo, a bite of cake, en retard mais merci !' }, rudeUser.token);
+      assert.strictEqual(r.status, 201); // faux positifs évités
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'quelle merde cette recette' }, rudeUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'comment-language-blocked');
+      assert.strictEqual(r.data.sanction, 'warning'); assert.strictEqual(r.data.offenseCount, 1);
+      assert.strictEqual(rudeMails().length, mailsBeforeRude + 1);
+      assert.ok(rudeMails().at(-1).subject.includes('avertissement'));
+      r = await call('/notifications', 'GET', null, rudeUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'comment-warning'));
+      r = await call('/recipes/' + delRecipeId + '/comments');
+      assert.ok(!r.data.some((c) => c.content.includes('merde'))); // jamais publié
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'm.e.r.d.e encore' }, rudeUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.sanction, 'muted'); assert.strictEqual(r.data.offenseCount, 2);
+      assert.ok(Date.parse(r.data.mutedUntil) > Date.now() + 23 * 3600000);
+      assert.ok(rudeMails().at(-1).subject.includes('24 heures'));
+      r = await call('/notifications', 'GET', null, rudeUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'comment-muted'));
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'Commentaire propre pendant le silence' }, rudeUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'comment-muted');
+      // Grave : ban direct 7 jours, déconnexion, e-mail suspension.
+      const severeUser = await makeApprovedUser('severe@example.com');
+      r = await call('/recipes/' + delRecipeId + '/comments', 'POST', { content: 'sale arabe, va-t-en' }, severeUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.sanction, 'banned');
+      assert.ok(Date.parse(r.data.bannedUntil) > Date.now() + 6.9 * 86400000);
+      assert.ok(capturedEmails.filter((e) => e.to && e.to.includes('severe@example.com')).at(-1).subject.includes('suspendu'));
+      r = await call('/auth/login', 'POST', { email: 'severe@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'profile-banned');
+      // Fin des 7 jours : réactivation automatique + e-mail retour avec lien.
+      const severeRecord = server.users.get('severe@example.com');
+      severeRecord.bannedUntil = new Date(Date.now() - 1000).toISOString();
+      r = await call('/auth/login', 'POST', { email: 'severe@example.com', password: 'motdepasse1' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.user.moderationStatus, 'approved');
+      assert.strictEqual(severeRecord.commentOffenses, 0);
+      await new Promise((resolve) => setTimeout(resolve, 300)); // e-mail retour envoyé en arrière-plan
+      const backMail = capturedEmails.filter((e) => e.to && e.to.includes('severe@example.com')).at(-1);
+      assert.ok(backMail.subject.includes('réactivé') && backMail.text.includes('chef-compass.fr'));
+      // Pas de blocage personnel avec l'admin invisible, dans les deux
+      // sens ; le ban admin motif/durée reste l'outil de l'admin.
+      r = await call('/admin/users', 'GET', null, bossToken);
+      const bossRecord = r.data.find((u) => u.email === 'boss@example.com'); assert.ok(bossRecord);
+      r = await call('/users/' + bossRecord.id + '/block', 'POST', {}, rudeUser.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-block-admin');
+      r = await call('/users/' + rudeUser.id + '/block', 'POST', {}, bossToken);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'cannot-block-admin');
+      r = await call('/users/' + bossRecord.id + '/unblock', 'POST', {}, rudeUser.token);
+      assert.strictEqual(r.status, 200); // débloquer reste possible
 
       // Photo profil en attente : visible par le propriétaire seulement, AP public
       r = await call('/profile', 'PUT', { photo: dishImage }, otherUser.token);

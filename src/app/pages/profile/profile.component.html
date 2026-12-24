@@ -153,7 +153,7 @@
     <p class="profile_demo-note" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
     <button type="button" class="profile_connect-btn" *ngIf="!isGuestOwnName && isRealProfile && canUseInvitations && !conversation && !blockedDone" [disabled]="contactBusy" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
     <p *ngIf="blockedDone" role="status">{{ 'This member is blocked. They can no longer contact you. You can unblock them in your profile privacy settings.' | tr }}</p>
-    <ng-container *ngIf="!isGuestOwnName && isRealProfile && !blockedDone">
+    <ng-container *ngIf="!isGuestOwnName && isRealProfile && !blockedDone && !isAdmin && apiProfile?.role !== 'admin'">
       <button type="button" class="profile_cancel-btn" *ngIf="!confirmBlock" [disabled]="contactBusy" (click)="confirmBlock = true">{{ 'Block this member' | tr }}</button>
       <div *ngIf="confirmBlock" role="alert">
         <p>{{ 'Block this member? They will be removed from your friends, will no longer be able to message you, send you requests or comment on your recipes. You can unblock them later in your profile.' | tr }}</p>

@@ -240,7 +240,12 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           author: created.authorName || this.commenterName, server: true,
         }];
       } catch (e: any) {
-        this.commentError = e?.status === 403
+        this.commentError = e?.code === 'comment-language-blocked'
+          ? (e.body?.sanction === 'banned' ? 'Your comment was not published: rude language. Your account is suspended for 7 days.'
+            : e.body?.sanction === 'muted' ? 'Your comment was not published: rude language. Your comments are now blocked for 24 hours.'
+            : 'Your comment was not published: rude language. This is a warning: next time, comments will be blocked for 24 hours.')
+          : e?.code === 'comment-muted' ? 'Your comments are blocked for 24 hours after rude language. Nothing was published.'
+          : e?.status === 403
           ? 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.'
           : 'Your comment was not published. Please try again.';
         return;

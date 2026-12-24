@@ -70,6 +70,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   siteContent: any = null;
   contentLang = 'fr';
   emailKind = 'verify';
+  blankChannel: 'both' | 'email' = 'both';
   emailLang = 'fr';
   emailKinds = [
     { id: 'verify', label: 'Welcome / email confirmation' },
@@ -79,6 +80,9 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'profilePhotoRejected', label: 'Profile photo refused' },
     { id: 'reset', label: 'Forgot password' },
     { id: 'announcement', label: 'Announcement to everyone (email)' },
+    { id: 'blank', label: 'Blank email (free title and text)' },
+    { id: 'commentWarning', label: 'Comment warning (rude language)' },
+    { id: 'commentMuted', label: 'Comments blocked 24 hours (rude language)' },
     { id: 'banned', label: 'Account suspended (ban)' },
     { id: 'unbanned', label: 'Ban lifted' },
   ];
@@ -185,24 +189,67 @@ export class AdminComponent implements OnInit, OnDestroy {
     setTimeout(() => document.querySelector('.admin_section')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   }
-  /* Swipe horizontal sur la zone sous les onglets : gauche = catégorie
-     suivante, droite = précédente (boucle). Scroll vertical natif
-     (touch-action: pan-y), champs ignorés, clic après swipe supprimé. */
-  private swipeStart: { x: number; y: number } | null = null;
+  /* Swipe horizontal sur TOUTE la zone sous les onglets, carte et
+     champ entiers compris : gauche = catégorie suivante, droite =
+     précédente (boucle). C'est une couche transparente de geste, pas
+     un voile qui bloque : un toucher simple garde son bouton/champ,
+     un geste vertical garde le scroll natif (touch-action: pan-y),
+     seul un glissement nettement horizontal suit le doigt (effet
+     slider), ferme le clavier et supprime le clic de relâchement. */
+  private swipeStart: { x: number; y: number; axis: '' | 'x' | 'y' } | null = null;
   private suppressClickUntil = 0;
   onAdminTouchStart(event: TouchEvent): void {
     const target = event.target as HTMLElement;
-    if (target.closest('input, textarea, select, [contenteditable="true"]')) { this.swipeStart = null; return; }
+    /* Seul un vrai curseur horizontal garde son geste natif. */
+    if (target.closest('input[type="range"], [data-no-admin-swipe]')) { this.swipeStart = null; return; }
     const t = event.changedTouches[0];
-    this.swipeStart = t ? { x: t.clientX, y: t.clientY } : null;
+    this.swipeStart = t ? { x: t.clientX, y: t.clientY, axis: '' } : null;
+  }
+  onAdminTouchMove(event: TouchEvent): void {
+    if (!this.swipeStart) return;
+    const t = event.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - this.swipeStart.x;
+    const dy = t.clientY - this.swipeStart.y;
+    if (!this.swipeStart.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      this.swipeStart.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (this.swipeStart.axis === 'x') {
+        /* Glissement confirmé depuis un champ : on sort du champ pour
+           ne pas ouvrir/fermer le clavier pendant le changement. */
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active !== document.body) active.blur();
+      }
+    }
+    if (this.swipeStart.axis !== 'x') return;
+    if (event.cancelable) event.preventDefault();
+    const surface = event.currentTarget as HTMLElement | null;
+    if (surface?.style) {
+      const follow = Math.max(-36, Math.min(36, dx * 0.35));
+      surface.classList.add('admin_fieldset--swiping');
+      surface.style.transform = `translateX(${follow}px)`;
+    }
+  }
+  private resetAdminSwipe(event: TouchEvent): void {
+    const surface = event.currentTarget as HTMLElement | null;
+    if (surface?.style) {
+      surface.classList.remove('admin_fieldset--swiping');
+      surface.style.transform = '';
+    }
+  }
+  onAdminTouchCancel(event: TouchEvent): void {
+    this.swipeStart = null;
+    this.resetAdminSwipe(event);
   }
   onAdminTouchEnd(event: TouchEvent): void {
     if (!this.swipeStart) return;
     const t = event.changedTouches[0];
     const dx = t.clientX - this.swipeStart.x;
     const dy = t.clientY - this.swipeStart.y;
+    const horizontal = this.swipeStart.axis === 'x';
     this.swipeStart = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    this.resetAdminSwipe(event);
+    if (!horizontal || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
     const tabs = this.visibleTabs;
     if (tabs.length < 2) return;
     const index = Math.max(0, tabs.findIndex((tab) => tab.id === this.activeTab));
@@ -233,6 +280,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.contentLang = this.language.lang;
+    this.emailLang = this.language.lang;
     this.updateDevice();
     window.addEventListener('resize', this.deviceListener);
     window.addEventListener('orientationchange', this.deviceListener);
@@ -763,7 +812,15 @@ export class AdminComponent implements OnInit, OnDestroy {
       : u.moderationStatus === 'approved' ? 'badge--approved'
       : u.moderationStatus === 'rejected' ? 'badge--refused' : 'badge--pending';
   }
-  get messageRecipients(): any[] { return this.users.filter((u) => u.id !== this.api.currentUser?.id); }
+  /* Tous les membres approuvés inscrits, même non amis et profil
+     incomplet : l'admin peut écrire en discussion privée à chacun.
+     Exclus : soi-même, non approuvés, non vérifiés, pause, bannis. */
+  get messageRecipients(): any[] {
+    return this.users
+      .filter((u) => u.id !== this.api.currentUser?.id && u.role !== 'admin'
+        && u.moderationStatus === 'approved' && u.verified === true && !u.profilePaused)
+      .sort((a, b) => `${a.firstName || ''} ${a.lastName || ''}`.localeCompare(`${b.firstName || ''} ${b.lastName || ''}`));
+  }
   get canSendAdmin(): boolean {
     return !!this.directText.trim() && (this.sendTarget === 'all' || !!this.directUserId);
   }
@@ -800,9 +857,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   get emailPreviewButton(): string {
     const labels: any = {
-      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', profilePhotoRejected: 'Changer ma photo', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir Chefs’ Compass', banned: 'Ouvrir Chefs’ Compass', unbanned: 'Se connecter' },
-      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', profilePhotoRejected: 'Change my photo', reset: 'Reset my password', announcement: 'Open Chefs’ Compass', banned: 'Open Chefs’ Compass', unbanned: 'Sign in' },
-      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', profilePhotoRejected: 'Cambiar mi foto', reset: 'Restablecer mi contraseña', announcement: 'Abrir Chefs’ Compass', banned: 'Abrir Chefs’ Compass', unbanned: 'Iniciar sesión' },
+      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', profilePhotoRejected: 'Changer ma photo', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir Chefs’ Compass', blank: 'Ouvrir Chefs’ Compass', commentWarning: 'Ouvrir Chefs’ Compass', commentMuted: 'Ouvrir Chefs’ Compass', banned: 'Ouvrir Chefs’ Compass', unbanned: 'Se connecter' },
+      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', profilePhotoRejected: 'Change my photo', reset: 'Reset my password', announcement: 'Open Chefs’ Compass', blank: 'Open Chefs’ Compass', commentWarning: 'Open Chefs’ Compass', commentMuted: 'Open Chefs’ Compass', banned: 'Open Chefs’ Compass', unbanned: 'Sign in' },
+      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', profilePhotoRejected: 'Cambiar mi foto', reset: 'Restablecer mi contraseña', announcement: 'Abrir Chefs’ Compass', blank: 'Abrir Chefs’ Compass', commentWarning: 'Abrir Chefs’ Compass', commentMuted: 'Abrir Chefs’ Compass', banned: 'Abrir Chefs’ Compass', unbanned: 'Iniciar sesión' },
     };
     return labels[this.emailLang]?.[this.emailKind] || 'Chefs’ Compass';
   }
@@ -815,7 +872,10 @@ export class AdminComponent implements OnInit, OnDestroy {
         profileRejected: ['Profil à compléter', 'Encore un petit effort', 'Ce qu’il faut vérifier', 'Relis ta description et tes spécialités, puis renvoie ton profil en validation.', []],
         profilePhotoRejected: ['Photo à changer', 'Choisis une autre photo', 'Photo de profil', 'Envoie une photo claire de toi depuis ton profil pour une nouvelle vérification.', []],
         reset: ['Sécurité du compte', 'Un nouveau mot de passe ?', 'Lien valable 1 heure', 'Ce lien est personnel et à usage unique. Tes sessions ouvertes seront fermées après le changement.', []],
+        blank: ['Message de Chefs’ Compass', 'Un message pour toi', 'À très vite dans la communauté', 'Retrouve les recettes, les membres et les nouveautés sur Chefs’ Compass.', []],
         announcement: ['Annonce à la communauté', 'Un message de Chefs’ Compass', 'À très vite dans la communauté', 'Retrouve les recettes, les membres et les nouveautés sur Chefs’ Compass.', []],
+        commentWarning: ['Avertissement', 'Attention au langage', 'Respect de la communauté', 'Un prochain commentaire grossier bloquera tes commentaires pendant 24 heures.', []],
+        commentMuted: ['Commentaires bloqués 24 h', 'Pause commentaires', 'Respect de la communauté', 'Tu pourras commenter à nouveau à la fin des 24 heures, en respectant les règles de politesse.', []],
         banned: ['Compte suspendu', 'Ton compte est suspendu', 'Respect de la communauté', 'Tu pourras revenir à la fin de la suspension en respectant les règles de politesse et de bon usage.', []],
         unbanned: ['Compte réactivé', 'Bon retour parmi nous', 'Ton compte est actif', 'Tu peux te reconnecter et retrouver la communauté dès maintenant.', []] },
       en: { fallback: 'Button not working? Copy this link into your browser:', footer: 'Chefs’ Compass — recipes, community and flavours of the world.',
@@ -825,7 +885,10 @@ export class AdminComponent implements OnInit, OnDestroy {
         profileRejected: ['Profile to complete', 'One more small step', 'What to check', 'Review your description and specialties, then send your profile for approval again.', []],
         profilePhotoRejected: ['Photo to change', 'Choose another photo', 'Profile photo', 'Send a clear photo of yourself from your profile for a new check.', []],
         reset: ['Account security', 'Need a new password?', 'Link valid for 1 hour', 'This link is personal and single-use. Your open sessions will be closed after the change.', []],
+        blank: ['Message from Chefs’ Compass', 'A message for you', 'See you soon in the community', 'Find recipes, members and what is new on Chefs’ Compass.', []],
         announcement: ['Community announcement', 'A message from Chefs’ Compass', 'See you soon in the community', 'Find recipes, members and what is new on Chefs’ Compass.', []],
+        commentWarning: ['Warning', 'Mind your language', 'Community respect', 'Another rude comment will block your comments for 24 hours.', []],
+        commentMuted: ['Comments blocked 24 h', 'Comment pause', 'Community respect', 'You can comment again after 24 hours, respecting the community rules.', []],
         banned: ['Account suspended', 'Your account is suspended', 'Community respect', 'You can return when the suspension ends, respecting the community rules.', []],
         unbanned: ['Account active again', 'Welcome back', 'Your account is active', 'You can sign in and return to the community now.', []] },
       es: { fallback: '¿El botón no funciona? Copia este enlace en tu navegador:', footer: 'Chefs’ Compass — recetas, comunidad y sabores del mundo.',
@@ -835,15 +898,42 @@ export class AdminComponent implements OnInit, OnDestroy {
         profileRejected: ['Perfil por completar', 'Un último esfuerzo', 'Qué revisar', 'Revisa tu descripción y tus especialidades, y vuelve a enviar tu perfil a validación.', []],
         profilePhotoRejected: ['Foto por cambiar', 'Elige otra foto', 'Foto de perfil', 'Envía una foto clara de ti desde tu perfil para una nueva revisión.', []],
         reset: ['Seguridad de la cuenta', '¿Una contraseña nueva?', 'Enlace válido durante 1 hora', 'Este enlace es personal y de un solo uso. Tus sesiones abiertas se cerrarán después del cambio.', []],
+        blank: ['Mensaje de Chefs’ Compass', 'Un mensaje para ti', 'Hasta pronto en la comunidad', 'Encuentra recetas, miembros y novedades en Chefs’ Compass.', []],
         announcement: ['Anuncio a la comunidad', 'Un mensaje de Chefs’ Compass', 'Hasta pronto en la comunidad', 'Encuentra recetas, miembros y novedades en Chefs’ Compass.', []],
+        commentWarning: ['Aviso', 'Cuidado con el lenguaje', 'Respeto a la comunidad', 'Otro comentario grosero bloqueará tus comentarios durante 24 horas.', []],
+        commentMuted: ['Comentarios bloqueados 24 h', 'Pausa de comentarios', 'Respeto a la comunidad', 'Podrás comentar de nuevo tras 24 horas, respetando las normas de la comunidad.', []],
         banned: ['Cuenta suspendida', 'Tu cuenta está suspendida', 'Respeto a la comunidad', 'Podrás volver al final de la suspensión respetando las normas de la comunidad.', []],
         unbanned: ['Cuenta reactivada', 'Bienvenido de nuevo', 'Tu cuenta está activa', 'Ya puedes iniciar sesión y volver a la comunidad.', []] },
     };
     const lang = all[this.emailLang] || all.fr;
     return { fallback: lang.fallback, footer: lang.footer, item: lang[this.emailKind] || lang.announcement };
   }
-  get emailPreviewEyebrow(): string { return this.emailPreviewCopy().item[0]; }
-  get emailPreviewTitle(): string { return this.emailPreviewCopy().item[1]; }
+  get emailPreviewEyebrow(): string {
+    return this.emailKind === 'blank' && this.currentTemplate.eyebrow
+      ? this.fillEmailPreview(this.currentTemplate.eyebrow) : this.emailPreviewCopy().item[0];
+  }
+  get emailPreviewTitle(): string {
+    return this.emailKind === 'blank' && this.currentTemplate.title
+      ? this.fillEmailPreview(this.currentTemplate.title) : this.emailPreviewCopy().item[1];
+  }
+  get canSendBlankEmail(): boolean {
+    const t = this.currentTemplate;
+    return this.emailKind === 'blank' && !!String(t.subject || '').trim()
+      && !!String(t.title || '').trim() && String(t.body || '').trim().length >= 10;
+  }
+  sendBlankEmail(): Promise<void> | void {
+    if (!this.canSendBlankEmail) return;
+    const question = this.blankChannel === 'both'
+      ? 'Send this email and site message to all approved members?'
+      : 'Send this email only to all approved members?';
+    if (!this.confirmAction(question)) return;
+    const t = this.currentTemplate;
+    return this.run('blank-email', () => this.api.adminBlankEmail({
+      subject: String(t.subject).trim(), title: String(t.title).trim(),
+      eyebrow: String(t.eyebrow || '').trim(), body: String(t.body).trim(),
+      channel: this.blankChannel,
+    }), 'Blank email sent to all approved members.');
+  }
   get emailPreviewNoteTitle(): string { return this.emailPreviewCopy().item[2]; }
   get emailPreviewNote(): string { return this.emailPreviewCopy().item[3]; }
   get emailPreviewSteps(): string[] { return this.emailPreviewCopy().item[4]; }
@@ -882,6 +972,30 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.run('site-content', async () => { const r = await this.api.adminResetSiteContent(); this.siteContent = r.content; this.siteContentService.apply(r.content); return r; }, 'Site content reset.');
   }
   /** Bannière accueil : image compressée côté navigateur (max 1600px, JPEG). */
+  /* Bannière actuelle : aperçu + nom avant de choisir un remplacement.
+     Une image téléversée est stockée compressée sans son nom d'origine :
+     on affiche alors le format et le poids, sans inventer de nom. */
+  get bannerImageName(): string {
+    const value = String(this.siteContent?.bannerImage || '');
+    if (!value) return '';
+    if (value.startsWith('data:image/')) {
+      const format = (value.slice(11).split(';')[0] || 'image').toUpperCase();
+      const kb = Math.max(1, Math.round(value.length * 0.75 / 1024));
+      return `Image téléversée (${format}, environ ${kb} Ko)`;
+    }
+    try {
+      const name = decodeURIComponent(new URL(value).pathname.split('/').filter(Boolean).pop() || '');
+      return name || value;
+    } catch { return value; }
+  }
+  get bannerDownloadName(): string {
+    const value = String(this.siteContent?.bannerImage || '');
+    if (value.startsWith('data:image/')) {
+      const ext = (value.slice(11).split(';')[0] || 'jpeg').replace('jpeg', 'jpg');
+      return `banniere-accueil.${ext}`;
+    }
+    return this.bannerImageName || 'banniere-accueil';
+  }
   onBannerFile(event: Event): void {
     if (this.readOnlyAdmin) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, approve or refuse photos, send messages or notifications, and manage members. Use a computer for everything else.'; return; }
     const input = event.target as HTMLInputElement;

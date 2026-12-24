@@ -202,8 +202,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'message-received': return actor + ' ' + this.language.t('sent you a private message.');
       case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
       case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
+      case 'comment-warning': return this.language.t('Warning: your comment was not published because of rude language.');
+      case 'comment-muted': return this.language.t('Your comments are blocked for 24 hours after rude language.');
       case 'message-hidden': return this.language.t('Your message was hidden after moderation.');
-      case 'profile-banned': return this.language.t('Your account was suspended by the administrator.');
+      case 'profile-banned': return this.language.t('Your account was suspended.');
       case 'profile-unbanned': return this.language.t('Your account is active again.');
       case 'profile-resumed': return this.language.t('Your profile is active again.');
       case 'profile-photo-rejected': return this.language.t('Your profile photo was refused.') + (n.reason ? ' ' + this.language.t('Reason:') + ' ' + n.reason : '');
