@@ -423,3 +423,42 @@
   .conv_menu { background: #241a12; color: #f5e9dc; }
   .conv_menu button { border-top-color: rgba(255,255,255,.12); }
 }
+
+/* Liste conversations style Instagram : lignes une sous l'autre, avatar rond */
+.conv_list { display: flex; flex-direction: column; margin: 4px 0 20px; }
+.conv_list .conv_row { align-items: center; gap: 0; border-bottom: 1px solid rgba(120,80,40,.14); }
+.conv_list .conv_row:last-child { border-bottom: none; }
+.conv_list .conv_main {
+  display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; min-height: 76px;
+  padding: 10px 6px; border: none; background: transparent; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; border-radius: 14px;
+}
+.conv_list .conv_main:hover, .conv_list .conv_main:focus-visible { background: rgba(249,107,17,.07); }
+.conv_avatar-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
+.conv_avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: block; background: #fff3e6; }
+.conv_avatar--initials {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #F96B11, #c2410c); color: #fff;
+  font-weight: 800; font-size: 1.15rem; letter-spacing: .02em;
+}
+.conv_avatar--brand { border: 2px solid rgba(249,107,17,.45); box-sizing: border-box; }
+.conv_avatar-wrap .presence_dot { position: absolute; right: 1px; bottom: 1px; width: 15px; height: 15px; }
+.conv_text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.conv_text strong { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv_preview { opacity: .72; font-size: .94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv_time { opacity: .85; }
+.conv_main--unread .conv_preview { opacity: 1; font-weight: 700; }
+.conv_list .conv_dots { flex: 0 0 44px; min-height: 44px; background: transparent; box-shadow: none; border-radius: 50%; opacity: .75; }
+.conv_list .conv_dots:hover, .conv_list .conv_dots:focus-visible { opacity: 1; background: rgba(249,107,17,.10); }
+@media (min-width: 700px) {
+  .conv_list { max-width: 680px; margin-inline: auto; }
+  .conv_avatar { width: 60px; height: 60px; }
+}
+:host-context(body.dark-mode) {
+  .conv_list .conv_row { border-bottom-color: rgba(255,220,190,.14); }
+  .conv_list .conv_dots { background: transparent; }
+  .conv_avatar-wrap .presence_dot { border-color: #1d140d; }
+}
+.people_search { margin: 0 0 10px; }
+.people_more { display: block; margin: 6px auto 18px; }
+.people_more:disabled { opacity: .6; }

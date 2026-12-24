@@ -459,7 +459,20 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       .map(publicComment);
     return send(res, 200, list);
   }
-  if (url.pathname === '/community/profiles' && req.method === 'GET') { const viewer = auth(req); const adminViewer = isAdminViewer(viewer); return send(res, 200, [...users.values()].filter((u) => u.role !== 'admin' || (adminViewer && viewer.id === u.id)).filter((u) => adminViewer || isProfileVisible(u)).filter((u) => !viewer || adminViewer || u.id === viewer.id || !eitherBlocked(viewer, u)).map(publicProfile)); }
+  if (url.pathname === '/community/profiles' && req.method === 'GET') {
+    const viewer = auth(req); const adminViewer = isAdminViewer(viewer);
+    let list = [...users.values()].filter((u) => u.role !== 'admin' || (adminViewer && viewer.id === u.id)).filter((u) => adminViewer || isProfileVisible(u)).filter((u) => !viewer || adminViewer || u.id === viewer.id || !eitherBlocked(viewer, u));
+    const paged = url.searchParams.has('limit') || url.searchParams.has('offset') || url.searchParams.has('q');
+    if (!paged) return send(res, 200, list.map(publicProfile));
+    const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = fold(url.searchParams.get('q')).trim();
+    if (q) list = list.filter((u) => fold([u.firstName, u.lastName, (u.specialties || []).join(' '), u.bio].join(' ')).includes(q));
+    list.sort((a, b) => fold([a.firstName, a.lastName].join(' ')).localeCompare(fold([b.firstName, b.lastName].join(' '))));
+    const total = list.length;
+    const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '20', 10) || 20));
+    const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
+    return send(res, 200, { profiles: list.slice(offset, offset + limit).map(publicProfile), total, limit, offset, hasMore: offset + limit < total });
+  }
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
     const tokenAdmin = isAdmin(req) === true;
@@ -780,7 +793,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         unreadCount: prefs.muted ? 0 : thread.filter((m) => m.recipientId === user.id && !m.readAt).length,
         lastMessage: last ? publicMessage(last) : null,
         otherId: other ? other.id : (c.from === user.id ? c.to : c.from),
-        otherName: other ? senderDisplayName(other) : '', otherRole: other ? other.role : '', otherPhoto: other && other.role !== 'admin' ? (other.photo || null) : null,
+        otherName: other ? senderDisplayName(other) : '', otherRole: other ? other.role : '', otherPhoto: other && other.role !== 'admin' ? (other.photo || null) : null, otherOnline: !!other && !other.hideOnline && Date.now() - (other.lastSeenAt || 0) < 5 * 60 * 1000,
         recipeName: shared ? (shared.name || shared.title || shared.recipe_name || '') : (c.recipeName || '') };
     }).filter((c) => !c.deletedForMe).sort((a, b) => (b.pinned - a.pinned) || String(b.lastMessage?.createdAt || b.updatedAt || b.createdAt || '').localeCompare(String(a.lastMessage?.createdAt || a.updatedAt || a.createdAt || '')));
     return send(res, 200, enriched);

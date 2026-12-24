@@ -156,7 +156,7 @@ export const ES: Record<string, string> = {'Your account was suspended by the ad
   "Favorites": "Favoritos",
   "Add Recipes": "Añadir receta",
   "All Recipes": "Recetas",
-  "Add": "Añadir", "Show more": "Ver más", "Back to top": "Volver arriba",
+  "Add": "Añadir", "Show more": "Ver más", "members shown": "miembros mostrados", "Back to top": "Volver arriba",
   "What are you craving today?": "¿Qué te apetece hoy?", "Everything": "Todo", "Savoury": "Salado", "Sweet": "Dulce", "Spicy": "Picante", "Fresh": "Fresco",
   "Welcome to Chef's Compass": "Bienvenido a Chef's Compass",
   "Here We Go!": "¡Vamos!",

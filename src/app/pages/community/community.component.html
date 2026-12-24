@@ -35,7 +35,7 @@
 
   <section class="chat" *ngIf="tab === 'chat'" [attr.aria-label]="'Conversation' | tr">
     <p class="chat_empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No conversation yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="people_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="people_item conv_main" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); menuConversation = c"><span class="people_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small>{{ c.lastMessage?.text || '' }}</small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Conversation options' | tr">⋯</button></div></div></ng-container>
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); menuConversation = c"><span class="conv_avatar-wrap"><img *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Conversation options' | tr">⋯</button></div></div></ng-container>
     <div class="conv_menu-backdrop" *ngIf="menuConversation" (click)="menuConversation = null">
       <div class="conv_menu" role="menu" (click)="$event.stopPropagation()">
         <strong>{{ menuConversation.otherName }}</strong>
@@ -212,6 +212,10 @@
 
   <ng-container *ngIf="!conversationsPage && tab === 'recipes'">
   <h2 class="people_title">{{ 'People in the community' | tr }}</h2>
+  <div class="community_filter people_search">
+    <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
+  </div>
+  <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
     <a class="people_item" appCardSwipe *ngFor="let person of profiles" [routerLink]="['/profile', person.name]" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
@@ -222,6 +226,8 @@
       <span aria-hidden="true">→</span>
     </a>
   </div>
+  <div #peopleEnd *ngIf="peopleHasMore" aria-hidden="true"></div>
+  <button type="button" class="community_more people_more" *ngIf="peopleHasMore" [disabled]="peopleLoading" (click)="loadMorePeople()">{{ peopleLoading ? ('Loading profiles…' | tr) : ('Show more' | tr) }}</button>
   <div class="community_filter">
     <input
       type="text"

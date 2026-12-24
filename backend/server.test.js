@@ -145,6 +145,8 @@ const server = require('./server');
     r = await call('/admin/users/' + pendingId + '/resume', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.profilePaused, false);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); assert.ok(r.data[0].bio.length >= 30); // rien écrasé
+    r = await call('/community/profiles?limit=20&offset=0'); assert.ok(r.data.total >= 1 && r.data.profiles.length <= 20 && r.data.hasMore === (r.data.total > 20)); // pagination lots de 20
+    r = await call('/community/profiles?q=zzz-introuvable&limit=20&offset=0'); assert.strictEqual(r.data.total, 0); assert.strictEqual(r.data.profiles.length, 0); // recherche serveur
     r = await call('/profile', 'PUT', { firstName: 'Arturo' }, token); assert.strictEqual(r.data.firstName, 'Arturo');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
     const dishImage = 'data:image/png;base64,' + pngHeader.toString('base64');
@@ -255,7 +257,7 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required'); // code seul sans session
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.text, 'Bonjour du boss');
     const adminConvId = r.data.conversationId;
-    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
+    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && typeof inboxAdmin.otherOnline === 'boolean' && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
     r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass'));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass'));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié

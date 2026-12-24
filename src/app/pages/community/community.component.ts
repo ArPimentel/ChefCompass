@@ -49,6 +49,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
   /** Profils approuvés renvoyés par l'API (vide si aucun / injoignable). */
   apiProfiles: any[] = [];
   apiProfilesState: 'loading' | 'api' | 'demo' = 'loading';
+  /** Pagination serveur Communauté : lots de 20, recherche, compteur. */
+  peopleSearch = ''; peopleTotal = 0; peopleHasMore = false; peopleLoading = false;
+  private peopleTimer: any = null; private peopleObserver: IntersectionObserver | null = null;
   conversationsList: any[] = [];
   contactError = '';
   contactBusy = false;
@@ -105,7 +108,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); }
+  ngOnDestroy(): void { if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.longPressTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -118,10 +121,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
         } catch (e) { if ((e as ApiError)?.status === 401) this.api.clearSession(); }
       }
-      const profiles = await this.api.communityProfiles();
-      this.apiProfiles = Array.isArray(profiles) ? profiles : [];
+      await this.loadPeople(true);
       const me: any = this.api.currentUser;
-      if (me?.id && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
+      if (!this.peopleSearch && me?.id && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
       this.apiProfilesState = 'api';
     } catch {
       this.apiProfiles = [];
@@ -137,6 +139,32 @@ export class CommunityComponent implements OnInit, OnDestroy {
     if (this.withConversationId) { const c = this.conversationsList.find((x) => String(x.id) === this.withConversationId); if (c) this.withName = c.otherName || this.withName; }
     if (this.withName || this.withConversationId) await this.loadMessages(true);
   }
+  async loadPeople(reset: boolean): Promise<void> {
+    if (this.peopleLoading) return;
+    this.peopleLoading = true;
+    try {
+      const offset = reset ? 0 : this.apiProfiles.length;
+      const data: any = await this.api.communityProfiles(this.peopleSearch.trim(), 20, offset);
+      const page = Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : []);
+      const seen = new Set((reset ? [] : this.apiProfiles).map((x: any) => String(x.id)));
+      this.apiProfiles = [...(reset ? [] : this.apiProfiles), ...page.filter((x: any) => !seen.has(String(x.id)))];
+      this.peopleTotal = Number(data?.total ?? this.apiProfiles.length);
+      this.peopleHasMore = data?.hasMore === true;
+    } finally { this.peopleLoading = false; setTimeout(() => this.peopleSentinel(document.querySelector('.people_more')), 0); }
+  }
+  onPeopleSearch(): void {
+    clearTimeout(this.peopleTimer);
+    this.peopleTimer = setTimeout(() => { void this.loadPeople(true).catch(() => {}); }, 300);
+  }
+  loadMorePeople(): void { if (this.peopleHasMore && !this.peopleLoading) void this.loadPeople(false).catch(() => {}); }
+  /** Sentinelle défilement infini (le bouton Charger plus reste en secours). */
+  peopleSentinel(el: HTMLElement | null): void {
+    this.peopleObserver?.disconnect(); this.peopleObserver = null;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    this.peopleObserver = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) this.loadMorePeople(); }, { rootMargin: '400px' });
+    this.peopleObserver.observe(el);
+  }
+  get peopleShown(): number { return this.apiProfiles.length; }
   async loadConversations(): Promise<void> {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
     try {
@@ -227,8 +255,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
     // Seuls les profils d'exemple connus : un nom local (ancien compte
     // fantôme, auteur d'une recette locale) n'est jamais un membre.
     const names = new Set<string>(DEMO_PROFILES.map((profile) => profile.name));
+    const pq = this.peopleSearch.trim().toLowerCase();
     const demo = [...names]
-      .filter((name) => !realNames.has(name.toLowerCase()))
+      .filter((name) => !realNames.has(name.toLowerCase()) && (!pq || name.toLowerCase().includes(pq)))
       .map((name) => {
         const demoProfileEntry = demoProfile(name);
         const isOwn = false;
@@ -271,6 +300,31 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   get inboxConversations(): any[] {
     return this.conversationsList.filter((c) => c.status === 'approved');
+  }
+  /** Avatar liste conversations (style Instagram) : photo, sinon initiales. */
+  convInitials(c: any): string { return authorInitials(c?.otherName || 'ChefCompass'); }
+  convIsBrand(c: any): boolean { return !!c?.adminDirect || c?.otherRole === 'admin' || c?.otherName === 'ChefCompass'; }
+  convPreview(c: any): string {
+    const last = c?.lastMessage; if (!last) return '';
+    const text = last.text || (last.recipeName ? '🍽 ' + last.recipeName : '');
+    if (!text) return '';
+    const mine = last.senderId && this.myId && String(last.senderId) === String(this.myId);
+    const you = this.language.lang === 'fr' ? 'Toi : ' : this.language.lang === 'es' ? 'Tú: ' : 'You: ';
+    return (mine ? you : '') + text;
+  }
+  /** Heure style Instagram : aujourd'hui HH:mm, hier, jour, puis date. */
+  convTime(c: any): string {
+    const raw = c?.lastMessage?.createdAt || c?.updatedAt || c?.createdAt; if (!raw) return '';
+    const d = new Date(raw); if (isNaN(d.getTime())) return '';
+    const now = new Date(); const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const days = Math.round((startOf(now) - startOf(d)) / 86400000);
+    const loc = this.language.lang;
+    try {
+      if (days <= 0) return new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' }).format(d);
+      if (days === 1) return loc === 'fr' ? 'Hier' : loc === 'es' ? 'Ayer' : 'Yesterday';
+      if (days < 7) return new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d);
+      return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d);
+    } catch { return this.language.formatDate(raw); }
   }
   startLongPress(c: any): void { this.longPressFired = false; clearTimeout(this.longPressTimer); this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.menuConversation = c; }, 550); }
   cancelLongPress(): void { clearTimeout(this.longPressTimer); }
@@ -375,7 +429,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   get recipientProfile() { return this.profiles.find((p) => p.name === this.recipientName) || null; }
   /** Profils à qui on peut envoyer : tout le monde sauf soi-même. */
   get recipientSearchIsSelf() { const q=this.recipientFilter.trim().toLowerCase(); return !!q && this.profiles.some(p=>p.isOwn && p.name.toLowerCase().includes(q)); }
-  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !p.isOwn && (!q || p.name.toLowerCase().includes(q))); }
+  get recipientChoices() { const q = this.recipientFilter.trim().toLowerCase(); return this.profiles.filter((p) => !p.isOwn && (!q || p.name.toLowerCase().includes(q))).slice(0, 20); }
 
   chooseRecipient(name: string): void { this.recipientName = name; this.shareSent = false;     }
   backToRecipientChoice(): void { this.recipientName = ''; this.shareSent = false;     }

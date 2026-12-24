@@ -140,7 +140,7 @@ export const FR: Record<string, string> = {'Your account was suspended by the ad
   'Shrimp': 'Crevettes', 'Cheese': 'Fromage', 'Tomatoes': 'Tomates', 'Mussels': 'Moules', 'Corn': 'Maïs',
   'easy': 'facile', 'medium': 'moyenne', 'hard': 'difficile',
   'Logout': 'Se déconnecter', 'Login': 'Se connecter', 'Home': 'Accueil', 'Community': 'Communauté',
-  'Favourites': 'Favoris', 'Favorites': 'Favoris', 'Add Recipes': 'Ajouter', 'All Recipes': 'Recettes', 'Add': 'Ajouter', 'Show more': 'Voir plus', 'Back to top': 'Retour en haut',
+  'Favourites': 'Favoris', 'Favorites': 'Favoris', 'Add Recipes': 'Ajouter', 'All Recipes': 'Recettes', 'Add': 'Ajouter', 'members shown': 'membres affichés', 'Show more': 'Voir plus', 'Back to top': 'Retour en haut',
   'What are you craving today?': 'Aujourd’hui, tu as envie de quoi ?',
   'Everything': 'Tout', 'Savoury': 'Salé', 'Sweet': 'Doux', 'Spicy': 'Épicé', 'Fresh': 'Frais',
   'Welcome to Chef\'s Compass': 'Bienvenue sur Chef\'s Compass',

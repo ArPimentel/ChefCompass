@@ -195,7 +195,7 @@ export class ApiService {
   removeFavorite(id: string) { return this.request('/favorites/' + encodeURIComponent(id), { method: 'DELETE' }); }
 
   // ---- Communauté / conversations ------------------------------------
-  communityProfiles() { return this.request('/community/profiles', {}, 12000); }
+  communityProfiles(q = '', limit = 20, offset = 0) { return this.request(`/community/profiles?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`, {}, 12000); }
   conversations() { return this.request('/conversations'); }
   requestConversation(userId: string) { return this.post('/conversations/requests', { userId }); }
   shareRecipe(userId: string, recipeId: string) { return this.post('/conversations/share-recipe', { userId, recipeId }); }
