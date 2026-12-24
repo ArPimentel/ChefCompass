@@ -651,3 +651,28 @@ body app-community .chat_bubble {
     justify-self: center !important; align-self: center !important;
   }
 }
+
+/* Arturo 2026-12-24 — cause exacte superposition Favoris/cloche :
+   le SCSS composant navbar (:host + attributs Angular, spécificité
+   supérieure au global) impose en max-width:1450px une grille
+   3 colonnes, cloche colonne 2, langue colonne 3, pendant que le
+   global place Favoris aussi colonne 2 : même case, grand cercle.
+   Correctif global final à spécificité renforcée (:not répété)
+   pour battre le composant, mobile hors accueil et hors chat :
+   logo/nom | Favoris 44px | cloche 44px | langue. */
+@media (max-width: 640px),
+       (max-width: 900px) and (pointer: coarse) and (max-height: 500px) {
+  body:not(.chat-open-mobile) app-navbar header:not(.header--home):not(.header--home) {
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto !important;
+    padding-inline: 12px !important;
+  }
+  body:not(.chat-open-mobile) app-navbar header:not(.header--home):not(.header--home):not(.header--home) .nav-fav {
+    grid-column: 2 !important; grid-row: 1 !important;
+  }
+  body:not(.chat-open-mobile) app-navbar header:not(.header--home):not(.header--home):not(.header--home) .nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+  }
+  body:not(.chat-open-mobile) app-navbar header:not(.header--home):not(.header--home):not(.header--home) .nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+  }
+}
