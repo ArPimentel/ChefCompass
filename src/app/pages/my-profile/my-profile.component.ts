@@ -5,6 +5,7 @@ import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { Subscription } from 'rxjs';
+import { isBrandName } from 'src/app/services/brand-name';
 
 /**
  * Mon profil réel via l'API : GET /profile puis PUT /profile.
@@ -132,7 +133,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   /** Préremplissage immédiat depuis la session locale, le serveur tranche ensuite. */
   private prefillLocal(): void {
     const u = this.api.currentUser; if (!u) return;
-    this.firstName = u.firstName || ''; this.lastName = u.lastName || '';
+    this.firstName = u.firstName || ''; this.lastName = u.lastName || ''; this.normalizeBrandFields();
     this.email = u.email || ''; this.role = u.role || ''; this.status = u.moderationStatus || '';
     this.bio = u.bio || ''; this.specialties = (u.specialties || []).join(', ');
     this.currentPhoto = u.photo || '';
@@ -178,9 +179,16 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Ancien nom admin « Chef Compass » stocké en base : affiché au pluriel. */
+  private normalizeBrandFields(): void {
+    if (isBrandName([this.firstName, this.lastName].filter(Boolean).join(' ').trim())) {
+      this.firstName = 'Chefs’'; this.lastName = 'Compass';
+    }
+  }
   private applyProfile(profile: any): void {
     this.firstName = profile.firstName || '';
     this.lastName = profile.lastName || '';
+    this.normalizeBrandFields();
     this.email = profile.email || '';
     this.role = profile.role || '';
     this.status = profile.moderationStatus || '';

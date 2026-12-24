@@ -364,8 +364,12 @@ const isAnnouncementRecipient = (u) => Boolean(u) && u.id && u.role !== 'admin' 
 const isAdminViewer = (u) => Boolean(u) && u.role === 'admin' && u.moderationStatus === 'approved' && u.verified === true && !isBanned(u);
 const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerModerationStatus: r.ownerId ? (userById(r.ownerId)?.moderationStatus || '') : '', ownerProfilePaused: r.ownerId ? isPaused(userById(r.ownerId)) : false } : r;
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
-function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.role === 'admin' ? null : (u.photo || null), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: isOnline(u), contactable: u.role !== 'admin' }; }
-const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
+function publicProfile(u) { return { id: u.id, firstName: u.role === 'admin' ? 'Chefs’' : u.firstName, lastName: u.role === 'admin' ? 'Compass' : u.lastName, photo: u.role === 'admin' ? null : (u.photo || null), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: isOnline(u), contactable: u.role !== 'admin' }; }
+const displayName = (u) => {
+  const name = [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
+  // Anciennes données « Chef Compass » / compte admin : toujours au pluriel.
+  return (u && u.role === 'admin') || ['ChefCompass', 'Chef Compass', 'Chef’s Compass', "Chef's Compass"].includes(name) ? 'Chefs’ Compass' : name;
+};
 // Expéditeur admin affiché « Chefs’ Compass » seul, jamais « (admin) » ni le nom personnel.
 const senderDisplayName = (u) => (u && u.role === 'admin' ? 'Chefs’ Compass' : displayName(u));
 // Anciens noms stockés (« Chefs’ Compass (admin) », « … admin ») normalisés à l'affichage.

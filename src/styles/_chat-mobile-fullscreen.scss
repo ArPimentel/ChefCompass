@@ -155,6 +155,13 @@
     max-height: 52px !important;
     overflow: hidden !important;
   }
+  /* Barre modérateur : case + libellé entiers, jamais coupés en bas
+     (le plafond 52px ci-dessus tronquait la 2e ligne, vidéo Arturo). */
+  body.chat-open-mobile app-community .chat_reply-bar--moderator {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 6px 10px !important;
+  }
 
   /* Seule zone scrollable : les messages, fluide, sans chaînage. */
   body.chat-open-mobile app-community .chat--open .chat_thread,

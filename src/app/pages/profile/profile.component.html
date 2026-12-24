@@ -5,7 +5,7 @@
     <img loading="lazy" *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" decoding="async" />
     <span *ngIf="!(isOwnProfile ? ownPhoto : photo)" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
     <div class="profile_identity">
-      <h1>{{ name }}</h1>
+      <h1>{{ displayName }}</h1>
       <p *ngIf="isRealProfile"><span class="profile_demo-badge">{{ 'Member profile' | tr }}</span><span *ngIf="specialty"> {{ specialty | tr }}</span></p>
       <p class="profile_bio" *ngIf="isRealProfile && realBio">{{ realBio }}</p>
       <p *ngIf="apiProfile?.moderationStatus === 'pending'"><span class="profile_demo-badge" style="background:#5b4a8a;color:#fff">{{ 'Awaiting admin approval' | tr }}</span></p>

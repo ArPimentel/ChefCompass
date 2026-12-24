@@ -7,6 +7,7 @@ import { Recipe } from 'src/app/models/recipe/recipe.model';
 import { LanguageService } from '../../services/language/language.service'; import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { isBrandName, normalizeBrandName } from 'src/app/services/brand-name';
 
 /**
  * Page Community branchée API :
@@ -110,6 +111,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   menuClosing = false;
   private menuCloseTimer: any = null;
   private menuOpenedAt = 0;
+  private menuOpenedAtPerf = 0;
   private menuDragStartY: number | null = null;
   private chatStickToBottom = true;
   private chatBodyClassOn = false;
@@ -225,8 +227,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       const r: any = await this.api.presence();
       const map = new Map<string, boolean>((Array.isArray(r?.presence) ? r.presence : []).map((x: any) => [String(x.id), x.online === true]));
       if (!map.size) return;
-      this.apiProfiles = this.apiProfiles.map((x: any) => map.has(String(x.id)) ? { ...x, online: map.get(String(x.id)) } : x);
-      this.conversationsList = this.conversationsList.map((c: any) => this.convIsBrand(c) ? { ...c, otherOnline: false } : (map.has(String(c.otherId)) ? { ...c, otherOnline: map.get(String(c.otherId)) } : c));
+      if (this.apiProfiles.some((x: any) => map.has(String(x.id)) && x.online !== map.get(String(x.id))))
+        this.apiProfiles = this.apiProfiles.map((x: any) => map.has(String(x.id)) ? { ...x, online: map.get(String(x.id)) } : x);
+      if (this.conversationsList.some((c: any) => !this.convIsBrand(c) && map.has(String(c.otherId)) && c.otherOnline !== map.get(String(c.otherId))))
+        this.conversationsList = this.conversationsList.map((c: any) => this.convIsBrand(c) ? c : (map.has(String(c.otherId)) ? { ...c, otherOnline: map.get(String(c.otherId)) } : c));
     } catch { /* prochain cycle */ }
   }
 
@@ -292,9 +296,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
     try {
       const list = await this.api.conversations();
-      this.conversationsList = Array.isArray(list) ? list : [];
+      const next = Array.isArray(list) ? list : [];
+      if (!this.sameData(next, this.conversationsList)) this.conversationsList = next;
       if (this.menuConversation) this.menuConversation = this.conversationsList.find((c) => String(c.id) === String(this.menuConversation.id)) || this.menuConversation;
-    } catch { this.conversationsList = []; }
+    } catch { /* erreur passagère : garder la liste affichée, pas de flash vide */ }
   }
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
   get myId(): string { return this.api.currentUser?.id || ''; }
@@ -359,7 +364,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     const mine = storedAuthorName();
     // 1) Profils approuvés réels de l'API, en premier.
     const real = this.apiProfiles.filter((profile) => profile.role !== 'admin' && (!profile.profilePaused || this.api.currentUser?.role === 'admin')).map((profile) => {
-      const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
+      const name = normalizeBrandName([profile.firstName, profile.lastName].filter(Boolean).join(' ').trim()) || 'Approved member';
       const id = String(profile.id || '');
       const conversation = this.conversationWith(id);
       return {
@@ -433,7 +438,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get withIsBrand(): boolean {
     const c = this.withConversation;
     if (c) return this.convIsBrand(c);
-    return ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass'].includes(this.withName) || this.withName === 'Chefs’ Compass (admin)';
+    return isBrandName(this.withName);
   }
   get withRequested(): boolean { return this.withIsAdminDirect || this.hasConnectRequest(this.withName); }
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }
@@ -451,7 +456,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   convInitials(c: any): string { return authorInitials(c?.otherName || 'Chefs’ Compass'); }
   personInitials(name: string): string { return authorInitials(name || 'Chefs’ Compass'); }
   convIsBrand(c: any): boolean {
-    if (c?.otherRole === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass', 'Chefs’ Compass (admin)'].includes(c?.otherName)) return true;
+    if (c?.otherRole === 'admin' || isBrandName(c?.otherName)) return true;
     // Ancien payload sans otherRole : fil admin direct vu par un membre = logo ;
     // vu par l'admin, l'autre est un membre (photo/initiales), pas le logo.
     return !!c?.adminDirect && !c?.otherRole && !this.isAdmin;
@@ -482,9 +487,9 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   cancelLongPress(): void { clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
   openConversationMenu(c: any, event: Event): void { event.preventDefault(); event.stopPropagation(); this.showConversationMenu(c); }
   /** Menu feuille bas : page figée (scroll bloqué) tant qu'il est ouvert. */
-  showConversationMenu(c: any): void { this.cancelMenuClose(); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.menuOpenedAt = Date.now(); this.menuConversation = c; this.syncMenuOverlay(); }
+  showConversationMenu(c: any): void { this.cancelMenuClose(); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuConversation = c; this.syncMenuOverlay(); }
   closeConversationMenu(): void { this.animateMenuClose(() => { this.menuConversation = null; }); }
-  askDeleteConversation(): void { this.cancelMenuClose(); this.menuOpenedAt = Date.now(); this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
+  askDeleteConversation(): void { this.cancelMenuClose(); this.markMenuOpened(); this.confirmDeleteConversation = this.menuConversation; this.menuConversation = null; this.syncMenuOverlay(); }
   closeConfirmDelete(): void { this.animateMenuClose(() => { this.confirmDeleteConversation = null; }); }
   private syncMenuOverlay(): void {
     const open = !!(this.menuConversation || this.confirmDeleteConversation || this.menuMessage);
@@ -512,7 +517,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (markRead) this.messagesLoading = true;
     try {
       const data = await this.api.messages(String(conversation.id));
-      this.messages = Array.isArray(data?.messages) ? data.messages : []; this.pinnedMessage = data?.pinnedMessage || null;
+      const nextMessages = Array.isArray(data?.messages) ? data.messages : [];
+      if (!this.sameData(nextMessages, this.messages)) this.messages = nextMessages;
+      const nextPinned = data?.pinnedMessage || null;
+      if (!this.sameData(nextPinned, this.pinnedMessage)) this.pinnedMessage = nextPinned;
       this.messageError = '';
       if (markRead || Number(data?.unreadCount || 0) > 0) {
         await this.api.markConversationRead(String(conversation.id)).catch(() => null);
@@ -524,7 +532,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.messagesLoading = false;
       /* Ouverture = dernier message ; polling = suivre seulement si
          déjà en bas, sinon le bouton ↓ signale les nouveautés. */
-      if (stick) this.scrollChatToBottom(false);
+      if (stick && !this.menuMessage && !this.menuConversation) this.scrollChatToBottom(false);
       else setTimeout(() => this.onChatThreadScroll(), 0);
     }
   }
@@ -562,11 +570,11 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   isOwnMessage(message: any): boolean { return !!this.myId && String(message?.senderId || '') === this.myId; }
   /** Avatar de chaque message : photo auteur, initiales, ou logo Chefs’ Compass. */
   messageIsBrand(message: any): boolean {
-    return message?.senderRole === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass', 'Chefs’ Compass (admin)'].includes(message?.senderName);
+    return message?.senderRole === 'admin' || isBrandName(message?.senderName);
   }
   messageAuthorName(message: any): string {
     if (this.messageIsBrand(message)) return 'Chefs’ Compass';
-    return String(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'Chefs’ Compass');
+    return normalizeBrandName(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'Chefs’ Compass');
   }
   messageAvatarPhoto(message: any): string {
     if (this.messageIsBrand(message)) return '';
@@ -618,13 +626,13 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (message?.moderationStatus !== 'approved') return;
     const e = event as PointerEvent; this.messagePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
     clearTimeout(this.messagePressTimer);
-    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.menuOpenedAt = Date.now(); this.menuMessage = message; this.syncMenuOverlay(); }, 450);
+    this.messagePressTimer = setTimeout(() => { this.cancelMenuClose(); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }, 450);
   }
   moveMessagePress(event: Event): void { const e = event as PointerEvent; if (this.messagePressStart && Math.hypot((e.clientX||0)-this.messagePressStart.x,(e.clientY||0)-this.messagePressStart.y) > 14) this.cancelMessagePress(); }
   cancelMessagePress(): void { clearTimeout(this.messagePressTimer); this.messagePressStart = null; }
   openMessageMenu(message: any, event: Event): void {
     if ((event.target as HTMLElement)?.closest('a')) return; event.preventDefault(); event.stopPropagation();
-    if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.menuOpenedAt = Date.now(); this.menuMessage = message; this.syncMenuOverlay(); }
+    if (message?.moderationStatus === 'approved') { this.cancelMenuClose(); clearTimeout(this.messagePressTimer); this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay(); }
   }
   closeMessageMenu(): void { this.animateMenuClose(() => { this.menuMessage = null; this.forwardMessageTarget = null; }); }
   /** Descente douce 280ms puis retrait ; reduced-motion = retrait immédiat. */
@@ -637,16 +645,37 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.menuCloseTimer = setTimeout(() => { this.menuClosing = false; done(); this.syncMenuOverlay(); }, 280);
   }
   private cancelMenuClose(): void { clearTimeout(this.menuCloseTimer); this.menuClosing = false; }
-  /** Anti clic fantôme tactile : le même appui qui ouvre ne doit pas
-      refermer via le fond inséré sous le doigt. */
-  onMenuBackdropClick(event: Event, close: () => void): void {
-    event.preventDefault(); event.stopPropagation();
+  private markMenuOpened(): void {
+    this.menuOpenedAt = Date.now();
+    this.menuOpenedAtPerf = typeof performance !== 'undefined' ? performance.now() : this.menuOpenedAt;
+  }
+  /** Anti clic fantôme tactile (cause du clignotement, vidéo Arturo) :
+      l'appui long ouvre le menu sous le doigt ; au relâchement, le
+      navigateur envoie un « click » sur le fond inséré dessous. Avec
+      l'ancien garde de 500 ms, un doigt gardé plus d'une demi-seconde
+      refermait le menu dès le relâchement (~1 s visible).
+      Règle simple : on ferme sur le pointerdown d'un NOUVEL appui
+      (son horodatage est après l'ouverture), jamais sur le click du
+      relâchement de l'appui qui a ouvert. */
+  onMenuBackdropPointerDown(event: PointerEvent, close: () => void): void {
     if (event.target !== event.currentTarget) return;
-    if (Date.now() - this.menuOpenedAt < 500) return;
+    if (event.timeStamp <= this.menuOpenedAtPerf) return;
+    event.preventDefault(); event.stopPropagation();
     close();
   }
+  /** Le click du relâchement est avalé, il ne ferme jamais le menu. */
+  onMenuBackdropClick(event: Event): void {
+    event.preventDefault(); event.stopPropagation();
+  }
   trackConversation(_: number, c: any): string { return String(c?.id || ''); }
+  convDisplayName(c: any): string { return this.convIsBrand(c) ? 'Chefs’ Compass' : normalizeBrandName(c?.otherName); }
   trackMessage(_: number, m: any): string { return String(m?.id || ''); }
+  /** Polling sans clignotement : si le serveur renvoie la même chose,
+      on garde l'ancien tableau (même référence) au lieu de re-rendre
+      la liste / le fil toutes les 12 s. */
+  private sameData(a: any, b: any): boolean {
+    try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
+  }
   /** Swipe bas sur la poignée du menu = fermeture douce. */
   onMenuGrabDown(event: PointerEvent): void { this.menuDragStartY = event.clientY; (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId); }
   onMenuGrabMove(event: PointerEvent): void {

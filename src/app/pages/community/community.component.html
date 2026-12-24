@@ -35,19 +35,19 @@
 
   <section class="chat" [class.chat--open]="!!withName" [class.chat--compact]="!!withName && chatWindowState === 'compact'" [class.chat--hidden]="!!withName && chatWindowState === 'hidden'" [class.chat--dragging]="chatDragDelta !== 0" [style.--chat-drag.px]="chatDragDelta" *ngIf="tab === 'chat'" [attr.aria-label]="'Discussion' | tr">
     <p class="chat_empty cc-empty" *ngIf="view === 'conversations' && !withName && !pendingRecipe && !inboxConversations.length && !isGuest">{{ 'No discussion yet. Connect with a member from the community.' | tr }}</p>
-    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ c.otherName }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (pointerdown)="$event.stopPropagation()" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
-    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuConversation" (click)="onMenuBackdropClick($event, closeConversationMenu.bind(this))">
+    <ng-container *ngIf="view === 'conversations' && !withName && inboxConversations.length"><div class="conv_list"><div class="conv_row" *ngFor="let c of inboxConversations; trackBy: trackConversation"><button type="button" class="conv_main" [class.conv_main--unread]="c.unreadCount && !c.muted" (click)="openConversationById(c)" (pointerdown)="startLongPress(c)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointercancel)="cancelLongPress()" (contextmenu)="$event.preventDefault(); showConversationMenu(c)"><span class="conv_avatar-wrap"><img decoding="async" loading="lazy" *ngIf="convIsBrand(c)" class="conv_avatar conv_avatar--brand" src="assets/bimi-logo.svg" alt="" /><img decoding="async" *ngIf="!convIsBrand(c) && c.otherPhoto" class="conv_avatar" [src]="c.otherPhoto" alt="" loading="lazy" /><span *ngIf="!convIsBrand(c) && !c.otherPhoto" class="conv_avatar conv_avatar--initials" aria-hidden="true">{{ convInitials(c) }}</span><span class="presence_dot" [class.presence_dot--online]="c.otherOnline" [class.presence_dot--offline]="!c.otherOnline" [attr.title]="(c.otherOnline ? 'Online' : 'Offline') | tr"></span></span><span class="conv_text"><strong>{{ convDisplayName(c) }} <span class="conv_flag" *ngIf="c.pinned" [attr.title]="'Pinned' | tr">📌</span><span class="conv_flag" *ngIf="c.muted" [attr.title]="'Muted' | tr">🔕</span></strong><small class="conv_preview">{{ convPreview(c) }}<span class="conv_time" *ngIf="convTime(c)"> · {{ convTime(c) }}</span></small></span><span class="unread_badge" *ngIf="c.unreadCount && !c.muted">{{ c.unreadCount > 9 ? '9+' : c.unreadCount }}</span></button><button type="button" class="conv_dots" aria-haspopup="menu" [attr.aria-expanded]="menuConversation?.id === c.id" (pointerdown)="$event.stopPropagation()" (click)="openConversationMenu(c, $event)" [attr.aria-label]="'Discussion options' | tr">⋯</button></div></div></ng-container>
+    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuConversation" (pointerdown)="onMenuBackdropPointerDown($event, closeConversationMenu.bind(this))" (click)="onMenuBackdropClick($event)">
       <div class="conv_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
-        <strong>{{ menuConversation.otherName }}</strong>
+        <strong>{{ convDisplayName(menuConversation) }}</strong>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { pinned: !menuConversation.pinned })">{{ (menuConversation.pinned ? 'Unpin' : 'Pin') | tr }}</button>
         <button type="button" role="menuitem" (click)="setConversationPref(menuConversation, { muted: !menuConversation.muted })">{{ (menuConversation.muted ? 'Unmute messages' : 'Mute messages') | tr }}</button>
         <button type="button" role="menuitem" class="conv_menu-delete" (click)="askDeleteConversation()">{{ 'Delete discussion' | tr }}</button>
         <button type="button" role="menuitem" (click)="closeConversationMenu()">{{ 'Cancel' | tr }}</button>
       </div>
     </div>
-    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="confirmDeleteConversation" (click)="onMenuBackdropClick($event, closeConfirmDelete.bind(this))">
+    <div class="conv_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="confirmDeleteConversation" (pointerdown)="onMenuBackdropPointerDown($event, closeConfirmDelete.bind(this))" (click)="onMenuBackdropClick($event)">
       <div class="conv_menu" role="alertdialog" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
-        <strong>{{ confirmDeleteConversation.otherName }}</strong>
+        <strong>{{ convDisplayName(confirmDeleteConversation) }}</strong>
         <p>{{ 'Delete this discussion for you only? The other person keeps it.' | tr }}</p>
         <button type="button" class="conv_menu-delete" (click)="setConversationPref(confirmDeleteConversation, { deleted: true })">{{ 'Delete discussion' | tr }}</button>
         <button type="button" (click)="closeConfirmDelete()">{{ 'Cancel' | tr }}</button>
@@ -241,7 +241,7 @@
 
       <button type="button" class="chat_scroll-down" *ngIf="showChatScrollDown" (click)="scrollChatToBottom(true)" [attr.aria-label]="'Scroll to latest message' | tr" [attr.title]="'Scroll to latest message' | tr">↓</button>
       <div class="chat_reply-bar chat_reply-bar--moderator" *ngIf="isAdmin && withIsAdminDirect">
-        <label class="moderator-toggle"><span><input type="checkbox" [checked]="withConversation?.replyable === true" [disabled]="replyableBusy" (change)="toggleReplyable()" /> {{ 'Moderator mode: allow replies in this discussion' | tr }}</span></label>
+        <label class="moderator-toggle"><input type="checkbox" [checked]="withConversation?.replyable === true" [disabled]="replyableBusy" (change)="toggleReplyable()" /><span>{{ 'Moderator mode: allow replies in this discussion' | tr }}</span></label>
       </div>
       <div class="chat_reply-bar" *ngIf="canReply && replyingTo">
         <span>↩ <strong>{{ messageAuthorName(replyingTo) }}</strong> {{ replyingTo.text || replyingTo.recipeName }}</span>
@@ -308,7 +308,7 @@
           </div>
         </section>
       </div>
-    <div class="chat_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuMessage" (click)="onMenuBackdropClick($event, closeMessageMenu.bind(this))">
+    <div class="chat_menu-backdrop" [class.menu-closing]="menuClosing" *ngIf="menuMessage" (pointerdown)="onMenuBackdropPointerDown($event, closeMessageMenu.bind(this))" (click)="onMenuBackdropClick($event)">
       <div class="chat_menu" role="menu" (click)="$event.stopPropagation()"><div class="menu_grab" (pointerdown)="onMenuGrabDown($event)" (pointermove)="onMenuGrabMove($event)" (pointerup)="onMenuGrabUp()" (pointercancel)="onMenuGrabUp()"><span class="menu_grab-bar" aria-hidden="true"></span></div>
         <div class="chat_menu-reactions">
           <button type="button" *ngFor="let e of reactionEmojis" (click)="reactToMessage(menuMessage, e)" [attr.aria-label]="e">{{ e }}</button>
@@ -328,7 +328,7 @@
           <h3 class="chat_forward-title">{{ 'Forward to' | tr }}</h3>
           <p class="chat_forward-empty" *ngIf="!forwardChoices.length">{{ 'No other approved discussion yet.' | tr }}</p>
           <label class="chat_forward-choice" *ngFor="let c of forwardChoices">
-            <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /><span>{{ c.otherName }}</span>
+            <input type="checkbox" [checked]="forwardSelected.has(c.otherId)" (change)="toggleForward(c.otherId)" /><span>{{ convDisplayName(c) }}</span>
           </label>
           <button type="button" class="chat_forward-send" [disabled]="!forwardSelected.size || messageBusy" (click)="sendForward()">➤ {{ 'Forward' | tr }} ({{ forwardSelected.size }})</button>
         </ng-container>

@@ -9,6 +9,7 @@ import { faStar as faStarSolid } from '@fortawesome/free-solid-svg-icons'; impor
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { OverlayScrollHandle, OverlayScrollService } from 'src/app/services/overlay-scroll/overlay-scroll.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
+import { isBrandName, normalizeBrandName } from 'src/app/services/brand-name';
 
 interface ConnectRequest { status: 'pending'; date: string; recipeSlug?: string; recipeName?: string; }
 
@@ -262,11 +263,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get isLoggedIn(): boolean { return this.auth.isLoggedIn(); }
   get isCheckingSession(): boolean { return this.auth.isCheckingSession; }
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
-  get initials(): string { return authorInitials(this.name); }
+  get displayName(): string { return normalizeBrandName(this.name); }
+  get initials(): string { return authorInitials(this.displayName); }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
-  get online(): boolean { if (this.apiProfile?.role === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass'].includes(this.name)) return false; if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile && !this.isAdmin ? true : !!demoProfile(this.name)?.online; }
+  get online(): boolean { if (this.apiProfile?.role === 'admin' || isBrandName(this.name)) return false; if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile && !this.isAdmin ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     // Source de vérité : session serveur validée uniquement. Un nom/photo

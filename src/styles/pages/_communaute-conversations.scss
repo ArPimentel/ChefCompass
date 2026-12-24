@@ -363,3 +363,8 @@ body.dark-mode app-community .chat_attach--recipe{background:#3a2a1e!important;c
 
 body app-community .chat_menu-backdrop{z-index:9000!important}
 body app-community .chat_bubble{cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+
+/* Menus discussion/message : flou léger seulement, le blur plein écran
+   faisait ramer l'ouverture sur Xiaomi (vidéo Arturo). */
+body app-community .chat_menu-backdrop, body app-community .conv_menu-backdrop{
+  backdrop-filter:blur(6px) saturate(1.05)!important;-webkit-backdrop-filter:blur(6px) saturate(1.05)!important}

@@ -6,6 +6,7 @@ import { AuthUserService } from '../../services/auth-user/auth-user.service';
 import { LanguageService } from '../../services/language/language.service';
 import { LoginModalService } from '../../services/login-modal/login-modal.service';
 import { ConverterRecipesService } from '../../services/converter/converter-recipes.service';
+import { isBrandName, normalizeBrandName } from '../../services/brand-name';
 
 /**
  * Cloche de notifications du header : badge des non-lues, page plein écran
@@ -179,7 +180,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   text(n: any): string {
     // Anciennes notifications : « Chefs’ Compass (admin) » / « … admin » → « Chefs’ Compass » seul.
     const rawActor = String(n.actorName || '').trim();
-    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) || rawActor === 'ChefCompass' || rawActor === 'Chef’s Compass' ? 'Chefs’ Compass' : (rawActor || this.language.t('A member'));
+    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) || isBrandName(rawActor) ? 'Chefs’ Compass' : (normalizeBrandName(rawActor) || this.language.t('A member'));
     // Anciennes notifications : recipeName peut être le slug (Grilled-Shrimp-Skewers).
     // On le reformate en titre propre avant traduction dans la langue du destinataire.
     const rawName = String(n.recipeName || '').trim();
@@ -222,7 +223,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     return 'account';
   }
   iconOf(n: any): string { return this.categories.find((c) => c.id === this.categoryOf(n))?.icon || 'bell'; }
-  isChefCompass(n: any): boolean { const name = String(n.actorName || '').trim(); return name === 'Chefs’ Compass' || name === 'ChefCompass' || name === 'Chef’s Compass' || /\(admin\)\s*$/i.test(String(n.actorName || '')); }
+  isChefCompass(n: any): boolean { return isBrandName(n.actorName) || /\(admin\)\s*$/i.test(String(n.actorName || '')); }
   initials(n: any): string {
     return String(n.actorName || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
   }

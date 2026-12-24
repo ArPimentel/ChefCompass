@@ -256,12 +256,20 @@ describe('CommunityComponent — menu discussion animé', () => {
       expect(c.menuClosing).toBeTrue();
       jasmine.clock().tick(280);
       expect(c.menuConversation).toBeNull();
+      // Appui long : le menu s'ouvre sous le doigt, le relâchement
+      // envoie un click sur le fond, même après >500 ms : il ne doit
+      // JAMAIS refermer (cause du clignotement vidéo Arturo).
       c.showConversationMenu({ id: '9' });
       const backdrop = document.createElement('div');
-      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
+      jasmine.clock().tick(1500);
+      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any);
       expect(c.menuConversation).not.toBeNull();
-      jasmine.clock().tick(501);
-      c.onMenuBackdropClick({ target: backdrop, currentTarget: backdrop, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
+      expect(c.menuClosing).toBeFalse();
+      // Pointerdown de l'appui qui a ouvert (horodatage avant ouverture) : ignoré.
+      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: 0, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
+      expect(c.menuConversation).not.toBeNull();
+      // Nouvel appui sur le fond : ferme.
+      c.onMenuBackdropPointerDown({ target: backdrop, currentTarget: backdrop, timeStamp: performance.now() + 1000, preventDefault: () => {}, stopPropagation: () => {} } as any, () => c.closeConversationMenu());
       jasmine.clock().tick(280);
       expect(c.menuConversation).toBeNull();
     } finally { jasmine.clock().uninstall(); }
@@ -289,5 +297,21 @@ describe('CommunityComponent — fil ChefCompass non répondable par défaut', (
     await c.toggleReplyable();
     expect(setConversationReplyable).toHaveBeenCalledWith('9', true);
     expect(c.withConversation.replyable).toBeTrue();
+  });
+});
+
+describe('CommunityComponent — polling sans clignotement', () => {
+  it('mêmes données = même référence ; erreur = liste gardée', async () => {
+    let fail = false;
+    const api: any = { hasToken: true, currentUser: { id: 'me' },
+      conversations: async () => { if (fail) throw new Error('réseau'); return [{ id: '9', otherName: 'A' }]; } };
+    const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, api, {} as any);
+    await c.loadConversations();
+    const first = c.conversationsList;
+    await c.loadConversations();
+    expect(c.conversationsList).toBe(first);
+    fail = true;
+    await c.loadConversations();
+    expect(c.conversationsList).toBe(first);
   });
 });

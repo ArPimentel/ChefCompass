@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
+import { normalizeBrandName } from 'src/app/services/brand-name';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -400,7 +401,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (!this.confirmAction('Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.')) return;
     return this.run('member-' + u.id, () => this.api.adminPauseUser(u.id, this.token || undefined), 'Profile paused.');
   }
-  profileName(u: any): string { return [u?.firstName, u?.lastName].filter(Boolean).join(' ').trim(); }
+  profileName(u: any): string { return u?.role === 'admin' ? 'Chefs’ Compass' : normalizeBrandName([u?.firstName, u?.lastName].filter(Boolean).join(' ').trim()); }
   missingFields(u: any): string[] {
     const missing: string[] = [];
     if (String(u?.bio || '').trim().length < 30) missing.push('a bio of at least 30 characters');
