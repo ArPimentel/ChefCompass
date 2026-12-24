@@ -148,8 +148,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   private async run(id: string, action: () => Promise<any>, successKey: string): Promise<void> {
-    // Mobile : consultation + approuver/refuser les profils seulement.
-    if (this.readOnlyAdmin && !id.startsWith('profile-')) { this.error = 'On smartphone, you can only approve or refuse profiles. Use a computer for everything else.'; return; }
+    // Mobile : profils, signalements et photos seulement ; modifications complexes desktop.
+    if (this.readOnlyAdmin && !/^(profile|report|image)-/.test(id)) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, and approve or refuse photos. Use a computer for everything else.'; return; }
     if (this.busyId) return;
     this.busyId = id;
     this.error = '';
@@ -361,7 +361,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   /** Bannière accueil : image compressée côté navigateur (max 1600px, JPEG). */
   onBannerFile(event: Event): void {
-    if (this.readOnlyAdmin) { this.error = 'On smartphone, you can only approve or refuse profiles. Use a computer for everything else.'; return; }
+    if (this.readOnlyAdmin) { this.error = 'On smartphone, you can approve or refuse profiles, hide or keep reported content, and approve or refuse photos. Use a computer for everything else.'; return; }
     const input = event.target as HTMLInputElement;
     const file = input.files && input.files[0];
     if (!file || !this.siteContent) return;
