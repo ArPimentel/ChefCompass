@@ -25,13 +25,14 @@
     </div>
     <div class="search_burger">
       <div class="search_burger--size">
-        <button type="button" class="search_burger--button" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr">
+        <button type="button" class="search_burger--button" [class.search_burger--button-active]="showNav || activeFilterCount" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr" [attr.title]="'Filters' | tr" [attr.aria-expanded]="showNav">
           <fa-icon
             [ngStyle]="{ color: showNav ? '#F96B11FF' : '' }"
             class="search_burger--button-icon"
             size="lg"
-            [icon]="faBars"
+            [icon]="faSliders"
           ></fa-icon>
+          <span class="search_filter-badge" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
         </button>
         <div class="search_burger--nav cc-mobile-sheet" *ngIf="showNav" [class.cc-mobile-sheet--closing]="filtersClosing" role="dialog" aria-modal="true" [attr.aria-label]="'Recipe filters' | tr"
             (touchstart)="onFiltersTouchStart($event)" (touchend)="onFiltersTouchEnd($event)">

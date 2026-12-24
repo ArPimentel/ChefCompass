@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
-import { faMagnifyingGlass, faBars, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass, faSliders, faUser } from '@fortawesome/free-solid-svg-icons';
 import { RecipesService, storedAuthorName } from '../../services/recipes/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -29,7 +29,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private sessionEndedSubscription: Subscription;
 
   faMagnifyingGlass = faMagnifyingGlass;
-  faBars = faBars;
+  faSliders = faSliders;
   faUser = faUser;
   searchQuery = '';
   bsModalRef?: BsModalRef;

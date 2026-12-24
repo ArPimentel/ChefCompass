@@ -78,12 +78,34 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   onBackdropTap(event: Event): void {
     if (event.target === event.currentTarget) this.close();
   }
+  /** Flèche ← : étape précédente dans la connexion, jamais sortie
+      directe depuis mot de passe oublié / inscription / nouveau mot
+      de passe. Seul le formulaire initial e-mail + mot de passe ferme. */
+  goBack(): void {
+    if (this.mode === 'login') { this.close(); return; }
+    if (this.mode === 'reset') { this.password = ''; this.confirmPassword = ''; }
+    this.switchMode('login');
+  }
+  get backLabel(): string {
+    return this.mode === 'login' ? this.language.t('Close login') : this.t('backLogin');
+  }
   /** Titre unique de l'en-tête (retour ← + titre, gabarit notifications). */
   get authTitle(): string {
     if (this.mode === 'signup') return this.language.t('Create account');
     if (this.mode === 'forgot') return this.t('forgotTitle');
     if (this.mode === 'reset') return this.t('resetTitle');
     return this.language.t('Login');
+  }
+  /** Titre en deux gros mots, une ligne par mot (Arturo 2026-12-24) :
+      « Se / connecter », « Iniciar / sesión », « Login ». */
+  get authTitleLines(): string[] {
+    if (this.mode === 'login') {
+      const lang = this.language.lang;
+      if (lang === 'es') return ['Iniciar', 'sesión'];
+      if (lang === 'en') return ['Login'];
+      return ['Se', 'connecter'];
+    }
+    return this.authTitle.split(/\s+/).filter(Boolean);
   }
   get forgotButtonLabel(): string {
     if (this.forgotState === 'sending') return this.t('resetSending');
@@ -112,20 +134,42 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     if (keyChanged && this.recaptchaWidgetId === null) this.recaptchaSiteKey = config.recaptchaSiteKey;
     this.configLoaded = true;
     if (this.googleClientId) setTimeout(() => void this.renderGoogleButton(), 0);
+    /* Préchargement dès l'ouverture connexion : basculer vers
+       inscription ne recharge rien, le script est déjà là. */
+    if (this.recaptchaSiteKey) this.preloadRecaptcha();
     if (this.recaptchaSiteKey && this.mode === 'signup') this.scheduleRecaptcha();
   }
   get googleConfigured(): boolean { return !!this.googleClientId; }
   get recaptchaConfigured(): boolean { return !!this.recaptchaSiteKey; }
 
+  private static scriptPromises = new Map<string, Promise<void>>();
   private loadScript(src: string): Promise<void> {
-    return new Promise((resolve, reject) => {
+    const existing = LoginModalComponent.scriptPromises.get(src);
+    if (existing) return existing;
+    const promise = new Promise<void>((resolve, reject) => {
       if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
       const script = document.createElement('script');
       script.src = src; script.async = true; script.defer = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('script-load-failed'));
+      const timer = setTimeout(() => reject(new Error('script-load-timeout')), 8000);
+      script.onload = () => { clearTimeout(timer); resolve(); };
+      script.onerror = () => { clearTimeout(timer); reject(new Error('script-load-failed')); };
       document.head.appendChild(script);
     });
+    LoginModalComponent.scriptPromises.set(src, promise);
+    promise.catch(() => LoginModalComponent.scriptPromises.delete(src));
+    return promise;
+  }
+  /** Script reCAPTCHA unique, préchargé à l'ouverture de la connexion
+      (avant même l'onglet inscription) : la bascule est instantanée. */
+  private preloadRecaptcha(): void {
+    for (const href of ['https://www.google.com', 'https://www.gstatic.com']) {
+      if (!document.querySelector('link[rel="preconnect"][href="' + href + '"]')) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect'; link.href = href;
+        document.head.appendChild(link);
+      }
+    }
+    void this.loadScript('https://www.google.com/recaptcha/api.js?render=explicit').catch(() => undefined);
   }
 
   private async renderGoogleButton(): Promise<void> {
@@ -169,9 +213,9 @@ export class LoginModalComponent implements OnInit, OnDestroy {
         document.head.appendChild(link);
       }
     }
+    /* Plus d'attente idle : script préchargé, rendu immédiat. */
     const run = () => { this.recaptchaScheduled = false; if (!this.destroyed && !this.closing) void this.renderRecaptcha(); };
-    const idle = (window as any).requestIdleCallback as ((cb: () => void, opts?: object) => void) | undefined;
-    if (idle) idle(run, { timeout: 800 }); else setTimeout(run, 250);
+    setTimeout(run, 0);
   }
   async retryRecaptcha(): Promise<void> {
     this.recaptchaState = 'idle'; this.recaptchaWidgetId = null; this.recaptchaToken = '';

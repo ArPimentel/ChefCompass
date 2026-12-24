@@ -40,6 +40,22 @@ describe('LoginModalComponent reconnexion', () => {
       expect(navigateByUrl).toHaveBeenCalledWith('/mon-profil');
     } finally { jasmine.clock().uninstall(); }
   });
+  it('flèche arrière : retour connexion sans fermer, sauf depuis connexion', () => {
+    const { component, hide } = make('/');
+    component.email = 'arturo@exemple.fr';
+    for (const mode of ['forgot', 'signup', 'reset'] as const) {
+      component.mode = mode;
+      component.password = 'MotDePasse1!'; component.confirmPassword = 'MotDePasse1!';
+      component.goBack();
+      expect(component.mode).toBe('login');
+      expect(component.email).toBe('arturo@exemple.fr');
+      expect(hide).not.toHaveBeenCalled();
+    }
+    expect(component.password).toBe('');
+    expect(component.confirmPassword).toBe('');
+    component.goBack();
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
   it('titre en-tête selon le mode', () => {
     const { component } = make('/');
     component.mode = 'login'; expect(component.authTitle).toBe('Login');

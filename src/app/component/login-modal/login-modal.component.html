@@ -1,8 +1,12 @@
 <div class="modal" (contextmenu)="$event.stopPropagation()" (pointerdown)="onBackdropTap($event)">
   <div class="modal-content" role="dialog" aria-modal="true" [attr.aria-label]="'Login' | tr" (click)="$event.stopPropagation()">
     <div class="auth-head">
-      <button type="button" class="auth-back" (pointerdown)="close(); $event.preventDefault()" (click)="close()" [attr.aria-label]="'Close login' | tr">←</button>
-      <h2 class="auth-title">{{ authTitle }}</h2>
+      <button type="button" class="auth-back" (click)="goBack()" [attr.aria-label]="backLabel">←</button>
+      <div class="auth-title-group">
+        <img class="auth-logo" src="assets/bimi-logo.svg" alt="" aria-hidden="true" />
+        <h2 class="auth-title" [attr.aria-label]="authTitle"><span class="auth-title-line" *ngFor="let line of authTitleLines">{{ line }}</span></h2>
+      </div>
+      <button type="button" class="auth-close" (click)="close()" [attr.aria-label]="'Close login' | tr">×</button>
     </div>
     <div class="modal-tabs" role="tablist" *ngIf="mode === 'login' || mode === 'signup'">
       <button type="button" role="tab" [class.active]="mode === 'login'" (click)="switchMode('login')">{{ 'Login' | tr }}</button>

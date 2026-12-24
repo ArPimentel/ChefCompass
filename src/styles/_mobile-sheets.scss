@@ -12,9 +12,9 @@
   /* --- Filtres / tri recherche : plein écran ras nav basse --- */
   .search_burger--nav.cc-mobile-sheet {
     position: fixed !important; top: 0 !important; right: 0 !important;
-    bottom: var(--cc-sheet-bottom) !important; left: 0 !important;
+    bottom: calc(var(--cc-sheet-bottom) - 16px) !important; left: 0 !important;
     width: 100% !important; max-width: none !important; max-height: none !important;
-    margin: 0 !important; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px !important;
+    margin: 0 !important; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 28px !important;
     border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     background: #fffaf3 !important; color: #33261d !important;
     display: flex !important; flex-direction: column !important;
@@ -25,6 +25,11 @@
     animation: cc-sheet-slide-out .3s cubic-bezier(.32,.72,.24,1) forwards;
   }
   body.dark-mode .search_burger--nav.cc-mobile-sheet { background: #241b15 !important; color: #f7ead9 !important; }
+  .search_burger--nav.cc-mobile-sheet::before {
+    content: ''; position: fixed; inset: 0; z-index: -1;
+    background: rgba(24,14,8,.42); backdrop-filter: blur(12px) saturate(1.05);
+    -webkit-backdrop-filter: blur(12px) saturate(1.05); pointer-events: none;
+  }
   .cc-sheet-head {
     flex: 0 0 auto !important; display: flex !important; align-items: center !important;
     gap: 6px !important; min-height: 52px !important; margin: 0 0 4px !important; padding: 0 !important;
@@ -76,11 +81,11 @@
   }
 
   /* --- Fiche utilisateur discussion : même page entière --- */
-  .user_sheet-backdrop { background: transparent !important; z-index: 7000 !important; }
+  .user_sheet-backdrop { background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important; z-index: 7000 !important; }
   .user_sheet {
     width: 100% !important; max-width: none !important;
-    height: calc(100dvh - var(--cc-sheet-bottom)) !important;
-    margin-bottom: var(--cc-sheet-bottom) !important;
+    height: calc(100dvh - var(--cc-sheet-bottom) + 16px) !important;
+    margin-bottom: calc(var(--cc-sheet-bottom) - 16px) !important;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 16px !important;
     border-radius: 0 !important; box-shadow: none !important; box-sizing: border-box !important;
     animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1) !important;
@@ -94,8 +99,8 @@
   /* --- Partage recette : page entière, en-tête notifications --- */
   .sheet-backdrop {
     align-items: stretch !important; justify-content: stretch !important;
-    padding: 0 0 var(--cc-sheet-bottom) !important; box-sizing: border-box !important;
-    background: transparent !important; backdrop-filter: none !important;
+    padding: 0 0 calc(var(--cc-sheet-bottom) - 16px) !important; box-sizing: border-box !important;
+    background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important;
   }
   .sheet {
     width: 100% !important; max-width: none !important;
@@ -113,8 +118,8 @@
 
   /* --- Connexion : page entière ras nav, onglets en chips --- */
   app-login-modal .modal {
-    padding: 0 0 var(--cc-sheet-bottom) !important; align-items: stretch !important;
-    justify-content: stretch !important; background: transparent !important;
+    padding: 0 0 calc(var(--cc-sheet-bottom) - 16px) !important; align-items: stretch !important;
+    justify-content: stretch !important; background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important;
   }
   app-login-modal .modal .modal-content {
     width: 100% !important; max-width: none !important; height: 100% !important;
@@ -129,7 +134,8 @@
   /* --- Menus discussion/message : pleine largeur, ras nav basse,
          montée douce conservée, aucun flottement avec marges. --- */
   .chat_menu-backdrop, .conv_menu-backdrop {
-    padding: 0 0 var(--cc-sheet-bottom) !important; align-items: flex-end !important;
+    padding: 0 0 calc(var(--cc-sheet-bottom) - 16px) !important; align-items: flex-end !important;
+    background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important;
   }
   .chat_menu, .conv_menu {
     width: 100% !important; max-width: none !important;
@@ -146,7 +152,8 @@
 
   /* --- Porte invité / recadrage photo : même fond plein écran --- */
   .guest-gate-overlay, .crop-overlay {
-    padding: 0 0 var(--cc-sheet-bottom) !important; box-sizing: border-box !important;
+    padding: 0 0 calc(var(--cc-sheet-bottom) - 16px) !important; box-sizing: border-box !important;
+    background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important;
   }
   .guest-gate-card {
     width: 100% !important; max-width: none !important; height: 100% !important;

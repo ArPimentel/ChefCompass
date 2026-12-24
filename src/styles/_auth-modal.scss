@@ -1,6 +1,6 @@
 /* Connexion / inscription / mot de passe oublié (Arturo 2026-12-24).
    Choix UX : mobile = page entière ras nav basse, même gabarit que les
-   notifications (retour ← 44px, titre 21px, bascule latérale douce) ;
+   notifications (retour ← 44px, titre gros deux lignes, bascule latérale douce) ;
    desktop = carte centrée sur fond flouté. Jamais une carte flottante
    avec marges sur mobile. Importé en dernier : gagne sur les couches
    historiques (.modal-dialog, paddings clavier, etc.).
@@ -24,7 +24,7 @@ app-login-modal .modal { pointer-events: auto; }
 
 /* En-tête commun : retour ← + titre, comme les notifications. */
 app-login-modal .auth-head {
-  display: flex; align-items: center; gap: 6px; min-height: 52px; margin: 0 0 10px;
+  display: flex; align-items: flex-start; gap: 6px; min-height: 52px; margin: 0 0 14px;
 }
 app-login-modal .auth-back {
   flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -34,10 +34,33 @@ app-login-modal .auth-back {
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 app-login-modal .auth-back:active { background: rgba(249,107,17,.16); }
-app-login-modal .auth-title {
-  flex: 1; min-width: 0; margin: 0 !important; text-align: left !important;
-  font-size: 21px; font-weight: 800; letter-spacing: -.01em;
+/* X distinct de la flèche : ferme complètement la section. */
+app-login-modal .auth-close {
+  flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  margin-right: -10px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; font-size: 30px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
+app-login-modal .auth-close:active { background: rgba(249,107,17,.16); }
+/* Titre gros, deux mots sur deux lignes (Arturo 2026-12-24) :
+   jamais minuscule, jamais tronqué. */
+/* Logo/chapeau juste au-dessus du titre, groupe compact
+   (Arturo 2026-12-24) : aucun écart logo → titre. */
+app-login-modal .auth-title-group {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 2px; margin: 0;
+}
+app-login-modal .auth-logo {
+  width: 46px; height: 46px; display: block; margin: 0;
+  object-fit: contain;
+}
+app-login-modal .auth-title {
+  min-width: 0; margin: 0 !important; text-align: left !important;
+  font-size: clamp(34px, 9vw, 44px); line-height: 1.04; font-weight: 800;
+  letter-spacing: -.02em; overflow-wrap: break-word;
+}
+app-login-modal .auth-title-line { display: block; }
 
 /* Champs et boutons standardisés (clair/sombre, toutes langues). */
 app-login-modal .modal-tabs { margin: 0 0 18px !important; }

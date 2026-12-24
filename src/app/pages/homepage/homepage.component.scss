@@ -186,6 +186,7 @@ app-logo-and-greeting {
   display: block;
   position: relative;
   min-height: 100svh;
+  min-height: 100dvh;
   overflow: clip;
 }
 :host::before {
@@ -203,6 +204,7 @@ app-logo-and-greeting {
   width: 100%;
   max-width: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   margin: 0;
   padding: 92px 20px 48px;
   box-sizing: border-box;
@@ -240,11 +242,15 @@ app-logo-and-greeting { width: min(620px, 92vw); }
 .home-slogan, .home-subtitle { text-align: center; }
 .home-subtitle { max-width: 620px; }
 @media (max-width: 1023px) {
+  /* Photo jusqu'au dernier pixel, derrière la nav basse overlay :
+     on ne soustrait plus la nav de la hauteur, on réserve seulement
+     son espace dans le padding du contenu. */
   :host, .page-container {
-    min-height: calc(100svh - 68px - env(safe-area-inset-bottom, 0px));
+    min-height: 100svh;
+    min-height: 100dvh;
   }
   .page-container {
-    padding: calc(64px + env(safe-area-inset-top, 0px)) 18px 28px;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 18px calc(92px + env(safe-area-inset-bottom, 0px));
   }
   .contents { width: 100%; }
   app-logo-and-greeting { width: min(540px, 94vw); }
