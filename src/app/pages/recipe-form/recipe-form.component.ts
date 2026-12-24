@@ -32,6 +32,12 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   ingredientLineError = '';
   stepLineError = '';
   authorKnown = false;
+  currentStep = 1; // parcours en 4 étapes, données conservées dans le FormGroup + brouillon
+  readonly recipeStepLabels = ['Photo of your dish','About your recipe','Ingredients','Steps'];
+  goToStep(step:number):void{ if(step<1||step>4) return; if(step>this.currentStep && !this.canLeaveStep(this.currentStep)) return; this.currentStep=step; this.flushDraft(); window.scrollTo({top:0,behavior:'smooth'}); }
+  nextStep():void{ this.goToStep(this.currentStep+1); }
+  previousStep():void{ this.goToStep(this.currentStep-1); }
+  canLeaveStep(step:number):boolean{ if(step===1) return true; const fields=step===2?['names','author','categories','country','description','prepTime','cookTime','servings']:[]; fields.forEach(k=>this.recipeForm.get(k)?.markAsTouched()); if(step===2) return fields.every(k=>!this.recipeForm.get(k)?.invalid); if(step===3){ this.ingredients.markAllAsTouched(); return !this.ingredients.invalid && !this.duplicateIngredient; } return true; }
   countryQuery = '';
   countrySuggestions: Country[] = [];
   showCountrySuggestions = false;
@@ -520,7 +526,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     if (this.steps.invalid) out.push('Steps');
     return out;
   }
-  private focusFirstInvalid(): void {
+  private focusFirstInvalid(): void { const orderAll=['names','author','categories','country','description','prepTime','cookTime','servings']; if(orderAll.some(k=>this.recipeForm.get(k)?.invalid)) this.currentStep=2; else if(this.ingredients.invalid||this.duplicateIngredient) this.currentStep=3; else if(this.steps.invalid) this.currentStep=4;
     const order = ['names','author','categories','country','description','prepTime','cookTime','servings'];
     const field = order.find((k)=>this.recipeForm.get(k)?.invalid);
     if (field) { this.focusField('#'+field); return; }

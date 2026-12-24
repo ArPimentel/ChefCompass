@@ -16,14 +16,14 @@
           </div>
         </div>
         <div class="allrecipes_container--card--buttons">
-          <button
+          <button type="button"
             *ngIf="recipes.appetizers.length > 1"
             class="allrecipes_container--buttons--left button_selection carousel-btn"
             (click)="move('appetizers', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <span class="carousel-arrow" aria-hidden="true">‹</span>
           </button>
-          <button
+          <button type="button"
             *ngIf="recipes.appetizers.length > 1"
             class="allrecipes_container--buttons--right button_selection carousel-btn"
             (click)="move('appetizers', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
@@ -50,14 +50,14 @@
           </div>
         </div>
         <div class="allrecipes_container--card--buttons">
-          <button
+          <button type="button"
             *ngIf="recipes.breakfasts.length > 1"
             class="allrecipes_container--buttons--left button_selection carousel-btn"
             (click)="move('breakfasts', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <span class="carousel-arrow" aria-hidden="true">‹</span>
           </button>
-          <button
+          <button type="button"
             *ngIf="recipes.breakfasts.length > 1"
             class="allrecipes_container--buttons--right button_selection carousel-btn"
             (click)="move('breakfasts', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
@@ -84,14 +84,14 @@
           </div>
         </div>
         <div class="allrecipes_container--card--buttons">
-          <button
+          <button type="button"
             *ngIf="recipes.mainDishes.length > 1"
             class="allrecipes_container--buttons--left button_selection carousel-btn"
             (click)="move('mainDishes', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <span class="carousel-arrow" aria-hidden="true">‹</span>
           </button>
-          <button
+          <button type="button"
             *ngIf="recipes.mainDishes.length > 1"
             class="allrecipes_container--buttons--right button_selection carousel-btn"
             (click)="move('mainDishes', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
@@ -118,14 +118,14 @@
           </div>
         </div>
         <div class="allrecipes_container--card--buttons">
-          <button
+          <button type="button"
             *ngIf="recipes.sideDishes.length > 1"
             class="allrecipes_container--buttons--left button_selection carousel-btn"
             (click)="move('sideDishes', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <span class="carousel-arrow" aria-hidden="true">‹</span>
           </button>
-          <button
+          <button type="button"
             *ngIf="recipes.sideDishes.length > 1"
             class="allrecipes_container--buttons--right button_selection carousel-btn"
             (click)="move('sideDishes', 1, $event)" [attr.aria-label]="'Next recipes' | tr"
@@ -152,14 +152,14 @@
           </div>
         </div>
         <div class="allrecipes_container--card--buttons">
-          <button
+          <button type="button"
             *ngIf="recipes.desserts.length > 1"
             class="allrecipes_container--buttons--left button_selection carousel-btn"
             (click)="move('desserts', -1, $event)" [attr.aria-label]="'Previous recipes' | tr"
           >
             <span class="carousel-arrow" aria-hidden="true">‹</span>
           </button>
-          <button
+          <button type="button"
             *ngIf="recipes.desserts.length > 1"
             class="allrecipes_container--buttons--right button_selection carousel-btn"
             (click)="move('desserts', 1, $event)" [attr.aria-label]="'Next recipes' | tr"

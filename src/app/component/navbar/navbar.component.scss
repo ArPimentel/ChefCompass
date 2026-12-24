@@ -299,7 +299,7 @@ header { box-sizing: border-box; max-width: 100vw; }
     left: 10px;
     right: 10px;
     bottom: 140px;
-    background: #fff;
+    background: $cc-white;
     border-radius: 12px;
     box-shadow: rgba(0,0,0,.24) 0 3px 12px;
     padding: 12px;
@@ -367,7 +367,7 @@ header { gap: 24px; }
   transition: box-shadow .25s ease, background .25s ease, border-color .25s ease;
   &::placeholder { color: #9a7b68; }
   &:focus {
-    background: #fff;
+    background: $cc-white;
     border-color: $primaryColor;
     box-shadow: 0 8px 26px rgba(249, 107, 17, .28);
   }
@@ -396,7 +396,7 @@ header { gap: 24px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  &:hover { background: #fff; }
+  &:hover { background: $cc-white; }
 }
 /* Filtres : panneau flottant aligné sous le bouton, jamais dans le flux */
 .search_burger--nav {
@@ -404,7 +404,7 @@ header { gap: 24px; }
   top: calc(100% + 14px);
   right: 0;
   width: min(520px, 92vw); max-height: min(72vh, 640px); overflow-y: auto;
-  background: #fff;
+  background: $cc-white;
   border-radius: 18px;
   box-shadow: rgba(0,0,0,.22) 0 12px 36px;
   padding: 16px;
@@ -480,7 +480,7 @@ header { gap: 24px; }
 }
 .filters_apply {
   flex: 1; min-height: 52px; border: none; border-radius: 999px;
-  background: $primaryColor; color: #fff;
+  background: $primaryColor; color: $cc-white;
   font-size: 1.02rem; font-weight: 800; cursor: pointer;
   box-shadow: 0 6px 18px rgba(249, 107, 17, .35);
 }
@@ -630,7 +630,7 @@ header fa-icon, header lucide-icon,
 header ::ng-deep svg { background: transparent; }
 .nav-logo { background: transparent; border-radius: 0; }
 .search_burger--button { background: #fff7f0; }
-.search_burger--nav { background: #fff; }
+.search_burger--nav { background: $cc-white; }
 .links_menu .nav-tab--active { background: rgba(249, 107, 17, .16); }
 @media (min-width: 769px) and (max-width: 1180px) {
   header {
@@ -729,7 +729,7 @@ header.header--no-search .search { display: none !important; }
     display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto;
     align-items: center; gap: 8px 10px; height: auto; min-height: 0;
     padding: 10px 14px; box-sizing: border-box; width: 100%;
-    background: #fff8f1; backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: $cc-cream; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   header .chefs-compass { display: flex; grid-column: 1; grid-row: 1; align-items: center; min-width: 0; overflow: visible; }
   header .compass-link { display: flex; align-items: center; gap: 8px; overflow: visible; }
@@ -751,14 +751,14 @@ header.header--no-search .search { display: none !important; }
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 1000;
     height: calc(64px + env(safe-area-inset-bottom));
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); box-sizing: border-box;
-    background: #fff8f1; border-top: 1px solid transparent;
+    background: $cc-cream; border-top: 1px solid transparent;
   }
 }
 :host-context(body.dark-mode) {
   @media (max-width: 900px) {
     header { background: #211914; }
-    header .brand-name { color: #f7ead9; }
-    header .links_menu { background: #241a14; border-top-color: #543d28; }
+    header .brand-name { color: $cc-cream-200; }
+    header .links_menu { background: $cc-brown-950; border-top-color: #543d28; }
   }
 }
 
@@ -799,50 +799,50 @@ header.header--no-search .search { display: none !important; }
 
 /* Filtres lisibles : panneau uni, aucun flou, contraste explicite. */
 .search_burger--nav {
-  background:#fffdf9; color:#33261d; backdrop-filter:none; -webkit-backdrop-filter:none;
+  background:$cc-cream-50; color:$cc-brown; backdrop-filter:none; -webkit-backdrop-filter:none;
   border:1px solid #e8cdb2; box-shadow:0 18px 44px rgba(58,42,32,.22);
 }
-.filters_head strong { color:#33261d; }
-.filters_close { background:#fff3e0; color:#8a3d08; }
+.filters_head strong { color:$cc-brown; }
+.filters_close { background:$cc-cream-150; color:#8a3d08; }
 .search_burger--selected { display:grid; grid-template-columns:1fr; gap:10px; }
 .search_burger--selected select {
   width:100%; min-height:52px; box-sizing:border-box; padding:0 42px 0 14px;
-  background:#fff; color:#33261d; -webkit-text-fill-color:#33261d;
+  background:$cc-white; color:$cc-brown; -webkit-text-fill-color:$cc-brown;
   border:1.5px solid #c9a27e; border-radius:14px; font-size:16px; line-height:1.25;
   color-scheme:light; opacity:1;
 }
-.search_burger--selected select option { background:#fff; color:#33261d; }
+.search_burger--selected select option { background:$cc-white; color:$cc-brown; }
 .search_burger--selected select option:disabled { color:#6b4a33; }
 .search_burger--selected select:focus { outline:3px solid rgba(249,107,17,.35); border-color:#c6530a; }
 .search_burger--unselected { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .search_burger--unselected button {
   min-height:44px; max-width:100%; padding:8px 14px; white-space:normal; overflow-wrap:anywhere;
-  background:#fff3e0; color:#6b3410; border:1px solid #e0aa76; border-radius:999px;
+  background:$cc-cream-150; color:#6b3410; border:1px solid #e0aa76; border-radius:999px;
 }
 .filters_actions { flex-direction:column; align-items:center; }
 .filters_apply,.filters_clear {
   width:min(100%,320px); max-width:320px; min-height:52px; height:52px; flex:none;
   white-space:normal; line-height:1.2; padding:8px 18px;
 }
-.filters_apply { background:#c6530a; color:#fff; }
-.filters_clear { background:#fff; color:#8a3d08; border-color:#c6530a; }
-:host-context(body.dark-mode) .search_burger--nav { background:#241b15; color:#f3e9df; border-color:#6b4a33; }
-:host-context(body.dark-mode) .filters_head strong { color:#f7ead9; }
+.filters_apply { background:#c6530a; color:$cc-white; }
+.filters_clear { background:$cc-white; color:#8a3d08; border-color:#c6530a; }
+:host-context(body.dark-mode) .search_burger--nav { background:#241b15; color:$cc-beige; border-color:#6b4a33; }
+:host-context(body.dark-mode) .filters_head strong { color:$cc-cream-200; }
 :host-context(body.dark-mode) .filters_close { background:#3a2a1e; color:#ffab73; }
 :host-context(body.dark-mode) .search_burger--selected select {
-  background:#2b2018; color:#fff7ec; -webkit-text-fill-color:#fff7ec; border-color:#8a6547; color-scheme:dark;
+  background:$cc-brown-900; color:$cc-cream-100; -webkit-text-fill-color:$cc-cream-100; border-color:#8a6547; color-scheme:dark;
 }
-:host-context(body.dark-mode) .search_burger--selected select option { background:#2b2018; color:#fff7ec; }
-:host-context(body.dark-mode) .search_burger--selected select option:disabled { color:#d8c3ae; }
-:host-context(body.dark-mode) .search_burger--unselected button { background:#3a2a1e; color:#f7ead9; border-color:#8a6547; }
-:host-context(body.dark-mode) .filters_clear { background:#2b2018; color:#ffab73; border-color:#ffab73; }
+:host-context(body.dark-mode) .search_burger--selected select option { background:$cc-brown-900; color:$cc-cream-100; }
+:host-context(body.dark-mode) .search_burger--selected select option:disabled { color:$cc-sand-dark; }
+:host-context(body.dark-mode) .search_burger--unselected button { background:#3a2a1e; color:$cc-cream-200; border-color:#8a6547; }
+:host-context(body.dark-mode) .filters_clear { background:$cc-brown-900; color:#ffab73; border-color:#ffab73; }
 @media (min-width:769px){ .search_burger--selected{grid-template-columns:1fr 1fr;} .filters_actions{flex-direction:row;justify-content:center;} }
 
 
 /* Filtres : X toujours visible, panneau contenu, langue masquée. */
 header.header--filters-open .nav-lang{visibility:hidden!important;pointer-events:none!important}
 .search_burger--nav{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
-.filters_head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px;padding:0 0 8px;background:#fffdf9}
+.filters_head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px;padding:0 0 8px;background:$cc-cream-50}
 .filters_head strong{min-width:0;overflow-wrap:break-word}
 .filters_close{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;opacity:1;visibility:visible}
 .filters_actions{display:flex;flex-direction:column;align-items:center;gap:10px}

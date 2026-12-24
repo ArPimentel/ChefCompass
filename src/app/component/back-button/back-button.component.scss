@@ -10,6 +10,10 @@
   max-width: 560px;
   padding: 0 0 12px;
 }
+:host(.back-button--flush) {
+  max-width: none;
+  padding: 0 0 16px;
+}
 .back-button {
   display: flex;
   flex-wrap: wrap;

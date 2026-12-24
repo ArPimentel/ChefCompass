@@ -2,7 +2,8 @@
 // Séparés du service pour garder language.service.ts lisible :
 // ici uniquement des données, aucune logique.
 
-export const FR: Record<string, string> = {'Your account was suspended by the administrator.': 'Ton compte a été suspendu par l’administrateur.', 'Your account is active again.': 'Ton compte est de nouveau actif.', 'Your profile is active again.': 'Ton profil est de nouveau actif.', 'Your profile photo was removed by the administrator.': 'Ta photo de profil a été retirée par l’administrateur.',
+export const FR: Record<string, string> = {
+  'Next': 'Suivant','Your account was suspended by the administrator.': 'Ton compte a été suspendu par l’administrateur.', 'Your account is active again.': 'Ton compte est de nouveau actif.', 'Your profile is active again.': 'Ton profil est de nouveau actif.', 'Your profile photo was removed by the administrator.': 'Ta photo de profil a été retirée par l’administrateur.',
 'Profile': 'Profil', 'Connected devices': 'Appareils connectés', 'Online visibility': 'Visibilité en ligne',
 'Conversations': 'Conversations', 'My conversations': 'Mes conversations', 'Back to my conversations': 'Retour à mes conversations', 'No conversation yet. Connect with a member from the community.': 'Aucune conversation pour l’instant. Connecte-toi avec un membre depuis la communauté.', 'Admins do not send or receive invitations. Nothing was sent.': 'L’admin n’envoie ni ne reçoit d’invitations. Rien n’a été envoyé.', 'Invitations': 'Invitations', 'Received invitations': 'Invitations reçues', 'Sent invitations': 'Invitations envoyées', 'No invitation received for now.': 'Aucune invitation reçue pour l’instant.', 'No invitation sent for now.': 'Aucune invitation envoyée pour l’instant.',
 'Site content': 'Contenu du site',
@@ -185,7 +186,7 @@ export const FR: Record<string, string> = {'Your account was suspended by the ad
   'See this version →': 'Voir cette version →',
   'One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.':
     'Un plat, plusieurs versions — chaque version appartient à son auteur. L’étoile favori enregistre la version exacte que tu choisis.',
-  'by': 'par', 'Add to favourites': 'Ajouter aux favoris', 'Remove from favourites': 'Retirer des favoris',
+  'by': 'par', 'Add to favourites': 'Ajouter aux favoris', 'Added to favourites': 'Ajouté aux favoris ⭐', 'Removed from favourites': 'Retiré des favoris', 'Close notification': 'Fermer la notification', 'Skip to content': 'Aller au contenu', 'Remove from favourites': 'Retirer des favoris',
   'You haven\'t added any recipes to your favorites.': 'Tu n’as pas encore ajouté de recette à tes favoris.',
   'Budget': 'Budget', 'Country:': 'Pays :', 'Cook Time:': 'Cuisson :', 'Total Time:': 'Temps total :',
   'Ingredients': 'Ingrédients', 'Steps': 'Étapes', 'Recipe by': 'Recette de',
@@ -550,6 +551,12 @@ export const FR_API: Record<string, string> = {
   "Other devices signed out. This device stays connected.": "Autres appareils déconnectés. Cet appareil reste connecté.",
   "Your connected devices could not be loaded. Please try again.": "Tes appareils connectés n’ont pas pu être chargés. Réessaie.",
   "Unknown location": "Lieu inconnu",
+  "Approximate location:": "Lieu approximatif :",
+  "Map unavailable: no approximate coordinates for this device.": "Carte non disponible : aucune coordonnée approximative pour cet appareil.",
+  "Show approximate map": "Voir la carte approximative",
+  "Hide approximate map": "Masquer la carte approximative",
+  "Approximate map": "Carte approximative",
+  "Approximate area from the connection, not an exact address.": "Zone approximative d’après la connexion, pas une adresse exacte.",
   "Privacy": "Confidentialité",
   "You have not blocked anyone.": "Tu n’as bloqué personne.",
   "Member unblocked.": "Membre débloqué.",

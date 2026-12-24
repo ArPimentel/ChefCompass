@@ -1,5 +1,6 @@
 @use '../../style/mixin' as *;
 
+@use '../../style/variables' as *;
 /* Vidéo en fond plein écran fixe de toute la page (demande d'Arturo :
    pas un bandeau). Titre centré par-dessus, formulaire en carte
    semi-transparente lisible, page en flux normal : le scroll va
@@ -18,8 +19,8 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; pointer-events: none; padding: 56px 16px 8px; box-sizing: border-box;
 }
-.video-title { font-size: clamp(28px, 5vw, 44px); font-weight: bold; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 0; }
-.video-subtitle { font-size: clamp(18px, 3vw, 26px); color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 8px 0 0; }
+.video-title { font-size: clamp(28px, 5vw, 44px); font-weight: bold; color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 0; }
+.video-subtitle { font-size: clamp(18px, 3vw, 26px); color: $cc-white; text-shadow: 2px 2px 4px rgba(0,0,0,.55); margin: 8px 0 0; }
 .form-container {
   position: relative; z-index: 2;
   background: rgba(242, 242, 242, 0.94); border-radius: 8px; padding: 32px 40px 40px;
@@ -31,13 +32,13 @@
 .recipe-form { display: flex; flex-direction: column;
   label { font-weight: bold; margin: 12px 0 8px; display: block; }
   .form-button {
-    background: #fff; color: #333; border: none; padding: 12px 20px; margin-top: 14px;
+    background: $cc-white; color: #333; border: none; padding: 12px 20px; margin-top: 14px;
     font-size: 16px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.2); cursor: pointer;
     &:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,.2); }
   }
 }
 .form { display: flex; flex-direction: column;
-  &_error { color: #b3261e; background: rgba(179,38,30,.08); border-radius: 12px; padding: 8px 12px; font-size: 1.1rem; font-weight: bold; margin: 6px 0; }
+  &_error { color: $cc-error; background: rgba(179,38,30,.08); border-radius: 12px; padding: 8px 12px; font-size: 1.1rem; font-weight: bold; margin: 6px 0; }
   &_select { width: 100%; margin: 6px 0; box-sizing: border-box; }
   &_input { width: 100%; display: flex; box-sizing: border-box; gap: 8px; margin: 6px 0;
     &--ingredient { flex: 1 1 0; min-width: 0; } }
@@ -45,7 +46,7 @@
   &_button {
     &--add { margin: 8px 0; width: 150px; }
     &--all { display: flex; gap: 8px; flex-wrap: wrap; }
-    &--single button { @include buttonUnselected; background: #fff; }
+    &--single button { @include buttonUnselected; background: $cc-white; }
   }
 }
 @media (max-width: 768px) { .form-container { padding: 24px 18px 32px; } }
@@ -56,15 +57,15 @@
 .form-success { background: #e6f6e6; border: 1px solid #4caf50; color: #256b25; border-radius: 8px; padding: 14px; margin-bottom: 16px; font-weight: bold; text-align: center; }
 .form-section { border-top: 1px solid rgba(0,0,0,.12); padding: 18px 0 6px; margin-top: 10px; }
 .form-section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 19px; }
-.form-step { background: #F96B11; color: #fff; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: 0 0 auto; }
+.form-step { background:$cc-orange-dark; color: $cc-white; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: 0 0 auto; }
 .form-hint { color: #555; margin: 0 0 10px; font-size: 14px; }
 .form-row { display: flex; gap: 12px; flex-wrap: wrap; > .form { flex: 1 1 200px; min-width: 0; } }
 .form-row--3 > .form { flex: 1 1 120px; }
 .recipe-form .form_input, .recipe-form .form_select, .recipe-form .form_textarea {
-  padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; background: #fff; width: 100%; box-sizing: border-box;
+  padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; background: $cc-white; width: 100%; box-sizing: border-box;
 }
 .photo-drop {
-  border: 2px dashed #F96B11; border-radius: 12px; background: rgba(249,107,17,.06);
+  border: 2px dashed $cc-orange; border-radius: 12px; background: rgba(249,107,17,.06);
   min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 20px; cursor: pointer; box-sizing: border-box; overflow: hidden;
   &--over { background: rgba(249,107,17,.18); }
@@ -75,20 +76,20 @@
 .photo-preview { max-width: 100%; max-height: 320px; border-radius: 8px; object-fit: cover; }
 .photo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .photo-name { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #555; font-size: 14px; }
-.photo-btn { background: #fff; border: 1px solid #F96B11; color: #c24e04; border-radius: 8px; padding: 10px 14px; font-size: 15px; cursor: pointer; }
+.photo-btn { background: $cc-white; border: 1px solid $cc-orange; color: #c24e04; border-radius: 8px; padding: 10px 14px; font-size: 15px; cursor: pointer; }
 .photo-btn--remove { border-color: #c62828; color: #c62828; }
 .photo-url { margin-top: 12px; color: #555; summary { cursor: pointer; font-size: 14px; } }
 .photo-url-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; .form_input { flex: 1 1 220px; } }
 .ingredient-row, .step-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
 .ingredient-name { flex: 2 1 0; min-width: 0; }
 .ingredient-qty { flex: 1 1 0; min-width: 0; }
-.step-number { background: #333; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 8px; font-weight: bold; }
+.step-number { background: #333; color: $cc-white; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-top: 8px; font-weight: bold; }
 .step-input { flex: 1 1 0; min-width: 0; }
-.row-remove { background: #fff; border: 1px solid #c62828; color: #c62828; width: 40px; height: 44px; border-radius: 8px; cursor: pointer; flex: 0 0 auto; font-size: 16px; }
-.form_button--add { background: rgba(249,107,17,.12); border: 1px dashed #F96B11; color: #c24e04; border-radius: 8px; padding: 12px 16px; font-size: 16px; font-weight: bold; cursor: pointer; width: auto; }
-.chip { background: #fff; border: 1px solid #bbb; border-radius: 999px; padding: 8px 12px; cursor: pointer; margin-top: 6px; }
+.row-remove { background: $cc-white; border: 1px solid #c62828; color: #c62828; width: 40px; height: 44px; border-radius: 8px; cursor: pointer; flex: 0 0 auto; font-size: 16px; }
+.form_button--add { background: rgba(249,107,17,.12); border: 1px dashed $cc-orange; color: #c24e04; border-radius: 8px; padding: 12px 16px; font-size: 16px; font-weight: bold; cursor: pointer; width: auto; }
+.chip { background: $cc-white; border: 1px solid #bbb; border-radius: 999px; padding: 8px 12px; cursor: pointer; margin-top: 6px; }
 .form-demo-note { color: #555; font-size: 14px; margin-top: 18px; }
-.recipe-form .form-button--primary { background: #F96B11; color: #fff; font-size: 19px; font-weight: bold; padding: 16px 20px; }
+.recipe-form .form-button--primary { background:$cc-orange-dark; color: $cc-white; font-size: 19px; font-weight: bold; padding: 16px 20px; }
 @media (max-width: 560px) {
   .ingredient-row { flex-wrap: wrap; .ingredient-name { flex: 1 1 100%; } .ingredient-qty { flex: 1 1 auto; } }
 }
@@ -135,13 +136,13 @@
 .recipe-form .form_input, .recipe-form .form_select, .recipe-form .form_textarea {
   border: 1px solid #ead9c9; border-radius: 14px; background: rgba(255,255,255,.96);
   padding: 13px 14px;
-  &:focus { outline: 2px solid rgba(249,107,17,.55); border-color: #F96B11; }
+  &:focus { outline: 2px solid rgba(249,107,17,.55); border-color: $cc-orange; }
 }
 .photo-drop { border-radius: 18px; background: rgba(255,247,240,.85); min-height: 160px; }
 .photo-preview { border-radius: 14px; }
 .form_button--add { border-radius: 999px; }
 .form-demo-note {
-  background: rgba(20,14,10,.55); color: #fff; border-radius: 14px;
+  background: rgba(20,14,10,.55); color: $cc-white; border-radius: 14px;
   padding: 12px 16px; backdrop-filter: blur(8px);
 }
 .recipe-form .form-button { border-radius: 999px; min-height: 54px; }
@@ -207,8 +208,8 @@
     &:hover { background: rgba(249,107,17,.07); box-shadow: none; }
   }
   .form-button--primary {
-    flex: 1.5 1 0; background: linear-gradient(180deg, #ff7d26, #F96B11);
-    color: #fff; border: none; font-size: 16px; font-weight: 700;
+    flex: 1.5 1 0; background: linear-gradient(180deg, #ff7d26, $cc-orange);
+    color: $cc-white; border: none; font-size: 16px; font-weight: 700;
     box-shadow: 0 6px 16px rgba(249,107,17,.38);
     &:hover { box-shadow: 0 8px 20px rgba(249,107,17,.45); }
   }
@@ -294,8 +295,8 @@
 
 .draft-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;background:#fff3e2;border:1px solid #e8b07d;color:#5f3410;border-radius:16px;padding:12px 16px;margin:0 0 16px}
 .draft-banner p{margin:0;flex:1 1 220px;line-height:1.45}
-.draft-clear{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #b85c14;background:#fffdf9;color:#8a3d08;font-weight:700;cursor:pointer}
+.draft-clear{flex:0 0 auto;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #b85c14;background:$cc-cream-50;color:#8a3d08;font-weight:700;cursor:pointer}
 :host-context(body.dark-mode) .draft-banner{background:#33241a;border-color:#8a5a33;color:#ffe8d2}
-:host-context(body.dark-mode) .draft-clear{background:#241b15;color:#ffb37a;border-color:#c47a3d}
+:host-context(body.dark-mode) .draft-clear{background:#241b15;color:$cc-peach-300;border-color:#c47a3d}
 
 .form_button--merge { display: block; width: min(100%, 320px); min-height: 48px; margin: 8px auto; }

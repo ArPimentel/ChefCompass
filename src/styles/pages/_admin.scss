@@ -1,0 +1,11 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Admin.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+/* Supprimer profil (Admin) : icône discrète, pas gros bouton. */
+app-admin .btn--icon-delete{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:0!important;background:transparent!important;font-size:1.05rem!important;line-height:1!important;opacity:.6!important;border-radius:50%!important;cursor:pointer!important}
+/* important retire, specificite compensee x0 */
+app-admin .btn--icon-delete { box-shadow:none; }
+
+app-admin .btn--icon-delete:hover,app-admin .btn--icon-delete:focus-visible{opacity:1!important;background:rgba(179,38,30,.10)!important}

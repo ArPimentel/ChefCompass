@@ -114,19 +114,87 @@ function describeUserAgent(ua, rawHints) {
     : u || platform ? 'computer' : 'unknown';
   return { device, os, browser, brand, model };
 }
-// Ville/pays approximatifs UNIQUEMENT si l'hébergeur les fournit en
-// en-têtes (Cloudflare/Vercel/CloudFront/Fastly). Jamais de GPS, jamais
-// d'IP affichée, jamais inventé : absent = lieu inconnu côté écran.
+// Ville/pays/coordonnées approximatifs UNIQUEMENT si l'hébergeur les
+// fournit en en-têtes (Cloudflare/Vercel/CloudFront/Fastly). Coordonnées
+// arrondies à 2 décimales (~1 km). Jamais de GPS, jamais d'IP affichée,
+// jamais inventé : absent = lieu inconnu / pas de carte côté écran.
 function approxLocation(req) {
   const h = (req && req.headers) || {};
   const dec = (v) => { try { return decodeURIComponent(String(v || '')).trim().slice(0, 80); } catch { return String(v || '').trim().slice(0, 80); } };
   const city = dec(h['cf-ipcity'] || h['x-vercel-ip-city'] || h['cloudfront-viewer-city'] || h['x-geo-city'] || '');
   let country = dec(h['cf-ipcountry'] || h['x-vercel-ip-country'] || h['cloudfront-viewer-country'] || h['x-geo-country'] || '').toUpperCase();
   if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = '';
-  return city || country ? { city: city || '', country } : null;
+  const coord = (v, min, max) => { const raw = dec(v); if (!raw) return null; const n = Number(raw); return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null; };
+  const latitude = coord(h['cf-iplatitude'] || h['x-vercel-ip-latitude'] || h['cloudfront-viewer-latitude'] || h['x-geo-latitude'], -90, 90);
+  const longitude = coord(h['cf-iplongitude'] || h['x-vercel-ip-longitude'] || h['cloudfront-viewer-longitude'] || h['x-geo-longitude'], -180, 180);
+  const hasCoords = latitude !== null && longitude !== null;
+  return city || country || hasCoords ? { city: city || '', country, latitude: hasCoords ? latitude : null, longitude: hasCoords ? longitude : null } : null;
+}
+// Secours sans API payante quand l'hébergeur ne fournit aucun en-tête
+// géo (cas Render) : ipwho.is gratuit sans clé, côté serveur seulement.
+// L'IP n'est ni stockée ni affichée ; seuls ville/pays/coordonnées
+// arrondies sont gardés, en cache 24 h par empreinte d'IP. Échec ou
+// quota = lieu inconnu honnête, jamais de fausse carte.
+// IP_GEO_URL permet un autre fournisseur gratuit ({ip} dans l'URL)
+// ou 'off' pour désactiver.
+const ipGeoCache = new Map();
+function publicClientIp(req) {
+  const h = (req && req.headers) || {};
+  const raw = String(h['cf-connecting-ip'] || h['x-forwarded-for'] || (req && req.socket && req.socket.remoteAddress) || '').split(',')[0].trim().replace(/^::ffff:/i, '');
+  if (!raw || raw === '::1' || /^127\./.test(raw) || /^10\./.test(raw) || /^192\.168\./.test(raw) || /^172\.(1[6-9]|2\d|3[01])\./.test(raw) || /^169\.254\./.test(raw) || /^fe80:/i.test(raw) || /^f[cd]/i.test(raw)) return '';
+  return /^[0-9a-fA-F:.]{3,45}$/.test(raw) ? raw : '';
+}
+async function ipGeoLocation(req) {
+  const ip = publicClientIp(req); if (!ip) return null;
+  const key = hash(ip); const cached = ipGeoCache.get(key);
+  if (cached && Date.now() - cached.at < 24 * 3600 * 1000) return cached.location;
+  const template = String(process.env.IP_GEO_URL || 'https://ipwho.is/{ip}');
+  if (template === 'off') return null;
+  try {
+    const url = template.includes('{ip}') ? template.replace('{ip}', encodeURIComponent(ip)) : template.replace(/\/$/, '') + '/' + encodeURIComponent(ip);
+    const res = await fetch(url, { signal: AbortSignal.timeout(2500), headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    if (!data || data.success === false) return null;
+    const coord = (v, min, max) => { const n = Number(v); return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null; };
+    const latitude = coord(data.latitude, -90, 90); const longitude = coord(data.longitude, -180, 180);
+    const city = String(data.city || '').trim().slice(0, 80);
+    let country = String(data.country_code || data.countryCode || '').trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(country)) country = '';
+    if (!city && !country && latitude === null) return null;
+    const location = { city, country, latitude, longitude };
+    if (ipGeoCache.size > 500) ipGeoCache.clear();
+    ipGeoCache.set(key, { at: Date.now(), location });
+    return location;
+  } catch { return null; }
+}
+// Complète le lieu d'une session : en-têtes hébergeur d'abord, sinon
+// géolocalisation IP gratuite, au plus une fois par 6 h et par session.
+async function enrichSessionLocation(user, session, req) {
+  if (!session) return;
+  const headerLoc = approxLocation(req);
+  if (headerLoc && headerLoc.latitude !== null) { session.location = headerLoc; session.locationCheckedAt = Date.now(); return; }
+  if (session.location && session.location.latitude !== null && session.location.latitude !== undefined
+    && Date.now() - (session.locationCheckedAt || 0) < 6 * 3600 * 1000) return;
+  if (!publicClientIp(req)) { if (headerLoc) session.location = headerLoc; return; }
+  if (Date.now() - (session.locationCheckedAt || 0) < 3600 * 1000 && session.locationCheckedAt) return;
+  session.locationCheckedAt = Date.now();
+  const geo = await ipGeoLocation(req);
+  if (geo) { session.location = { ...(headerLoc || {}), ...geo, city: geo.city || (headerLoc && headerLoc.city) || '', country: geo.country || (headerLoc && headerLoc.country) || '' }; store.saveUser(user).catch(() => {}); }
+  else if (headerLoc) session.location = headerLoc;
+  // Même appareil en sessions doublées : partager le lieu pour ne pas
+  // éclater le regroupement en deux lignes.
+  if (session.location && user) {
+    const mine = describeUserAgent(session.userAgent, session.deviceHints);
+    for (const other of sessionsOf(user)) {
+      if (other === session || (other.location && other.location.latitude !== null && other.location.latitude !== undefined)) continue;
+      const d = describeUserAgent(other.userAgent, other.deviceHints);
+      if (d.device === mine.device && d.os === mine.os && d.browser === mine.browser && d.model === mine.model) other.location = session.location;
+    }
+  }
 }
 function sessionIsActive(user, x, now = Date.now()) { const tabs = prunePresence(user && user.id, now); if (tabs && [...tabs.values()].some((t) => t.sessionId === x.id)) return true; return now - (x.lastSeenAt || 0) < PRESENCE_TTL_MS && (x.lastSeenAt || 0) > (x.presenceOfflineAt || 0); }
-function publicSession(x, current, user, now = Date.now()) { const d = describeUserAgent(x.userAgent, x.deviceHints); const active = sessionIsActive(user, x, now); return { id: x.id, device: d.device, os: d.os, browser: d.browser, brand: d.brand, model: d.model, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current), active, online: active }; }
+function publicSession(x, current, user, now = Date.now()) { const d = describeUserAgent(x.userAgent, x.deviceHints); const active = sessionIsActive(user, x, now); return { id: x.id, device: d.device, os: d.os, browser: d.browser, brand: d.brand, model: d.model, city: (x.location && x.location.city) || '', country: (x.location && x.location.country) || '', latitude: Number.isFinite(x.location && x.location.latitude) ? x.location.latitude : null, longitude: Number.isFinite(x.location && x.location.longitude) ? x.location.longitude : null, createdAt: new Date(x.createdAt || Date.now()).toISOString(), lastSeenAt: new Date(x.lastSeenAt || x.createdAt || Date.now()).toISOString(), current: Boolean(current), active, online: active }; }
 // Une ligne par appareil réel : les sessions doublées du même appareil
 // sont regroupées. Modèle identifié (ex. Redmi Note 13) = même appareil
 // même si le navigateur (Chrome/Mi Browser) ou le lieu approximatif
@@ -155,8 +223,10 @@ function groupedSessions(user, currentSession, now = Date.now()) {
       || Number(Boolean(b.pub.brand || b.pub.model)) - Number(Boolean(a.pub.brand || a.pub.model))
       || Date.parse(b.pub.lastSeenAt) - Date.parse(a.pub.lastSeenAt));
     const informative = ranked.find((e) => e.pub.brand || e.pub.model);
+    const located = ranked.find((e) => e.pub.city || e.pub.country || (e.pub.latitude !== null && e.pub.longitude !== null));
     const base = { ...ranked[0].pub };
     if (informative) { base.brand = informative.pub.brand; base.model = informative.pub.model; }
+    if (located && !base.city && !base.country && base.latitude === null) { base.city = located.pub.city; base.country = located.pub.country; base.latitude = located.pub.latitude; base.longitude = located.pub.longitude; }
     base.current = entries.some((e) => e.pub.current);
     base.active = entries.some((e) => e.pub.active);
     base.online = base.active;
@@ -192,7 +262,9 @@ const PRESENCE_TTL_MS = 60 * 1000;
 const presenceTabs = new Map(); // userId -> Map(tabId -> {sessionId,lastSeenAt})
 function prunePresence(userId, now = Date.now()) { const tabs = presenceTabs.get(userId); if (!tabs) return null; for (const [id, x] of tabs) if (now - x.lastSeenAt >= PRESENCE_TTL_MS) tabs.delete(id); if (!tabs.size) presenceTabs.delete(userId); return presenceTabs.get(userId) || null; }
 function isOnline(user, now = Date.now()) {
-  if (!user || user.hideOnline || isPaused(user) || isBanned(user)) return false;
+  // L'admin ChefCompass ne publie jamais de présence en ligne,
+  // même connecté : ni communauté, ni conversations, ni profil.
+  if (!user || user.role === 'admin' || user.hideOnline || isPaused(user) || isBanned(user)) return false;
   const valid = sessionsOf(user).filter((x) => x.expiresAt > now);
   if (!valid.length) return false;
   const tabs = prunePresence(user.id, now);
@@ -493,6 +565,7 @@ async function startSession(user, req, suppliedHints) {
   ensureSessionIds(user);
   user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), deviceHints: clientHints(req, suppliedHints), location: approxLocation(req) }].slice(-10);
   user.sessionTokenHash = hash(raw); user.lastSeenAt = now; // compatibilité anciennes données + présence immédiate
+  await enrichSessionLocation(user, user.sessions[user.sessions.length - 1], req);
   await store.saveUser(user);
   return raw;
 }
@@ -677,9 +750,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); clearPresenceForSession(state.user, state.session?.id); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
   // Présence temps réel : heartbeat client 25 s, fermeture onglet,
   // lecture légère pour communauté/conversations/profil (polling 15 s).
-  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId, req, b.deviceHints); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
+  if (url.pathname === '/presence/heartbeat' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); const now = presenceHeartbeat(state.user, state.session, b.tabId, req, b.deviceHints); enrichSessionLocation(state.user, state.session, req).catch(() => {}); return send(res, 200, { ok: true, online: isOnline(state.user, now), hideOnline: state.user.hideOnline === true, serverTime: now, ttlMs: PRESENCE_TTL_MS }); }
   if (url.pathname === '/presence/offline' && req.method === 'POST') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); presenceOffline(state.user, state.session, b.tabId); return send(res, 200, { ok: true, online: isOnline(state.user) }); }
-  if (url.pathname === '/presence' && req.method === 'GET') { const viewer = auth(req); const now = Date.now(); const list = [...users.values()].filter((u) => u.id && (isProfileVisible(u) || u.role === 'admin' || (viewer && u.id === viewer.id))).map((u) => ({ id: u.id, name: senderDisplayName(u), online: isOnline(u, now) })); return send(res, 200, { ok: true, serverTime: now, ttlMs: PRESENCE_TTL_MS, presence: list }); }
+  if (url.pathname === '/presence' && req.method === 'GET') { const viewer = auth(req); const now = Date.now(); const list = [...users.values()].filter((u) => u.id && u.role !== 'admin' && (isProfileVisible(u) || (viewer && u.id === viewer.id))).map((u) => ({ id: u.id, name: senderDisplayName(u), online: isOnline(u, now) })); return send(res, 200, { ok: true, serverTime: now, ttlMs: PRESENCE_TTL_MS, presence: list }); }
   // Paramètres de connexion : appareils connectés du membre lui-même.
   // Révocation vérifiée : écriture base confirmée avant de répondre ok,
   // sinon rollback + 503 (jamais un faux « déconnecté »).
@@ -698,7 +771,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       ? pruneInactiveUnknownSessions(user, state.session, now) : 0;
     const list = () => groupedSessions(user, state.session, now);
     const persist = async () => { const ok = await store.saveUser(user); if (store.mode === 'postgres' && !ok) { user.sessions = before; user.sessionTokenHash = beforeHash; return false; } return true; };
-    if (req.method === 'GET' && !sessionsMatch[1]) { if (idsChanged || cleanedUnknownSessions) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessionCount: user.sessions.length, cleanedUnknownSessions, sessions }); }
+    if (req.method === 'GET' && !sessionsMatch[1]) { await enrichSessionLocation(user, state.session, req); if (idsChanged || cleanedUnknownSessions) await persist(); const sessions = list(); return send(res, 200, { ok: true, count: sessions.length, sessionCount: user.sessions.length, cleanedUnknownSessions, sessions }); }
     if (req.method === 'POST' && sessionsMatch[1] === 'revoke-others') {
       // Garde tout le groupe de l'appareil courant, révoque les autres groupes.
       const currentKey = sessionGroupKey(state.session);
@@ -782,7 +855,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   if (url.pathname === '/community/profiles' && req.method === 'GET') {
     const viewer = auth(req); const adminViewer = isAdminViewer(viewer);
-    let list = [...users.values()].filter((u) => u.role !== 'admin' || (adminViewer && viewer.id === u.id)).filter((u) => adminViewer || isProfileVisible(u)).filter((u) => !viewer || adminViewer || u.id === viewer.id || !eitherBlocked(viewer, u));
+    let list = [...users.values()].filter((u) => u.role !== 'admin').filter((u) => adminViewer || isProfileVisible(u)).filter((u) => !viewer || adminViewer || u.id === viewer.id || !eitherBlocked(viewer, u));
     const paged = url.searchParams.has('limit') || url.searchParams.has('offset') || url.searchParams.has('q');
     if (!paged) return send(res, 200, list.map(publicProfile));
     const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

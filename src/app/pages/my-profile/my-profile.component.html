@@ -7,6 +7,11 @@
   <button type="button" class="btn btn--primary" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
   <button type="button" class="btn btn--neutral" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
 
+  <nav class="profile-quick" *ngIf="!loading && !needsLogin" [attr.aria-label]="'My profile' | tr">
+    <a class="btn btn--neutral" routerLink="/favourites">⭐ {{ 'Favourites' | tr }}</a>
+    <a class="btn btn--neutral" routerLink="/conversations">💬 {{ 'My conversations' | tr }}</a>
+    <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" routerLink="/admin">🛡️ Admin</a>
+  </nav>
   <ng-container *ngIf="!loading && !needsLogin">
     <p class="status" *ngIf="role !== 'admin' && status === 'pending'">
       {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
@@ -32,8 +37,8 @@
       <h2 id="profile-card-title" class="card__title">{{ 'Profile' | tr }}</h2>
       <div class="identity">
         <span class="avatar-wrap">
-          <img *ngIf="role !== 'admin' && (photo || currentPhoto || pendingPhoto)" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
-          <img *ngIf="role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="photo" />
+          <img decoding="async" loading="lazy" *ngIf="role !== 'admin' && (photo || currentPhoto || pendingPhoto)" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
+          <img decoding="async" loading="lazy" *ngIf="role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="photo" />
           <span *ngIf="role !== 'admin' && !(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span>
           <span *ngIf="role !== 'admin'" class="presence-dot" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline" aria-hidden="true"></span>
         </span>
@@ -153,7 +158,20 @@
             <strong><span class="device-session__dot" [class.device-session__dot--active]="sessionActive(session)" aria-hidden="true"></span>{{ deviceLabel(session) | tr }}<span *ngIf="sessionDetail(session)"> · {{ sessionDetail(session) }}</span></strong>
             <span class="device-session__status" [class.device-session__status--active]="sessionActive(session)">{{ (sessionActive(session) ? 'Active now' : 'Offline') | tr }}<ng-container *ngIf="session.current"> · {{ 'This device' | tr }}</ng-container></span>
             <span>{{ 'Last activity:' | tr }} {{ lastActivity(session) }}</span>
-            <span>{{ sessionPlace(session) || ('Unknown location' | tr) }}</span>
+            <span>{{ sessionPlace(session) ? (('Approximate location:' | tr) + ' ' + sessionPlace(session)) : ('Unknown location' | tr) }}</span>
+            <span *ngIf="!sessionCoords(session)">{{ 'Map unavailable: no approximate coordinates for this device.' | tr }}</span>
+            <button type="button" class="btn btn--neutral device-session__map-btn" *ngIf="sessionCoords(session)"
+              (click)="toggleDeviceMap(session)" [attr.aria-expanded]="isDeviceMapOpen(session)">
+              {{ (isDeviceMapOpen(session) ? 'Hide approximate map' : 'Show approximate map') | tr }}
+            </button>
+            <ng-container *ngIf="sessionCoords(session) && isDeviceMapOpen(session)">
+              <iframe class="device-session__map" [src]="deviceMapUrl(session)" loading="lazy"
+                [title]="('Approximate map' | tr) + ' — ' + (sessionPlace(session) || deviceLabel(session))"
+                referrerpolicy="no-referrer"></iframe>
+              <small>{{ 'Approximate area from the connection, not an exact address.' | tr }}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+              </small>
+            </ng-container>
             <span *ngIf="session.groupedCount > 1">{{ session.groupedCount }} {{ 'grouped sessions' | tr }}</span>
           </div>
           <button type="button" class="btn btn--neutral device-session__revoke" *ngIf="!session.current"

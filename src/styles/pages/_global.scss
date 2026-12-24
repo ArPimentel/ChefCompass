@@ -1,0 +1,420 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Global : nav, footer, formulaires, modales, notifications.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+// Correctifs finaux vérifiés captures (nav standard, responsive).
+// Ordre d'import = ordre de cascade historique : ne pas réordonner
+// sans vérifier visuellement (les correctifs finaux priment).
+/* === Correctif final vérifié captures 2026-12-23 === */
+app-navbar header .nav-lang { width: 76px !important; min-width: 76px !important; max-width: 76px !important; }
+app-navbar header .lang-switch { width: 76px !important; height: 44px !important; flex: 0 0 76px !important; }
+app-navbar header .lang-trigger { width: 76px !important; height: 44px !important; min-height: 44px !important; }
+app-navbar header .lang-switch .lang-menu { width: 150px !important; }
+/* === Arturo 2026-12-23 13h10 : standardisation finale captures ===
+   Moitié, centré, marges, aucune superposition, boutons/nav premium. */
+:root { --cc-page: 1180px; --cc-radius: 20px; --cc-ink:#3a2a20; --cc-muted:#7a5c42; --cc-copper:#{$cc-copper}; }
+main { overflow-x: clip !important; }
+/* 1 Langues : menu moitié (150 -> 76px), 3 dedans, fond opaque entier */
+app-navbar header .nav-lang { width:56px !important; min-width:56px !important; max-width:56px !important; }
+app-navbar header .lang-switch { width:56px !important; min-width:56px !important; height:40px !important; flex:0 0 56px !important; }
+app-navbar header .lang-trigger { width:56px !important; min-width:56px !important; height:40px !important; min-height:40px !important; font-size:12px !important; border-width:1px !important; }
+app-navbar header .lang-switch .lang-menu {
+  width:76px !important; min-width:76px !important; padding:4px !important; gap:2px !important;
+  left:50% !important; right:auto !important; transform:translateX(-50%) !important;
+  background:#fff8ee !important; border:1px solid rgba(214,138,69,.35) !important;
+  border-radius:14px !important; box-shadow:0 14px 32px rgba(60,30,5,.22) !important; overflow:hidden !important;
+}
+app-navbar header .lang-switch .lang-menu button {
+  height:36px !important; min-height:36px !important; padding:0 10px !important;
+  font-size:12px !important; border-radius:10px !important; color:$cc-brown-600 !important;
+}
+body.dark-mode app-navbar header .lang-switch .lang-menu { background:$cc-brown-900 !important; }
+body.dark-mode app-navbar header .lang-switch .lang-menu button { color:$cc-cream-dark-text !important; }
+/* 2 Footer moitié, centré, une ligne ordonnée desktop / empilé mobile */
+app-footer { display:block !important; padding:0 24px 18px !important; background:transparent !important; }
+app-footer footer {
+  width:760px !important;max-width:100% !important; margin:0 auto !important; padding:10px 18px !important;
+  border:1px solid rgba(214,138,69,.22) !important; border-radius:18px !important;
+  background:$cc-cream !important;  
+}
+/* important retire, specificite compensee x2 */
+:root:root body app-footer footer { box-shadow:0 8px 24px rgba(60,30,5,.06); box-sizing:border-box; }
+
+app-footer .content {
+  display:flex !important; flex-direction:row !important; flex-wrap:wrap !important;
+  align-items:center !important; justify-content:center !important; gap:4px 18px !important;
+  height:auto !important; min-height:0 !important; padding:0 !important; background:transparent !important; text-align:center !important;
+}
+app-footer .footer { display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; align-items:center !important; justify-content:center !important; gap:2px 10px !important; }
+app-footer .footer h3 { margin:0 !important; font-size:.82rem !important; letter-spacing:.04em; text-transform:uppercase; color:var(--cc-muted) !important; }
+app-footer .footer p { margin:0 !important; font-size:.82rem !important; color:var(--cc-muted) !important; }
+body.dark-mode app-footer footer { background:$cc-brown-950 !important; border-color:rgba(245,158,76,.22) !important; }
+app-navbar header .links_menu ul { display:flex !important; align-items:center !important; gap:4px !important; }
+app-navbar header .links_menu a:hover, app-navbar header .nav-tab:hover { background:rgba(249,107,17,.1) !important; color:$cc-copper !important; }
+app-navbar header .links_menu a.nav-tab--active, app-navbar header .nav-tab--active {
+  background:linear-gradient(135deg,$cc-orange-400,$cc-orange) !important; color:$cc-white !important;
+  box-shadow:0 8px 20px rgba(249,107,17,.3) !important;
+}
+app-navbar header .links_menu lucide-icon, app-navbar header .links_menu .login-icon {
+  width:19px !important; height:19px !important; flex:0 0 19px !important;
+   color:inherit !important;
+}
+/* important retire, specificite compensee x0 */
+app-navbar header .links_menu lucide-icon, app-navbar header .links_menu .login-icon { stroke-width:1.8; }
+
+body.dark-mode app-navbar header .links_menu a, body.dark-mode app-navbar header .nav-tab { color:$cc-cream-dark-text !important; }
+/* correctifs captures local4 */
+app-navbar header .lang-switch .lang-menu{justify-content:flex-start !important;gap:4px !important;height:auto !important}
+app-navbar header .links_menu a.active,app-navbar header .links_menu a.active *,app-navbar header .nav-tab.active,app-navbar header .nav-tab.active *{color:$cc-white !important}
+app-footer footer .content{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;align-items:center !important;gap:6px 22px !important;text-align:center !important;padding:0 !important}
+app-navbar header .lang-switch .lang-menu button{margin:0 !important;flex:0 0 36px !important}
+@media(max-width:760px){app-navbar header .links_menu a{overflow:hidden !important}app-navbar header .links_menu a span{max-width:100% !important;overflow:hidden !important;text-overflow:ellipsis !important}}
+/* Arturo 13h41 téléphone + vérification 390 : ES dedans, carte, nav, débordements */
+app-navbar header .lang-switch .lang-menu{display:flex!important;flex-direction:column!important;height:auto!important;max-height:none!important;overflow:visible!important;z-index:3000!important}
+app-navbar header .lang-switch .lang-menu button{display:flex!important;flex:0 0 36px!important;height:36px!important;min-height:36px!important;width:100%!important;visibility:visible!important;opacity:1!important}
+app-navbar header .lang-switch .lang-menu button.active{display:flex!important;color:$cc-white!important}
+.infinite-scroll{align-items:flex-start!important}
+app-navbar header .links_menu a.nav-tab--active,app-navbar header .links_menu a.nav-tab--active *,app-navbar header .nav-tab--active,app-navbar header .nav-tab--active *{color:$cc-white!important}
+app-navbar header .links_menu a.nav-tab--active{background:linear-gradient(135deg,$cc-orange-400,$cc-orange)!important}
+app-navbar header .lang-switch .lang-menu{justify-content:flex-start!important;gap:2px!important;align-content:flex-start!important}
+app-navbar header .lang-switch .lang-menu button,app-navbar header .lang-switch:hover .lang-menu button,app-navbar header .lang-switch:focus-within .lang-menu button{transform:none!important;position:static!important}
+/* Arturo 13h52 : NAV STANDARD UNIQUE toutes largeurs.
+   Desktop >=1024 header normal ; <=1023 barre basse 68px fixe.
+   Icônes 20px, labels une ligne, actif pilule proportionnée blanc. */
+app-navbar header .links_menu ul{list-style:none!important;margin:0!important;padding:0!important}
+app-navbar header .links_menu li{margin:0!important;padding:0!important;background:transparent!important}
+app-navbar header .links_menu a.nav-tab,
+app-navbar header .links_menu ul>button{
+  box-sizing:border-box!important;text-decoration:none!important;cursor:pointer;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid transparent!important;box-shadow:none!important;
+  color:$cc-brown-500!important;background:transparent!important;
+  font-weight:750!important;line-height:1.1!important;white-space:nowrap!important;
+}
+app-navbar header .links_menu lucide-icon,
+app-navbar header .links_menu .login-icon{
+  width:20px!important;height:20px!important;flex:0 0 20px!important;color:inherit!important;
+}
+app-navbar header .links_menu lucide-icon svg,
+app-navbar header .links_menu .login-icon svg{width:20px!important;height:20px!important;display:block!important}
+app-navbar header .links_menu a.nav-tab--active,
+app-navbar header .links_menu a.nav-tab--active *{color:$cc-white!important}
+app-navbar header .links_menu a.nav-tab--active{
+  background:linear-gradient(135deg,$cc-orange-400,$cc-orange)!important;
+  box-shadow:0 6px 16px rgba(249,107,17,.30)!important;
+}
+app-navbar header .links_menu a.nav-tab--active::after{display:none!important;content:none!important}
+body.dark-mode app-navbar header .links_menu a.nav-tab,
+body.dark-mode app-navbar header .links_menu ul>button{color:$cc-cream-dark-text!important}
+body.dark-mode app-navbar header .links_menu a.nav-tab--active,
+body.dark-mode app-navbar header .links_menu a.nav-tab--active *{color:$cc-white!important}
+app-navbar header .links_menu a.nav-tab--active lucide-icon svg{color:$cc-white!important;stroke:$cc-white!important;fill:none!important}
+app-navbar header .links_menu a.nav-tab--active lucide-icon svg *{stroke:$cc-white!important}
+/* Arturo 2026-12-23 14h38 : navigation instantanée stable, zéro flash/
+   superposition, zéro animation d'entrée/skeleton qui clignote. */
+main > router-outlet + * { animation: none !important; opacity: 1 !important; transform: none !important; }
+.reveal, body.immersive .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+img {  background-image: none !important; }
+/* important retire, specificite compensee x1 */
+:root body img { animation: none; }
+
+.page-banner { min-height: 220px; background-size: cover; background-position: center; }
+@media (max-width: 760px) { .page-banner { min-height: 180px; } }
+main { min-height: 60vh; }
+body.dark-mode app-footer,body.dark-mode app-footer .content{background:#211914!important;color:$cc-beige!important}
+/* Arturo capture ES profil + édition : marges16/560, onglets entiers,
+   boutons proportionnés, upload photo premium traduit. */
+.photo-upload{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box}
+.photo-upload__label{font-weight:700}
+.photo-upload__button{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,320px);min-height:52px;padding:12px 20px;box-sizing:border-box;border-radius:999px;background:linear-gradient(135deg,$cc-orange-400,$cc-orange);font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(249,107,17,.30)}
+/* important retire, specificite compensee x0 */
+.photo-upload__button { color:$cc-white; }
+
+.photo-upload__button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.photo-upload__input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important}
+.photo-upload__state{font-size:.9rem;overflow-wrap:anywhere;opacity:.85}
+/* Disabled lisible partout : fond plein contrasté, jamais d'opacité
+   qui efface le texte. Les boutons-icônes gardent leur fond, seul le
+   curseur et un léger gris signalent l'état. */
+button:disabled,.form-actions button:disabled{opacity:1!important;cursor:not-allowed!important;box-shadow:none!important;filter:none!important}
+body app-navbar{position:relative;z-index:2000}
+/* Cibles tactiles WCAG : aucun contrôle principal sous 44px. */
+button,a,input,select,textarea,summary{min-height:44px}
+input[type=checkbox],input[type=radio]{min-width:44px;min-height:44px}
+/* Scrollbar fine élégante partout (page, modales, panneaux) */
+* { scrollbar-width: thin; scrollbar-color: rgba(154,52,18,.55) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(154,52,18,.55); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(154,52,18,.8); }
+body.dark-mode *, .dark-mode * { scrollbar-color: rgba(255,179,122,.55) transparent; }
+body.dark-mode *::-webkit-scrollbar-thumb, .dark-mode *::-webkit-scrollbar-thumb { background: rgba(255,179,122,.55); }
+body.dark-mode *::-webkit-scrollbar-thumb:hover, .dark-mode *::-webkit-scrollbar-thumb:hover { background: rgba(255,179,122,.85); }
+app-navbar header .lang-switch .lang-menu button { flex-basis:44px !important; height:44px !important; min-height:44px !important; }
+.text-size-btn, .font-size-btn, [class*="text-size"] button { min-width:44px !important; min-height:44px !important; }
+.maintenance-banner{display:flex;align-items:center;justify-content:center;gap:10px;max-width:760px;margin:8px auto 0;padding:6px 12px;border-radius:999px;background:$cc-cream-150;color:$cc-brown-600;border:1px solid rgba(214,138,69,.35);font-size:13px;line-height:1.35;text-align:center}
+.maintenance-banner button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;border-radius:999px}
+body.dark-mode .maintenance-banner{background:$cc-brown-900;color:$cc-cream-dark-text}
+@media(max-width:760px){.maintenance-banner{margin-inline:16px;border-radius:16px}}
+:focus-visible{outline:3px solid #8a3d08!important;outline-offset:2px!important}
+body.dark-mode :focus-visible{outline-color:$cc-peach-300!important}
+app-navbar header .links_menu a.nav-tab--active{background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800)!important;color:$cc-white!important}
+.taste-banner{display:block!important}
+/* Arturo 17h18 champs invisibles blanc sur blanc mobile clair.
+   Le navigateur Android appliquait son thème/autofill sombre alors
+   que le site est clair. Chaque champ déclare fond, texte, curseur,
+   placeholder et autofill dans les deux thèmes, sans héritage blanc. */
+body:not(.dark-mode){color-scheme:light}
+body.dark-mode{color-scheme:dark}
+body:not(.dark-mode) :where(input,textarea,select){
+  background-color:$cc-cream-50!important;color:$cc-brown!important;
+  -webkit-text-fill-color:$cc-brown!important;caret-color:$cc-orange-dark!important;
+  border-color:#d9b48f!important;opacity:1!important;filter:none!important;
+}
+body:not(.dark-mode) :where(input,textarea)::placeholder{
+  color:#7a6655!important;-webkit-text-fill-color:#7a6655!important;opacity:1!important;
+}
+body:not(.dark-mode) :where(input,textarea,select):focus{
+  background-color:$cc-white!important;color:#241910!important;
+  -webkit-text-fill-color:#241910!important;border-color:$cc-orange-dark!important;
+  box-shadow:0 0 0 4px rgba(194,65,12,.18)!important;outline:none!important;
+}
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill,
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill:hover,
+body:not(.dark-mode) :where(input,textarea):-webkit-autofill:focus{
+  -webkit-text-fill-color:$cc-brown!important;caret-color:$cc-orange-dark!important;
+  -webkit-box-shadow:0 0 0 1000px $cc-cream-100 inset!important;
+  box-shadow:0 0 0 1000px $cc-cream-100 inset!important;transition:background-color 9999s ease-out 0s;
+}
+body.dark-mode :where(input,textarea,select){
+  background-color:$cc-brown-900!important;color:$cc-cream-100!important;
+  -webkit-text-fill-color:$cc-cream-100!important;caret-color:$cc-peach-300!important;
+  border-color:#7a5638!important;opacity:1!important;filter:none!important;
+}
+body.dark-mode :where(input,textarea)::placeholder{
+  color:$cc-sand-dark!important;-webkit-text-fill-color:$cc-sand-dark!important;opacity:1!important;
+}
+body.dark-mode :where(input,textarea,select):focus{
+  background-color:#33261c!important;color:$cc-white!important;
+  -webkit-text-fill-color:$cc-white!important;border-color:$cc-peach-300!important;
+  box-shadow:0 0 0 4px rgba(255,179,122,.22)!important;outline:none!important;
+}
+body.dark-mode :where(input,textarea):-webkit-autofill,
+body.dark-mode :where(input,textarea):-webkit-autofill:hover,
+body.dark-mode :where(input,textarea):-webkit-autofill:focus{
+  -webkit-text-fill-color:$cc-cream-100!important;caret-color:$cc-peach-300!important;
+  -webkit-box-shadow:0 0 0 1000px $cc-brown-900 inset!important;
+  box-shadow:0 0 0 1000px $cc-brown-900 inset!important;transition:background-color 9999s ease-out 0s;
+}
+:where(input,textarea,select):disabled{
+  opacity:1!important;
+}
+/* important retire, specificite compensee x0 */
+:where(input, textarea, select):disabled { cursor:not-allowed; }
+
+body:not(.dark-mode) :where(input,textarea,select):disabled{
+  background-color:#efe4d8!important;color:#6b5544!important;-webkit-text-fill-color:#6b5544!important;
+}
+body.dark-mode :where(input,textarea,select):disabled{
+  background-color:$cc-brown-700!important;color:$cc-sand-dark!important;-webkit-text-fill-color:$cc-sand-dark!important;
+}
+/* Modale + clavier mobile : défilement interne, champ focalisé jamais
+   caché sous le clavier ni sous un message sticky. */
+app-login-modal .modal{
+  align-items:flex-start!important;overflow-y:auto!important;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  scroll-padding-block:96px!important;-webkit-overflow-scrolling:touch;
+}
+app-login-modal .modal-content{
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important;scroll-padding-block:96px!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;
+}
+app-login-modal .demo-note--bottom{
+  position:static!important;margin-top:14px!important;
+  box-shadow:none!important;
+}
+/* important retire, specificite compensee x2 */
+app-login-modal .demo-note--bottom.demo-note--bottom.demo-note--bottom { bottom:auto; }
+
+app-login-modal .signup-hint{
+  display:block!important;max-width:100%!important;margin:12px 0!important;
+  padding:11px 13px!important;border-radius:14px!important;
+  background:#fff1df!important;color:#7a3b12!important;border:1px solid rgba(194,65,12,.3)!important;
+  font-weight:700!important;
+}
+/* important retire, specificite compensee x3 */
+app-login-modal .signup-hint.signup-hint.signup-hint.signup-hint { text-align:left; }
+
+body.dark-mode app-login-modal .signup-hint{
+  background:$cc-brown-700!important;color:#ffd9b8!important;border-color:rgba(255,179,122,.4)!important;
+}
+/* Crear incomplet : gris lisible, pas orange délavé, raison juste au-dessus. */
+app-login-modal .modal-action--incomplete{
+  background:#d8cec4!important;color:#5f4a3a!important;
+  box-shadow:none!important;
+}
+/* important retire, specificite compensee x2 */
+app-login-modal .modal-action--incomplete.modal-action--incomplete.modal-action--incomplete { opacity:1; cursor:pointer; }
+
+body.dark-mode app-login-modal .modal-action--incomplete{
+  background:#4a3a2e!important;color:$cc-cream-dark-text!important;
+}
+/* Anti-robot toujours visible ou raison précise, jamais zone vide. */
+app-login-modal .recaptcha-box{
+  display:flex!important;align-items:center!important;
+  width:100%!important;min-height:86px!important;margin:14px 0!important;padding:8px!important;
+  border:1.5px dashed rgba(194,65,12,.45)!important;
+  border-radius:16px!important;background:$cc-cream-100!important;overflow:visible!important;
+}
+/* important retire, specificite compensee x2 */
+app-login-modal .recaptcha-box.recaptcha-box.recaptcha-box { justify-content:center; box-sizing:border-box; }
+
+body.dark-mode app-login-modal .recaptcha-box{background:$cc-brown-900!important;border-color:rgba(255,179,122,.5)!important}
+app-login-modal .recaptcha-box:empty::before{
+  content:'Contrôle anti-robot en cours de chargement…';
+  color:#7a3b12;font-weight:700;text-align:center;line-height:1.4;
+}
+body.dark-mode app-login-modal .recaptcha-box:empty::before{color:#ffd9b8}
+/* Audit contraste global WCAG AA : tokens forcés clair/sombre,
+   aucun texte en opacity, bannières entières sous le header. */
+body:not(.dark-mode){background:$cc-cream!important;color:$cc-brown!important}
+body:not(.dark-mode) :where(h1,h2,h3,h4,h5,h6,.page-title){color:$cc-brown;opacity:1!important}
+body:not(.dark-mode) :where(p,li,small,figcaption,td,th,dt,dd,summary){color:#4a382a;opacity:1!important}
+body.dark-mode{background:#17120f!important;color:$cc-beige!important}
+body.dark-mode :where(h1,h2,h3,h4,h5,h6,.page-title){color:$cc-cream-200!important;opacity:1!important}
+body.dark-mode :where(p,li,small,figcaption,td,th,dt,dd,summary){color:$cc-beige;opacity:1!important}
+body .page-banner__veil{background:rgba(24,16,12,.82)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body .page-banner__veil :where(h1,h2,p){color:$cc-white!important;opacity:1!important}
+body .page-banner__eyebrow{color:#ffcf9e!important;opacity:1!important}
+main{isolation:isolate}
+main > router-outlet + *{display:block;position:relative;z-index:0;animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+.maintenance-banner{position:static!important;width:calc(100% - 32px)!important;max-width:760px!important;min-height:52px!important;height:auto!important;max-height:none!important;margin:12px auto!important;border-radius:16px!important;transform:none!important}
+/* important retire, specificite compensee x1 */
+.maintenance-banner.maintenance-banner { display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 8px 8px 16px; box-sizing:border-box; overflow:visible; }
+
+.maintenance-banner span{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+.maintenance-banner button{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important}
+/* Cloche notifications header : badge visible mobile/desktop, panneau
+   au-dessus du contenu, jamais coupée par le header. */
+app-navbar{position:relative;z-index:3000!important}
+app-navbar header{overflow:visible!important}
+app-navbar header .nav-bell{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin-left:auto!important;position:relative!important;z-index:4001!important}
+app-navbar header .nav-lang{margin-left:8px!important}
+@media(min-width:1200px){
+  app-navbar header{grid-template-columns:220px minmax(150px,300px) minmax(0,1fr) auto auto!important}
+  app-navbar header .nav-bell{grid-column:4!important;margin-left:0!important}
+  app-navbar header .nav-lang{grid-column:5!important}
+}
+@media(min-width:761px) and (max-width:1199px){
+  app-navbar header .nav-bell{margin-left:auto!important}
+}
+/* Perf compte 2026-12-23 : animations réduites, modale sans flou ni
+   transition coûteuse sur mobile. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:900px){
+  app-login-modal .modal,app-login-modal .modal-content{transition:none!important;animation:none!important;-webkit-backdrop-filter:none!important}
+/* important retire, specificite compensee x0 */
+app-login-modal .modal, app-login-modal .modal-content { backdrop-filter:none; }
+
+}
+/* Arturo 19h58 notifications desktop panneau écrasé droite : overlay
+   380px ancré cloche (position calculée/clampée en TS), jamais hors
+   écran, texte entier. Mobile <=760 inchangé (pleine largeur). */
+@media(min-width:761px){
+  body app-notifications-bell .bell-panel{
+    position:fixed!important;width:380px!important;
+    min-width:min(360px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;
+    max-height:min(72dvh,560px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+    box-sizing:border-box!important;padding:16px!important;z-index:5000!important;
+  }
+  body app-notifications-bell .bell-list,body app-notifications-bell .bell-item{
+    width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  }
+  body app-notifications-bell .bell-text,body app-notifications-bell .bell-empty,
+  body app-notifications-bell .bell-date,body app-notifications-bell .bell-state{
+    min-width:0!important;max-width:100%!important;white-space:normal!important;
+    overflow-wrap:break-word!important;line-height:1.5!important;font-size:16px!important;
+  }
+  body app-notifications-bell .bell-date,body app-notifications-bell .bell-state{font-size:.88rem!important}
+}
+/* Arturo 2026-12-23 : modale/fenêtre flottante ouverte = animations
+   d'arrière-plan en pause sur leur frame courante, reprise fluide à la
+   fermeture (animation-play-state ne réinitialise jamais). La modale
+   elle-même (ngx-bootstrap/Material, hors .wrapper) reste animée.
+   Desktop, mobile, tablette. */
+body.cc-overlay-open app-root .wrapper *,
+body.cc-overlay-open app-root .wrapper *::before,
+body.cc-overlay-open app-root .wrapper *::after {
+  animation-play-state: paused !important;
+}
+/* Arturo 2026-12-23 20h06 : la barre bougeait Recettes -> Favoris.
+   Cause : rangée recherche masquée sur Favoris (header--no-search)
+   = header sticky raccourci de ~54px, contenu qui saute ; plus
+   paddings main empilés contradictoires (0/10/14/56/68px).
+   Règle unique, toutes pages, mobile + intermédiaire :
+   header hauteur FIXE 124px (rangées 48 + 48, gap 8, padding 10),
+   rangée recherche réservée même masquée, main padding unique
+   12px haut / bas = nav basse 64-68 + marge. Ne pas ré-empiler. */
+html { scrollbar-gutter: stable; }
+.maintenance-banner{margin:12px auto!important}
+@media (max-width:1450px){
+  /* Aucun ancêtre ne doit piéger le position:fixed de la nav
+     basse (backdrop-filter/filter/transform = containing block,
+     nav collée sous le header au lieu du bas d'écran). */
+  body app-navbar, body app-navbar header{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    filter:none!important;transform:none!important;
+  }
+}
+/* 2026-12-24 retour navigation: bandeau entier sous header sticky, pas de saut. */
+.maintenance-banner{margin-top:16px!important;scroll-margin-top:160px}
+@media(max-width:1450px){.maintenance-banner{margin-top:16px!important}}
+/* Couleur principale éditable Admin > Contenu du site (--cc-primary) */
+:root { --cc-primary: #{$cc-orange}; }
+app-navbar header .links_menu a.nav-tab--active { background: var(--cc-primary) !important; }
+.maintenance-banner { border-color: var(--cc-primary) !important; }
+/* Arturo 2026-12-24 : onglet Se connecter blanc illisible en clair.
+   Cause : bouton sans classe nav-tab, style bouton global blanc.
+   Contraste forcé tous onglets invité/membre/admin, clair/sombre. */
+app-navbar header .links_menu .nav-tab,
+app-navbar header .links_menu button.nav-tab{
+  color:#5b3a22 !important;background:transparent;border:0;
+  font:inherit;font-weight:700;cursor:pointer;opacity:1 !important;
+}
+app-navbar header .links_menu .nav-tab *{color:inherit !important;opacity:1 !important}
+app-navbar header .links_menu .nav-tab--active,
+app-navbar header .links_menu .nav-tab--active *{color:$cc-white !important}
+/* Bouton × d'effacement dans chaque champ (directive ClearField) */
+.cc-clear-field{z-index:6;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:none!important;border-radius:50%!important;background:transparent!important;color:#9a7b68!important;font-size:26px!important;line-height:1!important;box-shadow:none!important}
+/* important retire, specificite compensee x0 */
+.cc-clear-field { position:absolute; margin:0; padding:0; cursor:pointer; align-items:center; justify-content:center; }
+
+.cc-clear-field:hover,.cc-clear-field:focus-visible{background:rgba(249,107,17,.14)!important;color:#e85d04!important;outline:none!important}
+body.dark-mode .cc-clear-field{color:#d8bfa8!important}
+body.dark-mode .cc-clear-field:hover{background:rgba(255,179,122,.20)!important;color:$cc-peach-200!important}
+/* Interrupteurs notifications 44x24 partout, mobile compris. */
+body app-notifications-bell .bell-switch{width:44px!important;min-width:44px!important;max-width:44px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px!important;flex:0 0 44px!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-switch span{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important}
+body app-notifications-bell .bell-setting-row{min-height:36px!important}
+/* Notifications : grille stricte, avatar 40px et texte toujours même colonne, aucune indentation. */
+body app-notifications-bell .bell-list{list-style:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-list>li{width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+body app-notifications-bell .bell-item{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;column-gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:6px 4px!important;box-sizing:border-box!important;text-align:left!important}
+/* important retire, specificite compensee x0 */
+body app-notifications-bell .bell-item { justify-items:stretch; }
+
+body app-notifications-bell .bell-avatar{grid-column:1!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;margin:0!important;justify-self:start!important;align-self:center!important}
+body app-notifications-bell .bell-body{grid-column:2!important;min-width:0!important;width:100%!important;margin:0!important;padding:0!important;text-align:left!important;justify-self:stretch!important}
+body app-notifications-bell .bell-text{display:-webkit-box!important;text-align:left!important;margin:0!important;padding:0!important;text-indent:0!important}
+body app-notifications-bell .bell-time{display:inline!important;white-space:nowrap!important}
+body app-notifications-bell .bell-dot{grid-column:3!important;position:static!important;margin:0!important;justify-self:end!important;align-self:center!important}
+/* Style moderne épuré (check global 2026-12-24) : aucun soulignement de lien,
+   distinction par couleur/poids, focus visible conservé. Images jamais débordantes. */
+a{text-decoration:none!important}
+a:hover,a:focus{text-decoration:none!important}
+img{max-width:100%}
+button{-webkit-tap-highlight-color:transparent}

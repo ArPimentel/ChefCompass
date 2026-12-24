@@ -1,4 +1,5 @@
 <div class="admin" [class.admin--readonly]="readOnlyAdmin">
+  <app-back-button [flush]="true"></app-back-button>
   <div class="admin_head">
     <h1>{{ 'ChefCompass moderation' | tr }}</h1>
     <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
@@ -48,7 +49,7 @@
       <article *ngFor="let u of profiles" class="member_card">
         <a class="member_head member_head--link" [routerLink]="['/profile', profileName(u)]" [attr.aria-label]="('View full profile' | tr) + ' — ' + profileName(u)">
           <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <strong>{{ u.firstName }} {{ u.lastName }}</strong>
@@ -187,7 +188,7 @@
         <article class="email_preview-card" aria-label="Aperçu e-mail ChefCompass">
           <p class="email_preview-subject"><strong>{{ 'Subject' | tr }} :</strong> {{ emailPreviewSubject }}</p>
           <header class="email_preview-head">
-            <img src="assets/icon-512.png" alt="ChefCompass" width="76" height="76" />
+            <img decoding="async" loading="lazy" src="assets/icon-512.png" alt="ChefCompass" width="76" height="76" />
             <strong>Chef<span>Compass</span></strong>
             <small>{{ emailPreviewTagline }}</small>
           </header>
@@ -252,7 +253,7 @@
         </div>
         <p class="member_spec">{{ 'Preview' | tr }}</p>
         <div class="content_preview" [style.border-color]="siteContent.primaryColor">
-          <img *ngIf="siteContent.bannerImage" [src]="siteContent.bannerImage" alt="" class="content_preview-banner" />
+          <img decoding="async" loading="lazy" *ngIf="siteContent.bannerImage" [src]="siteContent.bannerImage" alt="" class="content_preview-banner" />
           <p class="content_preview-slogan" [style.color]="siteContent.primaryColor">{{ currentHome.slogan }}</p>
           <p>{{ currentHome.subtitle }}</p>
           <span class="content_preview-button" [style.background]="siteContent.primaryColor">{{ currentHome.title }}</span>
@@ -273,7 +274,7 @@
           <label *ngIf="u.role !== 'admin'"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
 
           <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <a class="member_name-link" [routerLink]="['/profile', profileName(u)]"><strong>{{ u.firstName }} {{ u.lastName }}</strong></a>
@@ -295,7 +296,7 @@
           <button type="button" class="btn btn--primary" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="banFormId = banFormId === u.id ? '' : u.id">{{ 'Ban' | tr }}</button>
-          <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)">{{ 'Delete profile' | tr }}</button>
+          <button type="button" class="btn btn--icon-delete" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteUser(u)" [attr.aria-label]="'Delete profile' | tr" [attr.title]="'Delete profile' | tr">🗑</button>
         </div>
         <div class="member_card" *ngIf="banFormId === u.id">
           <label class="field">{{ 'Ban reason (sent by email)' | tr }}

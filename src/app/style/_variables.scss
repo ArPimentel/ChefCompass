@@ -1,8 +1,26 @@
-
-$primaryColor : #F96B11;
-$secondaryColor : rgba(255, 255, 255);
-$paddingPageRoute : 6vh 3vh;
-$paddingPagesBar :  0 2vh;
-$colorGlass : rgba(255, 255, 255, 0.6);
-$marginPage :  2vh 3vh;;
-
+// ChefCompass design tokens — identité beige / orange / brun (Arturo, inchangée)
+// Source unique : ne pas ajouter de couleur hors de cette palette sans raison.
+$cc-beige:#f3e9df; $cc-cream:#fff8f1; $cc-sand:#e8d5bf; $cc-border:#e3cdb2;
+$cc-orange:#f96b11; $cc-orange-soft:#f3a261; $cc-orange-dark:#c2410c; $cc-orange-deep:#9a3408;
+$cc-brown:#33261d; $cc-brown-soft:#6b4a35; $cc-brown-dark:#241a12;
+$cc-brown-950:#241a14;$cc-brown-900:#2b2018;$cc-brown-800:#3d2412;$cc-brown-700:#3a2c20;
+$cc-brown-600:#5b3416;$cc-brown-500:#6b4a2f;$cc-cream-dark-text:#f3d9b8;$cc-cream-200:#f7ead9;
+$cc-cream-150:#fff3e0;$cc-cream-100:#fff7ec;$cc-cream-50:#fffdf9;$cc-peach-200:#ffd9b3;$cc-peach-300:#ffb37a;
+$cc-orange-400:#f59e4c;$cc-orange-600:#d94f00;$cc-orange-800:#9a3412;$cc-copper:#b3540a;$cc-copper-dark:#c75008;
+$cc-sand-dark:#d8c3ae;$cc-error-dark:#b91c1c;
+$cc-success:#2e7d32; $cc-error:#b3261e; $cc-white:#fff;
+$primaryColor:$cc-orange; $secondaryColor:$cc-white;
+$paddingPageRoute:24px 16px; $paddingPagesBar:0 16px;
+$colorGlass:rgba(255,248,241,.72); $marginPage:16px;
+// Échelles uniques
+$space-1:4px;$space-2:8px;$space-3:12px;$space-4:16px;$space-5:24px;$space-6:32px;
+$radius-sm:12px;$radius-md:16px;$radius-lg:20px;$radius-pill:999px;
+$text-xs:13px;$text-sm:14px;$text-md:16px;$text-lg:18px;$text-xl:22px;$text-2xl:28px;
+$shadow-sm:0 2px 10px rgba(51,38,29,.08);$shadow-md:0 8px 28px rgba(51,38,29,.14);$shadow-lg:0 18px 48px rgba(51,38,29,.20);
+$z-nav:100;$z-sheet:1000;$z-modal:2000;$z-toast:3000;
+// 4 breakpoints seulement pour le nouveau code
+$bp-phone:430px;$bp-tablet:768px;$bp-desktop:1024px;$bp-wide:1450px;
+@mixin cc-phone{@media(max-width:$bp-phone){@content}}
+@mixin cc-tablet{@media(min-width:$bp-tablet){@content}}
+@mixin cc-desktop{@media(min-width:$bp-desktop){@content}}
+@mixin cc-wide{@media(min-width:$bp-wide){@content}}

@@ -30,13 +30,11 @@ import { WarningModalComponent } from './component/warning-modal/warning-modal.c
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { CommunityComponent } from './pages/community/community.component';
 import { ProfileComponent } from './pages/profile/profile.component';
-import { AdminComponent } from './pages/admin/admin.component';
 import { MyProfileComponent } from './pages/my-profile/my-profile.component';
-import { DeletionConfirmComponent } from './pages/deletion-confirm/deletion-confirm.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
 import { LogoAndGreetingComponent } from './component/logo-and-greeting/logo-and-greeting.component';
-import { TranslatePipe } from './pipes/translate.pipe';
+import { SharedModule } from './shared/shared.module';
 import { CardBounceDirective } from './directives/card-bounce.directive';
 import { CardSwipeDirective } from './directives/card-swipe.directive';
 import { OverlayRestoreDirective } from './directives/overlay-restore.directive';
@@ -45,7 +43,6 @@ import { ShareSheetComponent } from './component/share-sheet/share-sheet.compone
 import { LanguageSwitcherComponent } from './component/language-switcher/language-switcher.component';
 import { PhotoPickerComponent } from './component/photo-picker/photo-picker.component';
 import { NotificationsBellComponent } from './component/notifications-bell/notifications-bell.component';
-import { BackButtonComponent } from './component/back-button/back-button.component';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
@@ -67,10 +64,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     WarningModalComponent,
     NotfoundComponent,
     CommunityComponent,
-    ProfileComponent, AdminComponent, MyProfileComponent,
-    DeletionConfirmComponent,
+    ProfileComponent, MyProfileComponent,
     LogoAndGreetingComponent,
-    TranslatePipe,
     LanguageSwitcherComponent,
     CardBounceDirective,
     CardSwipeDirective,
@@ -79,7 +74,6 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     ShareSheetComponent,
     PhotoPickerComponent,
     NotificationsBellComponent,
-    BackButtonComponent,
   ],
   imports: [
     BrowserModule,
@@ -93,6 +87,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     CommonModule,
     MatInputModule,
     NoopAnimationsModule,
+    SharedModule,
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },

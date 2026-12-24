@@ -1,0 +1,326 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Communauté et conversations.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+@media (max-width: 900px) {
+  .page-banner:not(.community_hero) {
+    display: flex !important; align-items: flex-end !important;
+    margin: 12px 16px 18px !important; padding: 18px !important; min-height: 180px !important;
+    max-height: none !important; aspect-ratio: auto !important; border-radius: 20px !important;
+    box-sizing: border-box !important; overflow: hidden !important; background-size: cover !important; background-position: center !important;
+  }
+  .page-banner--ajouter { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("../../assets/banners/banner-dressage.webp") !important; }
+  .page-banner--detail { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("../../assets/banners/banner-plats.webp") !important; }
+  .page-banner--favoris { background-image: linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("../../assets/banners/banner-plats.webp") !important; }
+  .page-banner__veil { background: rgba(24,16,12,.55) !important; padding: 14px 16px !important; border-radius: 16px !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .page-banner__veil h2, .page-banner__veil p { color: $cc-white !important; text-shadow: 0 2px 10px rgba(0,0,0,.5) !important; }
+  .page-banner__veil h2 { font-size: 1.65rem !important; }
+  body .community header.community_hero.page-banner {
+    background-image: linear-gradient(180deg,rgba(24,16,12,.48),rgba(24,16,12,.22) 55%,rgba(24,16,12,.38)),url("../../assets/banners/banner-communaute-premium.webp") !important;
+    margin: 12px 16px 16px !important; width: auto !important;
+  }
+  .community { padding: 0 !important; }
+  .community_tabs, .guest-gate, .chat, .community_share { margin-left: 16px !important; margin-right: 16px !important; width: auto !important; }
+  app-recipe-form .video-container { display: none !important; }
+  app-recipe-form .video-overlay { position: static !important; margin: 0 16px 14px !important; padding: 18px !important; border-radius: 20px !important; background: linear-gradient(135deg,$cc-orange-400,$cc-orange) !important; color: $cc-white !important; box-sizing: border-box !important; }
+  app-recipe-form .video-title, app-recipe-form .video-subtitle { color: $cc-white !important; margin: 0 0 6px !important; }
+  app-recipe-form .container, app-single-recipe .container { padding-left: 16px !important; padding-right: 16px !important; box-sizing: border-box !important; }
+  .allrecipes--title, .page-title { margin-left: 16px !important; margin-right: 16px !important; }
+}
+.community_stats li { color: $cc-brown-600 !important; background: rgba(255,248,238,.92) !important; }
+.community_stats li strong { color: $cc-orange-600 !important; }
+body.dark-mode .community_stats li { color: $cc-cream-dark-text !important; background: rgba(43,32,24,.92) !important; }
+body .community header.community_hero.page-banner .community_stats li {
+  color: $cc-brown-600 !important; background: rgba(255,248,238,.94) !important;
+}
+body.dark-mode .community header.community_hero.page-banner {
+  background-image: linear-gradient(180deg,rgba(24,16,12,.48),rgba(24,16,12,.22) 55%,rgba(24,16,12,.38)),url("../../assets/banners/banner-communaute-premium.webp") !important;
+  background-size: cover !important; background-position: center !important;
+}
+/* 4 Communauté : hero flux normal, aucun chevauchement, personnes centrées */
+.community { width:100% !important; max-width:100% !important; margin:0 auto !important; padding:0 0 28px !important; box-sizing:border-box !important; }
+body .community header.community_hero.page-banner {
+  width:100% !important; max-width:100% !important; margin:14px auto 18px !important;
+  min-height:0 !important; padding:30px 28px 24px !important; border-radius:var(--cc-radius) !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:flex-start !important;
+  gap:8px !important; overflow:hidden !important; box-sizing:border-box !important;
+}
+.community_hero h1 { margin:0 !important; font-size:clamp(1.9rem,4vw,3rem) !important; line-height:1.05 !important; position:static !important; transform:none !important; }
+.community_intro, .community-premium {   margin:0 auto !important;  font-size:.98rem !important; line-height:1.45 !important; }
+/* important retire, specificite compensee x2 */
+.community_intro.community_intro.community_intro, .community-premium.community-premium.community-premium { position:static; transform:none; max-width:720px; }
+
+.community_cta {    min-height:44px !important; padding:10px 24px !important; display:inline-flex !important; align-items:center !important; }
+/* important retire, specificite compensee x1 */
+.community_cta.community_cta { position:static; transform:none; margin:6px auto 0; }
+
+.community_demo { position:static !important; transform:none !important; margin:4px auto 0 !important;  padding:8px 14px !important; font-size:.86rem !important; }
+/* important retire, specificite compensee x1 */
+.community_demo.community_demo { max-width:640px; }
+
+.community_stats { position:static !important; transform:none !important; margin:8px auto 0 !important; gap:8px !important; }
+.community_stats li { padding:6px 12px !important; font-size:.84rem !important; border:none !important; box-shadow:none !important; }
+.community_tabs { width:520px !important;max-width:100% !important; margin:0 auto 18px !important; position:static !important; }
+.community_tabs button { min-height:46px !important; border-width:1px !important; font-size:.95rem !important; }
+.guest-gate { width:720px !important;max-width:100% !important; margin:0 auto 18px !important; box-sizing:border-box !important; }
+.people_title { width:860px !important;max-width:100% !important;    }
+/* important retire, specificite compensee x2 */
+.people_title.people_title.people_title { margin:18px auto 10px; padding:0 4px; box-sizing:border-box; }
+
+.people_list { width:860px !important;max-width:100% !important;  }
+/* important retire, specificite compensee x2 */
+.people_list.people_list.people_list { margin:0 auto 20px; }
+
+.people_item { border:1px solid rgba(214,138,69,.18) !important; box-shadow:0 6px 18px rgba(60,30,5,.06) !important; border-radius:16px !important; }
+.community_filter, .community_grid, .community_share, .chat { width:1040px !important;max-width:100% !important; margin-inline:auto !important; box-sizing:border-box !important; }
+/* 8/9 Boutons standard site + nav icônes 2D premium */
+.community_cta, .guest-gate__btn, .share_send-btn, .profile_connect-btn,
+.recipe_share-btn, .filters_apply, .community_comments-form button,
+app-recipe-form .btn-submit, .favorites-empty__cta {
+  min-height:46px !important; padding:10px 24px !important; border:none !important; border-radius:999px !important;
+  background:linear-gradient(135deg,$cc-orange-400,$cc-orange) !important; color:$cc-white !important;
+  font-weight:800 !important; font-size:.95rem !important; line-height:1.2 !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+  box-shadow:0 8px 20px rgba(249,107,17,.28) !important; text-decoration:none !important; cursor:pointer;
+}
+.recipe_share-btn {  }
+/* important retire, specificite compensee x0 */
+.recipe_share-btn { margin:10px auto; }
+
+app-navbar header .community-hats { display:inline-flex !important; gap:0 !important; }
+app-navbar header .community-hats lucide-icon { width:15px !important; height:15px !important; flex-basis:15px !important; margin-left:-4px !important; }
+app-navbar header .community-hats lucide-icon:first-child { margin-left:0 !important; }
+/* Arturo 13h15 points 11-14 */
+.share_send-btn, .sheet_send, .sheet_ghost, .profile_connect-btn, .guest-gate__btn {
+  width:auto !important; max-width:340px !important; margin-left:auto !important; margin-right:auto !important;
+  display:flex !important; justify-content:center !important;
+}
+.sheet_confirm {      }
+/* important retire, specificite compensee x2 */
+.sheet_confirm.sheet_confirm.sheet_confirm { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; }
+
+.sheet { width:520px !important; max-width:calc(100vw - 32px) !important;   }
+/* important retire, specificite compensee x2 */
+.sheet.sheet.sheet { margin-inline:auto; box-sizing:border-box; }
+
+.profile_connect:empty, .guest-gate:empty, .demo-social {  }
+/* important retire, specificite compensee x0 */
+.profile_connect:empty, .guest-gate:empty, .demo-social { display:none; }
+
+@media(max-width:760px){
+ .community_hero{height:auto !important;min-height:0 !important;overflow:visible !important;padding:22px 16px !important}
+ .community_hero h1{font-size:2rem !important;line-height:1.1 !important}
+ app-card-recipes .card img,.infinite-scroll img{height:auto !important;max-height:220px !important;aspect-ratio:16/10 !important;object-fit:cover !important}
+ app-navbar header .links_menu a span{white-space:nowrap !important;font-size:.6rem !important}
+ app-footer footer{width:calc(100vw - 32px) !important}
+}
+app-navbar header .community-hats{display:inline-flex!important;align-items:center!important;height:20px!important}
+app-navbar header .community-hats lucide-icon{width:14px!important;height:14px!important;flex:0 0 14px!important;margin-left:-3px!important}
+app-navbar header .community-hats lucide-icon:first-child{margin-left:0!important}
+app-navbar header .community-hats lucide-icon svg{width:14px!important;height:14px!important}
+.people_item:disabled{opacity:.75;cursor:not-allowed}
+.form-button:disabled,.modal-action:disabled,.sheet_send:disabled,.share_send-btn:disabled,
+.chat_send:disabled,.guest-gate__btn:disabled,.profile_connect-btn:disabled,
+.profile_message-btn:disabled,.save-button:disabled,.login-button:disabled,
+.logout-button:disabled,.google-button:disabled,.filters_action:disabled,
+app-admin button:disabled{
+  background:#e7ded4!important;color:#5f4632!important;
+  border:1.5px solid #c9b8a6!important;opacity:1!important;
+  -webkit-text-fill-color:#5f4632!important;
+}
+/* important retire, specificite compensee x1 */
+.form-button.form-button:disabled, .modal-action.modal-action:disabled, .sheet_send.sheet_send:disabled, .share_send-btn.share_send-btn:disabled, .chat_send.chat_send:disabled, .guest-gate__btn.guest-gate__btn:disabled, .profile_connect-btn.profile_connect-btn:disabled, .profile_message-btn.profile_message-btn:disabled, .save-button.save-button:disabled, .login-button.login-button:disabled, .logout-button.logout-button:disabled, .google-button.google-button:disabled, .filters_action.filters_action:disabled, :root body app-admin button:disabled { filter:none; }
+
+body.dark-mode .form-button:disabled,body.dark-mode .modal-action:disabled,
+body.dark-mode .sheet_send:disabled,body.dark-mode .share_send-btn:disabled,
+body.dark-mode .chat_send:disabled,body.dark-mode .guest-gate__btn:disabled,
+body.dark-mode .profile_connect-btn:disabled,body.dark-mode .profile_message-btn:disabled,
+body.dark-mode .save-button:disabled,body.dark-mode .login-button:disabled,
+body.dark-mode .logout-button:disabled,body.dark-mode .google-button:disabled,
+body.dark-mode .filters_action:disabled,body.dark-mode app-admin button:disabled{
+  background:$cc-brown-700!important;color:$cc-cream-dark-text!important;
+  border-color:$cc-brown-500!important;-webkit-text-fill-color:$cc-cream-dark-text!important;
+}
+/* URGENT vidéo desktop Communauté : la règle historique
+   `body header{position:sticky}` collait aussi le hero
+   <header class="community_hero">. Seule la barre de navigation
+   reste fixe/sticky ; tous les héros/bannières de page défilent
+   en flux normal, sans recouvrir profils ni recettes. */
+body header.community_hero,
+body .page-banner,
+body header.sheet_head,
+body header.chat_with{
+  position:static!important;top:auto!important;bottom:auto!important;
+  z-index:auto!important;transform:none!important;
+}
+body app-community .community_hero{background-attachment:scroll!important}
+.form-button--primary,.modal-action,.guest-gate__btn,.profile_connect-btn,
+.sheet_send,.share_send-btn,.chat_send,.photo-btn--camera,
+app-navbar header .links_menu a.active,app-navbar header .nav-tab.active{
+  background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800)!important;color:$cc-white!important;
+}
+/* Arturo 17h08 Communauté mobile : ligne orange, bouton énorme,
+   bannière coupée, cartes sous nav. Cause ligne : règle historique
+   body header::after (2px orange) appliquée au hero <header>. */
+body header.community_hero::after,
+body .community_tabs::before,
+body .community_tabs::after,
+body .community_tabs button::before,
+body .community_tabs button::after{content:none!important;display:none!important;background:none!important;border:none!important}
+app-community .guest-gate__btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:10px auto 0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+@media(max-width:1023px){
+  app-community .community{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+  app-community .community_hero{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:28px 18px 22px!important;overflow:visible!important;box-sizing:border-box!important}
+  app-community .community_hero h1{line-height:1.15!important;margin:0 0 10px!important;overflow-wrap:break-word!important}
+  app-community .people_list,app-community .community_grid,app-community .community_share{margin-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+  app-community .people_item{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+}
+app-login-modal :where(input,textarea,select,button,.field-error,.error-message,.signup-hint){
+  
+}
+/* important retire, specificite compensee x0 */
+app-login-modal :where(input, textarea, select, button, .field-error, .error-message, .signup-hint) { scroll-margin-block:96px; }
+
+app-login-modal .field-error,app-login-modal .error-message{
+  position:static!important;display:block!important;
+  margin:8px 0 0!important;line-height:1.45!important;
+}
+/* important retire, specificite compensee x0 */
+app-login-modal .field-error, app-login-modal .error-message { clear:both; }
+
+app-my-profile .my-request{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+  padding:18px!important;border-radius:20px!important;overflow:visible!important;
+  background:rgba(255,255,255,.72)!important;border:1px solid rgba(214,138,69,.30)!important;
+}
+body.dark-mode app-my-profile .my-request{background:rgba(255,240,220,.06)!important;border-color:rgba(255,179,122,.24)!important}
+app-my-profile .my-request__body{min-width:0!important;flex:1 1 0!important}
+app-my-profile .my-request__actions{display:flex!important;flex-wrap:wrap!important;gap:10px!important;width:100%!important;box-sizing:border-box!important}
+app-my-profile .my-request__accept,app-my-profile .my-request__decline{
+  flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-height:52px!important;
+  padding:12px 18px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;font-size:16px!important;
+}
+/* Arturo 2026-12-23 21h58 : swipe toutes cartes site.
+   Carrousels Recettes/Favoris : déjà toute la carte.
+   Communauté + Profil : directive appCardSwipe, pan-y =
+   scroll vertical libre, horizontal = carte suivante/
+   précédente. Images jamais traînées/sélectionnées. */
+@media(max-width:900px){
+  app-community .community_card,app-community .people_item,
+  app-profile .profile_favorite-card,app-profile .profile_card{
+    touch-action:pan-y!important;-webkit-tap-highlight-color:transparent!important;
+  }
+  app-community .community_card img,app-community .people_item img,
+  app-profile .profile_favorite-card img,app-profile .profile_card img{
+    
+  }
+/* important retire, specificite compensee x1 */
+app-community .community_card.community_card img, app-community .people_item.people_item img, app-profile .profile_favorite-card.profile_favorite-card img, app-profile .profile_card.profile_card img { -webkit-user-drag:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+
+  app-community .community_card button,app-profile .profile_card button{
+    touch-action:manipulation!important;
+  }
+}
+.community_tabs>span.active{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;
+  min-height:46px;padding:12px 16px;border-radius:999px;box-sizing:border-box;
+  background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800);color:$cc-white;font-weight:800;
+}
+/* Menu message style Instagram : appui long / clic droit */
+.chat_bubble, .chat_bubble p, .chat_bubble span, .chat_bubble small, .chat_quote span { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.chat_quote { border-left: 3px solid rgba(198,83,10,.55); padding: 4px 8px; margin-bottom: 6px; border-radius: 6px; background: rgba(0,0,0,.06); font-size: .85rem; display: flex; flex-direction: column; }
+.chat_message--own .chat_quote { border-left-color: rgba(61,36,18,.55); background: rgba(255,243,228,.55); color: $cc-brown-800; }
+.chat_reactions { display: flex; gap: 4px; margin-top: -8px; z-index: 1;
+  button { border: 1px solid rgba(198,83,10,.35); background: #fff7f0; border-radius: 999px; padding: 2px 8px; font-size: .95rem; cursor: pointer; min-height: 32px; }
+  .chat_reaction--mine { background: #ffe1c7; border-color: $cc-orange-600; }
+}
+.chat_reported { font-size: .8rem; opacity: .75; }
+.chat_pinned { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 0 4px 8px; border-radius: 12px; background: rgba(255,247,240,.95); color: $cc-brown-800; font-size: .9rem;
+  .chat_pinned-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { border: 0; background: transparent; cursor: pointer; min-width: 44px; min-height: 44px; font-size: 1rem; }
+}
+.chat_reply-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; margin-top: 10px; border-left: 3px solid $cc-orange-600; background: rgba(255,247,240,.9); color: $cc-brown-800; border-radius: 8px; font-size: .9rem;
+  span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { border: 0; background: transparent; cursor: pointer; min-width: 44px; min-height: 44px; }
+}
+.chat_menu-backdrop { position: fixed; inset: 0; z-index: 6000; background: rgba(20,10,4,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; box-sizing: border-box; }
+.chat_menu { width: min(360px, calc(100vw - 24px)); max-width: 360px; max-height: min(78dvh, 560px); overflow-y: auto; background: #fffaf3; color: $cc-brown-800; border: 1px solid rgba(198,83,10,.25); border-radius: 20px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 18px 44px rgba(58,42,32,.35);
+  > button { text-align: left; border: 0; background: transparent; color: inherit; -webkit-text-fill-color: currentColor; font-size: 1rem; padding: 10px 14px; border-radius: 12px; cursor: pointer; min-height: 48px; }
+  > button:hover, > button:focus-visible { background: rgba(217,79,0,.10); }
+  > button:disabled { opacity: .5; cursor: not-allowed; }
+  .chat_menu-danger { color: $cc-error; }
+  p, h3, label, span { color: inherit; -webkit-text-fill-color: currentColor; }
+}
+.chat_menu-reactions { display: flex; justify-content: space-between; background: rgba(217,79,0,.08); border-radius: 999px; padding: 4px; margin-bottom: 6px;
+  button { border: 0; background: transparent; font-size: 1.45rem; cursor: pointer; min-width: 44px; min-height: 44px; padding: 2px; border-radius: 999px; }
+  button:hover, button:focus-visible { transform: scale(1.14); background: rgba(217,79,0,.14); }
+}
+.chat_menu-date { margin: 4px 14px 6px; opacity: .8; font-size: .92rem; font-weight: 600; text-transform: capitalize; }
+.chat_forward-title { margin: 6px 14px 8px; font-size: 1.05rem; font-weight: 800; }
+.chat_forward-empty { margin: 4px 14px 10px; font-size: .95rem; opacity: .85; }
+.chat_forward-choice { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-size: 1rem; cursor: pointer; min-height: 48px; border-radius: 12px; box-sizing: border-box;
+  &:hover { background: rgba(217,79,0,.08); }
+  input { width: 22px; height: 22px; flex: 0 0 22px; accent-color: $cc-orange-600; }
+  span { min-width: 0; overflow-wrap: anywhere; }
+}
+.chat_menu > button.chat_forward-send { text-align: center; background: $cc-orange-600; color: $cc-white; -webkit-text-fill-color: $cc-white; font-weight: 800; margin-top: 8px; }
+.chat_menu > button.chat_forward-send:hover:not(:disabled), .chat_menu > button.chat_forward-send:focus-visible { background: $cc-copper-dark; }
+body.dark-mode {
+  .chat_menu { background: $cc-brown-900; color: $cc-cream-200; border-color: rgba(255,179,122,.30); }
+  .chat_menu > button:hover, .chat_menu > button:focus-visible, .chat_forward-choice:hover { background: rgba(255,179,122,.14); }
+  .chat_menu-reactions { background: rgba(255,255,255,.07); }
+  .chat_menu .chat_menu-danger { color: #ff8a7a; }
+  .chat_pinned, .chat_reply-bar { background: #34251a; color: $cc-cream-200; }
+  .chat_reactions button { background: #34251a; color: $cc-cream-200; }
+  .chat_reactions .chat_reaction--mine { background: #5a3418; }
+}
+/* Bulles chat : moi orange doux texte brun foncé, autre crème texte brun foncé, clair et sombre. */
+body app-community .chat_message--own .chat_bubble{background:$cc-orange-soft!important;border-color:rgba(61,36,18,.18)!important}
+body app-community .chat_message--own .chat_bubble,body app-community .chat_message--own .chat_bubble p{color:$cc-brown-800!important;-webkit-text-fill-color:$cc-brown-800!important}
+body app-community .chat_message--own .chat_bubble small{color:rgba(61,36,18,.75)!important;-webkit-text-fill-color:rgba(61,36,18,.75)!important;opacity:1!important}
+body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble,body:not(.dark-mode) app-community .chat_message:not(.chat_message--own) .chat_bubble p{color:$cc-brown-800!important;-webkit-text-fill-color:$cc-brown-800!important}
+/* Onglets conversations : aucun flash au clic (tap highlight, scale, transition). */
+body app-community .community_tabs button, body app-community .chat_back{-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
+body app-community .community_tabs button:active, body app-community .community_tabs button:focus, body app-community .chat_back:active, body app-community .chat_back:focus{transform:none!important}
+body app-community .community_tabs button:focus:not(:focus-visible), body app-community .chat_back:focus:not(:focus-visible){outline:none!important}
+/* Partage recette : aucune ligne orange haut/bas, titre complet,
+   bouton du bas sans bordure (retour Arturo 2026-12-24). */
+app-share-sheet .sheet, app-share-sheet .sheet_head, app-share-sheet .sheet_recipe,
+app-community .share_recipe, app-community .chat_recipe-card.share_recipe {
+  border: none !important; border-top: none !important; border-bottom: none !important;
+  box-shadow: none !important; 
+}
+/* important retire, specificite compensee x0 */
+app-share-sheet .sheet, app-share-sheet .sheet_head, app-share-sheet .sheet_recipe, app-community .share_recipe, app-community .chat_recipe-card.share_recipe { outline: none; }
+
+app-share-sheet .sheet_recipe span, app-share-sheet .sheet_recipe strong,
+app-community .share_recipe span {
+  white-space: normal !important; overflow: visible !important;
+   
+  overflow-wrap: break-word !important; height: auto !important; max-height: none !important;
+}
+/* important retire, specificite compensee x2 */
+app-share-sheet .sheet_recipe.sheet_recipe.sheet_recipe span, app-share-sheet .sheet_recipe.sheet_recipe.sheet_recipe strong, app-community .share_recipe.share_recipe.share_recipe span { text-overflow: clip; -webkit-line-clamp: unset; }
+
+app-share-sheet .sheet_send, app-share-sheet .sheet_ghost,
+app-community .share_send-btn, app-community .share_actions a {
+  border: none !important; border-top: none !important; border-bottom: none !important;
+  box-shadow: none !important; text-decoration: none !important;
+}
+/* Arturo 2026-12-24 : bulles chat trop larges/vides, avatar bas,
+   réaction qui chevauche, nav Communauté coupée (7e entrée Admin
+   dans une grille 6 colonnes). Bulles max 75%, largeur au contenu,
+   avatar aligné bas de bulle, réaction en flux sous la bulle. */
+body app-community .chat_message{align-items:flex-end!important}
+body app-community .chat_avatar{margin-bottom:2px!important}
+/* important retire, specificite compensee x0 */
+body app-community .chat_avatar { align-self:flex-end; }
+
+body app-community .chat_message-main{max-width:min(75%,560px)!important;width:fit-content!important}
+body app-community .chat_message .chat_bubble{width:fit-content!important;max-width:100%!important;padding:8px 12px!important;line-height:1.35!important}
+body app-community .chat_message .chat_bubble p{margin:0!important}
+body app-community .chat_message .chat_bubble p+p{margin-top:4px!important}
+body app-community .chat_reactions{position:static!important;margin:4px 0 0!important;align-self:flex-start!important}
+body app-community .chat_message--own .chat_reactions{align-self:flex-end!important}
+body app-community .chat_reactions button{min-height:36px!important;padding:2px 10px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;gap:4px!important}

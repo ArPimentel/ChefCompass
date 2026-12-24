@@ -163,7 +163,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       const map = new Map<string, boolean>((Array.isArray(r?.presence) ? r.presence : []).map((x: any) => [String(x.id), x.online === true]));
       if (!map.size) return;
       this.apiProfiles = this.apiProfiles.map((x: any) => map.has(String(x.id)) ? { ...x, online: map.get(String(x.id)) } : x);
-      this.conversationsList = this.conversationsList.map((c: any) => map.has(String(c.otherId)) ? { ...c, otherOnline: map.get(String(c.otherId)) } : c);
+      this.conversationsList = this.conversationsList.map((c: any) => this.convIsBrand(c) ? { ...c, otherOnline: false } : (map.has(String(c.otherId)) ? { ...c, otherOnline: map.get(String(c.otherId)) } : c));
     } catch { /* prochain cycle */ }
   }
 
@@ -183,7 +183,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       }
       await this.loadPeople(true);
       const me: any = this.api.currentUser;
-      if (!this.peopleSearch && me?.id && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
+      if (!this.peopleSearch && me?.id && me.role !== 'admin' && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
       this.apiProfilesState = 'api';
     } catch {
       this.apiProfiles = [];
@@ -205,7 +205,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     try {
       const offset = reset ? 0 : this.apiProfiles.length;
       const data: any = await this.api.communityProfiles(this.peopleSearch.trim(), 20, offset);
-      const page = Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : []);
+      const page = (Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : [])).filter((x: any) => x.role !== 'admin');
       const seen = new Set((reset ? [] : this.apiProfiles).map((x: any) => String(x.id)));
       this.apiProfiles = [...(reset ? [] : this.apiProfiles), ...page.filter((x: any) => !seen.has(String(x.id)))];
       this.peopleTotal = Number(data?.total ?? this.apiProfiles.length);
@@ -294,7 +294,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     const mine = storedAuthorName();
     // 1) Profils approuvés réels de l'API, en premier.
-    const real = this.apiProfiles.filter((profile) => !profile.profilePaused || this.api.currentUser?.role === 'admin').map((profile) => {
+    const real = this.apiProfiles.filter((profile) => profile.role !== 'admin' && (!profile.profilePaused || this.api.currentUser?.role === 'admin')).map((profile) => {
       const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
       const id = String(profile.id || '');
       const conversation = this.conversationWith(id);
@@ -776,7 +776,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   colorOf(recipe: Recipe): string { return authorColor(this.authorOf(recipe)); }
   isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
   get withColor(): string { return authorColor(this.withName); }
-  get withOnline(): boolean { const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
+  get withOnline(): boolean { if (this.withIsBrand) return false; const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
   get withSpecialty(): string { const sp = this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; return sp === 'Member profile' ? '' : sp; }
 
   get visibleRecipes(): Recipe[] {

@@ -1,7 +1,7 @@
 <header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav">
   <div class="chefs-compass">
     <a routerLink="/" class="compass-link" aria-label="ChefCompass">
-      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="ChefCompass" />
+      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="ChefCompass" width="40" height="40" decoding="async" />
       <span class="brand-text">
         <strong class="brand-name">ChefCompass</strong>
         <span class="slogan">{{ 'Global flavours from your kitchen' | tr }}</span>
@@ -25,7 +25,7 @@
     </div>
     <div class="search_burger">
       <div class="search_burger--size">
-        <button class="search_burger--button" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr">
+        <button type="button" class="search_burger--button" (click)="toggleNav()" [attr.aria-label]="'Recipe filters' | tr">
           <fa-icon
             [ngStyle]="{ color: showNav ? '#F96B11FF' : '' }"
             class="search_burger--button-icon"
@@ -119,7 +119,7 @@
           <div>{{ 'My profile' | tr }}</div>
         </a>
       </li>
-      <li *ngIf="authUserService.currentUser?.role === 'admin'">
+      <li class="nav-item--secondary" *ngIf="authUserService.currentUser?.role === 'admin'">
         <a routerLink="/admin" class="nav-tab" [class.nav-tab--active]="currentPath === '/admin'">
           <lucide-icon class="links_menu-icon" name="shield"></lucide-icon>
           <div>Admin</div>
@@ -137,7 +137,7 @@
           <div>{{ 'Community' | tr }}</div>
         </a>
       </li>
-      <li>
+      <li class="nav-item--secondary">
         <a routerLink="/favourites" (click)="onNavClick($event, 'favourites')" class="nav-tab nav-tab--favourites" [class.nav-tab--active]="isActiveTab('favourites')" [attr.aria-current]="isActiveTab('favourites') ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="star"></lucide-icon>
           <div>{{ 'Favourites' | tr }}</div>

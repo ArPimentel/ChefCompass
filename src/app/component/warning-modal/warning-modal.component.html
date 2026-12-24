@@ -2,7 +2,7 @@
   <h2 class="warning-modal-title">{{ 'Warning' | tr }}</h2>
   <p class="warning-modal-message">{{ data.message | tr }}</p>
  <div class="warning-modal-flex" >
-   <button class="warning-modal-button" (click)="closeModal()">{{ 'Cancel' | tr }}</button>
-   <button class="warning-modal-button" (click)="confirmModal()">{{ 'Confirm' | tr }}</button>
+   <button type="button" class="warning-modal-button" (click)="closeModal()">{{ 'Cancel' | tr }}</button>
+   <button type="button" class="warning-modal-button" (click)="confirmModal()">{{ 'Confirm' | tr }}</button>
  </div>
 </div>

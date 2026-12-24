@@ -1,0 +1,142 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Profil membre et Mon profil.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+/* 5 Profil Diego : neutre, aucun panneau orange ni rectangles imbriqués */
+app-profile .profile { width:100% !important; max-width:1040px !important; margin:0 auto !important; padding:18px 0 36px !important; box-sizing:border-box !important; }
+app-profile .profile_head, app-profile .profile_connect, app-profile .profile_mine,
+app-profile .guest-gate, app-profile .profile_request {
+  background:$cc-cream-50 !important; border:1px solid rgba(214,138,69,.2) !important;
+  border-radius:var(--cc-radius) !important; box-shadow:0 8px 24px rgba(60,30,5,.06) !important;
+  max-width:860px !important; margin:14px auto !important; padding:18px 20px !important; box-sizing:border-box !important;
+}
+app-profile .profile_connect .profile_connect, app-profile .profile_connect .guest-gate {
+  background:transparent !important; border:none !important; box-shadow:none !important; margin:0 auto !important; padding:6px 0 !important;
+}
+app-profile .profile_grid { width:1040px !important;max-width:100% !important; margin:18px auto 0 !important; gap:18px !important; }
+app-profile .profile_card { border:1px solid rgba(214,138,69,.18) !important; border-radius:18px !important; box-shadow:0 8px 24px rgba(60,30,5,.07) !important; background:$cc-cream-50 !important; }
+app-profile .profile_card-link img { aspect-ratio:16/10 !important; }
+body.dark-mode app-profile .profile_head, body.dark-mode app-profile .profile_connect,
+body.dark-mode app-profile .profile_mine, body.dark-mode app-profile .profile_card { background:$cc-brown-950 !important; }
+app-profile .page-banner--profil {
+  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important;
+  min-height:210px !important; border-radius:20px !important; overflow:hidden !important; box-sizing:border-box !important;
+  background-image:linear-gradient(90deg,rgba(24,16,12,.62),rgba(24,16,12,.18)),url("../../assets/banners/banner-chef.webp") !important;
+  background-size:cover !important; background-position:center 35% !important;
+  display:flex !important; align-items:flex-end !important; padding:24px !important;
+}
+app-profile .page-banner__veil { background:rgba(24,16,12,.5) !important; border-radius:16px !important; padding:16px 20px !important; max-width:560px !important; }
+app-profile .page-banner__veil h2, app-profile .page-banner__veil p { color:$cc-white !important; text-shadow:0 2px 10px rgba(0,0,0,.5) !important; }
+@media (max-width:1023px){
+  body app-profile section.page-banner.page-banner--profil,body app-single-recipe section.page-banner.page-banner--detail{margin:12px 0 16px!important;width:100%!important;max-width:100%!important}
+  app-profile .profile_presence{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important}
+}
+@media (max-width:1023px){app-profile .profile_presence{display:block!important}app-profile .presence_dot{display:inline-block!important;margin-right:7px!important;vertical-align:middle!important}}
+/* Arturo 15h27/29 Mon profil : conteneur 560 marges16, champs normaux,
+   nav mobile 6 éléments max, footer sombre lisible. */
+app-my-profile{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:24px 16px calc(112px + env(safe-area-inset-bottom,0px))!important}
+app-my-profile .my-profile{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:24px!important;box-sizing:border-box!important}
+app-my-profile label,app-my-profile input,app-my-profile textarea{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+app-my-profile input{min-height:48px!important;height:auto!important}
+app-my-profile .login-button,app-my-profile .save-button,app-my-profile .logout-button{width:min(100%,320px)!important;max-width:320px!important;min-height:50px!important;align-self:center!important}
+@media(max-width:560px){app-my-profile{padding:18px 16px calc(104px + env(safe-area-inset-bottom,0px))!important}app-my-profile .my-profile{padding:20px 18px!important}}
+.account-dashboard__logout{flex:0 0 auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(214,138,69,.5);background:transparent;font-weight:800;cursor:pointer}
+/* Arturo 17h05 Mon profil fantôme : session serveur seule vérité,
+   bannière entière, onglets visibles, actions max 320. */
+app-profile .page-banner--profil{display:flex!important;align-items:center!important;min-height:220px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;padding:24px!important;box-sizing:border-box!important;overflow:hidden!important}
+app-profile .page-banner__veil{width:100%!important;max-width:560px!important;box-sizing:border-box!important}
+app-profile .page-banner__veil h2{line-height:1.12!important;margin:4px 0 8px!important;overflow-wrap:break-word!important}
+body.dark-mode app-profile .account-dashboard__logout{color:#fca5a5!important;background:rgba(185,28,28,.18)!important}
+app-profile .profile_own-actions-main{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important}
+app-profile .profile_edit-main,app-profile .profile_logout-main{display:flex!important;align-items:center!important;justify-content:center!important;width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0 auto!important;padding:12px 20px!important;box-sizing:border-box!important;text-align:center!important;text-decoration:none!important;border-radius:999px!important;font-weight:800!important}
+app-profile .profile_logout-main{color:$cc-error-dark!important;background:transparent!important;border:2px solid rgba(185,28,28,.6)!important;cursor:pointer!important}
+body.dark-mode app-profile .profile_logout-main{color:#fca5a5!important}
+/* Arturo 18h28 profil tiers : nav Communauté (navbar), bouton annuler
+   énorme, bannière rectangle intérieur, initiales CR foncées.
+   Causes : .profile_head *{color:#4a2c14!important} écrasait le blanc
+   des initiales ; voile .82 = second rectangle ; cancel sans max. */
+app-profile section.page-banner.page-banner--profil{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:220px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto 20px!important;padding:16px!important;border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;background-color:$cc-brown-950!important;background-image:linear-gradient(180deg,rgba(24,16,12,.20),rgba(24,16,12,.68)),url("../../assets/banners/banner-chef.webp")!important;background-size:cover!important;background-position:center!important}
+app-profile .page-banner--profil .page-banner__veil{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+app-profile .page-banner--profil .page-banner__eyebrow{color:$cc-peach-200!important}
+@media(min-width:901px){app-profile section.page-banner.page-banner--profil{min-height:260px!important;padding:24px!important;background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../../assets/banners/banner-chef.webp")!important}}
+app-profile .profile_cancel-btn{display:flex!important;align-items:center!important;justify-content:center!important;width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:12px auto 0!important;padding:12px 20px!important;box-sizing:border-box!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word!important}
+app-profile .profile_cancel-btn--small{width:auto!important;max-width:320px!important;min-height:44px!important;margin:0 0 0 auto!important}
+body app-profile .profile_avatar,body.dark-mode app-profile .profile_avatar,
+body .community_author-avatar,body.dark-mode .community_author-avatar,
+body .card_author-avatar,body.dark-mode .card_author-avatar{color:$cc-white!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+app-profile .profile_danger{max-width:560px!important;margin:18px auto!important;padding:16px!important;border:1.5px solid rgba(185,28,28,.45)!important;border-radius:20px!important;background:rgba(185,28,28,.06)!important;box-sizing:border-box!important;text-align:center!important}
+app-profile .profile_danger h2{margin:0 0 12px!important;font-size:1.05rem!important;color:$cc-error-dark!important}
+body.dark-mode app-profile .profile_danger h2{color:#fca5a5!important}
+app-profile .profile_danger-btn{display:flex!important;align-items:center!important;justify-content:center!important;width:min(100%,320px)!important;max-width:320px!important;height:48px!important;min-height:48px!important;margin:0 auto!important;padding:10px 18px!important;box-sizing:border-box!important;border-radius:999px!important;background:$cc-error-dark!important;color:$cc-white!important;font-weight:800!important;text-decoration:none!important;text-align:center!important;white-space:normal!important;overflow-wrap:break-word!important}
+app-my-profile .danger-zone{scroll-margin-top:96px!important}
+/* Zone danger : radios 22px (jamais écrasés par la règle globale input 100%),
+   labels pleine largeur texte entier, marges 16, boutons max320. */
+app-my-profile .danger-zone{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:16px!important;margin-inline:0!important;min-width:0!important;overflow-wrap:break-word!important}
+app-my-profile .danger-choice{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+app-my-profile label.danger-radio{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;box-sizing:border-box!important;padding:6px 0!important;cursor:pointer!important}
+app-my-profile label.danger-radio input[type="radio"]{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;margin:0!important;padding:0!important;cursor:pointer!important}
+/* important retire, specificite compensee x0 */
+app-my-profile label.danger-radio input[type="radio"] { accent-color:$cc-error; }
+
+app-my-profile label.danger-radio span{flex:1 1 auto!important;min-width:0!important;overflow-wrap:break-word!important;line-height:1.4!important}
+body.dark-mode app-my-profile .my-requests,body.dark-mode app-profile .profile_mine{
+  background:linear-gradient(145deg,#2e2117,$cc-brown-dark)!important;color:#f7ead8!important;
+  border-color:rgba(255,179,122,.32)!important;box-shadow:0 14px 36px rgba(0,0,0,.35)!important;
+}
+app-my-profile .my-requests :where(h2,h3,p,strong,span),app-profile .profile_mine :where(h2,p,strong,span,a){
+  min-width:0!important;max-width:100%!important;overflow-wrap:break-word!important;white-space:normal!important;line-height:1.55!important;
+}
+body.dark-mode app-profile .profile_mini-list li{background:rgba(255,240,220,.06)!important;border-color:rgba(255,179,122,.22)!important}
+app-profile .profile_mini-list li>*{min-width:0!important;overflow-wrap:break-word!important}
+app-profile .profile_mini-list .profile_cancel-btn{flex:0 1 320px!important;width:auto!important;max-width:320px!important;margin-left:auto!important;white-space:normal!important}
+/* Arturo 2026-12-23 21h22 suite : demandes + Mes recettes mobile.
+   Cartes horizontales, images jamais écrasées (height=500 du HTML),
+   boutons proportionnés, aucun chevauchement. */
+app-profile .profile_card-link img { height: auto !important; max-height: none !important; object-fit: cover !important; }
+/* Arturo 2026-12-23 21h59 : X supprimer favori, liste Mon
+   profil, avec confirmation. X petit 32px en haut à droite de
+   la carte, confirmation inline Oui/Garder, retrait seulement
+   après confirmation (service favoris local + API). */
+app-profile .profile_favorite-card{position:relative!important}
+app-profile button.profile_favorite-remove{
+  position:absolute!important;top:8px!important;right:8px!important;
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+  max-width:32px!important;max-height:32px!important;margin:0!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(214,138,69,.55)!important;border-radius:50%!important;
+  background:rgba(255,248,241,.92)!important;color:$cc-orange-800!important;
+  font-size:13px!important;font-weight:800!important;line-height:1!important;
+  box-shadow:none!important;cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;box-sizing:border-box!important;
+}
+/* important retire, specificite compensee x0 */
+app-profile button.profile_favorite-remove { z-index:2; }
+
+body.dark-mode app-profile button.profile_favorite-remove{background:rgba(43,32,24,.92)!important;color:$cc-peach-200!important}
+app-profile .profile_favorite-confirm{padding:12px 14px 14px!important;box-sizing:border-box!important}
+app-profile .profile_favorite-confirm p{margin:0 0 10px!important;font-size:16px!important;line-height:1.4!important;overflow-wrap:break-word!important}
+app-profile .profile_favorite-confirm-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+app-profile .profile_favorite-confirm-actions button{
+  flex:1 1 140px!important;width:auto!important;max-width:320px!important;
+  min-height:48px!important;height:48px!important;max-height:48px!important;
+  padding:8px 16px!important;border-radius:999px!important;box-sizing:border-box!important;
+  font-size:16px!important;font-weight:800!important;cursor:pointer!important;touch-action:manipulation!important;
+}
+app-profile button.profile_favorite-confirm-yes{border:none!important;background:$cc-copper-dark!important;color:$cc-white!important}
+app-profile button.profile_favorite-confirm-keep{border:2px solid $cc-copper-dark!important;background:transparent!important;color:inherit!important}
+/* Arturo 2026-12-24 : pas de barre de recherche sur Mon profil
+   (/profile, /mon-profil, /profile/…), mobile et desktop.
+   La règle <=1450px « recherche toujours visible » est écrasée
+   par header--profile ; Recettes garde sa recherche. */
+app-navbar header.header--profile .search{display:none!important}
+@media(max-width:1450px){
+  app-navbar header.header--profile{
+    height:auto!important;min-height:68px!important;max-height:none!important;
+    grid-template-rows:48px!important;row-gap:0!important;
+  }
+}
+/* Profil approuvé : Message actif orange, retirer connexion discret. */
+body app-profile a.profile_message-btn--active{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-height:52px!important;margin:12px 0 0!important;padding:12px 20px!important;box-sizing:border-box!important;background:$cc-orange-600!important;color:$cc-white!important;-webkit-text-fill-color:$cc-white!important;font-weight:700!important;text-decoration:none!important;cursor:pointer!important;border-radius:999px!important}
+body.dark-mode app-profile a.profile_message-btn--active{background:$cc-orange-600!important;color:$cc-white!important;-webkit-text-fill-color:$cc-white!important}
+body app-profile .profile_remove-connection{display:block!important;margin:8px auto 0!important;padding:8px 12px!important;min-height:44px!important;background:transparent!important;border:0!important;color:inherit!important;opacity:.65!important;font-size:.9rem!important;text-decoration:none!important;cursor:pointer!important}

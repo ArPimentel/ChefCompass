@@ -2,7 +2,7 @@
 <section class="page-banner page-banner--profil"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'Your kitchen, your signature' | tr }}</h2><p>{{ 'A profile for cooks who keep learning, tasting and refining.' | tr }}</p></div></section>
 <div class="profile">
   <section class="profile_head">
-    <img *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" decoding="async" />
+    <img loading="lazy" *ngIf="isOwnProfile ? ownPhoto : photo" class="profile_photo" [src]="isOwnProfile ? ownPhoto : photo" [alt]="name" decoding="async" />
     <span *ngIf="!(isOwnProfile ? ownPhoto : photo)" class="profile_avatar" [style.background]="avatarColor" aria-hidden="true">{{ initials }}</span>
     <div class="profile_identity">
       <h1>{{ name }}</h1>

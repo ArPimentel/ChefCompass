@@ -27,7 +27,7 @@ describe('MyProfileComponent reconnexion', () => {
     };
     const component = new MyProfileComponent(
       api, { open: () => {} } as any, auth,
-      { navigate: async () => true } as any, { lang: 'fr' } as any, {} as any,
+      { navigate: async () => true } as any, { lang: 'fr' } as any, {} as any, { bypassSecurityTrustResourceUrl: (u: string) => u } as any,
     );
 
     await component.ngOnInit();
@@ -44,5 +44,19 @@ describe('MyProfileComponent reconnexion', () => {
     expect(component.email).toBe('autre@exemple.fr');
     expect(component.firstName).toBe('Autre');
     component.ngOnDestroy();
+  });
+});
+
+describe('MyProfileComponent carte appareils', () => {
+  it('coordonnées présentes = URL carte, absentes = pas de carte', () => {
+    const component = new MyProfileComponent(
+      {} as any, {} as any, {} as any, {} as any, { lang: 'fr' } as any, {} as any,
+      { bypassSecurityTrustResourceUrl: (u: string) => u } as any,
+    );
+    expect(component.sessionCoords({ latitude: 50.64, longitude: 3.08 })).toEqual({ latitude: 50.64, longitude: 3.08 });
+    expect(component.sessionCoords({ latitude: null, longitude: null })).toBeNull();
+    expect(String(component.deviceMapUrl({ id: 's1', latitude: 50.64, longitude: 3.08 })))
+      .toContain('openstreetmap.org/export/embed.html');
+    expect(component.deviceMapUrl({ id: 's2' })).toBeNull();
   });
 });

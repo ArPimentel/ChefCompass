@@ -100,7 +100,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.apiState = 'api';
       const list = Array.isArray(profiles) ? profiles : (Array.isArray(profiles?.profiles) ? profiles.profiles : []);
       const me: any = this.api.currentUser;
-      if (me?.id && me.moderationStatus === 'approved' && !list.some((x: any) => String(x.id) === String(me.id))) list.push(me);
+      if (me?.id && me.role !== 'admin' && me.moderationStatus === 'approved' && !list.some((x: any) => String(x.id) === String(me.id))) list.push(me);
       this.apiProfile = list.find((profile: any) =>
         [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase() ||
         String(profile.firstName || '').toLowerCase() === this.name.toLowerCase()) || null;
@@ -167,7 +167,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
-  get online(): boolean { if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile ? true : !!demoProfile(this.name)?.online; }
+  get online(): boolean { if (this.apiProfile?.role === 'admin' || this.name === 'ChefCompass' || this.name === 'Chef Compass') return false; if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile && !this.isAdmin ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     // Source de vérité : session serveur validée uniquement. Un nom/photo

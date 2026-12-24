@@ -144,3 +144,36 @@ describe('CommunityComponent — réactions message', () => {
     ]);
   });
 });
+
+describe('CommunityComponent — fenêtre chat flottante swipe', () => {
+  function make() {
+    return new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any,
+      {} as any, {} as any, { hasToken: false } as any, {} as any);
+  }
+  const ev = (clientY: number) => ({ clientY, pointerId: 1, currentTarget: { setPointerCapture: () => {} } } as any);
+  it('swipe bas réduit puis masque, swipe haut rouvre puis agrandit', () => {
+    const c = make();
+    expect(c.chatWindowState).toBe('expanded');
+    c.onChatHandlePointerDown(ev(100)); c.onChatHandlePointerMove(ev(170));
+    expect(c.chatDragDelta).toBeGreaterThan(0);
+    c.onChatHandlePointerUp(ev(170));
+    expect(c.chatWindowState).toBe('compact');
+    expect(c.chatDragDelta).toBe(0);
+    c.onChatHandlePointerDown(ev(100)); c.onChatHandlePointerUp(ev(180));
+    expect(c.chatWindowState).toBe('hidden');
+    c.stepChatWindow(1); expect(c.chatWindowState).toBe('hidden');
+    c.onChatHandlePointerDown(ev(200)); c.onChatHandlePointerUp(ev(120));
+    expect(c.chatWindowState).toBe('compact');
+    c.onChatHandlePointerDown(ev(200)); c.onChatHandlePointerUp(ev(120));
+    expect(c.chatWindowState).toBe('expanded');
+  });
+  it('petit geste sans déplacement = bascule, annulation remet à zéro', () => {
+    const c = make();
+    c.onChatHandlePointerDown(ev(100)); c.onChatHandlePointerUp(ev(102));
+    expect(c.chatWindowState).toBe('compact');
+    c.onChatHandlePointerDown(ev(100)); c.onChatHandlePointerMove(ev(150));
+    c.onChatHandlePointerCancel();
+    expect(c.chatDragDelta).toBe(0);
+    expect(c.chatWindowState).toBe('compact');
+  });
+});

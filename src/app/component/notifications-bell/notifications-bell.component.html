@@ -90,8 +90,8 @@
             <li *ngFor="let n of g.items">
               <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
                 <span class="bell-avatar" aria-hidden="true">
-                  <img *ngIf="n.actorPhoto" [src]="n.actorPhoto" alt="">
-                  <img *ngIf="!n.actorPhoto && isChefCompass(n)" src="assets/bimi-logo.svg" alt="">
+                  <img decoding="async" loading="lazy" *ngIf="n.actorPhoto" [src]="n.actorPhoto" alt="">
+                  <img decoding="async" loading="lazy" *ngIf="!n.actorPhoto && isChefCompass(n)" src="assets/bimi-logo.svg" alt="">
                   <span *ngIf="!n.actorPhoto && !isChefCompass(n) && initials(n)" class="bell-initials">{{ initials(n) }}</span>
                   <lucide-icon *ngIf="!n.actorPhoto && !isChefCompass(n) && !initials(n)" [name]="iconOf(n)"></lucide-icon>
                 </span>

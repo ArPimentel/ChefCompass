@@ -1,0 +1,53 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Accueil.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+app-footer .about { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:center !important; gap:2px 10px !important; padding:0 !important; }
+app-footer .about a, app-footer .about button { min-height:36px !important; padding:4px 8px !important; font-size:.86rem !important; border-radius:999px !important; }
+app-footer .about_logo fa-icon, app-footer .footer-social fa-icon { font-size:17px !important; }
+/* 3 Bandeau démo moitié, centré, pilule discrète */
+.demo-banner {
+  width:620px !important;max-width:calc(100% - 32px) !important; margin:10px auto 4px !important;
+  padding:7px 16px !important; border:1px solid rgba(214,138,69,.28) !important;
+  border-radius:999px !important; background:$cc-cream-150 !important; text-align:center !important;
+  box-sizing:border-box !important; 
+}
+/* important retire, specificite compensee x2 */
+.demo-banner.demo-banner.demo-banner { box-shadow:none; }
+
+.demo-banner-text { font-size:12px !important; line-height:1.35 !important; }
+body.dark-mode .demo-banner { background:$cc-brown-900 !important; }
+app-footer footer .footer,app-footer footer .about,app-footer footer .team{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;align-items:center !important;gap:4px 14px !important;margin:0 !important;padding:0 !important}
+.demo-banner{width:620px!important;max-width:calc(100vw - 32px)!important;margin-inline:auto!important;box-sizing:border-box!important;white-space:normal!important}
+/* important retire, specificite compensee x0 */
+.demo-banner { overflow-wrap:break-word; }
+
+.demo-banner-text{display:block!important;white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+body.dark-mode app-footer p,body.dark-mode app-footer h3,body.dark-mode app-footer .about_logo,body.dark-mode app-footer .about_logo span,body.dark-mode app-footer .settings-toggle,body.dark-mode app-footer .about-link{color:$cc-beige!important;opacity:1!important}
+body.dark-mode app-footer .about_logo svg,body.dark-mode app-footer .about_logo fa-icon{color:#ffab73!important;fill:#ffab73!important}
+body.dark-mode app-footer .about_logo:hover,body.dark-mode app-footer .about_logo:hover span{color:#ffc79a!important}
+/* Cibles tactiles 44px footer/langues/texte */
+app-footer .about a, app-footer .about button { min-height:44px !important; display:inline-flex !important; align-items:center !important; }
+/* Arturo 18h04 Équipe : bannière noire collée droite, rectangle intérieur.
+   Cause : .page-banner{width:100%!important} + margin 16 = débordement
+   droite ; image --apropos seulement en règle desktop, fond noir mobile ;
+   voile = second rectangle. Un seul fond image+dégradé, marges16. */
+app-about{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow-x:clip!important}
+app-about section.page-banner.page-banner--apropos{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:220px!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto 20px!important;padding:16px!important;border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;background-color:$cc-brown-950!important;background-image:linear-gradient(180deg,rgba(24,16,12,.20),rgba(24,16,12,.68)),url("../../assets/banners/banner-partage.webp")!important;background-size:cover!important;background-position:center!important}
+app-about .page-banner--apropos .page-banner__veil{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+app-about .page-banner--apropos .page-banner__eyebrow{color:$cc-peach-200!important}
+app-about .team{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;width:100%!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+app-about .team_member{margin:0 auto!important;box-sizing:border-box!important}
+/* important retire, specificite compensee x0 */
+app-about .team_member { text-align:center; }
+
+app-about .team_member--image{display:flex!important;justify-content:center!important;width:100%!important;margin:0 auto 12px!important}
+app-about .team_member--image img{display:block!important;margin:0 auto!important;object-fit:cover!important}
+@media(min-width:901px){app-about section.page-banner.page-banner--apropos{min-height:260px!important;padding:24px!important;background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../../assets/banners/banner-partage.webp")!important}}
+@media(max-width:1450px){
+  app-navbar header.header--home{
+    height:auto!important;min-height:68px!important;max-height:none!important;
+    grid-template-rows:48px!important;row-gap:0!important;
+  }
+}

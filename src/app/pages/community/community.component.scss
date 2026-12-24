@@ -14,20 +14,20 @@
   }
   &_intro { max-width: 760px; margin: 0 auto 20px; font-size: 1.1rem; line-height: 1.5; }
   &_cta {
-    display: inline-block; background: $primaryColor; color: #fff; text-decoration: none;
+    display: inline-block; background: $primaryColor; color: $cc-white; text-decoration: none;
     font-weight: bold; padding: 12px 28px; border-radius: 25px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); transition: transform 0.2s ease;
     &:hover { transform: translateY(-2px); }
   }
   &_demo {
     max-width: 760px; margin: 18px auto 0; padding: 10px 16px; border-radius: 8px;
-    background: #fff3e0; color: #7a3b00; font-size: 0.95rem;
+    background: $cc-cream-150; color: #7a3b00; font-size: 0.95rem;
   }
   &_stats {
     list-style: none; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
     padding: 0; margin: 22px 0 0;
     li {
-      background: #fff; border-radius: 25px; padding: 8px 18px;
+      background: $cc-white; border-radius: 25px; padding: 8px 18px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
       strong { color: $primaryColor; }
     }
@@ -44,7 +44,7 @@
     display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;
   }
   &_card {
-    background: #fff; border-radius: 25px; overflow: hidden; display: flex; flex-direction: column;
+    background: $cc-white; border-radius: 25px; overflow: hidden; display: flex; flex-direction: column;
     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
     &-link { text-decoration: none; color: inherit; display: block; }
     img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
@@ -77,7 +77,7 @@
         &:focus { border-color: $primaryColor; }
       }
       button {
-        background: $primaryColor; color: #fff; border: none; border-radius: 20px;
+        background: $primaryColor; color: $cc-white; border: none; border-radius: 20px;
         padding: 9px 18px; font-weight: bold; cursor: pointer;
       }
     }
@@ -85,7 +85,7 @@
   }
   &_share {
     text-align: center; margin: 48px auto 16px; padding: 32px 20px;
-    background: #fff; border-radius: 25px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    background: $cc-white; border-radius: 25px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     h2 { margin: 0 0 8px; b { color: $primaryColor; } }
     p { margin: 0 0 18px; }
   }
@@ -109,19 +109,19 @@
 .community_tabs {
   display: flex; gap: 10px; justify-content: center; margin-bottom: 22px;
   button {
-    border: 2px solid $primaryColor; background: #fff; color: $primaryColor; font-weight: bold;
+    border: 2px solid $primaryColor; background: $cc-white; color: $primaryColor; font-weight: bold;
     padding: 10px 26px; border-radius: 25px; cursor: pointer; font-size: 1rem; min-height: 48px;
-    &.active { background: $primaryColor; color: #fff; }
+    &.active { background: $primaryColor; color: $cc-white; }
   }
 }
 .chat {
-  max-width: 760px; margin: 0 auto 32px; background: #fff; border-radius: 25px;
+  max-width: 760px; margin: 0 auto 32px; background: $cc-white; border-radius: 25px;
   box-shadow: rgba(0,0,0,.2) 0 5px 15px; padding: 18px; box-sizing: border-box;
   &_name { margin-bottom: 14px; label { font-weight: bold; display: block; margin-bottom: 8px; }
     small { color: #666; } }
   &_name-row { display: flex; gap: 10px; margin-bottom: 6px;
     input { flex: 1; min-width: 0; padding: 12px 16px; border: 2px solid $primaryColor; border-radius: 25px; font-size: 16px; }
-    button { background: $primaryColor; color: #fff; border: 0; border-radius: 25px; padding: 0 22px; font-weight: bold; cursor: pointer; min-height: 48px; } }
+    button { background: $primaryColor; color: $cc-white; border: 0; border-radius: 25px; padding: 0 22px; font-weight: bold; cursor: pointer; min-height: 48px; } }
   &_who { margin: 0 0 12px; color: #555;
     button { background: none; border: 0; color: $primaryColor; font-weight: bold; cursor: pointer; } }
   &_thread {
@@ -129,30 +129,30 @@
     height: min(52vh, 520px); padding: 6px 2px; box-sizing: border-box;
   }
   &_bubble {
-    max-width: 85%; padding: 10px 16px; border-radius: 20px; background: #fff3e0;
+    max-width: 85%; padding: 10px 16px; border-radius: 20px; background: $cc-cream-150;
     align-self: flex-start; overflow-wrap: anywhere;
     p { margin: 0 0 4px; }
-    &--mine { background: $primaryColor; color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
+    &--mine { background: $primaryColor; color: $cc-white; align-self: flex-end; border-bottom-right-radius: 6px; }
     &--system { background: #f1f1f1; color: #444; align-self: stretch; max-width: 100%; font-size: .95rem; }
   }
   &_meta { font-size: .8rem; opacity: .85; }
   &_recipe-card {
-    display: flex; align-items: center; gap: 12px; background: #fff; color: #222;
+    display: flex; align-items: center; gap: 12px; background: $cc-white; color: #222;
     border-radius: 16px; padding: 8px; text-decoration: none; font-weight: bold; margin-top: 6px;
     img { width: 64px; height: 48px; object-fit: cover; border-radius: 10px; }
   }
   &_picker {
     display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto;
-    margin-top: 12px; padding: 10px; background: #fff8f1; border-radius: 16px;
+    margin-top: 12px; padding: 10px; background: $cc-cream; border-radius: 16px;
     &-item {
-      display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #ffd9bd;
+      display: flex; align-items: center; gap: 12px; background: $cc-white; border: 1px solid #ffd9bd;
       border-radius: 14px; padding: 8px; cursor: pointer; text-align: left; font-size: 1rem;
       img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
     }
   }
   &_pending {
     display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
-    background: #fff3e0; border-radius: 14px; padding: 10px 14px;
+    background: $cc-cream-150; border-radius: 14px; padding: 10px 14px;
     button { background: none; border: 0; font-size: 1.1rem; cursor: pointer; min-width: 44px; min-height: 44px; }
   }
   &_composer {
@@ -164,10 +164,10 @@
   }
   &_attach {
     flex: 0 0 auto; width: 50px; height: 50px; border-radius: 50%; border: 2px solid $primaryColor;
-    background: #fff; color: $primaryColor; font-size: 1.4rem; cursor: pointer;
+    background: $cc-white; color: $primaryColor; font-size: 1.4rem; cursor: pointer;
   }
   &_send {
-    flex: 0 0 auto; background: $primaryColor; color: #fff; border: 0; border-radius: 25px;
+    flex: 0 0 auto; background: $primaryColor; color: $cc-white; border: 0; border-radius: 25px;
     padding: 0 24px; font-weight: bold; cursor: pointer; min-height: 50px;
   }
 }
@@ -180,7 +180,7 @@
 .community_author-avatar {
   width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #F96B11; color: #fff; font-size: .68rem; font-weight: bold;
+  background:$cc-orange-dark; color: $cc-white; font-size: .68rem; font-weight: bold;
 }
 
 /* Profils réels + conversation adressée (correction Arturo 2026-12-21) */
@@ -212,14 +212,14 @@
 .people_avatar { box-shadow: 0 5px 14px rgba(249,107,17,.35); }
 .chat_with { background: rgba(255,247,240,.95); border-radius: 18px; padding: 12px 16px; }
 
-.community_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
+.community_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
 
 /* Présence online/offline d'exemple (demande Arturo 21h58) */
 .people_item { min-height: 64px; }
 .people_avatar-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
 .presence_dot {
   display: inline-block; width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid #fff; box-sizing: border-box; vertical-align: middle;
+  border: 2px solid $cc-white; box-sizing: border-box; vertical-align: middle;
   &--online { background: #2e9e4f; }
   &--offline { background: #bdbdbd; }
 }
@@ -228,16 +228,16 @@
 
 /* Parcours envoi recette : destinataire explicite (retour Arturo 22h02) */
 .share_flow { margin: 8px 4px 20px; h2 { margin: 0 0 12px; } }
-.share_recipe { border: 2px solid #ffd9bd; small { display: block; font-weight: normal; opacity: .7; } }
+.share_recipe { border: none; box-shadow: none; overflow: visible; span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; } small { display: block; font-weight: normal; opacity: .7; } }
 .share_actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;
   a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px;
-      border: 2px solid $primaryColor; color: $primaryColor; font-weight: bold; text-decoration: none; background: #fff; } }
+      border: none; box-shadow: none; color: $primaryColor; font-weight: bold; text-decoration: none; background: $cc-white; } }
 .share_steps { line-height: 1.6; margin: 8px 0 16px; padding-left: 22px; }
-.share_send-btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 999px;
-  background: $primaryColor; color: #fff; font-weight: bold; font-size: 1rem; cursor: pointer; padding: 12px 20px; }
+.share_send-btn { display: block; width: 100%; min-height: 54px; border: none; box-shadow: none; border-radius: 999px;
+  background: $primaryColor; color: $cc-white; font-weight: bold; font-size: 1rem; cursor: pointer; padding: 12px 20px; }
 .share_back-btn { display: inline-flex; align-items: center; min-height: 48px; margin: 10px 8px 0 0;
   background: none; border: 0; color: $primaryColor; font-weight: bold; cursor: pointer; font-size: 1rem; padding: 0 6px; }
-.share_demo { color: #7a3b00; background: #fff3e0; border-radius: 10px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; }
+.share_demo { color: #7a3b00; background: $cc-cream-150; border-radius: 10px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; }
 .share_done { background: #eef7ee; border-radius: 16px; padding: 14px 16px; line-height: 1.5; }
 
 /* Arturo 2026-12-22 : onglets Communauté jamais superposés.
@@ -261,7 +261,7 @@
     text-align: center;
     position: static;
     transform: none;
-    &.active { background: #d94f00; color: #fff; }
+    &.active { background: $cc-orange-600; color: $cc-white; }
   }
 }
 @media (max-width: 430px) {
@@ -321,39 +321,39 @@
     background-image: linear-gradient(180deg, rgba(24,16,12,.48), rgba(24,16,12,.22) 55%, rgba(24,16,12,.38)), url('../../../assets/banners/banner-communaute-premium.webp') !important;
     background-size: cover !important; background-position: center !important;
   }
-  .community_stats li { color: #5b3416 !important; background: rgba(255,248,238,.94) !important; }
-  .community_stats li strong { color: #d94f00 !important; }
+  .community_stats li { color: $cc-brown-600 !important; background: rgba(255,248,238,.94) !important; }
+  .community_stats li strong { color: $cc-orange-600 !important; }
 }
 
 /* Messagerie privée approuvée */
 .chat_thread { display: flex; flex-direction: column; gap: 10px; }
-.chat_bubble { max-width: min(82%, 560px); padding: 12px 16px; border-radius: 18px; background: #fff7f0; color: #3d2412; line-height: 1.45; overflow-wrap: anywhere;
+.chat_bubble { max-width: min(82%, 560px); padding: 12px 16px; border-radius: 18px; background: #fff7f0; color: $cc-brown-800; line-height: 1.45; overflow-wrap: anywhere;
   p { margin: 0 0 6px; white-space: pre-wrap; } small { opacity: .72; } }
 .chat_bubble--system { align-self: center; max-width: 100%; text-align: center; }
 .chat_message { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .chat_message--own { align-items: flex-end; }
-.chat_bubble--own { background: #f3a261; color: #3d2412; }
+.chat_bubble--own { background: $cc-orange-soft; color: $cc-brown-800; }
 .chat_message .chat_bubble .chat_recipe-link, .chat_bubble .chat_recipe-link { display: inline-flex; min-height: 44px; align-items: center; margin: 4px 0; padding: 6px 12px; border-radius: 999px; background: #fff3e4; color: #7a2a00; font-weight: 700; text-decoration: none; border: 1px solid rgba(198,83,10,.35); }
 .chat_message-actions { display: flex; gap: 8px; align-items: center; font-size: .85rem;
   button { min-height: 44px; border: 0; background: none; color: inherit; opacity: .72; cursor: pointer; font: inherit; } }
 .chat_empty { text-align: center; opacity: .75; }
-.chat_error { color: #b3261e; font-weight: 600; }
+.chat_error { color: $cc-error; font-weight: 600; }
 .chat_composer { display: flex; gap: 8px; align-items: center; margin-top: 16px;
   input { flex: 1 1 auto; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 12px 16px; border: 2px solid #e8c9ae; border-radius: 999px; font: inherit; }
   button { min-height: 52px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
-  .chat_attach { width: 52px; flex: 0 0 52px; border: 2px solid #e8c9ae; background: #fff; }
-  .chat_send { flex: 0 0 auto; padding: 12px 20px; border: 0; background: #d94f00; color: #fff; }
+  .chat_attach { width: 52px; flex: 0 0 52px; border: 2px solid #e8c9ae; background: $cc-white; }
+  .chat_send { flex: 0 0 auto; padding: 12px 20px; border: 0; background: $cc-orange-600; color: $cc-white; }
   button:disabled { opacity: .55; cursor: not-allowed; } }
-.unread_badge { flex: 0 0 auto; min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #c62828; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.unread_badge { flex: 0 0 auto; min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #c62828; color: $cc-white; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
 @media (max-width: 430px) { .chat_bubble { max-width: 92%; } .chat_composer .chat_send { padding-inline: 14px; } }
 
 /* Pagination Communauté : compteur réel, boutons séparés max 320. */
 .community_pagination{display:flex;flex-direction:column;align-items:center;gap:14px;margin:22px 16px 28px;box-sizing:border-box}
 .community_count{margin:0;font-weight:700;opacity:.85;text-align:center}
 .community_more,.community_top{width:min(100%,320px);max-width:320px;min-height:52px;padding:12px 20px;border-radius:999px;font-weight:800;cursor:pointer;box-sizing:border-box}
-.community_more{border:none;background:linear-gradient(135deg,#c75008,#a63f04);color:#fff}
-.community_top{border:1.5px solid #c75008;background:transparent;color:#7c3a0d}
-:host-context(body.dark-mode) .community_top{color:#ffb37a;border-color:#ffb37a;background:#2b2018}
+.community_more{border:none;background:linear-gradient(135deg,$cc-copper-dark,#a63f04);color:$cc-white}
+.community_top{border:1.5px solid $cc-copper-dark;background:transparent;color:#7c3a0d}
+:host-context(body.dark-mode) .community_top{color:$cc-peach-300;border-color:$cc-peach-300;background:$cc-brown-900}
 
 /* Commentaires : mobile inchangé (flux normal, pas de bouton ✕). */
 .community_comments-panel{display:contents}
@@ -368,7 +368,7 @@
     display:block;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:70;
     max-height:min(440px,70vh);overflow-y:auto;overscroll-behavior:contain;
     padding:14px;border-radius:16px;box-sizing:border-box;
-    background:#fffdf9;color:#3a2a20;border:1px solid rgba(198,83,10,.35);
+    background:$cc-cream-50;color:#3a2a20;border:1px solid rgba(198,83,10,.35);
     box-shadow:0 18px 44px rgba(58,42,32,.30);
     scrollbar-width:thin;
   }
@@ -379,7 +379,7 @@
     font-size:1rem;font-weight:800;cursor:pointer;
   }
   .community_comments-list{margin:0;padding:0;list-style:none}
-  :host-context(body.dark-mode) .community_comments-panel{background:#2b2018;color:#f7ead9;border-color:rgba(255,179,122,.45)}
+  :host-context(body.dark-mode) .community_comments-panel{background:$cc-brown-900;color:$cc-cream-200;border-color:rgba(255,179,122,.45)}
 }
 
 /* Page Conversation à part + Invitations bleues (Arturo 2026-12-24) */
@@ -387,23 +387,23 @@
 .community_tabs-link {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
   box-sizing: border-box; padding: 12px 18px; border: 2px solid $primaryColor; border-radius: 25px;
-  background: #fff; color: $primaryColor; font-weight: bold; text-decoration: none; text-align: center;
+  background: $cc-white; color: $primaryColor; font-weight: bold; text-decoration: none; text-align: center;
 }
 .community_tabs .tab-invitations {
   border-color: #1d4ed8; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  &.active { background: #1d4ed8; color: #fff; }
+  &.active { background: #1d4ed8; color: $cc-white; }
 }
 .invitation_accept { width: auto; min-height: 48px; background: #1d4ed8; }
 /* Marche arrière du fil vers la liste Mes conversations (Arturo 2026-12-24) */
 .chat_back {
   display: inline-flex; align-items: center; min-height: 52px; margin: 4px 0 2px;
   padding: 12px 20px; border: 2px solid $primaryColor; border-radius: 999px;
-  background: #fff; color: $primaryColor; font: inherit; font-weight: 800; cursor: pointer;
+  background: $cc-white; color: $primaryColor; font: inherit; font-weight: 800; cursor: pointer;
 }
-:host-context(body.dark-mode) .chat_back { background: #2b2018; color: #ffb37a; border-color: #ffb37a; }
+:host-context(body.dark-mode) .chat_back { background: $cc-brown-900; color: $cc-peach-300; border-color: $cc-peach-300; }
 :host-context(body.dark-mode) {
-  .community_tabs-link { background: #2b2018; }
-  .community_tabs .tab-invitations { border-color: #93c5fd; color: #93c5fd; &.active { background: #1d4ed8; color: #fff; } }
+  .community_tabs-link { background: $cc-brown-900; }
+  .community_tabs .tab-invitations { border-color: #93c5fd; color: #93c5fd; &.active { background: #1d4ed8; color: $cc-white; } }
 }
 
 /* Menu conversation : appui long / bouton ⋯ (épingler, sourdine, supprimer) */
@@ -414,15 +414,15 @@
 /* Feuille bas AU-DESSUS de tout : nav basse (z 2000/3000), cloche
    (4001), modales (4010) — sinon le footer/nav passe dessus/dedans. */
 .conv_menu-backdrop { position: fixed; inset: 0; z-index: 6000; background: rgba(24,14,8,.62); display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; touch-action: none; }
-.conv_menu { width: min(100%, 520px); box-sizing: border-box; background: #fff; opacity: 1; color: #2b2018; box-shadow: 0 -12px 40px rgba(0,0,0,.35); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
+.conv_menu { width: min(100%, 520px); box-sizing: border-box; background: $cc-white; opacity: 1; color: $cc-brown-900; box-shadow: 0 -12px 40px rgba(0,0,0,.35); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
 .conv_menu strong { padding: 6px 10px 12px; font-size: 1.05rem; }
 .conv_menu p { padding: 0 10px 10px; margin: 0; }
 .conv_menu button { min-height: 52px; padding: 12px 10px; border: none; border-top: 1px solid rgba(0,0,0,.08); background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .conv_menu-delete { color: #c62828 !important; }
 @media (min-width: 700px) { .conv_menu-backdrop { align-items: center; } .conv_menu { border-radius: 24px; } }
 :host-context(body.dark-mode) {
-  .conv_dots { background: #2b2018; }
-  .conv_menu { background: #241a12; color: #f5e9dc; }
+  .conv_dots { background: $cc-brown-900; }
+  .conv_menu { background: $cc-brown-dark; color: #f5e9dc; }
   .conv_menu button { border-top-color: rgba(255,255,255,.12); }
 }
 
@@ -440,7 +440,7 @@
 .conv_avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: block; background: #fff3e6; }
 .conv_avatar--initials {
   display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #F96B11, #c2410c); color: #fff;
+  background: linear-gradient(135deg, $cc-orange, $cc-orange-dark); color: $cc-white;
   font-weight: 800; font-size: 1.15rem; letter-spacing: .02em;
 }
 .conv_avatar--brand { border: 2px solid rgba(249,107,17,.45); box-sizing: border-box; }
@@ -469,7 +469,7 @@
 .people_item { cursor: pointer; }
 .people_item:focus-visible, .people_profile-link:focus-visible,
 .community_author-link:focus-visible, .community_card-link:focus-visible {
-  outline: 3px solid #f96b11; outline-offset: 3px;
+  outline: 3px solid $cc-orange; outline-offset: 3px;
 }
 .people_profile-link {
   flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 12px;
@@ -488,7 +488,7 @@
   color: inherit; text-decoration: none; border-radius: 14px;
 }
 .chat_with-profile:hover strong { color: #c6530a; }
-.chat_with-profile:focus-visible { outline: 3px solid #f96b11; outline-offset: 3px; }
+.chat_with-profile:focus-visible { outline: 3px solid $cc-orange; outline-offset: 3px; }
 
 /* Conversation : avatar auteur à chaque message, côtés/couleurs opposés. */
 .chat_thread { gap: 12px; }
@@ -508,7 +508,7 @@
 .chat_avatar--brand { border: 2px solid rgba(249,107,17,.55); box-sizing: border-box; }
 .chat_avatar-initials {
   width: 100%; height: 100%; display: inline-flex; align-items: center; justify-content: center;
-  color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .02em;
+  color: $cc-white; font-size: .78rem; font-weight: 800; letter-spacing: .02em;
 }
 .chat_message-main {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
@@ -517,11 +517,11 @@
 .chat_message--own .chat_message-main { align-items: flex-end; }
 .chat_message .chat_bubble {
   max-width: 100%; box-sizing: border-box; padding: 10px 14px;
-  background: #fff7f0; color: #3d2412; border: 1px solid rgba(198,83,10,.20);
+  background: #fff7f0; color: $cc-brown-800; border: 1px solid rgba(198,83,10,.20);
   border-radius: 18px 18px 18px 6px;
 }
 .chat_message--own .chat_bubble {
-  background: #f3a261; color: #3d2412;
+  background: $cc-orange-soft; color: $cc-brown-800;
   border-color: rgba(61,36,18,.18); border-radius: 18px 18px 6px 18px;
 }
 .chat_message--group-first:not(.chat_message--own) .chat_bubble { border-bottom-left-radius: 8px; }
@@ -539,9 +539,9 @@
   .chat_message .chat_bubble { max-width: 100%; }
 }
 :host-context(body.dark-mode) {
-  .chat_message .chat_bubble { background: #34251a; color: #f7ead9; border-color: rgba(255,179,122,.28); }
-  .chat_message--own .chat_bubble { background: #f3a261; color: #3d2412; border-color: rgba(61,36,18,.18); }
-  .chat_avatar { background: #2b2018; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .chat_message .chat_bubble { background: #34251a; color: $cc-cream-200; border-color: rgba(255,179,122,.28); }
+  .chat_message--own .chat_bubble { background: $cc-orange-soft; color: $cc-brown-800; border-color: rgba(61,36,18,.18); }
+  .chat_avatar { background: $cc-brown-900; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   .chat_message .chat_bubble .chat_recipe-link { background: #fff3e4; color: #7a2a00; }
   .chat_message .chat_bubble p, .chat_message .chat_bubble small { color: inherit; }
 }

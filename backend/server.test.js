@@ -107,7 +107,7 @@ const server = require('./server');
     r = await call('/auth/session', 'GET', null, token); assert.strictEqual(r.status, 200);
     // Paramètres de connexion : appareils connectés, révocation précise et globale.
     r = await call('/auth/sessions'); assert.strictEqual(r.status, 401);
-    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR' });
+    r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR', 'cf-iplatitude': '50.639448', 'cf-iplongitude': '3.079195' });
     assert.strictEqual(r.status, 200); const phoneToken = r.data.token;
     r = await call('/auth/sessions', 'GET', null, token); assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.count, 2); assert.strictEqual(r.data.sessions.length, 2); assert.strictEqual(r.data.sessionCount, 3); // vérification + login regroupés (même appareil) + téléphone
@@ -115,10 +115,21 @@ const server = require('./server');
     const phone = r.data.sessions.find((x) => x.device === 'phone');
     assert.ok(phone); assert.strictEqual(phone.os, 'Android'); assert.strictEqual(phone.browser, 'Chrome'); assert.strictEqual(phone.brand, ''); assert.strictEqual(phone.model, 'Pixel 8'); // pas de marque inventée
     assert.ok(phone.lastSeenAt && phone.createdAt && !phone.current);
-    assert.strictEqual(phone.city, 'Lille'); assert.strictEqual(phone.country, 'FR'); // lieu approximatif via en-têtes hébergeur
+    assert.strictEqual(phone.city, 'Lille'); assert.strictEqual(phone.country, 'FR'); assert.strictEqual(phone.latitude, 50.64); assert.strictEqual(phone.longitude, 3.08); // lieu approximatif IP, coordonnées arrondies
     assert.strictEqual(phone.active, true); assert.strictEqual(phone.online, true); // nouveau téléphone actif immédiatement
-    assert.strictEqual(current.city, ''); assert.strictEqual(current.country, ''); // absent = inconnu, jamais inventé
+    assert.strictEqual(current.city, ''); assert.strictEqual(current.country, ''); assert.strictEqual(current.latitude, null); assert.strictEqual(current.longitude, null); // absent = inconnu, jamais inventé, pas de carte
     assert.ok(!JSON.stringify(r.data).includes('tokenHash') && !JSON.stringify(r.data).includes(phoneToken));
+    // Sans en-têtes hébergeur : géolocalisation IP gratuite (stub local),
+    // ville/pays/coordonnées arrondies, IP jamais renvoyée.
+    const geoStub = http0.createServer((req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ success: true, city: 'Lille', country_code: 'FR', latitude: 50.62925, longitude: 3.057256 })); });
+    await new Promise((resolve) => geoStub.listen(0, resolve));
+    process.env.IP_GEO_URL = 'http://127.0.0.1:' + geoStub.address().port + '/{ip}';
+    r = await call('/auth/sessions', 'GET', null, token, null, { 'x-forwarded-for': '203.0.113.10' });
+    const geoCurrent = r.data.sessions.find((x) => x.current);
+    assert.strictEqual(geoCurrent.city, 'Lille'); assert.strictEqual(geoCurrent.country, 'FR');
+    assert.strictEqual(geoCurrent.latitude, 50.63); assert.strictEqual(geoCurrent.longitude, 3.06);
+    assert.ok(!JSON.stringify(r.data).includes('203.0.113.10')); // IP jamais affichée
+    delete process.env.IP_GEO_URL; geoStub.close();
     r = await call('/auth/sessions/' + current.id, 'DELETE', null, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'cannot-revoke-current-session');
     r = await call('/auth/sessions/inconnu', 'DELETE', null, token); assert.strictEqual(r.status, 404);
     r = await call('/auth/sessions/' + phone.id, 'DELETE', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.count, 1); assert.strictEqual(r.data.revoked, 1);
@@ -239,7 +250,7 @@ const server = require('./server');
     }
     r = await call('/recipes', 'POST', validRecipe, token); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); const createdRecipeId = r.data.id; // IA absente : jamais publié auto
     r = await call('/recipes'); assert.ok(!r.data.some((x) => x.recipe_name === 'test-dish'));
-    r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); const imgItem = r.data.images.find((x) => x.recipeId); assert.ok(imgItem);
+    r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token'); const imgItem = r.data.recipePhotos.find((x) => x.recipeId); assert.ok(imgItem); assert.ok(!r.data.profilePhotos.some((x) => x.id === imgItem.id)); assert.strictEqual(imgItem.reason, undefined); assert.ok(imgItem.ownerName); assert.ok(imgItem.recipeName);
     r = await call('/admin/moderation/images/' + imgItem.id + '/approve', 'POST', {}, null, 'test-admin-token'); assert.strictEqual(r.data.status, 'approved');
     r = await call('/recipes'); assert.ok(r.data.some((x) => x.recipe_name === 'test-dish'));
     const recipeId = createdRecipeId;
@@ -314,9 +325,12 @@ const server = require('./server');
     const bulkMail = earlyEmails.filter((e) => (e.subject || '').includes('confirmation de suppression')).at(-1);
     const bulkToken = bulkMail.text.match(/confirmation-suppression\?token=([a-f0-9]+)/)[1];
     r = await call('/deletions/confirm', 'POST', { token: bulkToken, password: 'nouveaumdp1', confirmation: 'SUPPRIMER' }); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, 2);
-    r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.id === bossId)); // seul lui-même se voit
+    r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(!r.data.some((x) => x.id === bossId)); // admin connecté: invisible même pour lui-même
     r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.id === bossId)); // public: admin invisible
     r = await call('/community/profiles', 'GET', null, token); assert.ok(!r.data.some((x) => x.id === bossId)); // membre: admin invisible
+    r = await call('/community/profiles?limit=50&offset=0', 'GET', null, bossToken); assert.strictEqual(r.data.total, r.data.profiles.length); assert.ok(!r.data.profiles.some((x) => x.id === bossId)); // compteur sans l'admin
+    r = await call('/presence/heartbeat', 'POST', { tabId: 'boss-tab' }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.online, false); // admin jamais en ligne
+    r = await call('/presence', 'GET', null, bossToken); assert.ok(!r.data.presence.some((x) => x.id === bossId)); // aucune présence admin publiée
     r = await call('/community/profiles', 'GET', null, bossToken); assert.ok(r.data.some((x) => x.moderationStatus === 'pending'));
     r = await call('/community/profiles'); assert.ok(!r.data.some((x) => x.moderationStatus === 'pending'));
     r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'pending-admin-dish', picture: undefined }, token);
@@ -352,7 +366,7 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required'); // code seul sans session
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.text, 'Bonjour du boss');
     const adminConvId = r.data.conversationId;
-    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && typeof inboxAdmin.otherOnline === 'boolean' && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
+    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && inboxAdmin.otherOnline === false && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
     r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass'));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass' && m.senderRole === 'admin' && m.senderPhoto === null));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // réponse sans amitié
@@ -820,6 +834,17 @@ const server = require('./server');
       assert.strictEqual(r.data.photo, null); assert.ok(r.data.pendingPhoto); assert.strictEqual(r.data.role, 'user');
       r = await call('/community/profiles');
       assert.strictEqual(r.data.find((x) => x.id === otherUser.id).photo, null);
+      r = await call('/admin/moderation/queue', 'GET', null, null, 'test-admin-token');
+      const profilePhotoItem = r.data.profilePhotos.find((x) => x.ownerId === otherUser.id);
+      assert.ok(profilePhotoItem); assert.strictEqual(profilePhotoItem.kind, 'profile-photo');
+      assert.strictEqual(profilePhotoItem.ownerName, 'Del Test'); assert.strictEqual(profilePhotoItem.reason, undefined);
+      assert.ok(!r.data.recipePhotos.some((x) => x.id === profilePhotoItem.id));
+      r = await call('/admin/moderation/images/' + profilePhotoItem.id + '/reject', 'POST', {}, null, 'test-admin-token');
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'reason-required');
+      r = await call('/admin/moderation/images/' + profilePhotoItem.id + '/reject', 'POST', { reason: 'Photo trop floue' }, null, 'test-admin-token');
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.status, 'rejected'); assert.strictEqual(typeof r.data.emailSent, 'boolean'); assert.strictEqual(r.data.emailWarning, r.data.emailSent ? null : 'email-not-sent'); assert.strictEqual(r.data.reason, undefined);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(r.data.notifications.some((n) => n.type === 'profile-photo-rejected' && n.reason === 'Photo trop floue'));
       // ADMIN_EMAIL posé après création : session promeut le compte réel
       process.env.ADMIN_EMAIL = 'other@example.com';
       r = await call('/auth/session', 'GET', null, otherUser.token);

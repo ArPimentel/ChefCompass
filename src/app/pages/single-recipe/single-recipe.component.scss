@@ -1,7 +1,8 @@
 @use '../../style/_mixin' as *;
 @use '../../style/_variables' as *;
 
-:host { display: block; position: relative; background: #fff8f1; }
+@use '../../style/variables' as *;
+:host { display: block; position: relative; background: $cc-cream; }
 .container { background: transparent; }
 .recipe {
   margin: 0 auto; position: relative; z-index: 1;
@@ -54,7 +55,7 @@
   }
   button { @include button; &:hover { @include buttonHover; } }
   &--msg { max-height: 320px; overflow-y: auto;
-    p { padding: 16px; border: $primaryColor solid 1px; border-radius: 15px; background: #fff; margin-bottom: 14px; }
+    p { padding: 16px; border: $primaryColor solid 1px; border-radius: 15px; background: $cc-white; margin-bottom: 14px; }
   }
 }
 @media (max-width: 768px) {
@@ -74,7 +75,7 @@
   .recipe_information--img { min-height: 180px; }
 }
 .recipe_share-community { text-align: center; margin: 6px 0 14px;
-  a { display: inline-block; background: #F96B11; color: #fff; text-decoration: none; font-weight: bold;
+  a { display: inline-block; background:$cc-orange-dark; color: $cc-white; text-decoration: none; font-weight: bold;
       padding: 10px 24px; border-radius: 25px; min-height: 44px; box-sizing: border-box; } }
 
 /* Auteur de la recette (demande Arturo 2026-12-21) */
@@ -85,7 +86,7 @@
   &--avatar, &--photo {
     width: 52px; height: 52px; border-radius: 50%; flex: 0 0 auto;
     display: flex; align-items: center; justify-content: center;
-    background: $primaryColor; color: #fff; font-weight: bold; font-size: 1.15rem;
+    background: $primaryColor; color: $cc-white; font-weight: bold; font-size: 1.15rem;
     object-fit: cover;
   }
   &--text { flex: 1 1 160px; min-width: 0; }
@@ -121,12 +122,12 @@
   &--avatar, &--photo {
     width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
     display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: bold; object-fit: cover;
+    color: $cc-white; font-weight: bold; object-fit: cover;
   }
   &--text { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px;
     small { opacity: .8; } }
   &--badge { align-self: flex-start; padding: 1px 7px; border-radius: 999px;
-    background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B;
+    background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B;
     font-size: .62rem; font-weight: 700; }
   &--link { color: $primaryColor; font-weight: bold; }
 }
@@ -137,10 +138,10 @@
   min-height: 48px; padding: 0 22px; border-radius: 25px; font-weight: bold; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: .98rem;
 }
-.recipe_edit-btn { background: $primaryColor; color: #fff; border: none; }
+.recipe_edit-btn { background: $primaryColor; color: $cc-white; border: none; }
 .recipe_delete-btn { background: transparent; color: #C62828; border: 2px solid #C62828; }
 .recipe_keep-btn { background: transparent; color: $primaryColor; border: 2px solid $primaryColor; }
-.recipe_confirm { max-width: 640px; margin: 0 auto 16px; background: #FFF3E0; border: 1px solid #F5C98B;
+.recipe_confirm { max-width: 640px; margin: 0 auto 16px; background: $cc-cream-150; border: 1px solid #F5C98B;
   border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
   p { margin: 0; line-height: 1.45; } }
 
@@ -148,7 +149,7 @@
   .page-banner { display: flex !important; margin: 12px 16px 18px !important; min-height: 180px !important; border-radius: 20px !important; overflow: hidden !important; padding: 18px !important; box-sizing: border-box !important; align-items: flex-end !important;
     background-image: linear-gradient(180deg, rgba(24,16,12,.15), rgba(24,16,12,.6)), url('../../../assets/banners/banner-plats.webp') !important; background-size: cover !important; background-position: center !important; }
   .page-banner__veil { background: rgba(24,16,12,.55) !important; border-radius: 16px !important; padding: 14px 16px !important; }
-  .page-banner__veil h2, .page-banner__veil p { color: #fff !important; }
+  .page-banner__veil h2, .page-banner__veil p { color: $cc-white !important; }
 }
 
 /* Titre + étoile : grille, jamais étoile absolue collée aux mots. */

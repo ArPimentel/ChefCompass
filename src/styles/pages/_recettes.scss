@@ -1,0 +1,460 @@
+@use '../../app/style/variables' as *;
+/* Refonte B suite (2026-12-24) — Recettes, détail, ajout, recherche, filtres.
+   Extrait de l'ancien _final-fixes.scss (2331 lignes) sans changer les valeurs :
+   couleurs tokenisées à valeur identique, ordre relatif des blocs conservé.
+   Les blocs dont l'ordre de cascade est critique vivent dans _cascade-ordre.scss. */
+.allrecipes_container--card--buttons { padding: 0 12px !important; }
+.allrecipes_container--card--buttons .carousel-btn,
+.carousel-btn, .scroll-btn {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  background: rgba(255,248,238,.92) !important; color: $cc-copper !important;
+  border: 1px solid rgba(249,107,17,.45) !important; border-radius: 50% !important;
+  box-shadow: 0 6px 18px rgba(60,30,5,.22) !important; backdrop-filter: blur(8px);
+}
+.carousel-btn .carousel-arrow { color: $cc-copper !important; font-size: 26px !important; line-height: 1 !important; }
+app-card-recipes .card_img--img { animation: none !important; background: linear-gradient(135deg,$cc-orange-400,$cc-orange) !important; }
+/* Desktop vérifié capture 1280 : recherche lisible, prix entier, stats lisibles */
+@media (min-width: 901px) {
+  app-navbar header { height: auto !important; min-height: 76px !important; padding: 10px 22px !important; box-sizing: border-box !important; }
+  app-navbar header:not(.header--no-search) .search { flex: 0 1 300px !important; min-width: 220px !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+  app-navbar header .search_module { flex: 1 1 auto !important; min-width: 0 !important; position: relative !important; }
+  app-navbar header .search_module--input { width: 100% !important; height: 46px !important; border-radius: 999px !important; padding-left: 42px !important; box-sizing: border-box !important; }
+  app-navbar header .search_module-button-icon { position: absolute !important; left: 18px !important; top: 50% !important; transform: translateY(-50%) !important; pointer-events: none !important; }
+  app-navbar header .links_menu a, app-navbar header .nav-tab { padding: 6px 10px !important; font-size: 13px !important; }
+}
+.card_information--author { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; }
+.card_price { margin-left: auto !important; }
+/* Spécificité renforcée vérifiée captures */
+body .allrecipes_container .allrecipes_container--card--buttons button.carousel-btn {
+  background: rgba(255,248,238,.94) !important; color: $cc-copper !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+}
+@media (max-width: 900px) {
+  body app-recipe-form .video-container { display: none !important; }
+  body app-recipe-form section.page-banner.page-banner--ajouter {
+    display: flex !important; margin: 12px 16px 18px !important; min-height: 180px !important;
+    border-radius: 20px !important; overflow: hidden !important; padding: 18px !important; box-sizing: border-box !important;
+    background-image: linear-gradient(180deg,rgba(24,16,12,.15),rgba(24,16,12,.6)),url("../../assets/banners/banner-dressage.webp") !important;
+    background-size: cover !important; background-position: center !important; align-items: flex-end !important;
+  }
+  body app-recipe-form .page-banner__veil { background: rgba(24,16,12,.55) !important; border-radius: 16px !important; padding: 14px 16px !important; }
+  body app-recipe-form .page-banner__veil h2, body app-recipe-form .page-banner__veil p { color: $cc-white !important; }
+  body app-single-recipe section.page-banner.page-banner--detail {
+    display: flex !important; margin: 12px 16px 18px !important; min-height: 180px !important;
+    border-radius: 20px !important; overflow: hidden !important; padding: 18px !important; box-sizing: border-box !important;
+    background-image: linear-gradient(180deg,rgba(24,16,12,.15),rgba(24,16,12,.6)),url("../../assets/banners/banner-plats.webp") !important;
+    background-size: cover !important; background-position: center !important; align-items: flex-end !important;
+  }
+  body app-single-recipe .page-banner__veil { background: rgba(24,16,12,.55) !important; border-radius: 16px !important; padding: 14px 16px !important; }
+  body app-single-recipe .page-banner__veil h2, body app-single-recipe .page-banner__veil p { color: $cc-white !important; }
+}
+@media (min-width: 901px) {
+  body app-navbar header .search { flex: 0 1 320px !important; min-width: 240px !important; }
+  body app-navbar header .search_module--input { width: 100% !important; }
+  body app-card-recipes .card_information--author { flex-wrap: wrap !important; }
+  body app-card-recipes .card_price { margin-left: 0 !important; }
+}
+app-all-recipes, app-community, app-profile, app-recipe-form, app-favorites {
+  display:block !important; width:100% !important; max-width:var(--cc-page) !important;
+  margin-inline:auto !important; box-sizing:border-box !important; padding-inline:24px !important;
+}
+/* 6 Ajouter : image en bannière, formulaire dessous, aucune superposition */
+app-recipe-form .page-banner--ajouter {
+  width:100% !important; max-width:1040px !important; margin:14px auto 18px !important;
+  min-height:190px !important; border-radius:var(--cc-radius) !important; box-sizing:border-box !important;
+}
+app-recipe-form .form-container { width:100% !important; max-width:860px !important; margin:0 auto !important; box-sizing:border-box !important; }
+app-recipe-form .recipe-form { border-radius:var(--cc-radius) !important; box-shadow:0 10px 30px rgba(60,30,5,.07) !important; }
+app-recipe-form .form-section { border:1px solid rgba(214,138,69,.16) !important; border-radius:16px !important; box-shadow:none !important; }
+app-recipesdisplay section, .allrecipes_container { width:1040px !important;max-width:100% !important; margin-inline:auto !important; box-sizing:border-box !important; }
+app-recipe-form .form-header{display:none !important}
+app-card-recipes .card{height:auto !important;min-height:0 !important;background:$cc-white !important}
+body.dark-mode app-card-recipes .card{background:$cc-brown-950 !important}
+app-card-recipes .card{height:auto!important;min-height:0!important;background:$cc-white!important;align-self:flex-start!important}
+app-card-recipes .card_img{aspect-ratio:16/10!important;height:auto!important;background:$cc-cream-150!important}
+app-card-recipes .card_img--img,.infinite-scroll app-card-recipes img{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:16/10!important;object-fit:cover!important;background:$cc-cream-150!important;display:block!important}
+app-card-recipes .card_information{background:$cc-white!important;color:#3a2a20!important;height:auto!important}
+body.dark-mode app-card-recipes .card,body.dark-mode app-card-recipes .card_information{background:$cc-brown-950!important;color:#f7ead8!important}
+/* carte ratio strict + nav labels une ligne */
+app-card-recipes .card_img{height:auto!important;max-height:220px!important}
+app-card-recipes .card_img--img,.infinite-scroll app-card-recipes img{height:auto!important;max-height:220px!important;aspect-ratio:16/10!important}
+/* Arturo 14h15 iPhone 13 Safari : image jamais beige vide,
+   flèches 40px DANS la carte, hauteur image 16/10 stricte. */
+app-card-recipes .card_img{position:relative!important;overflow:hidden!important;aspect-ratio:16/10!important;height:auto!important;max-height:220px!important;background:#f3e2c7!important}
+app-card-recipes .card_img--img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;display:block!important;opacity:1!important;visibility:visible!important;animation:none!important;background:#f3e2c7!important}
+/* important retire, specificite compensee x0 */
+app-card-recipes .card_img--img { object-position:center; }
+
+app-card-recipes .card_fav,app-card-recipes .card_share{position:absolute!important;top:10px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;z-index:40!important;opacity:1!important;visibility:visible!important;background:rgba(255,248,238,.94)!important}
+app-card-recipes .card_fav{right:10px!important}
+app-card-recipes .card_share{right:62px!important}
+[class*=recipe-card], .recipe-card, app-recipe-card, app-card-recipes .card { animation: none !important; }
+/* Arturo 15h42 vidéo clignotement Recettes sombre : rendu unique,
+   cartes toujours visibles, hauteur stable, bandeau sous header. */
+app-card-recipes,app-card-recipes .card{opacity:1!important;visibility:visible!important;animation:none!important;content-visibility:visible!important}
+app-card-recipes .card_information--title{min-height:2.5em!important}
+app-card-recipes .card_information--description{min-height:2.8em!important}
+.card_animation,.card_animation--slide,[class*=card_animation--]{transform:none!important}
+/* important retire, specificite compensee x0 */
+.card_animation, .card_animation--slide, [class*=card_animation--] { animation:none; opacity:1; }
+
+.recipient-search{width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;box-sizing:border-box;border-radius:999px}
+/* Arturo vidéo carrousel ES : réponse immédiate, snap une carte,
+   aucune superposition texte, titre dégagé du header/recherche. */
+app-recipesdisplay .infinite-scroll{scroll-behavior:auto!important;scroll-snap-type:x proximity!important}
+app-recipesdisplay .allrecipes--title{scroll-margin-top:140px!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){app-card-recipes .card:hover{transform:none!important;transition:transform 260ms ease-out,box-shadow 260ms ease-out!important}}
+@media(prefers-reduced-motion:reduce){app-card-recipes .card{transform:none!important}
+/* important retire, specificite compensee x2 */
+app-card-recipes .card.card.card { transition:none; }
+}
+.carousel-btn:disabled,.scroll-btn:disabled,.arrow-btn:disabled{opacity:.45!important}
+/* Desktop Recettes : carte/titre/image toujours cliquables.
+   Aucun overlay carrousel/bannière ne capte le clic ; seuls
+   favori/partage/flèches gardent leurs zones 44px. */
+app-card-recipes .card{cursor:pointer}
+app-card-recipes .card_link{position:relative;z-index:1;cursor:pointer;pointer-events:auto!important}
+app-card-recipes .card_link *{pointer-events:none}
+app-card-recipes .card_fav,app-card-recipes .card_share{z-index:40!important;cursor:pointer}
+/* important retire, specificite compensee x3 */
+app-card-recipes .card_fav.card_fav.card_fav.card_fav, app-card-recipes .card_share.card_share.card_share.card_share { pointer-events:auto; }
+
+app-recipesdisplay .allrecipes_container--card--buttons button{pointer-events:auto!important}
+app-recipe-form .form_input,app-recipe-form .form_select,app-recipe-form .form_textarea{min-height:48px!important}
+app-card-recipes .card_link, app-card-recipes .card_link img { -webkit-user-drag:none; user-select:none; }
+.recipe_comments--star-btn{min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer;padding:0}
+app-navbar header::after,app-navbar header .search::before,app-navbar header .search::after{content:none!important;display:none!important;background:none!important;border:none!important}
+app-navbar header .search{border-bottom:none!important;box-shadow:none!important;min-width:0!important}
+app-single-recipe{display:block;background:$cc-cream!important;color:#3b2a20}
+body.dark-mode app-single-recipe{background:#211914!important;color:$cc-beige}
+app-single-recipe::before{display:none!important;background:none!important}
+/* important retire, specificite compensee x0 */
+app-single-recipe::before { content:none; }
+
+app-single-recipe .container{background:transparent!important;-webkit-backdrop-filter:none!important}
+/* important retire, specificite compensee x2 */
+app-single-recipe .container.container.container { backdrop-filter:none; }
+
+app-single-recipe .page-banner--detail{margin:12px 16px 0!important;width:calc(100% - 32px)!important;max-width:1068px!important;margin-inline:auto!important;border-radius:20px!important;box-sizing:border-box!important}
+@media(min-width:1100px){app-single-recipe .page-banner--detail{width:calc(100% - 32px)!important}}
+app-single-recipe .recipe_information,app-single-recipe .recipe_details{gap:16px!important}
+body.dark-mode app-single-recipe .recipe_information--card,body.dark-mode app-single-recipe .recipe_details--ingredients,body.dark-mode app-single-recipe .recipe_details--steps,body.dark-mode app-single-recipe .recipe_author,body.dark-mode app-single-recipe .recipe_versions{background:$cc-brown-900!important;border-color:rgba(245,158,76,.28)!important;color:$cc-beige!important}
+app-single-recipe .recipe_comments{display:flex!important;flex-direction:column!important;gap:16px!important;width:100%!important;max-width:560px!important;margin:24px auto 0!important;box-sizing:border-box!important}
+app-single-recipe .recipe_comments--send,app-single-recipe .recipe_comments--msg{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:16px!important;box-sizing:border-box!important;background:$cc-white!important;border:1px solid rgba(214,138,69,.28)!important;border-radius:18px!important}
+body.dark-mode app-single-recipe .recipe_comments--send,body.dark-mode app-single-recipe .recipe_comments--msg{background:$cc-brown-900!important;border-color:rgba(245,158,76,.28)!important;color:$cc-beige!important}
+app-single-recipe .comment_identity{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 12px!important;text-align:left!important}
+app-single-recipe .comment_identity strong{display:block;line-height:1.25}
+app-single-recipe .comment_identity small{display:block;margin-top:2px;line-height:1.4;opacity:.82}
+app-single-recipe .recipe_comments--ratings{display:flex!important;align-items:center!important;gap:4px!important;margin:0 0 12px!important;color:#e86a2c!important}
+app-single-recipe .recipe_comments--star-btn{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;padding:0!important;margin:0!important;border:none!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#e86a2c!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+app-single-recipe .recipe_comments--star-btn:hover,app-single-recipe .recipe_comments--star-btn:focus-visible{background:rgba(249,107,17,.12)!important}
+app-single-recipe .recipe_comments--star{font-size:24px!important;line-height:1!important}
+app-single-recipe .recipe_comments--send--flex{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:100%!important;box-sizing:border-box!important}
+app-single-recipe .recipe_comments--send--flex label{margin:0!important;text-align:left!important;font-weight:700}
+app-single-recipe .recipe_comments textarea{width:100%!important;max-width:100%!important;min-height:112px!important;margin:0!important;padding:12px!important;box-sizing:border-box!important;border:1.5px solid rgba(214,138,69,.45)!important;border-radius:14px!important;background:$cc-cream-50!important;color:#3b2a20!important;resize:vertical!important}
+body.dark-mode app-single-recipe .recipe_comments textarea{background:#211914!important;color:$cc-beige!important;border-color:rgba(245,158,76,.4)!important}
+app-single-recipe .comment_submit-btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;padding:12px 20px!important;box-sizing:border-box!important;border:none!important;border-radius:999px!important;background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800)!important;color:$cc-white!important;font-weight:800!important;cursor:pointer!important}
+/* important retire, specificite compensee x0 */
+app-single-recipe .comment_submit-btn { align-self:flex-start; }
+
+app-single-recipe .comment_guest-gate{text-align:left}
+app-single-recipe .comment_guest-gate strong{display:block;font-size:1.05rem;line-height:1.35}
+app-single-recipe .comment_guest-gate p{margin:8px 0 14px;line-height:1.5}
+app-single-recipe .comment_guest-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+app-single-recipe .comment_login-btn,app-single-recipe .comment_signup-btn{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;padding:12px 20px!important;box-sizing:border-box!important;border-radius:999px!important;font-weight:800!important;cursor:pointer!important}
+app-single-recipe .comment_login-btn{border:none!important;background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800)!important;color:$cc-white!important}
+app-single-recipe .comment_signup-btn{background:transparent!important;color:$cc-orange-800!important;border:2px solid rgba(194,65,12,.55)!important}
+body.dark-mode app-single-recipe .comment_signup-btn{color:$cc-peach-300!important;border-color:rgba(255,179,122,.55)!important}
+app-single-recipe .recipe_comments--msg{max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+app-single-recipe .comment_card{width:100%!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;background:$cc-cream-50!important;border:1px solid rgba(214,138,69,.25)!important;border-radius:16px!important}
+body.dark-mode app-single-recipe .comment_card{background:$cc-brown-950!important;border-color:rgba(245,158,76,.25)!important}
+app-single-recipe .comment_head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+app-single-recipe .comment_card p{margin:10px 0 8px!important;padding:0!important;border:none!important;background:transparent!important;line-height:1.55!important}
+app-single-recipe .recipe_comments--msg .recipe_comments--ratings{margin:0!important;gap:2px!important;font-size:18px!important}
+app-navbar .search_module--input{color:$cc-brown!important;-webkit-text-fill-color:$cc-brown!important;opacity:1!important}
+/* important retire, specificite compensee x0 */
+app-navbar .search_module--input { caret-color:$cc-orange-dark; }
+
+app-navbar .search_module--input::placeholder{color:#6b5545!important;-webkit-text-fill-color:#6b5545!important;opacity:1!important}
+body.dark-mode app-navbar .search_module--input{color:$cc-cream-100!important;-webkit-text-fill-color:$cc-cream-100!important}
+body.dark-mode app-navbar .search_module--input::placeholder{color:$cc-sand-dark!important;-webkit-text-fill-color:$cc-sand-dark!important}
+/* Arturo 17h27 : étoile jamais collée au titre, boutons photo
+   empilés, transitions sans superposition, bandeau entier. */
+app-single-recipe .recipe_title-row{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:16px!important;align-items:start!important;width:100%!important;max-width:100%!important;margin:0 0 14px!important;box-sizing:border-box!important}
+app-single-recipe .recipe_title-row .title{width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;min-width:0!important;text-align:center!important;overflow-wrap:break-word!important;word-break:normal!important}
+app-single-recipe .recipe_title-row .recipe_fav{top:auto!important;right:auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:2px 0 0!important;padding:0!important;transform:none!important}
+/* important retire, specificite compensee x2 */
+app-single-recipe .recipe_title-row.recipe_title-row.recipe_title-row .recipe_fav { position:static; }
+
+app-photo-picker .photo-picker{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+app-photo-picker .photo-picker__button{position:relative!important;flex:0 0 auto!important;width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;margin:0!important;box-sizing:border-box!important}
+/* important retire, specificite compensee x0 */
+app-photo-picker .photo-picker__button { transform:none; }
+
+/* Inputs fichier natifs invisibles partout, label seul visible. */
+app-photo-picker .photo-picker__input,.photo-upload__input,input[type=file].photo-picker__input,input[type=file].photo-upload__input{position:absolute!important;inset:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important;color:transparent!important;background:transparent!important}
+app-photo-picker .photo-picker__button,.photo-upload__button{width:min(100%,320px)!important;max-width:320px!important;min-height:52px!important;box-sizing:border-box!important;white-space:normal!important}
+app-photo-picker .photo-picker__button span{white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+/* Bannière Ajouter : marges16 symétriques, voile intégré image. */
+@media(min-width:901px){
+  app-recipe-form{display:block;box-sizing:border-box}
+  app-recipe-form .page-banner--ajouter{display:flex!important;align-items:flex-end!important;width:calc(100% - 32px)!important;max-width:1068px!important;min-height:240px!important;height:auto!important;margin:12px auto 20px!important;padding:24px!important;border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../../assets/banners/banner-dressage.webp")!important;background-size:cover!important;background-position:center!important}
+  app-recipe-form .page-banner--ajouter .page-banner__veil{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important}
+  app-recipe-form .page-banner--ajouter .page-banner__veil :where(h2,p){color:$cc-white!important;text-shadow:0 2px 14px rgba(0,0,0,.65)!important;overflow-wrap:break-word!important}
+}
+/* Étoile Favoris toujours lisible sur photo claire ou sombre. */
+app-favorites app-card-recipes .card_fav{background:$cc-white!important;color:$cc-orange-800!important;border:2px solid rgba(154,52,18,.65)!important;box-shadow:0 6px 18px rgba(58,42,32,.30)!important;opacity:1!important;visibility:visible!important}
+app-favorites app-card-recipes .card_fav fa-icon,app-favorites app-card-recipes .card_fav svg{color:inherit!important;fill:currentColor!important;opacity:1!important}
+app-favorites app-card-recipes .card_fav--active{background:$cc-orange-dark!important;color:$cc-white!important;border-color:$cc-white!important}
+body.dark-mode app-favorites app-card-recipes .card_fav{background:#fff8ee!important;color:$cc-orange-800!important}
+body.dark-mode app-favorites app-card-recipes .card_fav--active{background:$cc-orange-dark!important;color:$cc-white!important}
+app-recipe-form .form-actions__buttons{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;width:100%!important;max-width:320px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+app-recipe-form .form-missing{width:100%!important;max-width:100%!important;margin:0!important;padding:12px 16px!important;box-sizing:border-box!important;text-align:center!important;line-height:1.45!important;overflow-wrap:break-word!important;border-radius:14px!important;background:#fff3e2!important;color:#6b3410!important;border:1px solid rgba(198,83,10,.35)!important}
+body.dark-mode app-recipe-form .form-missing{background:$cc-brown-900!important;color:$cc-peach-200!important;border-color:rgba(255,171,115,.45)!important}
+@media(max-width:760px){
+  app-navbar header{grid-template-columns:minmax(0,1fr) auto auto!important}
+  app-navbar header .chefs-compass{grid-column:1!important;grid-row:1!important;min-width:0!important}
+  app-navbar header .nav-bell{grid-column:2!important;grid-row:1!important;margin-left:0!important}
+  app-navbar header .nav-lang{grid-column:3!important;grid-row:1!important;margin-left:6px!important}
+  app-navbar header .search{grid-column:1/-1!important;grid-row:2!important}
+}
+/* Ingrédient facile : nom / quantité nombre (clavier numérique) / unité liste. */
+app-recipe-form .ingredient-mini-label{display:block!important;margin:0 0 4px!important;font-size:.8rem!important;font-weight:700!important;opacity:.85!important}
+app-recipe-form .ingredient-field--qty{flex:0 1 110px!important;min-width:92px!important}
+app-recipe-form .ingredient-field--unit{flex:0 1 150px!important;min-width:118px!important}
+app-recipe-form .ingredient-qty,app-recipe-form .ingredient-unit{width:100%!important;height:48px!important;min-height:48px!important;box-sizing:border-box!important}
+@media(max-width:640px){app-recipe-form .ingredient-field--qty{flex:1 1 96px!important}app-recipe-form .ingredient-field--unit{flex:1 1 130px!important}}
+/* Pays autocomplete : suggestions courtes sous le champ, jamais long scroll. */
+app-recipe-form .country-autocomplete{position:relative!important;width:100%!important}
+app-recipe-form .country-suggestions{position:absolute!important;top:calc(100% + 4px)!important;left:0!important;right:0!important;margin:0!important;padding:6px!important;background:$cc-cream-50!important;border:1px solid rgba(198,83,10,.35)!important;border-radius:14px!important;box-shadow:0 14px 34px rgba(58,42,32,.25)!important;max-height:320px!important;overflow-y:auto!important;box-sizing:border-box!important}
+/* important retire, specificite compensee x0 */
+app-recipe-form .country-suggestions { z-index:1200; list-style:none; }
+
+body.dark-mode app-recipe-form .country-suggestions{background:$cc-brown-900!important}
+app-recipe-form .country-suggestions button{display:flex!important;align-items:center!important;width:100%!important;min-height:44px!important;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:inherit!important;font-weight:600!important;text-align:left!important;cursor:pointer!important;box-sizing:border-box!important}
+app-recipe-form .country-suggestions button:hover,app-recipe-form .country-suggestions button:focus-visible{background:rgba(249,107,17,.14)!important}
+/* Bouton Traduire recette membre : compact, max320. */
+app-single-recipe .recipe_translate{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;margin:10px 0!important}
+app-single-recipe .recipe_translate-btn,app-single-recipe .recipe_translate-report{min-height:48px!important;max-width:320px!important;padding:10px 20px!important;border-radius:999px!important;font-weight:800!important;box-sizing:border-box!important}
+/* important retire, specificite compensee x0 */
+app-single-recipe .recipe_translate-btn, app-single-recipe .recipe_translate-report { cursor:pointer; }
+
+app-single-recipe .recipe_translate-btn{background:#c6530a!important;color:$cc-white!important;border:none!important}
+app-single-recipe .recipe_translate-report{background:transparent!important;color:#9a4a12!important;border:1.5px solid rgba(249,107,17,.55)!important}
+app-single-recipe .recipe_translate p{flex:1 1 100%!important;margin:0!important}
+/* Arturo 19h56 bouton galerie énorme, intérieur invisible : max320
+   forcé contre les règles label pleine largeur, contraste forcé
+   texte + icône, clair et sombre, Ajouter et profils. */
+body app-photo-picker .photo-picker{width:100%!important;max-width:100%!important;align-items:center!important;box-sizing:border-box!important}
+body app-photo-picker label.photo-picker__button{
+  width:min(100%,320px)!important;max-width:320px!important;height:52px!important;min-height:52px!important;max-height:52px!important;
+  margin:0 auto!important;padding:12px 18px!important;box-sizing:border-box!important;flex:0 0 auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  font-size:16px!important;line-height:1.25!important;font-weight:800!important;text-align:center!important;
+  opacity:1!important;visibility:visible!important;overflow:visible!important;
+}
+body app-photo-picker label.photo-picker__button--gallery{background:$cc-white!important;color:#7c3a0d!important;border:1.5px solid $cc-copper-dark!important}
+body.dark-mode app-photo-picker label.photo-picker__button--gallery{background:$cc-brown-900!important;color:$cc-cream-200!important;border-color:$cc-peach-300!important}
+body app-photo-picker label.photo-picker__button--camera{background:linear-gradient(135deg,$cc-copper-dark,#a63f04)!important;color:$cc-white!important}
+body app-photo-picker label.photo-picker__button span,
+body app-photo-picker label.photo-picker__button svg{
+  color:inherit!important;opacity:1!important;visibility:visible!important;min-width:0!important;
+  white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important;
+}
+body app-photo-picker label.photo-picker__button svg{stroke:currentColor!important;fill:none!important;flex:0 0 auto!important}
+app-navbar .search_module--input{padding-right:96px!important;box-sizing:border-box!important}
+app-navbar .search_clear{
+  position:absolute!important;right:44px!important;top:50%!important;transform:translateY(-50%)!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+  background:rgba(198,83,10,.14)!important;color:$cc-orange-800!important;font-size:16px!important;font-weight:800!important;
+  cursor:pointer!important;z-index:3!important;box-sizing:border-box!important;
+}
+body.dark-mode app-navbar .search_clear{background:rgba(255,179,122,.20)!important;color:$cc-peach-200!important}
+app-navbar .search_module-button-icon{
+  position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;
+  margin:0!important;pointer-events:none!important;z-index:2!important;
+}
+/* Arturo 2026-12-23 20h46 : burger filtres, rien ne se déplie
+   (mobile, desktop pareil). Cause mesurée en headless : le panneau
+   s'ouvrait (rect correct) mais opacity:0 — son animation d'entrée
+   ccFade (from opacity:0) était figée à la première frame par la
+   pause d'arrière-plan body.cc-overlay-open, posée par l'ouverture
+   même des filtres. Le panneau invisible bloquait aussi les clics.
+   Règle : les couches flottantes ne sont jamais figées/invisibles ;
+   le panneau filtres apparaît instantanément, opaque, cliquable. */
+body.cc-overlay-open app-root .wrapper .search_burger--nav,
+body.cc-overlay-open app-root .wrapper .lang-menu,
+body.cc-overlay-open app-root .wrapper .bell-panel {
+  animation-play-state: running !important;
+}
+app-navbar .search_burger--nav {
+  opacity: 1 !important; visibility: visible !important;
+  animation: none !important; pointer-events: auto !important;
+}
+body app-recipe-form section.page-banner.page-banner--ajouter{
+  display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;
+  width:calc(100% - 32px)!important;max-width:1068px!important;
+  margin:12px auto 20px!important;padding:16px!important;
+  aspect-ratio:2352/896!important;min-height:190px!important;height:auto!important;max-height:none!important;
+  border-radius:20px!important;overflow:hidden!important;box-sizing:border-box!important;
+  transform:none!important;left:auto!important;right:auto!important;
+  background-color:$cc-brown-950!important;
+  background-image:linear-gradient(180deg,rgba(24,16,12,.18),rgba(24,16,12,.62)),url("../../assets/banners/banner-dressage.webp")!important;
+  background-size:cover,contain!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important;
+}
+body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil{
+  width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box!important;
+}
+@media(min-width:901px){
+  body app-recipe-form section.page-banner.page-banner--ajouter{
+    min-height:240px!important;padding:24px!important;
+    background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../../assets/banners/banner-dressage.webp")!important;
+  }
+}
+/* Arturo 2026-12-23 21h56 : X recherche mal situé, énorme cercle.
+   Cause : bouton 44px décalé right:44px sur mobile (la règle
+   right:8px ne couvrait que 901-1450px), cercle presque aussi
+   haut que le champ. Règle unique toutes largeurs : X visuel
+   32x32, right:8px, centré verticalement dans le champ, loupe
+   à gauche (comme mobile) pour ne jamais chevaucher le X.
+   Zone tactile étendue à 44px par ::after invisible. */
+app-navbar .search_module{position:relative!important}
+app-navbar .search_module--input{padding-left:44px!important;padding-right:48px!important;box-sizing:border-box!important}
+app-navbar .search_module-button-icon{
+  position:absolute!important;left:16px!important;right:auto!important;
+  top:50%!important;transform:translateY(-50%)!important;
+  margin:0!important;pointer-events:none!important;z-index:2!important;
+}
+app-navbar .search_clear::after{content:''!important;position:absolute!important;inset:-6px!important;border-radius:50%!important}
+body.dark-mode app-navbar .search_clear{background:rgba(255,179,122,.18)!important;color:$cc-peach-200!important}
+/* Arturo 2026-12-23 21h57 : filtres invasifs plein écran,
+   design changé. Cause : règle <=1023px panneau fixed
+   top:12/bottom:80/left:16/right:16 (quasi plein écran) +
+   voile flou plein écran ::before. Retour au panneau compact
+   précédent : ancré sous la recherche/burger, largeur max
+   400px, hauteur max 62dvh, scroll interne, aucun voile.
+   Cloche (et langue) masquées tant que les filtres sont
+   ouverts, place conservée pour ne rien faire sauter. */
+app-navbar .search_burger--nav::before{content:none!important;display:none!important}
+app-navbar header.header--filters-open .nav-bell,
+app-navbar header.header--filters-open .nav-lang{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+app-navbar .search_burger{position:relative!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+app-navbar .search_burger--size{height:44px!important;min-height:44px!important;max-height:44px!important;position:relative!important}
+app-navbar header .search_burger--nav{
+  position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:auto!important;bottom:auto!important;
+  width:min(400px,calc(100vw - 32px))!important;max-width:min(400px,calc(100vw - 32px))!important;
+  height:auto!important;max-height:min(62dvh,560px)!important;margin:0!important;padding:14px!important;
+  border-radius:18px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  box-sizing:border-box!important;z-index:3000!important;
+  opacity:1!important;visibility:visible!important;animation:none!important;pointer-events:auto!important;
+}
+/* important retire, specificite compensee x0 */
+app-navbar header .search_burger--nav { overscroll-behavior:contain; }
+
+app-navbar .search_burger--selected{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+app-navbar .search_burger--selected select{
+  width:100%!important;min-height:48px!important;height:48px!important;max-height:48px!important;
+  box-sizing:border-box!important;font-size:16px!important;
+}
+app-navbar .filters_head{position:sticky!important;top:-14px!important;z-index:2!important;margin:0 0 10px!important;padding:14px 0 8px!important}
+app-navbar .filters_actions{
+  position:sticky!important;bottom:-14px!important;z-index:2!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  justify-content:center!important;gap:8px!important;margin:12px 0 0!important;padding:10px 0 14px!important;
+}
+app-navbar .filters_apply,app-navbar .filters_clear{
+  flex:1 1 140px!important;width:auto!important;max-width:320px!important;
+  min-height:48px!important;height:48px!important;max-height:48px!important;box-sizing:border-box!important;
+}
+@media(max-width:1450px){
+  /* Header fixe 124px : panneau compact sous le header, à droite,
+     jamais top:12/bottom:80 plein écran. */
+  app-navbar header .search_burger--nav{
+    position:fixed!important;top:132px!important;right:16px!important;left:auto!important;bottom:auto!important;
+    width:min(400px,calc(100vw - 32px))!important;max-width:min(400px,calc(100vw - 32px))!important;
+    max-height:min(62dvh,560px)!important;margin:0!important;
+  }
+}
+@media(min-width:769px){
+  app-navbar .search_burger--selected{grid-template-columns:1fr 1fr!important}
+}
+app-navbar .filters_head,app-navbar .filters_actions{background:$cc-cream-50!important}
+body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actions{background:#241b15!important}
+/* Arturo 2026-12-23 22h39 : pas de recherche/filtres sur
+   l'Accueil (hero/animation), bandeau maintenance coupé par
+   le header. Causes : règle 20h11 « recherche toujours
+   visible <=1450px » qui écrasait header--no-search partout,
+   et bandeau placé AVANT la navbar sticky/fixe dans le DOM
+   (recouvert dès le scroll / sous le header fixe desktop).
+   Correctifs : classe header--home (route /) = recherche et
+   burger filtres masqués toutes largeurs, header une seule
+   rangée <=1450px (pas de rangée vide réservée sur l'accueil) ;
+   bandeaux maintenance/démo déplacés APRÈS la navbar dans
+   app.component.html, entiers sous le header, marges 16. */
+app-navbar header.header--home .search{display:none!important}
+/* Arturo 2026-12-23 22h41 : bords noirs bannière Ajouter.
+   Cause : background-size contain + min-height 190px plus
+   haut que le ratio natif mobile = fond brun #241a14 visible
+   en bandes. Image PLEINE : cover sur les deux couches,
+   centrée, aucun fond visible, marges16/centrée inchangées. */
+body app-recipe-form section.page-banner.page-banner--ajouter{
+  background-size:cover,cover!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;
+}
+/* Accueil sans recherche, toutes largeurs, spécificité renforcée
+   (le composant navbar la réaffichait >=901px). */
+body app-navbar header.header--home .search.search{display:none!important}
+/* Arturo 2026-12-24 00h27 : formulaire Ajouter pas responsive
+   (~900px, champs coupés à droite, Pays hors écran). Cause :
+   .container{width:860px!important;max-width:860px!important}
+   (le max-width:100% était écrasé par le second max-width) :
+   entre 761 et ~891px le conteneur fixe dépasse le viewport,
+   margin auto ne peut pas compenser, tout est coupé à droite.
+   Correctif : conteneur fluide min(860px, 100%-32px) marges16,
+   grilles minmax(0,1fr) jamais plus larges que la section,
+   Type de plat/Pays en 1 colonne <=640px, champs border-box
+   max-width:100%, lignes ingrédients qui wrappent sans
+   min-width forcé. Aucun débordement horizontal 320->1280. */
+body app-recipe-form .container{
+  width:min(860px,calc(100% - 32px))!important;max-width:min(860px,calc(100% - 32px))!important;
+  margin-inline:auto!important;padding:0!important;box-sizing:border-box!important;
+}
+body app-recipe-form .form-container,
+body app-recipe-form .recipe-form,
+body app-recipe-form .form-section{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;
+}
+body app-recipe-form .form-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body app-recipe-form .form-row--3{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
+body app-recipe-form .form-row>.form{min-width:0!important;max-width:100%!important}
+body app-recipe-form input,
+body app-recipe-form select,
+body app-recipe-form textarea,
+body app-recipe-form .country-autocomplete{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+body app-recipe-form .ingredient-row,
+body app-recipe-form .step-row{max-width:100%!important;box-sizing:border-box!important}
+body app-recipe-form .ingredient-field,
+body app-recipe-form .step-field{min-width:0!important}
+@media (max-width:640px){
+  body app-recipe-form .form-row{grid-template-columns:minmax(0,1fr)!important}
+  body app-recipe-form .form-section{padding:18px 16px 14px!important}
+  body app-recipe-form .ingredient-row{flex-wrap:wrap!important}
+  body app-recipe-form .ingredient-field{flex:1 1 100%!important}
+  body app-recipe-form .ingredient-field--qty,
+  body app-recipe-form .ingredient-field--unit{flex:1 1 0!important;min-width:0!important}
+  body app-recipe-form .photo-url-row .form_input{flex:1 1 100%!important}
+}
+input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.filter-chip,.chip{min-height:44px!important}

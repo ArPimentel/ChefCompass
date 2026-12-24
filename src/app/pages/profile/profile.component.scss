@@ -1,5 +1,6 @@
 @use '../../style/_variables' as *;
 
+@use '../../style/variables' as *;
 :host { display: block; }
 .profile { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; box-sizing: border-box; }
 .profile_head {
@@ -9,7 +10,7 @@
 .profile_avatar, .profile_photo {
   width: 84px; height: 84px; border-radius: 50%; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
-  background: $primaryColor; color: #fff; font-weight: bold; font-size: 1.9rem;
+  background: $primaryColor; color: $cc-white; font-weight: bold; font-size: 1.9rem;
   object-fit: cover;
 }
 .profile_identity { min-width: 0; flex: 1 1 200px;
@@ -25,7 +26,7 @@
   min-height: 48px; border-radius: 25px; padding: 10px 26px;
   font-weight: bold; font-size: 1rem; cursor: pointer; border: none;
 }
-.profile_connect-btn { background: $primaryColor; color: #fff; }
+.profile_connect-btn { background: $primaryColor; color: $cc-white; }
 .profile_message-btn { background: #ddd; color: #777; cursor: not-allowed; margin-top: 10px; }
 .profile_cancel-btn { background: transparent; color: $primaryColor; border: 2px solid $primaryColor; }
 .profile_request p { margin: 6px 0 12px; line-height: 1.45; }
@@ -53,7 +54,7 @@
   margin: 0 16px 16px; min-height: 48px; border-radius: 25px; cursor: pointer;
   border: 2px solid $primaryColor; background: transparent; color: $primaryColor;
   font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  &--active { background: $primaryColor; color: #fff; }
+  &--active { background: $primaryColor; color: $cc-white; }
 }
 @media (max-width: 430px) {
   .profile { padding: 18px 12px 36px; }
@@ -81,13 +82,13 @@
 }
 .profile_connect-btn { box-shadow: 0 8px 22px rgba(249,107,17,.38); }
 
-.profile_demo-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .72rem; font-weight: 700; }
+.profile_demo-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B; font-size: .72rem; font-weight: 700; }
 
 /* Présence online/offline d'exemple (demande Arturo 21h58) */
 .profile_presence { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .presence_dot {
   display: inline-block; width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid #fff; box-sizing: border-box; flex: 0 0 auto;
+  border: 2px solid $cc-white; box-sizing: border-box; flex: 0 0 auto;
   &--online { background: #2e9e4f; }
   &--offline { background: #bdbdbd; }
 }
@@ -98,7 +99,7 @@
 .profile_mine { margin-top: 18px; background: rgba(255,255,255,.92); border: 1px solid rgba(249,107,17,.16);
   border-radius: 24px; padding: 18px 22px; box-sizing: border-box;
   h2 { margin: 22px 0 8px; font-size: 1.2rem; } }
-.profile_saved { color: #2E7D32; font-weight: 700; }
+.profile_saved { color: $cc-success; font-weight: 700; }
 .profile_edit { display: flex; flex-direction: column; gap: 12px; margin-top: 12px;
   label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
   input { min-height: 48px; border: 1px solid #f0d9c8; border-radius: 12px; padding: 0 14px; font-size: 16px; background: #fff7f0; box-sizing: border-box; } }
@@ -113,15 +114,15 @@
   flex: 1; min-height: 48px; border-radius: 25px; font-weight: bold; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: .95rem;
 }
-.profile_edit-btn { background: $primaryColor; color: #fff; border: none; }
+.profile_edit-btn { background: $primaryColor; color: $cc-white; border: none; }
 .profile_delete-btn { background: transparent; color: #C62828; border: 2px solid #C62828; }
-.profile_confirm { margin: 0 16px 16px; background: #FFF3E0; border: 1px solid #F5C98B; border-radius: 16px; padding: 14px;
+.profile_confirm { margin: 0 16px 16px; background: $cc-cream-150; border: 1px solid #F5C98B; border-radius: 16px; padding: 14px;
   display: flex; flex-direction: column; gap: 10px; p { margin: 0; line-height: 1.45; } }
 
 .profile_recipe-status{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;border-radius:999px;background:rgba(180,120,70,.16);font-weight:800}
-.profile_danger-btn{display:flex;align-items:center;justify-content:center;width:min(100%,320px);max-width:320px;height:48px;min-height:48px;margin:0 auto;padding:10px 18px;box-sizing:border-box;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;text-decoration:none;text-align:center}
+.profile_danger-btn{display:flex;align-items:center;justify-content:center;width:min(100%,320px);max-width:320px;height:48px;min-height:48px;margin:0 auto;padding:10px 18px;box-sizing:border-box;border-radius:999px;background:$cc-error-dark;color:$cc-white;font-weight:800;text-decoration:none;text-align:center}
 .profile_own-actions .profile_delete-btn,.profile_confirm .profile_delete-btn{width:min(100%,320px);max-width:320px;height:48px;min-height:48px;margin-inline:auto}
-a.profile_message-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: #d94f00; color: #fff; cursor: pointer; text-decoration: none; }
+a.profile_message-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: $cc-orange-600; color: $cc-white; cursor: pointer; text-decoration: none; }
 
 /* Favoris Mon profil : cartes lisibles, grille desktop dans _final-fixes. */
 .profile_favorites-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
@@ -137,7 +138,7 @@ a.profile_message-btn { display: inline-flex; align-items: center; justify-conte
 .profile_fav-search button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(214,138,69,.55);background:transparent;color:inherit;cursor:pointer;font-size:16px}
 .profile_list-more{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 16px}
 .profile_list-count{margin:0;font-weight:700;opacity:.85;text-align:center;font-size:16px}
-.profile_more-btn{width:min(100%,320px);max-width:320px;min-height:52px;padding:12px 20px;border:none;border-radius:999px;background:linear-gradient(135deg,#c75008,#a63f04);color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-sizing:border-box}
+.profile_more-btn{width:min(100%,320px);max-width:320px;min-height:52px;padding:12px 20px;border:none;border-radius:999px;background:linear-gradient(135deg,$cc-copper-dark,#a63f04);color:$cc-white;font-weight:800;font-size:16px;cursor:pointer;box-sizing:border-box}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .profile_recipes{margin-top:22px}.profile_recipes h2{margin:0 4px 4px;font-size:1.35rem}.profile_recipes-count{opacity:.65;font-size:1rem}.profile_recipes .profile_fav-note{margin-top:4px}.profile_empty-card{margin-top:14px;padding:26px 18px;border:2px dashed rgba(249,107,17,.45);border-radius:20px;text-align:center;background:rgba(255,247,240,.65)}.profile_empty-card span{font-size:2rem}.profile_empty-card p{margin:6px 0 0}:host-context(body.dark-mode) .profile_empty-card{background:rgba(46,33,24,.65)}

@@ -73,7 +73,9 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
       if (!name) { this.router.navigate(['/recipes']); return; }
       this.recipesService.getAllRecipes().subscribe((all) => {
         const wanted = name.toLowerCase();
-        const recipe = all.find((r) => r.recipeSlug.toLowerCase() === wanted)
+        const recipeId = this.route.snapshot.queryParamMap.get('recipeId');
+        const recipe = (recipeId ? all.find((r) => String(r.id) === recipeId) : undefined)
+          || all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
           this.recipe = recipe; this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;

@@ -2,7 +2,8 @@
 // Séparés du service pour garder language.service.ts lisible :
 // ici uniquement des données, aucune logique.
 
-export const ES: Record<string, string> = {'Your account was suspended by the administrator.': 'Tu cuenta fue suspendida por el administrador.', 'Your account is active again.': 'Tu cuenta está activa de nuevo.', 'Your profile is active again.': 'Tu perfil está activo de nuevo.', 'Your profile photo was removed by the administrator.': 'Tu foto de perfil fue retirada por el administrador.',
+export const ES: Record<string, string> = {
+  'Next': 'Siguiente','Your account was suspended by the administrator.': 'Tu cuenta fue suspendida por el administrador.', 'Your account is active again.': 'Tu cuenta está activa de nuevo.', 'Your profile is active again.': 'Tu perfil está activo de nuevo.', 'Your profile photo was removed by the administrator.': 'Tu foto de perfil fue retirada por el administrador.',
 'Profile': 'Perfil', 'Connected devices': 'Dispositivos conectados', 'Online visibility': 'Visibilidad en línea',
 'Conversations': 'Conversaciones', 'My conversations': 'Mis conversaciones', 'Back to my conversations': 'Volver a mis conversaciones', 'No conversation yet. Connect with a member from the community.': 'Ninguna conversación por ahora. Conéctate con un miembro desde la comunidad.', 'Admins do not send or receive invitations. Nothing was sent.': 'El administrador no envía ni recibe invitaciones. No se ha enviado nada.', 'Invitations': 'Invitaciones', 'Received invitations': 'Invitaciones recibidas', 'Sent invitations': 'Invitaciones enviadas', 'No invitation received for now.': 'Ninguna invitación recibida por ahora.', 'No invitation sent for now.': 'Ninguna invitación enviada por ahora.',
 'Site content': 'Contenido del sitio',
@@ -207,7 +208,7 @@ export const ES: Record<string, string> = {'Your account was suspended by the ad
   "One dish, several versions — each version belongs to its author. The favourite star saves the exact version you choose.":
     "Un plato, varias versiones — cada versión pertenece a su autor. La estrella de favorito guarda la versión exacta que eliges.",
   "by": "por",
-  "Add to favourites": "Añadir a favoritos",
+  "Add to favourites": "Añadir a favoritos", "Added to favourites": "Añadido a favoritos ⭐", "Removed from favourites": "Eliminado de favoritos", "Close notification": "Cerrar la notificación", "Skip to content": "Saltar al contenido",
   "Remove from favourites": "Quitar de favoritos",
   "You haven't added any recipes to your favorites.": "Aún no has añadido ninguna receta a tus favoritos.",
   "Budget": "Presupuesto",
@@ -634,6 +635,12 @@ export const ES_API: Record<string, string> = {
   "Other devices signed out. This device stays connected.": "Otros dispositivos desconectados. Este dispositivo sigue conectado.",
   "Your connected devices could not be loaded. Please try again.": "No se pudieron cargar tus dispositivos conectados. Inténtalo de nuevo.",
   "Unknown location": "Ubicación desconocida",
+  "Approximate location:": "Ubicación aproximada:",
+  "Map unavailable: no approximate coordinates for this device.": "Mapa no disponible: no hay coordenadas aproximadas para este dispositivo.",
+  "Show approximate map": "Ver el mapa aproximado",
+  "Hide approximate map": "Ocultar el mapa aproximado",
+  "Approximate map": "Mapa aproximado",
+  "Approximate area from the connection, not an exact address.": "Zona aproximada según la conexión, no una dirección exacta.",
   "Privacy": "Privacidad",
   "You have not blocked anyone.": "No has bloqueado a nadie.",
   "Member unblocked.": "Miembro desbloqueado.",

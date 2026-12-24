@@ -9,9 +9,7 @@ import { RecipeFormComponent } from './pages/recipe-form/recipe-form.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { CommunityComponent } from './pages/community/community.component';
 import { ProfileComponent } from './pages/profile/profile.component';
-import { AdminComponent } from './pages/admin/admin.component';
 import { MyProfileComponent } from './pages/my-profile/my-profile.component';
-import { DeletionConfirmComponent } from './pages/deletion-confirm/deletion-confirm.component';
 
 const routes: Routes = [
   { path: '', component: HomepageComponent },
@@ -25,8 +23,8 @@ const routes: Routes = [
   { path: 'favourites', component: FavoritesComponent },
   { path: 'add-recipe', component: RecipeFormComponent },
   { path: 'mon-profil', component: MyProfileComponent },
-  { path: 'admin', component: AdminComponent },
-  { path: 'confirmation-suppression', component: DeletionConfirmComponent },
+  { path: 'admin', loadChildren: () => import('./pages/admin/admin.module').then((m) => m.AdminModule) },
+  { path: 'confirmation-suppression', loadChildren: () => import('./pages/deletion-confirm/deletion-confirm.module').then((m) => m.DeletionConfirmModule) },
   { path: 'logout', redirectTo: '/', pathMatch: 'full' },
   { path: '**', component: NotfoundComponent },
 ];

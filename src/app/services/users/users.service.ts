@@ -4,6 +4,7 @@ import { Recipe } from '../../models/recipe/recipe.model';
 import { Recipes } from '../../models/recipe/recipes.model';
 import { RecipesService, DEMO_PROFILES, storedAuthorName, authorInitials, authorColor, isDemoProfileName } from '../recipes/recipes.service';
 import { ApiService } from '../api/api.service';
+import { ToastService } from '../toast/toast.service';
 
 export interface DemoComment {
   id?: string;
@@ -37,7 +38,7 @@ export class UsersService {
   private comments: DemoComment[] = this.read<DemoComment[]>('chefcompass-comments', []);
   private createdRecipeIds: number[] = this.read<number[]>('chefcompass-created', []);
 
-  constructor(private recipesService: RecipesService, private api: ApiService) {
+  constructor(private recipesService: RecipesService, private api: ApiService, private toast: ToastService) {
     if (this.api.enabled && this.api.hasToken) void this.syncFavoritesFromApi();
   }
 
@@ -78,6 +79,7 @@ export class UsersService {
     } else {
       this.favoriteSync$.next('local');
     }
+    this.toast.show(adding ? 'Added to favourites' : 'Removed from favourites', 'success');
     this.loadFavoriteRecipes().then(() => this.favoriteUpdate$.next());
   }
 

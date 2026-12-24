@@ -8,7 +8,7 @@
   width: min(270px, 78vw);
   max-width: 100%;
   box-sizing: border-box;
-  background: #fff;
+  background: $cc-white;
   border-radius: 22px;
   overflow: hidden;
   box-shadow: rgba(0, 0, 0, .20) 0 10px 28px;
@@ -18,13 +18,13 @@
 }
 @media (hover: none) { .card:hover { transform: none; } }
 .card_link { display: block; color: inherit; text-decoration: none; }
-.card_img { position: relative; aspect-ratio: 4 / 3; background: #fff3e0; overflow: hidden; }
+.card_img { position: relative; aspect-ratio: 4 / 3; background: $cc-cream-150; overflow: hidden; }
 .card_img--img {
   width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
 }
 .card_time {
   position: absolute; left: 12px; bottom: 12px;
-  background: rgba(20, 14, 10, .72); color: #fff;
+  background: rgba(20, 14, 10, .72); color: $cc-white;
   padding: 5px 12px; border-radius: 999px;
   font-size: .82rem; font-weight: 700; backdrop-filter: blur(4px);
 }
@@ -43,7 +43,7 @@
 .card_author-avatar, .card_author-photo {
   width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
-  background: $primaryColor; color: #fff; font-size: .68rem; font-weight: bold;
+  background: $primaryColor; color: $cc-white; font-size: .68rem; font-weight: bold;
   object-fit: cover;
 }
 .card_information--description {
@@ -61,7 +61,7 @@
   &--active { color: $primaryColor; background: rgba(249, 107, 17, .16); box-shadow: inset 0 0 0 2px $primaryColor, rgba(0, 0, 0, .22) 0 4px 14px; }
 }
 
-.card_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFF3E0; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
+.card_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
 
 /* Badge versions : un plat, plusieurs auteurs (demande Arturo 2026-12-21) */
 .card_versions {
@@ -76,8 +76,8 @@
 .card_versions--avatar {
   width: 22px; height: 22px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  color: #fff; font-size: .6rem; font-weight: bold;
-  border: 2px solid #fff; margin-left: -7px;
+  color: $cc-white; font-size: .6rem; font-weight: bold;
+  border: 2px solid $cc-white; margin-left: -7px;
   &:first-child { margin-left: 0; }
 }
 
@@ -85,12 +85,12 @@
 .card_link:focus-visible { outline: 2px solid #3a2a20; outline-offset: 3px; border-radius: 22px; }
 .card_fav:hover, .card_fav:focus, .card_fav:active { border: none; outline: none; box-shadow: rgba(0,0,0,.24) 0 6px 18px; }
 
-.card_img--img.recipe-img--fallback { object-fit: contain; padding: 12%; box-sizing: border-box; background: #fff3e0; }
+.card_img--img.recipe-img--fallback { object-fit: contain; padding: 12%; box-sizing: border-box; background: $cc-cream-150; }
 .card { position: relative; }
 .card_share {
   position: absolute; right: 62px; top: 10px; z-index: 5;
   width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer;
-  background: rgba(255,248,238,.92); color: #d94f00; font-size: 1.15rem; font-weight: 800;
+  background: rgba(255,248,238,.92); color: $cc-orange-600; font-size: 1.15rem; font-weight: 800;
   box-shadow: 0 6px 18px rgba(60,30,5,.20);
 }
 
@@ -126,12 +126,12 @@
   .card--carousel-nav .card_img[data-cc-zone="center"] { cursor: pointer; }
 }
 
-.card_admin-delete{position:absolute;left:12px;top:12px;z-index:3;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #b3261e;background:#fff;color:#b3261e;font-weight:700;cursor:pointer}.card_admin-delete:disabled{opacity:.55}
+.card_admin-delete{position:absolute;left:12px;top:12px;z-index:3;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid $cc-error;background:$cc-white;color:$cc-error;font-weight:700;cursor:pointer}.card_admin-delete:disabled{opacity:.55}
 
 /* Chargement image sans flash blanc (Arturo 2026-12-24) :
    fond brun chaud derrière la photo, carte sombre en mode nuit. */
-.card_img{background:linear-gradient(135deg,#3a2415,#5b3416)}
+.card_img{background:linear-gradient(135deg,#3a2415,$cc-brown-600)}
 .card_img--img{background:transparent}
-:host-context(body.dark-mode) .card{background:#241a13;color:#f3e9df}
+:host-context(body.dark-mode) .card{background:#241a13;color:$cc-beige}
 :host-context(body.dark-mode) .card_information--description{opacity:.85}
 .card{transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}

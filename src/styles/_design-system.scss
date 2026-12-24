@@ -1,0 +1,92 @@
+@use '../app/style/variables' as *;
+/* Refonte système B (2026-12-24) — couche design system.
+   Importée après _final-fixes : elle harmonise sans réécrire les pages.
+   Objectif durable : migrer ensuite page par page et réduire _final-fixes. */
+:root{
+ --cc-beige:#{$cc-beige};--cc-cream:#{$cc-cream};--cc-sand:#{$cc-sand};--cc-border:#{$cc-border};
+ --cc-orange:#{$cc-orange};--cc-orange-soft:#{$cc-orange-soft};--cc-orange-dark:#{$cc-orange-dark};
+ --cc-brown:#{$cc-brown};--cc-brown-soft:#{$cc-brown-soft};--cc-success:#{$cc-success};--cc-error:#{$cc-error};
+ --cc-radius-sm:#{$radius-sm};--cc-radius-md:#{$radius-md};--cc-radius-lg:#{$radius-lg};
+ --cc-shadow-sm:#{$shadow-sm};--cc-shadow-md:#{$shadow-md};
+}
+body.dark-mode{--cc-beige:#241a12;--cc-cream:#33261d;--cc-sand:#4a3527;--cc-border:#5a4230;--cc-brown:#f7ead9;--cc-brown-soft:#e8cdb0}
+/* Structure : marges et en-têtes uniformes, espaces verticaux réduits */
+main{padding-inline:16px}
+@include cc-desktop{main{max-width:1100px;margin-inline:auto;padding-inline:24px}}
+main h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin-block:16px 8px}
+main h2{font-size:clamp(20px,3vw,26px);line-height:1.2}
+.page-banner{min-height:0}
+/* Boutons : 3 niveaux, 48px, même rayon */
+.btn,button.btn,a.btn{min-height:48px;border-radius:$radius-pill;padding:10px 20px;font-size:$text-md;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn--primary{background:$cc-orange-dark;color:#fff;border:1px solid $cc-orange-dark}
+.btn--neutral,.btn--secondary{background:$cc-cream;color:$cc-brown;border:1px solid $cc-border}
+.btn--ghost,.btn--discreet{background:transparent;color:$cc-brown;border:0;box-shadow:none}
+.btn:disabled{opacity:.55}
+/* Cartes */
+.card,.recipe-card,.person-card,app-card-recipes .card{border-radius:$radius-lg;box-shadow:$shadow-sm}
+app-card-recipes .card img{aspect-ratio:16/10;object-fit:cover;width:100%}
+/* Formulaires / champs */
+input,select,textarea{font-size:16px} /* évite zoom iOS */
+.form_input,.form_select,.form_textarea{border-radius:$radius-md;border:1px solid $cc-border;background:$cc-cream;color:$cc-brown;min-height:48px;padding:12px 14px}
+.form_input:focus,.form_select:focus,.form_textarea:focus{outline:3px solid rgba(249,107,17,.35);outline-offset:1px;border-color:$cc-orange}
+.form_label{font-weight:600;color:$cc-brown;margin-bottom:6px;display:block}
+.form_error{background:rgba(179,38,30,.10);color:$cc-error;border-radius:$radius-sm;padding:8px 12px;font-size:$text-sm}
+/* Modales / feuilles / menus : même gabarit */
+.modal,.sheet,.share-sheet,.filters-panel{border-radius:$radius-lg;box-shadow:$shadow-md}
+[role="dialog"]{max-width:min(440px,calc(100vw - 24px))}
+/* Notifications / confirmation / erreur */
+.flash-message{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:$z-toast;background:$cc-brown;color:$cc-cream;border-radius:$radius-pill;padding:12px 20px;box-shadow:$shadow-md;max-width:calc(100vw - 32px);text-align:center}
+@include cc-desktop{.flash-message{bottom:24px}}
+/* États vides + chargement (squelette) */
+.empty-state,.cc-empty{text-align:center;padding:32px 16px;color:$cc-brown-soft}
+.cc-skeleton{border-radius:$radius-lg;background:linear-gradient(100deg,$cc-sand 40%,$cc-cream 50%,$cc-sand 60%);background-size:200% 100%;animation:cc-shimmer 1.4s infinite;min-height:160px}
+@keyframes cc-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.cc-skeleton{animation:none}}
+/* Navigation mobile : 5 entrées max (Accueil, Recettes, Ajouter, Communauté, Profil).
+   Favoris et Admin = secondaires, accessibles depuis Mon profil (et desktop ci-dessous). */
+@media(max-width:1023px){
+ app-navbar header .links_menu li.nav-item--secondary{display:none !important}
+ app-navbar header .links_menu ul{display:grid !important;grid-template-columns:repeat(5,1fr) !important}
+ app-navbar header .links_menu a.nav-tab div,app-navbar header .links_menu ul>button div{white-space:nowrap;overflow:visible;text-overflow:clip}
+}
+/* Navigation ordinateur : barre haute complète, toutes entrées, libellés entiers */
+@include cc-desktop{
+ app-navbar header .links_menu li.nav-item--secondary{display:flex !important}
+ app-navbar header .links_menu ul{display:flex !important;flex-direction:row;align-items:center;gap:4px}
+ app-navbar header .links_menu a.nav-tab{flex-direction:row;min-height:44px}
+}
+/* Ajout recette : progression étapes */
+.recipe-progress{display:flex;gap:8px;margin:16px 0;list-style:none;padding:0}
+.recipe-progress li{flex:1}
+.recipe-progress button{width:100%;min-height:44px;border-radius:$radius-pill;border:1px solid $cc-border;background:$cc-cream;color:$cc-brown-soft;font-weight:600;padding:8px 4px;font-size:13px}
+.recipe-progress li.is-current button{background:$cc-orange-dark;color:#fff;border-color:$cc-orange-dark}
+.recipe-progress li.is-done button{background:$cc-sand;color:$cc-brown}
+.recipe-progress-bar{height:6px;border-radius:$radius-pill;background:$cc-sand;overflow:hidden;margin-bottom:16px}
+.recipe-progress-bar span{display:block;height:100%;background:$cc-orange;transition:width .25s ease}
+.recipe-step-nav{display:flex;gap:12px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.profile-quick{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.profile-quick .btn{flex:1 1 140px}
+/* Toasts (suite2) : bas d'écran, au-dessus de la nav mobile, cible 44px */
+.cc-toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:$z-toast;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+@include cc-desktop{.cc-toasts{bottom:24px}}
+.cc-toast{display:flex;align-items:center;gap:8px;margin:0;background:$cc-brown;color:$cc-cream;border-radius:$radius-pill;padding:8px 8px 8px 20px;box-shadow:$shadow-md;font-size:$text-sm;font-weight:600;animation:cc-toast-in .25s ease}
+.cc-toast--error{background:$cc-error;color:#fff}
+.cc-toast__close{min-width:44px;min-height:44px;border:0;border-radius:$radius-pill;background:transparent;color:inherit;font-size:16px;cursor:pointer}
+.cc-toast__close:focus-visible{outline:3px solid $cc-orange-soft;outline-offset:2px}
+@keyframes cc-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cc-toast{animation:none}}
+/* Squelettes de chargement cartes/profils (suite2) */
+.cc-skeleton-grid{display:grid;gap:16px;grid-template-columns:1fr;margin:16px}
+@include cc-tablet{.cc-skeleton-grid{grid-template-columns:repeat(2,1fr)}}
+@include cc-desktop{.cc-skeleton-grid{grid-template-columns:repeat(3,1fr)}}
+.cc-skeleton--card{min-height:220px}
+.cc-skeleton--line{min-height:56px;border-radius:$radius-md}
+/* États vides uniformes (suite2) : icône + phrase + action */
+.cc-empty__icon{font-size:40px;line-height:1;display:block;margin-bottom:12px}
+.cc-empty h2{margin:0 0 8px;color:var(--cc-brown)}
+.cc-empty p{margin:0 auto 16px;max-width:42ch}
+/* Accessibilité (suite2) : évitement + focus visible partout */
+.cc-skip-link{position:fixed;left:16px;top:-64px;z-index:4000;background:$cc-brown;color:$cc-cream;padding:12px 20px;border-radius:$radius-pill;font-weight:700;transition:top .2s ease}
+.cc-skip-link:focus-visible{top:12px;outline:3px solid $cc-orange-soft;outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid $cc-orange-dark;outline-offset:2px}
+body.dark-mode a:focus-visible,body.dark-mode button:focus-visible{outline-color:$cc-orange-soft}

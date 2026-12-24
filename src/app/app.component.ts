@@ -11,6 +11,7 @@ import { SeoService } from './services/seo/seo.service';
 import { SiteContentService } from './services/site-content/site-content.service';
 import { LanguageService } from './services/language/language.service';
 import { PresenceService } from './services/presence/presence.service';
+import { ToastService } from './services/toast/toast.service';
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
@@ -25,7 +26,7 @@ export class AppComponent implements OnInit {
   closeMaintenance(): void { this.maintenanceClosedFor = this.maintenanceText; try { localStorage.setItem('chefcompass-maintenance-closed', this.maintenanceText); } catch {} }
   recipesSource: 'loading' | 'api' | 'demo' = 'loading';
   private lastPath = '/';
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService) {}
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) {}
   ngOnInit(): void {
     this.siteContent.load();
     this.presence.start(); // heartbeat présence + session 12 s, tous appareils

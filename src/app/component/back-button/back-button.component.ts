@@ -5,7 +5,7 @@ import { NavigationHistoryService } from '../../services/navigation-history/navi
 
 /**
  * Sortie claire et visible (mobile + desktop) pour les pages détail,
- * profil, Ajouter, Communauté et Mon profil : jamais besoin du bouton
+ * profil, Ajouter, Communauté, Mon profil et Admin : jamais besoin du bouton
  * retour du téléphone.
  * - « Retour » seul suit l'historique réel du navigateur ;
  * - sans page précédente (lien direct), repli sur l'Accueil ;
@@ -19,7 +19,10 @@ import { NavigationHistoryService } from '../../services/navigation-history/navi
 export class BackButtonComponent {
   /** Variante étroite alignée sur la carte Mon profil (560 px). */
   @Input() narrow = false;
+  /** Variante sans marge latérale, alignée sur le contenu parent (Admin). */
+  @Input() flush = false;
   @HostBinding('class.back-button--narrow') get narrowClass(): boolean { return this.narrow; }
+  @HostBinding('class.back-button--flush') get flushClass(): boolean { return this.flush; }
 
   constructor(private location: Location, private router: Router, private history: NavigationHistoryService) {}
 
