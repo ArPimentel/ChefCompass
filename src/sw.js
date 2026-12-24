@@ -1,8 +1,8 @@
-/* ChefCompass service worker — PWA installable, 0 €, aucun tracking.
+/* Chefs’ Compass service worker — PWA installable, 0 €, aucun tracking.
    Stratégie : réseau d'abord pour les pages (contenu toujours frais),
    cache d'abord pour les assets statiques, repli hors-ligne sur l'accueil.
    L'API (autre origine) n'est jamais mise en cache : données toujours réelles. */
-const CACHE = 'chefcompass-v2';
+const CACHE = 'chefcompass-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copy));

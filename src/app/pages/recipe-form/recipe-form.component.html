@@ -1,4 +1,4 @@
-<section class="page-banner page-banner--ajouter"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><p class="page-banner__title">{{ 'Plate it like a chef' | tr }}</p><p>{{ 'Share a recipe with precision, pride and a love of detail.' | tr }}</p></div></section>
+<section class="page-banner page-banner--ajouter"><div class="page-banner__veil"><p class="page-banner__eyebrow">Chefs’ Compass</p><p class="page-banner__title">{{ 'Plate it like a chef' | tr }}</p><p>{{ 'Share a recipe with precision, pride and a love of detail.' | tr }}</p></div></section>
 <div class="container">
   <div class="video-container">
     <!-- Vidéo retirée du DOM : 6,2 Mo téléchargés pour un élément masqué. Bannière image seule. -->
@@ -28,7 +28,7 @@
           <ng-container *ngIf="!photoPreview">
             <div class="photo-drop-icon">📷</div>
             <p class="photo-drop-text"><strong>{{ 'Take a photo or choose one from your gallery' | tr }}</strong><br />{{ 'or drag and drop it here' | tr }}</p>
-            <p class="photo-drop-hint">{{ 'Optional — without a photo, we show the ChefCompass logo.' | tr }}</p>
+            <p class="photo-drop-hint">{{ 'Optional — without a photo, we show the Chefs’ Compass logo.' | tr }}</p>
           </ng-container>
           <img decoding="async" loading="lazy" *ngIf="photoPreview" class="photo-preview" [src]="photoPreview" [alt]="'Your recipe photo' | tr" />
         </div>

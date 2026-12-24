@@ -4,7 +4,7 @@ describe('SingleRecipeComponent portions et ingrédients', () => {
   let component: SingleRecipeComponent;
   beforeEach(() => {
     const language: any = { lang: 'fr', t: (x: string) => x };
-    component = new SingleRecipeComponent(language, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+    component = new SingleRecipeComponent(language, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
     component.recipe = { servings: 4 } as any;
   });
   it('met les quantités à l’échelle des portions', () => {

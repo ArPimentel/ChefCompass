@@ -22,7 +22,7 @@ export interface Recipe {
   diets: Diet[];
   steps: Step[];
   ingredientRecipes: IngredientRecipe[];
-  /** Prénom de la personne qui a créé la recette (démo : « ChefCompass »). */
+  /** Prénom de la personne qui a créé la recette (démo : « Chefs’ Compass »). */
   author?: string;
   /** Photo de profil de l'auteur, si disponible (sinon avatar initiales). */
   authorPhoto?: string;
@@ -42,6 +42,8 @@ export interface Recipe {
   ownerId?: string | null;
   /** Statut de modération API (approved/pending/rejected), si connu. */
   moderationStatus?: string;
+  difficulty?: 'easy' | 'medium' | 'hard' | '';
+  tags?: string[];
   ownerModerationStatus?: string;
   ownerProfilePaused?: boolean;
   /** Provenance affichée honnêtement : api, demo (fallback local) ou local. */

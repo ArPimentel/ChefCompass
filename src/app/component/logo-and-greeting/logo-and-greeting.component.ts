@@ -1,5 +1,4 @@
 import { Component, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-logo-and-greeting',
@@ -11,7 +10,6 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
   private redirectTimer: ReturnType<typeof setTimeout> | null = null;
   private animations: any[] = [];
   private overlayOpen = false;
-  private animationFinished = false;
   private onOverlayState = (event: Event): void => {
     this.overlayOpen = !!(event as CustomEvent).detail?.open;
     // Pause = frame courante conservée ; play = reprise au même point,
@@ -26,7 +24,6 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
   };
   @Output() animationComplete = new EventEmitter<void>();
 
-  constructor(private router: Router) {}
 
   ngAfterViewInit() {
     this.overlayOpen = document.body.classList.contains('cc-overlay-open');
@@ -49,7 +46,6 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // Animations réduites demandées : aucune animation, on garde
     // seulement la redirection douce vers Recettes.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.animationFinished = true;
       // Accueil : aucune bascule automatique, l'utilisateur reste sur place.
       this.animationComplete.emit();
       return;
@@ -131,7 +127,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       duration: 2600,
       fill: '#181a1b',
 
-      delay: (el: any, i: number) => {
+      delay: (_el: any, i: number) => {
         return i * 110;
       },
     });
@@ -147,7 +143,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       duration: 2600,
       fill: '#e9e9e9',
 
-      delay: (el: any, i: number) => {
+      delay: (_el: any, i: number) => {
         return i * 110;
       },
     });
@@ -162,7 +158,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       easing: 'easeInOutSine',
       duration: 2600,
       fill: '#181a1b',
-      delay: (el: any, i: number) => {
+      delay: (_el: any, i: number) => {
         return i * 110;
       },
     });
@@ -177,7 +173,7 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
       easing: 'easeInOutSine',
       duration: 3200,
       fill: '#eeeeee',
-      delay: (el: any, i: number) => {
+      delay: (_el: any, i: number) => {
         return i * 260;
       },
     });
@@ -186,7 +182,6 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // Modale déjà ouverte pendant le chargement d'animejs : figée d'emblée.
     if (this.overlayOpen) this.animations.forEach((a) => { try { a.pause(); } catch { /* noop */ } });
     timeline2.finished.then(() => {
-      this.animationFinished = true;
       // Accueil : aucune bascule automatique, l'utilisateur reste sur place.
       this.animationComplete.emit();
     });

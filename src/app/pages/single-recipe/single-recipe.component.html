@@ -1,5 +1,5 @@
 <app-back-button></app-back-button>
-<section class="page-banner page-banner--detail"><div class="page-banner__veil"><p class="page-banner__eyebrow">ChefCompass</p><h2>{{ 'A plate worth remembering' | tr }}</h2><p>{{ 'Technique, balance and flavour in every detail.' | tr }}</p></div></section>
+<section class="page-banner page-banner--detail"><div class="page-banner__veil"><p class="page-banner__eyebrow">Chefs’ Compass</p><h2>{{ 'A plate worth remembering' | tr }}</h2><p>{{ 'Technique, balance and flavour in every detail.' | tr }}</p></div></section>
 <div class="container">
   <div class="recipe">
     <div class="recipe_own-actions" *ngIf="isUserCreateRecipe">
@@ -15,8 +15,8 @@
       <button type="button" class="recipe_delete-btn" *ngIf="!confirmAdminDelete" (click)="confirmAdminDelete = true">{{ 'Delete recipe (admin)' | tr }}</button>
     </div>
     <div class="recipe_confirm" *ngIf="isAdmin && confirmAdminDelete">
-      <p>{{ 'Delete this recipe for good? This cannot be undone.' | tr }}</p>
-      <button type="button" class="recipe_delete-btn" [disabled]="adminDeleting" (click)="adminDeleteRecipe()">{{ 'Yes, delete this recipe' | tr }}</button>
+      <p>{{ 'Request deletion of this recipe? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.' | tr }}</p>
+      <button type="button" class="recipe_delete-btn" [disabled]="adminDeleting" (click)="adminDeleteRecipe()">{{ 'Yes, request deletion' | tr }}</button>
       <button type="button" class="recipe_keep-btn" (click)="confirmAdminDelete = false">{{ 'Keep this recipe' | tr }}</button>
     </div>
     <div class="recipe_title-row">

@@ -1,4 +1,4 @@
-# Architecture ChefCompass
+# Architecture Chefs’ Compass
 
 Vue simple pour un développeur qui découvre le projet.
 

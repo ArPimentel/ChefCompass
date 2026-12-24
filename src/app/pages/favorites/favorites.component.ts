@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { Subscription } from 'rxjs';
 import { Recipes } from 'src/app/models/recipe/recipes.model';
@@ -20,7 +19,7 @@ export class FavoritesComponent implements OnInit, OnDestroy {
   }
   private favoriteUpdateSubscription!: Subscription;
 
-  constructor(private recipesService: RecipesService, private userService: UsersService) {}
+  constructor(private userService: UsersService) {}
 
   ngOnInit(): void {
     this.userService.favoriteSync$.subscribe((state) => { this.syncState = state; });

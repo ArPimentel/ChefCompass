@@ -230,10 +230,167 @@ body:has(.wrapper--home) {
   margin: 0 !important;
   padding: 0 !important;
 }
-.wrapper--home app-footer { display: none !important; }
 .wrapper--home app-homepage {
   display: block;
   width: 100%;
   min-height: 100svh;
   min-height: 100dvh;
+}
+
+/* Bug prioritaire 2026-12-24 : le padding-top global du body
+   (92px mobile / 112px desktop) laissait une barre crème au-dessus
+   de la photo. Sur l'accueil seulement, aucun padding/marge, image
+   100vw x 100dvh dès le premier pixel, derrière tous les overlays. */
+html:has(.wrapper--home),
+body:has(.wrapper--home) {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #20140d !important;
+}
+.wrapper--home,
+.wrapper--home .pages,
+.wrapper--home main,
+.wrapper--home app-homepage {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100svh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: clip !important;
+  background: transparent !important;
+}
+.wrapper--home app-navbar {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  width: 100vw !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 1001 !important;
+}
+.wrapper--home app-navbar header.header--home {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Correction Arturo : footer accueil restauré. Image plein écran
+   d'abord, footer standard visible juste après en défilant, sans
+   barre crème en haut et sans passer sous la nav basse mobile. */
+.wrapper--home,
+.wrapper--home .pages,
+.wrapper--home main {
+  height: auto !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  overflow: visible !important;
+}
+.wrapper--home app-homepage {
+  height: 100svh !important;
+  height: 100dvh !important;
+  overflow: clip !important;
+}
+.wrapper--home app-footer {
+  display: block !important;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+@media (max-width: 1023px) {
+  .wrapper--home app-footer {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Accueil sans scroll (Arturo 2026-12-24) : image premier pixel,
+   Cook now/langue/Bienvenue overlay, footer compact restauré dans
+   le même écran au-dessus de la nav basse, tout dans 100dvh/svh. */
+html:has(.wrapper--home), body:has(.wrapper--home) {
+  height: 100svh !important; height: 100dvh !important;
+  overflow: hidden !important; overscroll-behavior: none !important;
+}
+.wrapper--home {
+  position: relative !important;
+  height: 100svh !important; height: 100dvh !important;
+  min-height: 100svh !important; min-height: 100dvh !important;
+  overflow: hidden !important;
+}
+.wrapper--home .pages, .wrapper--home main, .wrapper--home app-homepage {
+  height: 100svh !important; height: 100dvh !important;
+  min-height: 100svh !important; min-height: 100dvh !important;
+  overflow: hidden !important;
+}
+.wrapper--home app-homepage .page-container {
+  height: 100% !important; min-height: 0 !important;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 16px 112px !important;
+  box-sizing: border-box !important;
+}
+.wrapper--home app-footer {
+  position: absolute !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  z-index: 1000 !important;
+  width: 100% !important; margin: 0 !important; padding: 0 !important;
+  background: rgba(255, 248, 241, .92) !important;
+  border-top: 1px solid rgba(198, 83, 10, .22) !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+body.dark-mode .wrapper--home app-footer {
+  background: rgba(35, 24, 16, .92) !important;
+  border-top-color: rgba(245, 158, 76, .30) !important;
+}
+.wrapper--home app-footer footer,
+.wrapper--home app-footer .content {
+  height: 52px !important; min-height: 52px !important; max-height: 52px !important;
+  margin: 0 auto !important; padding: 2px 12px !important;
+  box-sizing: border-box !important; background: transparent !important;
+}
+.wrapper--home app-footer .content {
+  display: flex !important; flex-direction: row !important;
+  align-items: center !important; justify-content: center !important;
+  gap: 6px 14px !important; flex-wrap: nowrap !important;
+}
+.wrapper--home app-footer .footer h3 { display: none !important; }
+.wrapper--home app-footer .footer p {
+  margin: 0 !important; font-size: .78rem !important; line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
+.wrapper--home app-footer .about {
+  display: flex !important; flex-wrap: nowrap !important;
+  align-items: center !important; gap: 2px 8px !important; padding: 0 !important;
+}
+.wrapper--home app-footer .about_logo {
+  width: auto !important; height: 44px !important; min-height: 44px !important;
+  padding: 4px 6px !important; margin: 0 !important; white-space: nowrap !important;
+}
+.wrapper--home app-footer .about_logo span { font-size: .82rem !important; }
+@media (max-width: 1023px) {
+  .wrapper--home app-footer { bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; }
+  .wrapper--home app-homepage .page-container {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media (max-width: 430px) {
+  .wrapper--home app-footer .content { gap: 2px 6px !important; padding-inline: 6px !important; }
+  .wrapper--home app-footer .footer p { font-size: .68rem !important; }
+  .wrapper--home app-footer .about_logo { padding-inline: 3px !important; gap: 4px !important; }
+  .wrapper--home app-footer .about_logo span { font-size: .72rem !important; }
+  .wrapper--home app-footer .about_logo fa-icon { flex-basis: 18px !important; width: 18px !important; height: 18px !important; }
+}
+@media (max-height: 700px) {
+  .wrapper--home app-homepage .page-container { padding-top: calc(58px + env(safe-area-inset-top, 0px)) !important; }
+  .wrapper--home app-logo-and-greeting { width: min(430px, 88vw) !important; }
+  .wrapper--home .home-welcome { font-size: clamp(1.25rem, 4.5vw, 1.7rem) !important; margin-top: 4px !important; }
+  .wrapper--home .home-slogan { font-size: 1rem !important; margin-top: 2px !important; }
+  .wrapper--home .home-subtitle { font-size: .9rem !important; line-height: 1.3 !important; }
+}
+@media (max-height: 560px) {
+  .wrapper--home app-logo-and-greeting { width: min(340px, 82vw) !important; }
+  .wrapper--home .home-subtitle { display: none !important; }
 }

@@ -1,4 +1,4 @@
-// Modération ChefCompass — 0 € strict, aucun service payant, aucune clé inventée.
+// Modération Chefs’ Compass — 0 € strict, aucun service payant, aucune clé inventée.
 // - Validation photo serveur : type réel (magic bytes), taille, dimensions.
 // - Reconnaissance IA plats : provider HTTP configurable par variables d'environnement
 //   (IMAGE_MODERATION_URL / IMAGE_MODERATION_API_KEY). Sans provider configuré,
@@ -132,7 +132,7 @@ async function notifyAdmin(event) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.RESEND_API_KEY },
         body: JSON.stringify({
-          from: process.env.MAIL_FROM || process.env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
+          from: String(process.env.MAIL_FROM || process.env.ADMIN_EMAIL_FROM || 'Chefs’ Compass <onboarding@resend.dev>').replace(/ChefCompass/g, 'Chefs’ Compass'),
           to: [notificationEmail],
           subject: message.subject,
           text: message.text,

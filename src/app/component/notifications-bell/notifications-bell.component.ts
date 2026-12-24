@@ -177,9 +177,9 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
 
   /** Texte simple, traduit FR/EN/ES, avec le nom de la personne/recette. */
   text(n: any): string {
-    // Anciennes notifications : « ChefCompass (admin) » / « … admin » → « ChefCompass » seul.
+    // Anciennes notifications : « Chefs’ Compass (admin) » / « … admin » → « Chefs’ Compass » seul.
     const rawActor = String(n.actorName || '').trim();
-    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) ? 'ChefCompass' : (rawActor || this.language.t('A member'));
+    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) || rawActor === 'ChefCompass' || rawActor === 'Chef’s Compass' ? 'Chefs’ Compass' : (rawActor || this.language.t('A member'));
     // Anciennes notifications : recipeName peut être le slug (Grilled-Shrimp-Skewers).
     // On le reformate en titre propre avant traduction dans la langue du destinataire.
     const rawName = String(n.recipeName || '').trim();
@@ -195,9 +195,9 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'recipe-rejected': return this.language.t('Your recipe was refused after checking.') + (recipe ? ' ' + recipe : '');
       case 'profile-approved': return this.language.t('Your profile was approved: you are visible in the community.');
       case 'profile-rejected': return this.language.t('Your profile was refused by the administrator.');
-      case 'account-verified': return this.language.t('Your email is confirmed. Welcome to ChefCompass!');
-      case 'admin-announcement': return this.language.t('Announcement from ChefCompass:') + ' ' + (n.text || '');
-      case 'admin-notification': return 'ChefCompass: ' + (n.text || '');
+      case 'account-verified': return this.language.t('Your email is confirmed. Welcome to Chefs’ Compass!');
+      case 'admin-announcement': return this.language.t('Announcement from Chefs’ Compass:') + ' ' + (n.text || '');
+      case 'admin-notification': return 'Chefs’ Compass: ' + (n.text || '');
       case 'message-received': return actor + ' ' + this.language.t('sent you a private message.');
       case 'comment-created': return actor + ' ' + this.language.t('commented on your recipe.') + (recipe ? ' ' + recipe : '');
       case 'comment-hidden': return this.language.t('Your comment was hidden after moderation.');
@@ -222,7 +222,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     return 'account';
   }
   iconOf(n: any): string { return this.categories.find((c) => c.id === this.categoryOf(n))?.icon || 'bell'; }
-  isChefCompass(n: any): boolean { return String(n.actorName || '').trim() === 'ChefCompass' || /\(admin\)\s*$/i.test(String(n.actorName || '')); }
+  isChefCompass(n: any): boolean { const name = String(n.actorName || '').trim(); return name === 'Chefs’ Compass' || name === 'ChefCompass' || name === 'Chef’s Compass' || /\(admin\)\s*$/i.test(String(n.actorName || '')); }
   initials(n: any): string {
     return String(n.actorName || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
   }
@@ -362,7 +362,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     if (this.soundEnabled) this.playSound();
     if (this.vibrationEnabled && 'vibrate' in navigator) { try { navigator.vibrate([120, 60, 120]); } catch { /* non supporté */ } }
     if (document.hidden && this.browserPermission === 'granted') {
-      try { new Notification('ChefCompass', { body: this.text(fresh[0]), icon: 'assets/bimi-logo.svg' }); } catch { /* navigateur sans support */ }
+      try { new Notification('Chefs’ Compass', { body: this.text(fresh[0]), icon: 'assets/bimi-logo.svg' }); } catch { /* navigateur sans support */ }
     }
   }
   private audio(): HTMLAudioElement {
@@ -386,7 +386,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       }).catch(() => { audio.muted = false; });
     } catch { /* audio non disponible */ }
   }
-  /** Son ChefCompass choisi par Arturo : fichier MP3 du site,
+  /** Son Chefs’ Compass choisi par Arturo : fichier MP3 du site,
    *  volume réglé respecté exactement (0 = silencieux). */
   playSound(): void {
     void this.playFile();

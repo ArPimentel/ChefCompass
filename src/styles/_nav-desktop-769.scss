@@ -140,8 +140,8 @@
   app-navbar header .links_menu .nav-tab div { font-size: 12.5px !important; }
   app-navbar header .links_menu lucide-icon, app-navbar header .links_menu .login-icon { display: none !important; }
   app-navbar header:not(.header--home) .search { flex-basis: 220px !important; min-width: 220px !important; max-width: 240px !important; }
-  app-navbar header:not(.header--home) .nav-fav { display: none !important; }
-  app-navbar header:not(.header--home) .links_menu li:has(> a.nav-tab--favourites) { display: flex !important; }
+  app-navbar header:not(.header--home) .nav-fav { display: inline-flex !important; }
+  app-navbar header:not(.header--home) .links_menu li:has(> a.nav-tab--favourites) { display: none !important; }
   .wrapper--home app-navbar header.header--home { gap: 8px !important; padding-inline: 12px !important; }
   .wrapper--home app-navbar header.header--home .home-cook-now { padding-inline: 16px !important; }
 }
@@ -149,8 +149,8 @@
 /* Petit écran mais souris (fenêtre réduite) : nav haute icônes. */
 @media (max-width: 768px) and (pointer: fine) and (hover: hover) {
   app-navbar header:not(.header--home) .brand-name,
-  app-navbar header:not(.header--home) .nav-fav,
   app-navbar header .links_menu .nav-tab div { display: none !important; }
+  app-navbar header:not(.header--home) .nav-fav { display: inline-flex !important; }
   app-navbar header:not(.header--home) .search { flex-basis: 220px !important; min-width: 160px !important; max-width: 220px !important; }
   .wrapper--home app-navbar header.header--home .links_menu .nav-tab div { display: none !important; }
 }
@@ -203,12 +203,7 @@ app-navbar header:not(.header--home) .nav-bell .bell-badge {
 @media (min-width: 769px), (pointer: fine) and (hover: hover) {
   app-navbar header:not(.header--home) { column-gap: 10px !important; }
 }
-@media (min-width: 769px) and (max-width: 1023px) {
-  app-navbar header:not(.header--home) .nav-fav { display: none !important; }
-}
-@media (max-width: 768px) and (pointer: fine) and (hover: hover) {
-  app-navbar header:not(.header--home) .nav-fav { display: none !important; }
-}
+/* Étoile Favoris toujours visible à côté de la cloche, même desktop étroit. */
 
 /* Bouton filtres recherche visible partout, badge actif. */
 app-navbar header .search_burger--button { position: relative !important; }
@@ -221,3 +216,72 @@ app-navbar header .links_menu ul { display: flex !important; }
 app-navbar header .links_menu .nav-item--secondary { order: 90 !important; }
 app-navbar header .links_menu .nav-tab--login,
 app-navbar header .links_menu .nav-myprofile { order: 99 !important; }
+
+/* Panneau notifications ouvert : langue et Favoris restent derrière,
+   le bouton paramètres du panneau ne passe plus sous les langues. */
+app-navbar header:has(.bell-panel) .nav-bell { position: relative !important; z-index: 6001 !important; }
+app-navbar header:has(.bell-panel) .nav-lang,
+app-navbar header:has(.bell-panel) .nav-fav { position: relative !important; z-index: 1 !important; }
+
+/* Recettes mobile simplifiée (Arturo 2026-12-24) : petit logo seul en
+   haut à gauche, étoile Favoris + cloche + langue petit à droite,
+   dessous une seule barre recherche pleine largeur (loupe à gauche,
+   filtres intégré à droite), puis le titre avec de la respiration. */
+@media (max-width: 768px) and (pointer: coarse) {
+  app-navbar header.header--recipes .brand-text { display: none !important; }
+  app-navbar header.header--recipes .nav-logo { width: 36px !important; height: 36px !important; }
+  app-navbar header.header--recipes .nav-lang { width: auto !important; min-width: 0 !important; max-width: none !important; }
+  app-navbar header.header--recipes .lang-trigger {
+    width: 52px !important; min-width: 52px !important; height: 44px !important;
+    font-size: 13px !important; font-weight: 800 !important;
+  }
+  app-navbar header.header--recipes .search {
+    gap: 0 !important; padding: 0 4px 0 0 !important;
+    border: 1.5px solid rgba(198, 83, 10, .35) !important;
+    border-radius: 999px !important; background: #fff !important;
+    box-sizing: border-box !important;
+  }
+  body.dark-mode app-navbar header.header--recipes .search {
+    background: rgba(43, 32, 24, .94) !important;
+    border-color: rgba(245, 158, 76, .35) !important;
+  }
+  app-navbar header.header--recipes .search_module--input {
+    border: none !important; background: transparent !important;
+    box-shadow: none !important; height: 48px !important;
+    padding-left: 44px !important; padding-right: 44px !important;
+  }
+  app-navbar header.header--recipes .search_burger { margin: 0 !important; }
+  app-navbar header.header--recipes .search_burger--button {
+    border: none !important; background: transparent !important;
+    box-shadow: none !important; border-radius: 999px !important;
+  }
+  app-all-recipes .page-title {
+    margin-top: 26px !important; margin-bottom: 14px !important;
+    line-height: 1.25 !important; overflow: visible !important;
+  }
+}
+/* Titre Recettes : respiration standard sous le header, jamais collé
+   ni découpé, mobile et desktop. */
+app-all-recipes .page-title {
+  margin-top: 28px; margin-bottom: 16px;
+  line-height: 1.25; overflow: visible;
+}
+
+/* Barre recherche Recettes : loupe, champ, X seulement si texte, juste
+   avant le séparateur fin, filtres tout à droite dans la barre. */
+app-navbar header.header--recipes .search_burger {
+  border-left: 1px solid rgba(198, 83, 10, .35) !important;
+  margin-left: 2px !important; padding-left: 2px !important;
+}
+body.dark-mode app-navbar header.header--recipes .search_burger {
+  border-left-color: rgba(245, 158, 76, .4) !important;
+}
+app-navbar header.header--recipes .search_clear {
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  max-width: 44px !important; max-height: 44px !important;
+  right: 2px !important;
+}
+@media (max-width: 768px) and (pointer: coarse) {
+  app-navbar header.header--recipes .search_module--input { padding-right: 48px !important; }
+}

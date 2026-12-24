@@ -1,8 +1,8 @@
-# ChefCompass — Animation d’introduction
+# Chefs’ Compass — Animation d’introduction
 
 ## Résumé simple
 
-L’animation d’introduction de ChefCompass utilise **Anime.js** avec un **SVG**.
+L’animation d’introduction de Chefs’ Compass utilise **Anime.js** avec un **SVG**.
 
 Le logo et les lettres sont dessinés en SVG. Chaque lettre est un chemin SVG. Anime.js anime ensuite le contour de ces chemins pour donner l’impression que les lettres se dessinent progressivement à l’écran.
 

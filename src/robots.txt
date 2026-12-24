@@ -1,4 +1,4 @@
-# ChefCompass — pages publiques indexables, zones privées exclues.
+# Chefs’ Compass — pages publiques indexables, zones privées exclues.
 User-agent: *
 Allow: /
 Disallow: /admin

@@ -52,7 +52,7 @@ export class CardRecipesComponent implements OnInit {
   async adminDelete(event: Event): Promise<void> {
     event.stopPropagation(); event.preventDefault();
     if (this.deleting) return;
-    try { if (!window.confirm(this.language.t('Delete this recipe for good? This cannot be undone.'))) return; } catch { return; }
+    try { if (!window.confirm(this.language.t('Request deletion of this recipe? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.'))) return; } catch { return; }
     this.deleting = true;
     try {
       await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));

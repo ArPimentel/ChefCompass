@@ -1,4 +1,4 @@
-// Auth externe ChefCompass — tout est configurable par variables
+// Auth externe Chefs’ Compass — tout est configurable par variables
 // d'environnement, rien n'est simulé :
 // - E-mail de confirmation : Resend (RESEND_API_KEY, expéditeur MAIL_FROM).
 //   Sans clé : inscription bloquée honnêtement (sauf ADMIN_EMAIL), aucun compte non vérifié utilisable.
@@ -8,7 +8,7 @@
 //   sinon aucun contrôle et recaptchaConfigured=false (réponse honnête).
 // Les URLs *_URL ci-dessous ne servent qu'aux tests (stub local) ; en
 // production, laisser les valeurs par défaut Google/Resend.
-const { buildEmail, normalizeLang } = require('./emails');
+const { buildEmail, normalizeLang, newDeviceLabels } = require('./emails');
 
 function getAuthConfig(env = process.env) {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
@@ -121,7 +121,7 @@ async function sendEmail(to, kind, lang, options, env, fetchImpl) { // options.t
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
       body: JSON.stringify({
-        from: env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'ChefCompass <onboarding@resend.dev>',
+        from: String(env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'Chefs’ Compass <onboarding@resend.dev>').replace(/ChefCompass/g, 'Chefs’ Compass'),
         to: [to],
         subject: message.subject,
         text: message.text,
@@ -173,4 +173,38 @@ async function sendTemplateEmail(user, kind, template, { link = '', announcement
   const lang = normalizeLang(user && user.lang);
   return sendEmail(user && user.email, kind, lang, { name: user && user.firstName, link: link || frontendUrl(env) + '/?lang=' + lang, template, announcement, reason, endDate, duration }, env, fetchImpl);
 }
-module.exports = { getAuthConfig, sendTemplateEmail, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };
+
+// Alerte sécurité : connexion depuis un appareil/navigateur inhabituel.
+// Ville/pays seulement si déjà connus (en-têtes hébergeur ou géoloc IP
+// existante) : jamais inventés, jamais d'IP dans l'e-mail.
+async function sendNewDeviceLoginEmail(user, info = {}, env = process.env, fetchImpl = fetch) {
+  const lang = normalizeLang(user && user.lang);
+  const labels = newDeviceLabels(lang);
+  const d = info.device || {};
+  const deviceLabel = [d.model || d.brand || labels[d.device] || '', d.os || ''].filter(Boolean).join(' · ');
+  let countryName = '';
+  const country = String((info.location && info.location.country) || '').toUpperCase();
+  if (/^[A-Z]{2}$/.test(country)) { try { countryName = new Intl.DisplayNames([lang], { type: 'region' }).of(country) || country; } catch { countryName = country; } }
+  const locationLabel = [String((info.location && info.location.city) || '').trim(), countryName].filter(Boolean).join(', ');
+  const at = info.at instanceof Date ? info.at : new Date(info.at || Date.now());
+  const locale = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : 'en-GB';
+  let dateLabel = at.toISOString();
+  try { dateLabel = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(at) + ' (Europe/Paris)'; } catch { /* repli ISO */ }
+  const details = [
+    ...(deviceLabel ? [{ label: labels.device, value: deviceLabel }] : []),
+    ...(d.browser && d.browser !== 'Browser' ? [{ label: labels.browser, value: d.browser }] : []),
+    ...(locationLabel ? [{ label: labels.location, value: locationLabel }] : []),
+    { label: labels.dateTime, value: dateLabel },
+  ];
+  const base = frontendUrl(env);
+  return sendEmail(user && user.email, 'newDevice', lang, {
+    name: user && user.firstName,
+    link: base + '/mon-profil?lang=' + lang + '&security=connected-devices#connection-settings-title',
+    details,
+    extraLinks: [
+      { label: labels.changePassword, href: base + '/?lang=' + lang + '&forgot-password=1' },
+      { label: labels.revokeSessions, href: base + '/mon-profil?lang=' + lang + '&security=connected-devices#connection-settings-title' },
+    ],
+  }, env, fetchImpl);
+}
+module.exports = { getAuthConfig, sendNewDeviceLoginEmail, sendTemplateEmail, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };

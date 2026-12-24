@@ -1,7 +1,7 @@
 <div class="admin" [class.admin--readonly]="readOnlyAdmin">
   <app-back-button [flush]="true"></app-back-button>
   <div class="admin_head">
-    <h1>{{ 'ChefCompass moderation' | tr }}</h1>
+    <h1>{{ 'Chefs’ Compass moderation' | tr }}</h1>
     <p>{{ 'Admin: profiles, photos and roles. Moderator: photos and content only.' | tr }}</p>
     <p class="admin_role" *ngIf="queue">{{ 'Your role:' | tr }} <strong>{{ (isAdmin ? 'Admin' : 'Moderator') | tr }}</strong></p>
   </div>
@@ -49,7 +49,7 @@
       <article *ngFor="let u of profiles" class="member_card">
         <a class="member_head member_head--link" [routerLink]="['/profile', profileName(u)]" [attr.aria-label]="('View full profile' | tr) + ' — ' + profileName(u)">
           <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="thumb" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <strong>{{ u.firstName }} {{ u.lastName }}</strong>
@@ -120,7 +120,43 @@
       <div class="bulk-bar">
         <button type="button" class="btn btn--neutral" [disabled]="!allRecipes.length" (click)="selectAllRecipes()">{{ 'Select all' | tr }}</button>
         <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
-        <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedRecipes()">{{ 'Delete selected' | tr }} ({{ selectedRecipeIds.size }})</button>
+        <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedRecipes()">{{ 'Request deletion' | tr }} ({{ selectedRecipeIds.size }})</button>
+      </div>
+      <div class="bulk-panel" *ngIf="allRecipes.length">
+        <h3>{{ 'Edit selected recipes in bulk' | tr }}</h3>
+        <p>{{ 'Tick only the fields to change. Preview first: nothing is written before confirmation.' | tr }}</p>
+        <div class="bulk-grid">
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['recipe_type']" /> {{ 'Category' | tr }}</span><input type="text" [(ngModel)]="bulkValues['recipe_type']" [disabled]="!bulkEnabled['recipe_type']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['country_of_origin']" /> {{ 'Country' | tr }}</span><input type="text" [(ngModel)]="bulkValues['country_of_origin']" [disabled]="!bulkEnabled['country_of_origin']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['difficulty']" /> {{ 'Difficulty' | tr }}</span><select [(ngModel)]="bulkValues['difficulty']" [disabled]="!bulkEnabled['difficulty']"><option value="">{{ 'Estimated automatically' | tr }}</option><option value="easy">{{ 'Easy' | tr }}</option><option value="medium">{{ 'Medium' | tr }}</option><option value="hard">{{ 'Hard' | tr }}</option></select></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['prep_time']" /> {{ 'Preparation time (minutes)' | tr }}</span><input type="number" min="0" max="480" [(ngModel)]="bulkValues['prep_time']" [disabled]="!bulkEnabled['prep_time']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['cook_time']" /> {{ 'Cooking time (minutes)' | tr }}</span><input type="number" min="0" max="1440" [(ngModel)]="bulkValues['cook_time']" [disabled]="!bulkEnabled['cook_time']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['price']" /> {{ 'Budget (€)' | tr }}</span><input type="number" min="0" step="0.01" [(ngModel)]="bulkValues['price']" [disabled]="!bulkEnabled['price']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['moderationStatus']" /> {{ 'Status' | tr }}</span><select [(ngModel)]="bulkValues['moderationStatus']" [disabled]="!bulkEnabled['moderationStatus']"><option value="approved">{{ 'Approved' | tr }}</option><option value="pending">{{ 'Awaiting approval' | tr }}</option><option value="rejected">{{ 'Refused' | tr }}</option></select></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['allergens']" /> {{ 'Allergens (comma-separated)' | tr }}</span><input type="text" [(ngModel)]="bulkValues['allergens']" [disabled]="!bulkEnabled['allergens']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['diet']" /> {{ 'Diets (comma-separated)' | tr }}</span><input type="text" [(ngModel)]="bulkValues['diet']" [disabled]="!bulkEnabled['diet']" /></label>
+          <label class="bulk-field"><span><input type="checkbox" [(ngModel)]="bulkEnabled['tags']" /> {{ 'Tags (comma-separated)' | tr }}</span><input type="text" [(ngModel)]="bulkValues['tags']" [disabled]="!bulkEnabled['tags']" /></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-recipes'" (click)="previewBulkRecipes()">{{ 'Preview changes' | tr }}</button>
+          <button type="button" class="btn btn--primary" *ngIf="bulkPreview" [disabled]="busyId === 'bulk-recipes' || !bulkPreview.changedCount" (click)="applyBulkRecipes()">{{ 'Apply changes' | tr }} ({{ bulkPreview.changedCount }})</button>
+          <button type="button" class="btn btn--neutral" [disabled]="!selectedRecipeIds.size || busyId === 'bulk-recipes'" (click)="exportSelectedRecipes()">{{ 'Export selected as JSON' | tr }}</button>
+          <label class="btn btn--neutral bulk-import">{{ 'Import JSON' | tr }}<input type="file" accept="application/json,.json" (change)="onImportRecipesFile($event)" /></label>
+          <button type="button" class="btn btn--primary" *ngIf="importPreview" [disabled]="busyId === 'bulk-recipes' || !importPreview.changedCount" (click)="applyImportRecipes()">{{ 'Apply JSON import' | tr }} ({{ importPreview.changedCount }})</button>
+        </div>
+        <div class="bulk-preview" *ngIf="bulkPreview || importPreview">
+          <h4>{{ 'Before / after preview' | tr }}</h4>
+          <p>{{ (bulkPreview || importPreview).changedCount }} {{ 'recipe(s) changed' | tr }} · {{ (bulkPreview || importPreview).unchangedCount }} {{ 'unchanged' | tr }}</p>
+          <article *ngFor="let change of (bulkPreview || importPreview).changes">
+            <strong>{{ change.title | tr }} <small>#{{ change.id }}</small></strong>
+            <ul><li *ngFor="let diff of change.diffs"><b>{{ diff.field }}</b>: {{ previewValue(diff.before) }} → {{ previewValue(diff.after) }}</li></ul>
+          </article>
+        </div>
+        <div class="bulk-preview bulk-journal" *ngIf="bulkJournal" role="status">
+          <h4>{{ 'Result log' | tr }}</h4>
+          <p>{{ bulkJournal.changedCount }} {{ 'recipe(s) changed' | tr }} · {{ bulkJournal.unchangedCount }} {{ 'unchanged' | tr }} · {{ bulkJournal.at }}</p>
+          <ul><li *ngFor="let change of bulkJournal.changes">{{ change.title | tr }} (#{{ change.id }})</li></ul>
+        </div>
       </div>
       <p class="empty" *ngIf="!allRecipes.length">{{ 'No recipe yet.' | tr }}</p>
       <article *ngFor="let r of allRecipes" class="member_card recipe-select-card">
@@ -160,11 +196,11 @@
         </label>
         <label class="field">{{ 'How should they receive it?' | tr }}
           <select [(ngModel)]="sendMode">
-            <option value="chat">{{ 'Discussion with ChefCompass' | tr }}</option>
+            <option value="chat">{{ 'Discussion with Chefs’ Compass' | tr }}</option>
             <option value="notification">{{ 'Notification only: they cannot reply' | tr }}</option>
           </select>
         </label>
-        <p class="member_bio" *ngIf="sendMode === 'chat' && !sendReplyable">{{ 'The message appears in a ChefCompass discussion. Replies are disabled for the member.' | tr }}</p>
+        <p class="member_bio" *ngIf="sendMode === 'chat' && !sendReplyable">{{ 'The message appears in a Chefs’ Compass discussion. Replies are disabled for the member.' | tr }}</p>
         <label class="field moderator-toggle" *ngIf="sendMode === 'chat'"><input type="checkbox" [(ngModel)]="sendReplyable" /> <span>{{ 'Moderator mode: allow replies in this discussion' | tr }}</span></label>
         <p class="member_bio" *ngIf="sendMode === 'chat' && sendReplyable">{{ 'Moderator mode is on: the member can reply in this discussion.' | tr }}</p>
         <p class="member_bio" *ngIf="sendMode === 'notification'">{{ 'The message only appears in the bell at the top right. No chat is created and the member cannot answer.' | tr }}</p>
@@ -201,11 +237,11 @@
           <textarea rows="8" maxlength="4000" [(ngModel)]="currentTemplate.body"></textarea>
         </label>
         <p class="member_spec">{{ 'Preview' | tr }}</p>
-        <article class="email_preview-card" aria-label="Aperçu e-mail ChefCompass">
+        <article class="email_preview-card" aria-label="Aperçu e-mail Chefs’ Compass">
           <p class="email_preview-subject"><strong>{{ 'Subject' | tr }} :</strong> {{ emailPreviewSubject }}</p>
           <header class="email_preview-head">
-            <img decoding="async" loading="lazy" src="assets/icon-512.png" alt="ChefCompass" width="76" height="76" />
-            <strong>Chef<span>Compass</span></strong>
+            <img decoding="async" loading="lazy" src="assets/icon-512.png" alt="Chefs’ Compass" width="76" height="76" />
+            <strong>Chefs’ <span>Compass</span></strong>
             <small>{{ emailPreviewTagline }}</small>
           </header>
           <div class="email_preview-body">
@@ -284,13 +320,13 @@
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
       <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
-      <div class="actions" *ngIf="selectedUserIds.size"><button type="button" class="btn btn--danger" (click)="deleteSelectedUsers()">{{ 'Delete selected' | tr }} ({{ selectedUserIds.size }})</button></div>
+      <div class="actions" *ngIf="selectedUserIds.size"><button type="button" class="btn btn--danger" (click)="deleteSelectedUsers()">{{ 'Request deletion' | tr }} ({{ selectedUserIds.size }})</button></div>
       <article *ngFor="let u of users" class="member_card">
         <div class="member_head">
           <label *ngIf="u.role !== 'admin'"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
 
           <img *ngIf="u.photo" [src]="u.photo" alt="" class="thumb" loading="lazy" decoding="async" />
-          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="thumb" />
+          <img decoding="async" loading="lazy" *ngIf="u.role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="thumb" />
           <span *ngIf="u.role !== 'admin' && !u.photo" class="thumb thumb--initials" aria-hidden="true">{{ initials(u) }}</span>
           <div class="member_id">
             <a class="member_name-link" [routerLink]="['/profile', profileName(u)]"><strong>{{ u.firstName }} {{ u.lastName }}</strong></a>

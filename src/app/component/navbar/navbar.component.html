@@ -1,9 +1,9 @@
-<header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav">
+<header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav" [class.header--recipes]="currentPath === '/recipes'">
   <div class="chefs-compass">
-    <a routerLink="/" class="compass-link" aria-label="ChefCompass">
-      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="ChefCompass" width="40" height="40" decoding="async" />
+    <a routerLink="/" class="compass-link" aria-label="Chefs’ Compass">
+      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass" width="40" height="40" decoding="async" />
       <span class="brand-text">
-        <strong class="brand-name">ChefCompass</strong>
+        <strong class="brand-name">Chefs’ Compass</strong>
         <span class="slogan">{{ 'Global flavours from your kitchen' | tr }}</span>
       </span>
     </a>
@@ -166,6 +166,6 @@
   <app-notifications-bell class="nav-bell"></app-notifications-bell>
   <!-- Accueil immersif : action principale en haut à gauche, à la place du logo, texte exact
        « Cook now » exact en anglais, jamais traduit. -->
-  <a *ngIf="currentPath === '/'" routerLink="/recipes" class="home-cook-now">Cook now</a>
+  <a *ngIf="currentPath === '/'" routerLink="/recipes" class="home-cook-now notranslate" lang="en" translate="no" aria-label="Cook now">Cook now</a>
   <app-language-switcher class="nav-lang"></app-language-switcher>
 </header>

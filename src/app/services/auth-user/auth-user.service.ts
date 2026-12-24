@@ -4,7 +4,7 @@ import { ApiService, SessionUser } from '../api/api.service';
 import { TokenService } from '../token/token.service';
 
 /**
- * Compte réel via l'API ChefCompass (POST /auth/login).
+ * Compte réel via l'API Chefs’ Compass (POST /auth/login).
  * La réponse backend est { token, user: { id, email, role,
  * moderationStatus } } ; un profil `pending` reçoit quand même un
  * jeton, mais reste invisible dans la communauté jusqu'à validation

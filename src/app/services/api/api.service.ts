@@ -36,7 +36,7 @@ const TOKEN_KEY = 'chefcompass-token';
 const USER_KEY = 'chefcompass-user';
 
 /**
- * Client API ChefCompass (backend/server.js, lecture seule côté front).
+ * Client API Chefs’ Compass (backend/server.js, lecture seule côté front).
  * useBackend=false ou API injoignable => ApiError status 0, et chaque
  * écran bascule sur son fallback démo étiqueté, jamais un faux succès.
  */
@@ -183,6 +183,11 @@ export class ApiService {
   reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
   requestDeletions(items: {type:string;id:string}[]) { return this.post('/deletions/request', { items }); }
+  adminRecipesExport(ids: string[], token?: string) { return this.post('/admin/recipes/export', { ids }, token ? { 'X-Admin-Token': token } : undefined); }
+  adminRecipesBulkPreview(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-preview', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
+  adminRecipesBulkApply(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-apply', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
+  adminRecipesImportPreview(payload: any, token?: string) { return this.post('/admin/recipes/import-preview', { payload }, token ? { 'X-Admin-Token': token } : undefined); }
+  adminRecipesImportApply(payload: any, token?: string) { return this.post('/admin/recipes/import-apply', { payload }, token ? { 'X-Admin-Token': token } : undefined); }
   deletionConfirmInfo(token: string) { return this.request('/deletions/confirm?token=' + encodeURIComponent(token)); }
   deletionConfirm(token: string, password: string, confirmation: string) { return this.post('/deletions/confirm', { token, password, confirmation }); }
   deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }

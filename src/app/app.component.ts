@@ -6,7 +6,6 @@ import { ApiService } from './services/api/api.service';
 import { RecipesService } from './services/recipes/recipes.service';
 import { AuthUserService } from './services/auth-user/auth-user.service';
 import { UsersService } from './services/users/users.service';
-import { environment } from '../environments/environment';
 import { SeoService } from './services/seo/seo.service';
 import { SiteContentService } from './services/site-content/site-content.service';
 import { LanguageService } from './services/language/language.service';
@@ -56,7 +55,7 @@ export class AppComponent implements OnInit {
     if (!this.siteContent.content.maintenance.enabled) return false;
     // Bandeau générique permanent retiré (Arturo 2026-12-24) : seul un
     // texte de maintenance personnalisé dans l'admin s'affiche.
-    if (/Nous améliorons ChefCompass|We are improving ChefCompass|Estamos mejorando ChefCompass/.test(this.maintenanceText)) return false;
+    if (/Nous améliorons Chefs’ Compass|We are improving Chefs’ Compass|Estamos mejorando Chefs’ Compass/.test(this.maintenanceText)) return false;
     if (this.maintenanceClosedFor === this.maintenanceText) return false;
     try { return localStorage.getItem('chefcompass-maintenance-closed') !== this.maintenanceText; } catch { return true; }
   }
@@ -76,6 +75,7 @@ export class AppComponent implements OnInit {
     try {
       const resetToken = new URLSearchParams(window.location.search).get('reset-password-token');
       if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'reset', resetToken }); }
+      if (new URLSearchParams(window.location.search).get('forgot-password')) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'forgot' }); }
       const token = new URLSearchParams(window.location.search).get('verify-email-token');
       const welcome = new URLSearchParams(window.location.search).get('welcome');
       if (welcome && !token) {
@@ -127,11 +127,11 @@ export class AppComponent implements OnInit {
         }
       }
       const pages: Record<string, [string, string]> = {
-        '/': ['ChefCompass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
-        '/recipes': ['Toutes les recettes | ChefCompass', 'Parcours les recettes ChefCompass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
-        '/community': ['Communauté de chefs | ChefCompass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
-        '/conversations': ['Mes discussions | ChefCompass', 'Tes discussions privées et tes invitations ChefCompass.'],
-        '/about': ['À propos | ChefCompass', 'ChefCompass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
+        '/': ['Chefs’ Compass — Recettes faciles, favoris et communauté de chefs', '50 recettes FR/EN/ES, coût par portion, filtres par goût et allergènes, favoris et communauté de passionnés de cuisine.'],
+        '/recipes': ['Toutes les recettes | Chefs’ Compass', 'Parcours les recettes Chefs’ Compass par goût, pays, allergènes, temps et budget, en français, anglais et espagnol.'],
+        '/community': ['Communauté de chefs | Chefs’ Compass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
+        '/conversations': ['Mes discussions | Chefs’ Compass', 'Tes discussions privées et tes invitations Chefs’ Compass.'],
+        '/about': ['À propos | Chefs’ Compass', 'Chefs’ Compass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
       };
       const page = pages[path];
       if (page) this.seo.setPage({ title: page[0], description: page[1], path });

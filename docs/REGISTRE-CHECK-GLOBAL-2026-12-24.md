@@ -64,7 +64,7 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
 ## Lot retour Admin, admin invisible, carte appareils, partage, chat, audit (24 décembre 2026)
 - Admin : bouton Retour unique en haut de page, historique réel du
   navigateur, sinon Accueil. Spec dédiée ajoutée.
-- Admin ChefCompass invisible en Communauté même connecté admin :
+- Admin Chefs’ Compass invisible en Communauté même connecté admin :
   backend exclut toujours role=admin (compteur paginé inclus),
   front ne réinjecte plus le compte courant admin, présence admin
   toujours hors ligne (heartbeat, /presence, conversation, profil).

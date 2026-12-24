@@ -15,11 +15,11 @@ assert.strictEqual(configured.emailVerificationRequired, true);
 assert.strictEqual(configured.googleClientId, 'public-client-id'); // public, destiné au front
 assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
 const { buildEmail, buildAdminEmail } = require('./emails');
-for (const kind of ['verify','welcome','reset','passwordChanged','deleted']) {
+for (const kind of ['verify','welcome','reset','passwordChanged','deleted','newDevice']) {
   for (const lang of ['fr','en','es']) {
     const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass.fr/?lang=' + lang });
-    assert.ok(mail.subject.includes('ChefCompass')); assert.ok(mail.html.includes('Chef<span')); assert.ok(mail.html.includes('&lt;Arturo&gt;'));
-    assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('ChefCompass'));
+    assert.ok(mail.subject.includes('Chefs’ Compass')); assert.ok(mail.html.includes('Chefs’ <span')); assert.ok(mail.html.includes('&lt;Arturo&gt;'));
+    assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('Chefs’ Compass'));
   }
 }
 const { DEFAULTS: EMAIL_TEMPLATE_DEFAULTS } = require('./email-templates');
@@ -34,8 +34,8 @@ for (const lang of ['fr','en','es']) {
 }
 for (const type of ['profile-pending-approval','profile-photo-pending','image-pending','content-report','translation-report','password-reset-no-email','inconnu']) {
   const mail = buildAdminEmail({ type, firstName: '<Arturo>', lastName: 'PIMENTEL', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
-  assert.ok(mail.subject.includes('ChefCompass'), type);
-  assert.ok(mail.html.includes('Chef<span') && mail.html.includes('/admin?lang=fr'), type);
+  assert.ok(mail.subject.includes('Chefs’ Compass'), type);
+  assert.ok(mail.html.includes('Chefs’ <span') && mail.html.includes('/admin?lang=fr'), type);
   assert.ok(mail.html.includes('&lt;Arturo&gt;') && !mail.html.includes('<Arturo>'), type);
   for (const banned of ['X-Admin-Token', '/admin/moderation/', 'profile-pending-approval', 'secret-queue', '"type"', 'queueId']) {
     assert.ok(!mail.html.includes(banned) && !mail.text.includes(banned) && !mail.subject.includes(banned), type + ' contient ' + banned);
@@ -81,7 +81,7 @@ const server = require('./server');
     const http0 = require('http'); const earlyEmails = [];
     const earlyStub = http0.createServer((req,res)=>{let d='';req.on('data',c=>d+=c);req.on('end',()=>{res.setHeader('Content-Type','application/json');earlyEmails.push(JSON.parse(d||'{}'));res.end(JSON.stringify({id:'early'}));});});
     await new Promise((resolve)=>earlyStub.listen(0,resolve));
-    Object.assign(process.env,{RESEND_API_KEY:'early-key',RESEND_API_URL:'http://127.0.0.1:'+earlyStub.address().port+'/resend',MAIL_FROM:'ChefCompass <test@example.com>'});
+    Object.assign(process.env,{RESEND_API_KEY:'early-key',RESEND_API_URL:'http://127.0.0.1:'+earlyStub.address().port+'/resend',MAIL_FROM:'Chefs’ Compass <test@example.com>'});
     r = await call('/auth/register', 'POST', { email: 'bad', password: 'short' }); assert.strictEqual(r.status, 400);
     r = await call('/auth/register', 'POST', { email: 'test@example.com', password: 'motdepasse1', firstName: 'Test' }); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.moderationStatus, 'pending'); assert.strictEqual(r.data.adminNotified, false); // modération seulement après vérification
     assert.strictEqual(r.data.accountStatus, 'pending_email_verification'); assert.strictEqual(r.data.emailVerificationRequired, true); assert.strictEqual(r.data.verificationEmailSent, true); assert.strictEqual(r.data.token, undefined); assert.strictEqual(r.data.recaptchaConfigured, false);
@@ -287,7 +287,7 @@ const server = require('./server');
     assert.strictEqual(r.data.moderationStatus, 'approved'); assert.strictEqual(r.data.accountStatus, 'approved');
     r = await call('/auth/login', 'POST', { email: 'boss@example.com', password: 'motdepasse1' }); let bossToken = r.data.token; assert.strictEqual(r.data.user.role, 'admin'); assert.strictEqual(r.data.user.verified, true);
     // Admin connecté voit tout (profils en attente, recettes en attente, commentaires), public inchangé
-    r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin', bio: 'Profil administrateur privé de ChefCompass, invisible pour les membres.', specialties: ['Modération'] }, bossToken); assert.strictEqual(r.status, 200);
+    r = await call('/profile', 'PUT', { firstName: 'Boss', lastName: 'Admin', bio: 'Profil administrateur privé de Chefs’ Compass, invisible pour les membres.', specialties: ['Modération'] }, bossToken); assert.strictEqual(r.status, 200);
     r = await call('/profile', 'GET', null, bossToken); assert.strictEqual(r.data.profileVisible, false); // admin jamais public
     const bossId = r.data.id;
     // Profil admin simplifié : noms seuls, pas de bio/photo/spécialités publiques
@@ -343,6 +343,37 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'moderator' }, bossToken); assert.strictEqual(r.data.role, 'moderator');
     r = await call('/admin/moderation/queue', 'GET', null, token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'moderator'); assert.strictEqual(r.data.profiles.length, 0);
     r = await call('/admin/users', 'GET', null, token); assert.strictEqual(r.status, 403);
+    // Admin recettes : lot + export/import JSON, aperçu sans écriture
+    r = await call('/recipes', 'GET', null, bossToken); const adminRecipeIds = r.data.slice(0, 2).map((x) => String(x.id));
+    r = await call('/admin/recipes/bulk-preview', 'POST', { ids: adminRecipeIds, patch: { country_of_origin: 'France', difficulty: 'easy', tags: ['test-lot'] } }, token);
+    assert.strictEqual(r.status, 403); // modérateur refusé, admin seulement
+    r = await call('/admin/recipes/bulk-preview', 'POST', { ids: adminRecipeIds, patch: { country_of_origin: 'France', difficulty: 'easy', tags: ['test-lot'] } }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.preview, true); assert.ok(r.data.changedCount >= 1);
+    assert.ok(r.data.changes[0].diffs.some((d) => d.field === 'tags' && d.after.includes('test-lot')));
+    r = await call('/recipes', 'GET', null, bossToken); assert.ok(!r.data.find((x) => String(x.id) === adminRecipeIds[0]).tags?.includes('test-lot')); // aperçu = rien écrit
+    r = await call('/admin/recipes/bulk-apply', 'POST', { ids: adminRecipeIds, patch: { country_of_origin: 'France', difficulty: 'easy', tags: ['test-lot'] } }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.applied, true); assert.ok(r.data.changedCount >= 1);
+    r = await call('/recipes', 'GET', null, bossToken); const bulked = r.data.find((x) => String(x.id) === adminRecipeIds[0]);
+    assert.strictEqual(bulked.country_of_origin, 'France'); assert.strictEqual(bulked.difficulty, 'easy'); assert.ok(bulked.tags.includes('test-lot'));
+    r = await call('/admin/recipes/bulk-apply', 'POST', { ids: ['inconnu'], patch: { country_of_origin: 'France' } }, bossToken);
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'unknown-recipe-ids');
+    r = await call('/admin/recipes/bulk-apply', 'POST', { ids: adminRecipeIds, patch: { ownerId: 'pirate' } }, bossToken);
+    assert.strictEqual(r.status, 400); // champ hors liste refusé
+    r = await call('/admin/recipes/export', 'POST', { ids: adminRecipeIds }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.schema, 'chefcompass-recipes-v1'); assert.strictEqual(r.data.recipes.length, 2);
+    const exported = JSON.parse(JSON.stringify(r.data)); exported.recipes[0].recipe_name = 'titre-importe-test';
+    r = await call('/admin/recipes/import-preview', 'POST', { payload: exported }, bossToken);
+    assert.strictEqual(r.status, 200); assert.ok(r.data.changes.some((c) => c.diffs.some((d) => d.field === 'recipe_name' && d.after === 'titre-importe-test')));
+    r = await call('/recipes', 'GET', null, bossToken); assert.notStrictEqual(r.data.find((x) => String(x.id) === adminRecipeIds[0]).recipe_name, 'titre-importe-test');
+    r = await call('/admin/recipes/import-apply', 'POST', { payload: exported }, bossToken);
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.data.applied, true);
+    r = await call('/recipes', 'GET', null, bossToken); assert.strictEqual(r.data.find((x) => String(x.id) === adminRecipeIds[0]).recipe_name, 'titre-importe-test');
+    const badImport = JSON.parse(JSON.stringify(exported)); badImport.recipes[0].id = 'inconnu';
+    r = await call('/admin/recipes/import-apply', 'POST', { payload: badImport }, bossToken);
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'unknown-recipe-ids'); // aucune création implicite
+    const tooMany = { schema: 'chefcompass-recipes-v1', recipes: Array.from({ length: 51 }, (_, i) => ({ id: String(i + 1) })) };
+    r = await call('/admin/recipes/import-preview', 'POST', { payload: tooMany }, bossToken);
+    assert.strictEqual(r.status, 400); // max 50
     r = await call('/admin/users/' + testUser.id + '/role', 'PATCH', { role: 'admin' }, token); assert.strictEqual(r.status, 403);
     // Purge admin : fantôme non vérifié supprimable, vérifié protégé sans force
     r = await call('/admin/users', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 200);
@@ -366,16 +397,16 @@ const server = require('./server');
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required'); // code seul sans session
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Bonjour du boss' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.message.text, 'Bonjour du boss');
     const adminConvId = r.data.conversationId;
-    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.replyable === false && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'ChefCompass' && inboxAdmin.otherOnline === false && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
-    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass' && n.replyable === false));
-    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'ChefCompass' && m.senderRole === 'admin' && m.senderPhoto === null));
+    r = await call('/conversations', 'GET', null, token); assert.strictEqual(r.status, 200); const inboxAdmin = r.data.find((c) => c.id === adminConvId); assert.ok(inboxAdmin && inboxAdmin.adminDirect === true && inboxAdmin.replyable === false && inboxAdmin.isConnectionRequest === false && inboxAdmin.otherName === 'Chefs’ Compass' && inboxAdmin.otherOnline === false && 'otherPhoto' in inboxAdmin && inboxAdmin.unreadCount === 1 && inboxAdmin.lastMessage.text === 'Bonjour du boss'); // visible membre malgré admin invisible
+    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'Chefs’ Compass' && n.replyable === false));
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.strictEqual(r.status, 200); assert.ok(r.data.messages.some((m) => m.text === 'Bonjour du boss' && m.senderName === 'Chefs’ Compass' && m.senderRole === 'admin' && m.senderPhoto === null));
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'replies-disabled'); // défaut non répondable membre
     r = await call('/conversations/' + adminConvId + '/replyable', 'PATCH', { replyable: true }, token); assert.strictEqual(r.status, 403); // membre ne bascule pas
     r = await call('/conversations/' + adminConvId + '/replyable', 'PATCH', { replyable: true }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.replyable, true); // mode modérateur admin
     r = await call('/conversations/' + adminConvId + '/messages', 'POST', { text: 'Merci boss' }, token); assert.strictEqual(r.status, 201); // exception répondable
     r = await call('/conversations', 'GET', null, bossToken); const bossInbox = r.data.find((c) => c.id === adminConvId); assert.ok(bossInbox && bossInbox.adminDirect === true && bossInbox.isConnectionRequest === false && bossInbox.direction === 'sent'); // admin: conversation, pas demande envoyée
-    assert.ok(bossInbox.otherName !== 'ChefCompass' && bossInbox.otherRole !== 'admin' && 'otherPhoto' in bossInbox); // côté admin, l'autre = le membre (photo/initiales), pas le logo
-    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken); assert.ok(r.data.messages.some((m) => m.text === 'Merci boss' && m.senderName !== 'ChefCompass' && m.senderRole !== 'admin')); // message membre jamais brandé ChefCompass
+    assert.ok(bossInbox.otherName !== 'Chefs’ Compass' && bossInbox.otherRole !== 'admin' && 'otherPhoto' in bossInbox); // côté admin, l'autre = le membre (photo/initiales), pas le logo
+    r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, bossToken); assert.ok(r.data.messages.some((m) => m.text === 'Merci boss' && m.senderName !== 'Chefs’ Compass' && m.senderRole !== 'admin')); // message membre jamais brandé Chefs’ Compass
     r = await call('/conversations/requests', 'POST', { userId: bossId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // membre ne peut pas initier vers admin
     r = await call('/recipes'); const anyRecipeId = r.data[0].id;
     r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé
@@ -411,13 +442,13 @@ const server = require('./server');
     r = await call('/admin/email-templates', 'GET', null, token); assert.strictEqual(r.status, 403);
     r = await call('/admin/email-templates', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required');
     r = await call('/admin/email-templates', 'GET', null, bossToken); assert.strictEqual(r.status, 200); assert.ok(r.data.templates.verify.fr.body.includes('{{lien}}'));
-    const customTemplates = r.data.templates; customTemplates.announcement.fr.subject = 'Annonce perso ChefCompass'; customTemplates.announcement.fr.body = 'Bonjour {{prenom}},\n\n{{annonce}}\n\n{{lien}}';
+    const customTemplates = r.data.templates; customTemplates.announcement.fr.subject = 'Annonce perso Chefs’ Compass'; customTemplates.announcement.fr.body = 'Bonjour {{prenom}},\n\n{{annonce}}\n\n{{lien}}';
     const badTemplates = JSON.parse(JSON.stringify(customTemplates)); badTemplates.verify.fr.body = '<script>alert(1)</script> {{lien}} texte assez long';
     r = await call('/admin/email-templates', 'PUT', { templates: badTemplates }, bossToken); assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('verify.fr'));
-    r = await call('/admin/email-templates', 'PUT', { templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
+    r = await call('/admin/email-templates', 'PUT', { templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso Chefs’ Compass');
     const emailsBefore = earlyEmails.length;
     r = await call('/admin/email-templates/test', 'POST', { kind: 'announcement', lang: 'fr', templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sentTo, 'boss@example.com');
-    assert.strictEqual(earlyEmails.length, emailsBefore + 1); assert.strictEqual(earlyEmails[earlyEmails.length - 1].subject, 'Annonce perso ChefCompass');
+    assert.strictEqual(earlyEmails.length, emailsBefore + 1); assert.strictEqual(earlyEmails[earlyEmails.length - 1].subject, 'Annonce perso Chefs’ Compass');
     r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 1);
     assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Annonce par e-mail'));
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
@@ -427,7 +458,7 @@ const server = require('./server');
     assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'notification'); assert.ok(r.data.notificationId); assert.ok(!r.data.conversationId);
     r = await call('/notifications', 'GET', null, token);
     const persoNotif = r.data.notifications.find((n) => n.type === 'admin-notification' && n.text === 'Notif perso sans reponse');
-    assert.ok(persoNotif && persoNotif.actorName === 'ChefCompass' && persoNotif.replyable === false && !persoNotif.conversationId);
+    assert.ok(persoNotif && persoNotif.actorName === 'Chefs’ Compass' && persoNotif.replyable === false && !persoNotif.conversationId);
     r = await call('/conversations', 'GET', null, bossToken); assert.strictEqual(r.data.length, convCountBefore); // aucun fil créé
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(!r.data.messages.some((m) => m.text === 'Notif perso sans reponse')); // pas dans le chat existant
@@ -444,12 +475,12 @@ const server = require('./server');
     assert.ok(r.data.messages.some((m) => m.text === 'Chat a tous repondable')); // chat = fil répondable
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Mode invalide', mode: 'sms' }, bossToken);
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-mode');
-    // Régression Arturo : même si le membre a mis le fil ChefCompass en
+    // Régression Arturo : même si le membre a mis le fil Chefs’ Compass en
     // sourdine, un message admin direct doit créer notification + non-lu.
     r = await call('/conversations/' + adminConvId + '/preferences', 'POST', { muted: true }, token); assert.strictEqual(r.status, 200);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Hola admin malgre sourdine' }, bossToken); assert.strictEqual(r.status, 201);
     r = await call('/notifications', 'GET', null, token);
-    assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'ChefCompass' && !n.read));
+    assert.ok(r.data.notifications.some((n) => n.type === 'message-received' && n.conversationId === adminConvId && n.actorName === 'Chefs’ Compass' && !n.read));
     assert.ok(r.data.unreadCount >= 1);
     r = await call('/conversations', 'GET', null, token);
     assert.ok(r.data.find((c) => c.id === adminConvId).unreadCount >= 1);
@@ -505,17 +536,17 @@ const server = require('./server');
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(r.data.messages.some((m) => m.id === memberOwnMsgId));
     r = await call('/admin/email-templates', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false);
-    assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso ChefCompass');
+    assert.notStrictEqual(r.data.templates.announcement.fr.subject, 'Annonce perso Chefs’ Compass');
     // Contenu du site éditable : public en lecture, admin connecté en écriture
     r = await call('/site-content'); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.content.primaryColor, '#f96b11'); assert.strictEqual(r.data.customized, false);
     r = await call('/admin/site-content', 'GET', null, token); assert.strictEqual(r.status, 403);
     r = await call('/admin/site-content', 'GET', null, null, 'test-admin-token'); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-session-required');
     r = await call('/admin/site-content', 'GET', null, bossToken); assert.strictEqual(r.status, 200);
-    const customContent = r.data.content; customContent.home.fr.title = 'Bienvenue chez ChefCompass'; customContent.maintenance.enabled = false; customContent.primaryColor = '#123ABC'; customContent.bannerImage = 'https://example.com/banner.jpg';
+    const customContent = r.data.content; customContent.home.fr.title = 'Bienvenue chez Chefs’ Compass'; customContent.maintenance.enabled = false; customContent.primaryColor = '#123ABC'; customContent.bannerImage = 'https://example.com/banner.jpg';
     const badContent = JSON.parse(JSON.stringify(customContent)); badContent.home.fr.title = '<script>alert(1)</script>'; badContent.primaryColor = 'red'; badContent.bannerImage = 'javascript:alert(1)';
     r = await call('/admin/site-content', 'PUT', { content: badContent }, bossToken); assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('home.fr.title')); assert.ok(r.data.fields.includes('primaryColor')); assert.ok(r.data.fields.includes('bannerImage'));
     r = await call('/admin/site-content', 'PUT', { content: customContent }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.content.primaryColor, '#123abc');
-    r = await call('/site-content'); assert.strictEqual(r.data.content.home.fr.title, 'Bienvenue chez ChefCompass'); assert.strictEqual(r.data.content.maintenance.enabled, false); assert.strictEqual(r.data.customized, true);
+    r = await call('/site-content'); assert.strictEqual(r.data.content.home.fr.title, 'Bienvenue chez Chefs’ Compass'); assert.strictEqual(r.data.content.maintenance.enabled, false); assert.strictEqual(r.data.customized, true);
     r = await call('/admin/site-content', 'DELETE', null, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.customized, false); assert.strictEqual(r.data.content.primaryColor, '#f96b11');
     // Bannissement temporaire : motif + durée + e-mail + déconnexion immédiate
     r = await call('/admin/users/' + testUser.id + '/ban', 'POST', { durationDays: 7 }, bossToken); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'ban-reason-required');
@@ -550,7 +581,7 @@ const server = require('./server');
     await new Promise((resolve) => stub.listen(0, resolve));
     const stubBase = 'http://127.0.0.1:' + stub.address().port;
     Object.assign(process.env, {
-      RESEND_API_KEY: 'test-resend-key', RESEND_API_URL: stubBase + '/resend', MAIL_FROM: 'ChefCompass <test@example.com>',
+      RESEND_API_KEY: 'test-resend-key', RESEND_API_URL: stubBase + '/resend', MAIL_FROM: 'Chefs’ Compass <test@example.com>',
       RECAPTCHA_SECRET: 'test-recaptcha-secret', RECAPTCHA_SITE_KEY: 'test-site-key', RECAPTCHA_VERIFY_URL: stubBase + '/recaptcha',
       GOOGLE_CLIENT_ID: 'test-client-id', GOOGLE_TOKENINFO_URL: stubBase + '/tokeninfo',
     });
@@ -570,7 +601,7 @@ const server = require('./server');
       assert.strictEqual(r.status, 201); assert.strictEqual(r.data.emailVerificationRequired, true); assert.strictEqual(r.data.verificationEmailSent, true);
       const verificationEmails = () => capturedEmails.filter((e) => e.to && e.to.includes('newuser@example.com'));
       assert.strictEqual(verificationEmails().length, 1);
-      assert.ok(verificationEmails()[0].subject.includes('Bienvenido a ChefCompass'));
+      assert.ok(verificationEmails()[0].subject.includes('Bienvenido a Chefs’ Compass'));
       assert.ok(verificationEmails()[0].html.includes('Tu viaje culinario empieza aquí'));
       assert.ok(verificationEmails()[0].html.includes('lang=es&amp;verify-email-token='));
       const tokenFrom = (email) => email.text.match(/verify-email-token=([a-f0-9]+)/)[1];
@@ -915,6 +946,31 @@ const server = require('./server');
       for (const key of ['RESEND_API_KEY','RESEND_API_URL','MAIL_FROM','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY','RECAPTCHA_VERIFY_URL','GOOGLE_CLIENT_ID','GOOGLE_TOKENINFO_URL']) delete process.env[key];
       stub.close();
     }
+    Object.assign(process.env,{RESEND_API_KEY:'early-key',RESEND_API_URL:'http://127.0.0.1:'+earlyStub.address().port+'/resend',MAIL_FROM:'Chefs’ Compass <test@example.com>'});
+    // Sécurité : alerte e-mail connexion appareil/navigateur inhabituel.
+    const secDesktop = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36' };
+    const secAlerts = () => earlyEmails.filter((e) => e.to && e.to.includes('securite@example.com') && (e.subject || '').includes('nouvelle connexion'));
+    r = await call('/auth/register', 'POST', { email: 'securite@example.com', password: 'motdepasse1', firstName: 'Secu', lang: 'fr' }, null, null, secDesktop);
+    assert.strictEqual(r.status, 201);
+    const secVerifyToken = earlyEmails.filter((e) => e.to && e.to.includes('securite@example.com')).at(-1).text.match(/verify-email-token=([a-f0-9]+)/)[1];
+    r = await call('/auth/verify-email?token=' + secVerifyToken, 'GET', null, null, null, secDesktop);
+    assert.strictEqual(r.status, 200); assert.strictEqual(secAlerts().length, 0); // inscription/première connexion : aucune fausse alerte
+    r = await call('/auth/login', 'POST', { email: 'securite@example.com', password: 'motdepasse1', lang: 'fr' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36' });
+    assert.strictEqual(r.status, 200); assert.strictEqual(secAlerts().length, 0); // même appareil, version navigateur différente : stable
+    const secPhone = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', 'cf-ipcity': 'Lille', 'cf-ipcountry': 'FR', 'x-forwarded-for': '203.0.113.99' };
+    r = await call('/auth/login', 'POST', { email: 'securite@example.com', password: 'motdepasse1', lang: 'fr' }, null, null, secPhone);
+    assert.strictEqual(r.status, 200); assert.strictEqual(secAlerts().length, 1); // nouvel appareil : 1 alerte
+    const secMail = secAlerts()[0];
+    assert.ok(secMail.text.includes('Pixel 8') && secMail.text.includes('Chrome') && secMail.text.includes('Lille') && secMail.text.includes('France'), secMail.text);
+    assert.ok(secMail.text.includes('forgot-password=1') && secMail.text.includes('/mon-profil') && secMail.text.includes('Europe/Paris'));
+    assert.ok(!secMail.text.includes('203.0.113.99') && !secMail.html.includes('203.0.113.99')); // jamais d'IP
+    r = await call('/auth/login', 'POST', { email: 'securite@example.com', password: 'motdepasse1', lang: 'fr' }, null, null, secPhone);
+    assert.strictEqual(r.status, 200); assert.strictEqual(secAlerts().length, 1); // même appareil : pas de répétition
+    r = await call('/auth/login', 'POST', { email: 'securite@example.com', password: 'motdepasse1', lang: 'es' }, null, null, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:121.0) Gecko/20100101 Firefox/121.0' });
+    assert.strictEqual(r.status, 200);
+    const secEsMail = earlyEmails.filter((e) => e.to && e.to.includes('securite@example.com') && (e.subject || '').includes('nuevo inicio')).at(-1);
+    assert.ok(secEsMail && secEsMail.text.includes('Firefox') && secEsMail.text.includes('lang=es')); // nouveau navigateur, e-mail ES, lieu absent non inventé
+    assert.ok(!secEsMail.text.includes('Lille'));
     earlyStub.close(); console.log('backend tests OK');
   } finally { server.close(); }
 })().catch((e) => { console.error(e); server.close(); process.exit(1); });

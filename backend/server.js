@@ -1,4 +1,4 @@
-// Backend ChefCompass — persistance PostgreSQL (Neon) via DATABASE_URL,
+// Backend Chefs’ Compass — persistance PostgreSQL (Neon) via DATABASE_URL,
 // fallback mémoire honnête si absente/injoignable (voir db.js). E-mail de
 // confirmation, Google et reCAPTCHA configurables par env (voir auth.js).
 const http = require('http');
@@ -7,10 +7,11 @@ const fs = require('fs');
 const path = require('path');
 const { validateImageDataUrl, classifyFoodImage, notifyAdmin } = require('./moderation');
 const { createStore } = require('./db');
-const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendTemplateEmail, frontendUrl } = require('./auth');
+const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendTemplateEmail, sendNewDeviceLoginEmail, frontendUrl } = require('./auth');
 const { KINDS: EMAIL_KINDS, DEFAULTS: EMAIL_DEFAULTS, mergedTemplates, validateTemplates } = require('./email-templates');
 const { normalizeLang } = require('./emails');
 const { validateRecipePayload } = require('./recipe-validation');
+const { exportRecipe, prepareBulk, prepareImport } = require('./admin-recipe-bulk');
 const { DEFAULTS: CONTENT_DEFAULTS, mergedContent, validateContent } = require('./site-content');
 const { translateTexts } = require('./translation');
 const port = process.env.PORT || 3000;
@@ -262,7 +263,7 @@ const PRESENCE_TTL_MS = 60 * 1000;
 const presenceTabs = new Map(); // userId -> Map(tabId -> {sessionId,lastSeenAt})
 function prunePresence(userId, now = Date.now()) { const tabs = presenceTabs.get(userId); if (!tabs) return null; for (const [id, x] of tabs) if (now - x.lastSeenAt >= PRESENCE_TTL_MS) tabs.delete(id); if (!tabs.size) presenceTabs.delete(userId); return presenceTabs.get(userId) || null; }
 function isOnline(user, now = Date.now()) {
-  // L'admin ChefCompass ne publie jamais de présence en ligne,
+  // L'admin Chefs’ Compass ne publie jamais de présence en ligne,
   // même connecté : ni communauté, ni conversations, ni profil.
   if (!user || user.role === 'admin' || user.hideOnline || isPaused(user) || isBanned(user)) return false;
   const valid = sessionsOf(user).filter((x) => x.expiresAt > now);
@@ -365,9 +366,9 @@ const recipeForViewer = (r, viewer) => isAdminViewer(viewer) ? { ...r, ownerMode
 const isRecipePublic = (r) => r.moderationStatus === 'approved' && !(r.ownerId && (isBanned(userById(r.ownerId)) || isPaused(userById(r.ownerId))));
 function publicProfile(u) { return { id: u.id, firstName: u.firstName, lastName: u.lastName, photo: u.role === 'admin' ? null : (u.photo || null), bio: u.role === 'admin' ? '' : (u.bio || ''), specialties: u.role === 'admin' ? [] : (u.specialties || []), moderationStatus: u.moderationStatus, profilePaused: isPaused(u), online: isOnline(u), contactable: u.role !== 'admin' }; }
 const displayName = (u) => [u && u.firstName, u && u.lastName].filter(Boolean).join(' ').trim();
-// Expéditeur admin affiché « ChefCompass » seul, jamais « (admin) » ni le nom personnel.
-const senderDisplayName = (u) => (u && u.role === 'admin' ? 'ChefCompass' : displayName(u));
-// Anciens noms stockés (« ChefCompass (admin) », « … admin ») normalisés à l'affichage.
+// Expéditeur admin affiché « Chefs’ Compass » seul, jamais « (admin) » ni le nom personnel.
+const senderDisplayName = (u) => (u && u.role === 'admin' ? 'Chefs’ Compass' : displayName(u));
+// Anciens noms stockés (« Chefs’ Compass (admin) », « … admin ») normalisés à l'affichage.
 // Catégories de notifications (filtre + sourdine persistante par utilisateur).
 const NOTIF_CATEGORIES = ['messages', 'invitations', 'recipes', 'comments', 'account'];
 const notifCategory = (type) => { const t = String(type || ''); if (t === 'message-received' || t === 'admin-announcement' || t === 'admin-notification') return 'messages'; if (t.startsWith('request-')) return 'invitations'; if (t.startsWith('recipe-')) return 'recipes'; if (t.startsWith('comment-')) return 'comments'; return 'account'; };
@@ -378,7 +379,7 @@ const isAdminUser = (u) => Boolean(u) && u.role === 'admin';
 const isAdminInvitationNotification = (n, recipient) => String(n?.type || '').startsWith('request-') && (isAdminUser(recipient) || isAdminUser(userById(n.actorId)));
 const conversationInvolvesAdmin = (c) => Boolean(c) && !c.adminDirect && (isAdminUser(userById(c.from)) || isAdminUser(userById(c.to)));
 const unreadNotifCount = (u) => { const muted = mutedNotifCategories(u); return notifications.filter((n) => n.userId === u.id && !n.read && !isAdminInvitationNotification(n, u) && !muted.includes(notifCategory(n.type)) && !(n.conversationId && !conversations.find((c) => c.id === n.conversationId)?.adminDirect && convMutedFor(conversations.find((c) => c.id === n.conversationId), u.id))).length; };
-const normalizeAdminName = (name, u) => (u && u.role === 'admin') || /\(admin\)\s*$/i.test(String(name || '')) || /\sadmin\s*$/i.test(String(name || '')) ? 'ChefCompass' : name;
+const normalizeAdminName = (name, u) => (u && u.role === 'admin') || ['ChefCompass', 'Chef’s Compass', "Chef's Compass", 'Chef Compass'].includes(String(name || '').trim()) || /\(admin\)\s*$/i.test(String(name || '')) || /\sadmin\s*$/i.test(String(name || '')) ? 'Chefs’ Compass' : name;
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
 // demandes, modération recette/profil, compte vérifié. Jamais à soi-même
 // sauf événements de son propre compte (vérification, modération).
@@ -480,7 +481,7 @@ async function adminConversation(admin, target, replyable) {
 // Notification admin seule : cloche uniquement, aucun fil de conversation
 // créé, non répondable (replyable:false, pas de conversationId).
 async function adminNotifyOnly(admin, target, text) {
-  return notify(target.id, 'admin-notification', { actorId: admin.id, actorName: 'ChefCompass', text, replyable: false });
+  return notify(target.id, 'admin-notification', { actorId: admin.id, actorName: 'Chefs’ Compass', text, replyable: false });
 }
 async function reportContent(reporter, contentType, content, reason) {
   const authorId = contentType === 'comment' ? content.userId : content.senderId;
@@ -559,15 +560,55 @@ async function issueVerification(user) {
   const sent = cfg.emailConfigured ? await sendVerificationEmail(user, raw, process.env, fetch, emailTemplate('verify', user.lang)) : false;
   return { sent, required: true, configured: cfg.emailConfigured };
 }
-async function startSession(user, req, suppliedHints) {
+// Empreinte appareil stable et non invasive : type/OS/navigateur/modèle
+// déduits du user-agent + Client Hints déjà utilisés pour « Appareils
+// connectés ». Aucune version (stable après mise à jour navigateur),
+// aucun canvas/fingerprinting, aucune IP stockée. Seul le hash est gardé.
+function deviceFingerprintKey(described) {
+  if (!described || described.device === 'unknown') return '';
+  if (described.browser === 'Browser' && !described.os && !described.model) return ''; // générique : pas d'alerte, pas d'enregistrement
+  return hash([described.device, described.os, described.browser, String(described.model || '').toLowerCase()].join('|'));
+}
+async function startSession(user, req, suppliedHints, options = {}) {
   const raw = token(); const now = Date.now();
   // Sessions multiples : se connecter sur un autre appareil/navigateur
   // n'invalide plus la session mobile déjà ouverte.
   ensureSessionIds(user);
-  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), deviceHints: clientHints(req, suppliedHints), location: approxLocation(req) }].slice(-10);
+  const hints = clientHints(req, suppliedHints);
+  const described = describeUserAgent(cleanUserAgent(req), hints);
+  const fingerprint = deviceFingerprintKey(described);
+  if (!Array.isArray(user.knownDevices)) user.knownDevices = [];
+  // Migration douce : comptes existants sans liste connue = on amorce
+  // depuis les sessions déjà ouvertes + celle-ci, sans fausse alerte.
+  // Première connexion / inscription (alertOnNewDevice=false) : idem.
+  const seeding = user.knownDevices.length === 0;
+  if (seeding) {
+    for (const x of sessionsOf(user)) {
+      const key = deviceFingerprintKey(describeUserAgent(x.userAgent, x.deviceHints));
+      if (key && !user.knownDevices.some((d) => d.key === key)) user.knownDevices.push({ key, firstSeenAt: x.createdAt || now, lastSeenAt: x.lastSeenAt || now });
+    }
+  }
+  const known = fingerprint ? user.knownDevices.find((d) => d.key === fingerprint) : null;
+  const isUnusualDevice = Boolean(fingerprint && !known && !seeding && options.alertOnNewDevice);
+  if (fingerprint) {
+    if (known) known.lastSeenAt = now;
+    else user.knownDevices.push({ key: fingerprint, firstSeenAt: now, lastSeenAt: now });
+    user.knownDevices = user.knownDevices.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0)).slice(0, 20);
+  }
+  if (options.lang) user.lang = normalizeLang(options.lang);
+  user.sessions = [...sessionsOf(user).filter((x) => x.expiresAt > now), { id: token().slice(0, 16), tokenHash: hash(raw), expiresAt: now + SESSION_TTL_MS, createdAt: now, lastSeenAt: now, userAgent: cleanUserAgent(req), deviceHints: hints, location: approxLocation(req) }].slice(-10);
   user.sessionTokenHash = hash(raw); user.lastSeenAt = now; // compatibilité anciennes données + présence immédiate
-  await enrichSessionLocation(user, user.sessions[user.sessions.length - 1], req);
+  const session = user.sessions[user.sessions.length - 1];
+  await enrichSessionLocation(user, session, req);
   await store.saveUser(user);
+  // Alerte e-mail seulement appareil/navigateur inhabituel, une seule
+  // fois par appareil (déjà enregistré ci-dessus avant l'envoi, donc
+  // jamais répétée au login suivant). Échec Resend = connexion quand
+  // même, jamais bloquée par l'alerte.
+  if (isUnusualDevice && getAuthConfig().emailConfigured) {
+    try { await sendNewDeviceLoginEmail(user, { device: described, location: session.location, at: new Date(now) }); }
+    catch { /* alerte best-effort */ }
+  }
   return raw;
 }
 const sessionPayload = (raw, user) => ({ token: raw, expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(), sessionTtlDays: 90, user: { id: user.id, email: user.email, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), accountStatus: accountStatusOf(user), verified: user.verified === true } });
@@ -712,11 +753,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const admin = { sent: false, channel: null }; // modération notifiée seulement après vérification e-mail
     return send(res, 201, { ok: true, message: 'Vérifie ton e-mail', accountStatus: accountStatusOf(user), role: user.role, moderationStatus: user.moderationStatus, verificationEmailSent: verification.sent, emailVerificationRequired: verification.required, emailConfigured: verification.configured, recaptchaConfigured: captcha.configured, adminNotified: admin.sent, adminNotificationChannel: admin.channel });
   }
-  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u, process.env, fetch, emailTemplate('welcome', u.lang)); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u, req, b.deviceHints), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
+  if (url.pathname === '/auth/verify-email' && (req.method === 'GET' || req.method === 'POST')) { const raw = url.searchParams.get('token') || b.token || ''; const h = raw ? hash(raw) : ''; const u = raw ? [...users.values()].find((x) => x.verifyExpires > Date.now() && (x.verifyTokenHash === h || (Array.isArray(x.verifyTokenHashes) && x.verifyTokenHashes.includes(h)))) : null; if (!u) return send(res, 400, { error: 'invalid-token' }); if (u.verified) return send(res, 200, { ok: true, verified: true, alreadyVerified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus }); const before = { verified: u.verified, emailVerificationRequired: u.emailVerificationRequired, role: u.role, moderationStatus: u.moderationStatus, accountStatus: u.accountStatus }; u.verified = true; u.emailVerificationRequired = false; ensureBootstrapAdmin(u); u.accountStatus = accountStatusOf(u); const persisted = await store.saveUser(u); if (store.mode === 'postgres' && !persisted) { Object.assign(u, before); return send(res, 503, { error: 'persistence-failed', message: 'Confirmation non enregistrée, réessaie le même lien.' }); } await notify(u.id, 'account-verified', {}); if (getAuthConfig().emailConfigured) await sendWelcomeEmail(u, process.env, fetch, emailTemplate('welcome', u.lang)); if (u.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt }); const session = (u.moderationStatus === 'rejected' || isBanned(u)) ? null : sessionPayload(await startSession(u, req, b.deviceHints, { alertOnNewDevice: false }), u); return send(res, 200, { ok: true, verified: true, role: u.role, accountStatus: accountStatusOf(u), moderationStatus: u.moderationStatus, ...(session || {}) }); } // session immédiate: compléter son profil, communauté toujours bloquée tant que pending
   if (url.pathname === '/auth/resend-verification' && req.method === 'POST') { if (rateLimited('resend:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited', cooldownSeconds: 60 }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; let cooldownSeconds = 0; if (u && b.lang) u.lang = normalizeLang(b.lang); if (u && emailBlocked(u)) { const wait = 60000 - (Date.now() - (u.verifyLastSentAt || 0)); if (wait > 0) cooldownSeconds = Math.ceil(wait / 1000); else sent = (await issueVerification(u)).sent; } return send(res, 200, { ok: true, message: 'Vérifie ton e-mail', verificationEmailSent: sent, cooldownSeconds, emailConfigured: cfg.emailConfigured, emailVerificationRequired: true }); }
   if (url.pathname === '/auth/forgot-password' && req.method === 'POST') { if (rateLimited('forgot:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const cfg = getAuthConfig(); const u = users.get(normalizeEmail(b.email)); let sent = false; if (u) { if (b.lang) u.lang = normalizeLang(b.lang); const raw = token(); u.resetTokenHash = hash(raw); u.resetExpires = Date.now() + 3600000; u.resetLastSentAt = Date.now(); sent = cfg.emailConfigured ? await sendPasswordResetEmail(u, raw, process.env, fetch, emailTemplate('reset', u.lang)) : false; if (!sent) await notifyAdmin({ type: 'password-reset-no-email', userId: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName }); await store.saveUser(u); } return send(res, 200, { ok: true, emailConfigured: cfg.emailConfigured }); }
   if (url.pathname === '/auth/reset-password' && req.method === 'POST') { if (rateLimited('reset:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' }); const raw = String(b.token || ''); const u = raw ? [...users.values()].find((x) => x.resetTokenHash && x.resetTokenHash === hash(raw) && x.resetExpires > Date.now()) : null; if (!u || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-token-or-password' }); u.passwordHash = hashPassword(b.password); u.resetTokenHash = null; u.resetExpires = 0; u.sessions = []; u.sessionTokenHash = null; if (b.lang) u.lang = normalizeLang(b.lang); await store.saveUser(u); const confirmationEmailSent = getAuthConfig().emailConfigured ? await sendPasswordChangedEmail(u) : false; return send(res, 200, { ok: true, confirmationEmailSent }); }
-  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress + ':' + normalizeEmail(b.email))) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req, b.deviceHints), u)); }
+  if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress + ':' + normalizeEmail(b.email))) return send(res, 429, { error: 'rate-limited' }); if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (u.moderationStatus === 'rejected') return send(res, 403, { error: 'profile-rejected', moderationStatus: 'rejected' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req, b.deviceHints, { alertOnNewDevice: true, lang: b.lang }), u)); }
   if (url.pathname === '/auth/google' && req.method === 'POST') {
     if (rateLimited('google:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
     const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
@@ -745,7 +786,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 403, { ...emailVerificationRefusal(), isNewUser, googleConfigured: true, verificationEmailSent });
     }
     ensureBootstrapAdmin(user);
-    return send(res, 200, { ...sessionPayload(await startSession(user, req, b.deviceHints), user), isNewUser, googleConfigured: true });
+    return send(res, 200, { ...sessionPayload(await startSession(user, req, b.deviceHints, { alertOnNewDevice: !isNewUser, lang: b.lang }), user), isNewUser, googleConfigured: true });
   }
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlDays: 90, user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); clearPresenceForSession(state.user, state.session?.id); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }
@@ -874,6 +915,35 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const isAdminUser = tokenAdmin || (session && !emailBlocked(session) && session.role === 'admin' && session.moderationStatus === 'approved');
     const isModerator = tokenAdmin || (!emailBlocked(session) && (isAdminUser || (session && session.role === 'moderator' && session.moderationStatus === 'approved')));
     if (!isModerator) return send(res, session ? 403 : 401, { error: 'moderator-or-admin-required' });
+    // Recettes admin : modification en lot + export/import JSON.
+    // Admin seulement, aperçu sans écriture, application transactionnelle.
+    if (url.pathname.startsWith('/admin/recipes/') && req.method === 'POST') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const action = url.pathname.slice('/admin/recipes/'.length);
+      let prepared;
+      if (action === 'export') {
+        const ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+        if (!ids.length || ids.length > 50 || new Set(ids).size !== ids.length) return send(res, 400, { error: 'invalid-recipe-ids', fields: ['ids'] });
+        const found = ids.map((id) => recipes.find((r) => String(r.id) === id));
+        const unknownIds = ids.filter((id, i) => !found[i]);
+        if (unknownIds.length) return send(res, 400, { error: 'unknown-recipe-ids', fields: ['ids'], unknownIds });
+        return send(res, 200, { schema: 'chefcompass-recipes-v1', exportedAt: new Date().toISOString(), recipes: found.map(exportRecipe) });
+      }
+      if (action === 'bulk-preview' || action === 'bulk-apply') prepared = prepareBulk(recipes, b.ids, b.patch);
+      else if (action === 'import-preview' || action === 'import-apply') prepared = prepareImport(recipes, b.payload);
+      else return send(res, 404, { error: 'not-found' });
+      if (prepared.error) return send(res, 400, prepared);
+      const journal = { action, at: new Date().toISOString(), changedCount: prepared.changedCount, unchangedCount: prepared.unchangedCount, changes: prepared.changes };
+      if (action.endsWith('-preview')) return send(res, 200, { ok: true, preview: true, ...journal });
+      const persisted = await store.saveRecipes(prepared.updated);
+      if (!persisted) return send(res, 503, { error: 'persistence-failed', message: 'Nothing was changed.' });
+      for (const next of prepared.updated) {
+        const index = recipes.findIndex((r) => String(r.id) === String(next.id));
+        if (index >= 0) recipes[index] = next;
+      }
+      console.info('[admin] recipes bulk/import', { action, changedCount: journal.changedCount, unchangedCount: journal.unchangedCount, ids: journal.changes.map((c) => c.id) });
+      return send(res, 200, { ok: true, applied: true, ...journal });
+    }
     const roleMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/role$/);
     if (roleMatch && req.method === 'PATCH') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const target = [...users.values()].find((x) => x.id === roleMatch[1]); if (!target) return send(res, 404, { error: 'not-found' }); if (!['user','moderator','admin'].includes(b.role)) return send(res, 400, { error: 'invalid-role' }); if (target.role === 'admin' && b.role !== 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-demote-admin' }); if (session && target.id === session.id && b.role !== 'admin') return send(res, 400, { error: 'cannot-demote-self' }); target.role = b.role; if (b.role !== 'user') target.moderationStatus = 'approved'; await store.saveUser(target); return send(res, 200, { ...publicProfile(target), email: target.email, role: target.role }); }
     if (url.pathname === '/admin/users' && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const email = normalizeEmail(b.email); if (!validEmail(email) || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields' }); if (users.has(email)) return send(res, 409, { error: 'email-already-used' }); const user = { id: token().slice(0, 12), email, firstName: String(b.firstName || '').slice(0, 60), lastName: String(b.lastName || '').slice(0, 60), role: isAdminEmail(email) ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: false, emailVerificationRequired: true, accountStatus: 'pending_email_verification', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang) }; users.set(email, user); const verification = await issueVerification(user); return send(res, 201, { ok: true, id: user.id, email, role: user.role, verificationEmailSent: verification.sent }); }
@@ -1045,7 +1115,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         const lang = normalizeLang(b.lang);
         let template = emailTemplate(kind, lang);
         if (b.templates) { const v = validateTemplates(b.templates); if (!v.ok) return send(res, 400, { error: 'invalid-email-templates', fields: v.errors }); template = v.templates[kind][lang]; }
-        const sent = await sendTemplateEmail({ ...session, lang }, kind, template, { announcement: cleanText(b.announcement || 'Ceci est une annonce de test ChefCompass.', 2000), link: frontendUrl() + '/?lang=' + lang });
+        const sent = await sendTemplateEmail({ ...session, lang }, kind, template, { announcement: cleanText(b.announcement || 'Ceci est une annonce de test Chefs’ Compass.', 2000), link: frontendUrl() + '/?lang=' + lang });
         if (!sent) return send(res, 503, { error: 'email-not-sent', emailConfigured: getAuthConfig().emailConfigured });
         return send(res, 200, { ok: true, sentTo: session.email, kind, lang });
       }
@@ -1101,7 +1171,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       let emailSent = null;
       if (notifyOwnerId && item.kind === 'image') await notify(notifyOwnerId, item.status === 'approved' ? 'recipe-approved' : 'recipe-rejected', { recipeId: r ? String(r.id) : (item.recipeId || null), recipeName: r ? (r.name || r.title || r.recipe_name || '') : '' });
       if (owner && item.kind === 'profile-photo' && item.status === 'rejected') {
-        await notify(owner.id, 'profile-photo-rejected', { reason: rejectionReason, actorName: 'ChefCompass' });
+        await notify(owner.id, 'profile-photo-rejected', { reason: rejectionReason, actorName: 'Chefs’ Compass' });
         emailSent = await sendTemplateEmail(owner, 'profilePhotoRejected', emailTemplate('profilePhotoRejected', owner.lang), { reason: rejectionReason, link: frontendUrl() + '/mon-profil?lang=' + normalizeLang(owner.lang) });
       }
       const { reason, image, ...safeItem } = item;
@@ -1418,7 +1488,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   return send(res, 404, { error: 'not-found' });
   } catch (e) { return send(res, 500, { error: 'server-error' }); }
 });
-if (require.main === module) ready.then(() => server.listen(port, () => console.log('ChefCompass API', port, 'persistence:', store.mode)));
+if (require.main === module) ready.then(() => server.listen(port, () => console.log('Chefs’ Compass API', port, 'persistence:', store.mode)));
 server.ready = ready;
 server.store = store;
 server.users = users; // accès tests uniquement, jamais exposé en HTTP

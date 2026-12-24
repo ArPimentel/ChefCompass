@@ -1,6 +1,6 @@
-import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { faMagnifyingGlass, faSliders, faUser } from '@fortawesome/free-solid-svg-icons';
-import { RecipesService, storedAuthorName } from '../../services/recipes/recipes.service';
+import { RecipesService } from '../../services/recipes/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SearchService } from '../../services/search/search.service';
@@ -50,7 +50,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   readonly mainIngredients = ['Chicken', 'Beef', 'Eggs', 'Chocolate', 'Potatoes', 'Spinach', 'Salmon', 'Shrimp', 'Cheese', 'Tomatoes', 'Mussels', 'Corn'];
   showNav = false;
   filtersClosing = false;
-  private filtersCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private filtersTouchStart: { x: number; y: number } | null = null;
   private filtersOverlay: OverlayScrollHandle | null = null;
   currentPath = '/';
@@ -163,7 +162,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   /** Recherche + filtres recettes uniquement là où ils servent :
-   *  Recettes, Communauté et Favoris (et leurs détails). Jamais sur
+   *  Recettes et Favoris (et leurs détails). Jamais sur
    *  Accueil, Mon profil, profil membre, Admin, Ajouter, À propos
    *  ni Conversations (retour Arturo 2026-12-24, desktop inclus :
    *  la barre restait visible sur /mon-profil). Le template retire
@@ -171,7 +170,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   get showRecipeSearch(): boolean {
     const path = this.currentPath;
     return path === '/recipes' || path.startsWith('/recipes/')
-      || path === '/community'
       || path === '/favourites' || path.startsWith('/favourites/');
   }
 
@@ -212,7 +210,6 @@ toggleNav() {
     const finish = () => {
       this.showNav = false;
       this.filtersClosing = false;
-      this.filtersCloseTimer = null;
       this.filtersOverlay?.release(restore);
       this.filtersOverlay = null;
     };
@@ -220,7 +217,7 @@ toggleNav() {
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!animate || reduced) { finish(); return; }
     this.filtersClosing = true;
-    this.filtersCloseTimer = setTimeout(finish, 300);
+    setTimeout(finish, 300);
   }
 
   onFiltersTouchStart(event: TouchEvent): void {

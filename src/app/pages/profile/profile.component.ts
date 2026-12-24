@@ -168,7 +168,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */
-  get online(): boolean { if (this.apiProfile?.role === 'admin' || this.name === 'ChefCompass' || this.name === 'Chef Compass') return false; if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile && !this.isAdmin ? true : !!demoProfile(this.name)?.online; }
+  get online(): boolean { if (this.apiProfile?.role === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass'].includes(this.name)) return false; if (this.apiProfile) return this.apiProfile.online === true; return this.isOwnProfile && !this.isAdmin ? true : !!demoProfile(this.name)?.online; }
   get avatarColor(): string { return authorColor(this.name); }
   get isOwnProfile(): boolean {
     // Source de vérité : session serveur validée uniquement. Un nom/photo

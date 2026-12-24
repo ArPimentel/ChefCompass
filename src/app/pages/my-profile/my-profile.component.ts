@@ -4,7 +4,6 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Router } from '@angular/router';
 import { LanguageService } from 'src/app/services/language/language.service';
-import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { Subscription } from 'rxjs';
 
 /**
@@ -85,7 +84,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   passwordMessage = '';
   passwordError = '';
 
-  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService, private recipesService: RecipesService) {}
+  constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService) {}
 
   async ngOnInit(): Promise<void> {
     // Connexion depuis cette page invitée (ex. après révocation sur un

@@ -1,6 +1,6 @@
 # Développement et déploiement
 
-Guide court pour installer, tester et mettre en ligne ChefCompass.
+Guide court pour installer, tester et mettre en ligne Chefs’ Compass.
 Architecture et rôles : [ARCHITECTURE.md](ARCHITECTURE.md).
 Variables de l'API : [../backend/.env.example](../backend/.env.example).
 

@@ -37,7 +37,7 @@
       <div class="identity">
         <span class="avatar-wrap">
           <img decoding="async" loading="lazy" *ngIf="role !== 'admin' && (photo || currentPhoto || pendingPhoto)" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" />
-          <img decoding="async" loading="lazy" *ngIf="role === 'admin'" src="assets/bimi-logo.svg" alt="ChefCompass" class="photo" />
+          <img decoding="async" loading="lazy" *ngIf="role === 'admin'" src="assets/bimi-logo.svg" alt="Chefs’ Compass" class="photo" />
           <span *ngIf="role !== 'admin' && !(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span>
           <span *ngIf="role !== 'admin'" class="presence-dot" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline" aria-hidden="true"></span>
         </span>

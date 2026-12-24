@@ -1,6 +1,6 @@
-# ChefCompass — Référencement gratuit, PWA, puis stores
+# Chefs’ Compass — Référencement gratuit, PWA, puis stores
 
-Objectif : faire connaître ChefCompass sans dépenser 1 €, prouver la traction,
+Objectif : faire connaître Chefs’ Compass sans dépenser 1 €, prouver la traction,
 puis seulement payer les stores. Domaine canonique unique :
 https://chef-compass.fr/ (Firebase Spark, 0 €).
 

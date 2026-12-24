@@ -1,102 +1,110 @@
-# ChefCompass
+# Chefs’ Compass
 
-Application web de recettes et de communauté cuisine, en français, anglais
-et espagnol : parcourir 50 recettes, filtrer (pays, allergènes, régimes,
-temps, budget, ingrédient), gérer ses favoris, proposer une recette,
-découvrir des profils et demander un contact — avec modération des profils
-et des photos avant publication.
+Site de recettes et de communauté cuisine, en français, anglais et espagnol.
+On peut voir 50 recettes, filtrer par pays, allergènes, régime, temps ou
+budget, garder ses favoris, ajouter une recette et discuter avec les membres.
 
 **Site en ligne : https://chef-compass.fr/**
 
-## Stack
+Le nom visible est **Chefs’ Compass** (plusieurs chefs, apostrophe après le
+s). Le domaine, les adresses des pages et les noms dans le code gardent
+l'ancien nom technique : on ne les change pas, sinon les liens cassent.
 
-| Partie | Technologie | Hébergement |
-| --- | --- | --- |
-| Front | Angular 15, TypeScript, RxJS, SCSS, Anime.js | Firebase Hosting (gratuit) |
-| API | Node.js (http natif, aucune dépendance hormis `pg`) | Render (gratuit) |
-| Base | PostgreSQL | Neon (gratuit), fallback mémoire si non configurée |
-| E-mail | Resend (optionnel, configurable) | — |
+## Les 3 parties du projet
 
-Le code Spring Boot du projet vit dans un dépôt séparé
-(`ChefCompass-backend`) ; l'API déployée ici est le back Node de `backend/`.
+| Partie | Rôle | Outil | Hébergement gratuit |
+| --- | --- | --- | --- |
+| Le site (front) | Ce que voit l'utilisateur | Angular 15, TypeScript, SCSS | Firebase Hosting |
+| L'API (back) | Comptes, recettes, messages, règles | Node.js dans `backend/` | Render |
+| La base de données | Garder les données pour de vrai | PostgreSQL | Neon |
 
-## Démarrage rapide
+Les e-mails partent avec Resend. Le projet Spring Boot vit dans un autre
+dépôt : l'API utilisée ici est le back Node de `backend/`.
 
-Prérequis : Node.js 18+ et npm.
+## Démarrer sur son ordinateur
+
+Il faut Node.js 18 ou plus, et npm.
 
 ```bash
 npm install
-npm start                 # front : http://localhost:4200/
-cd backend && npm install && npm start   # API : http://localhost:3000/health
+npm start
+# le site : http://localhost:4200/
+
+cd backend
+npm install
+npm start
+# l'API : http://localhost:3000/health
 ```
 
-Sans variable d'environnement, l'API démarre en mémoire (données perdues au
-redémarrage) et le front bascule sur ses données de démonstration étiquetées
-si l'API est injoignable. Aucun secret n'est nécessaire pour essayer.
+Sans réglage spécial, l'API garde les données en mémoire : elles partent au
+redémarrage. C'est fait exprès pour essayer sans secret. Pour garder les
+données, il faut une base PostgreSQL (voir `backend/README.md`).
 
-## Commandes
+Attention : créer un compte demande de confirmer son e-mail. Sans e-mail
+configuré, l'inscription est refusée proprement, pour tout le monde.
+
+## Tester et construire
 
 ```bash
-npm run build             # build de production (dist/)
-npm run lint              # ESLint front
-cd backend && npm test    # tests API (mémoire + services simulés en local)
+npm run build          # construit le site de production dans dist/
+cd backend && npm test # tests de l'API, sans vrai service externe
 ```
 
-## Structure du dépôt
+## Où est quoi
 
 ```text
-src/app/
-  pages/        écrans routés (accueil, recettes, communauté, profil, admin…)
-  component/    composants réutilisables (navbar, cartes, modales…)
-  services/     logique métier et accès données
-    api/          client HTTP de l'API (erreurs typées, fallback démo)
-    recipes/      recettes, auteurs démo, images, prix estimés
-    language/     i18n FR/EN/ES (service + dictionnaires translations/)
-    users/ auth-user/ token/ search/ share/ …
-  models/       types TypeScript partagés
-  directives/ pipes/ style/ (variables et mixins SCSS)
-src/styles/     styles globaux en partiels ordonnés (voir src/styles.scss)
-src/environments/  configuration publique du front (aucun secret)
-backend/        API Node, un fichier par responsabilité (voir ci-dessous)
-docs/           architecture, développement/déploiement, notes techniques
+src/app/pages/       les écrans : accueil, recettes, communauté, profil, admin
+src/app/component/   les morceaux réutilisés : barre du haut, cartes, fenêtres
+src/app/services/    la logique : API, recettes, langues FR/EN/ES, présence
+src/app/models/      les types de données partagés
+src/styles/          les styles globaux, en fichiers rangés par sujet
+src/environments/    les réglages publics du site (aucun secret)
+backend/             l'API Node, un fichier par sujet (voir tableau dessous)
+docs/                notes sur le projet
 ```
 
-| Fichier back | Rôle |
+| Fichier du back | Son rôle, en mots simples |
 | --- | --- |
-| `backend/server.js` | routes HTTP et règles métier |
-| `backend/db.js` | persistance PostgreSQL ou mémoire |
-| `backend/auth.js` | e-mails de compte, Google, reCAPTCHA |
-| `backend/emails.js` | rendu HTML des e-mails FR/EN/ES |
-| `backend/email-templates.js` | textes d'e-mails éditables dans Admin |
-| `backend/site-content.js` | contenu du site éditable dans Admin |
-| `backend/moderation.js` | contrôle des photos, notification admin |
-| `backend/recipe-validation.js` | validation serveur des recettes |
-| `backend/translation.js` | traduction recettes (fournisseur optionnel) |
+| `backend/server.js` | Les adresses de l'API et les règles du site |
+| `backend/db.js` | Sauvegarder dans PostgreSQL, ou en mémoire si pas de base |
+| `backend/auth.js` | Envoyer les e-mails de compte, vérifier Google et reCAPTCHA |
+| `backend/emails.js` | Le modèle des e-mails, en FR/EN/ES |
+| `backend/email-templates.js` | Les textes d'e-mails modifiables dans l'Admin |
+| `backend/site-content.js` | Les textes du site modifiables dans l'Admin |
+| `backend/moderation.js` | Contrôler les photos, prévenir l'admin |
+| `backend/recipe-validation.js` | Vérifier qu'une recette reçue est correcte |
+| `backend/admin-recipe-bulk.js` | Modifier plusieurs recettes d'un coup, export/import JSON |
+| `backend/translation.js` | Traduire une recette si un service est configuré |
 
-Détail des flux, des rôles et des choix techniques :
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Installer, tester et déployer : [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
-Variables d'environnement de l'API : [backend/README.md](backend/README.md)
-et [backend/.env.example](backend/.env.example).
+## Qui peut faire quoi
 
-## Rôles et modération
+- **Visiteur** : voir les recettes et les profils validés, favoris sur son
+  appareil.
+- **Membre** : après confirmation de l'e-mail puis validation du profil par
+  l'admin. Il peut ajouter des recettes, mettre des avis, discuter.
+- **Modérateur** : valider ou refuser les photos de recettes.
+- **Admin** : valider les profils, gérer les membres, bannir si besoin,
+  envoyer des messages et des annonces, modifier les textes du site et des
+  e-mails, modifier plusieurs recettes d'un coup.
 
-- **Invité** : lecture des recettes et profils approuvés, favoris locaux.
-- **Utilisateur validé** : recettes, favoris du compte, avis, demandes de
-  contact. Un nouveau profil reste `pending` (invisible) jusqu'à validation.
-- **Modérateur** : validation des photos de recettes.
-- **Admin** : validation des profils, rôles, photos, bannissement
-  (7 jours par défaut), messages/annonces, e-mails et contenu du site
-  éditables depuis l'écran Admin, sans passer par Git.
+Les suppressions importantes ne se font jamais en un clic : l'admin reçoit
+un e-mail, ouvre le lien, tape son mot de passe et le mot `SUPPRIMER`.
+Rien n'est supprimé avant cette confirmation.
 
-Les photos sont contrôlées côté front et back (format réel, taille,
-dimensions) et ne sont publiées qu'après approbation manuelle ou
-classification « plat » par un fournisseur IA configurable ; sans
-fournisseur, elles attendent une validation manuelle.
+Si un membre se connecte depuis un nouvel appareil ou un nouveau
+navigateur, il reçoit un e-mail d'alerte avec l'appareil, le navigateur, le
+lieu approximatif si on le connaît, et la date. Le même appareil ne reçoit
+pas l'alerte deux fois.
 
-## Conventions
+## Mettre en ligne
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md). En résumé : composants dans
-`pages/` ou `component/`, logique dans `services/`, aucun secret commité,
-textes d'interface traduits FR/EN/ES, commentaires qui expliquent le
-pourquoi.
+- Le site : construire avec `npm run build`, puis déployer `dist/` sur
+  Firebase Hosting.
+- L'API : Render déploie le dossier `backend/` depuis GitHub.
+- Les secrets (mots de passe, clés) vivent dans les réglages de Render et
+  Firebase, jamais dans le code. Voir `backend/.env.example` pour la liste
+  des noms, sans valeurs.
+
+Plus de détail : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md),
+[backend/README.md](backend/README.md).

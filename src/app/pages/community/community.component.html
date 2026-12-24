@@ -144,9 +144,9 @@
       <button type="button" class="chat_back" (click)="backToConversations()" [attr.aria-label]="'Back to my discussions' | tr"><span class="chat_back-arrow" aria-hidden="true">←</span><span class="chat_back-label">{{ 'Back' | tr }} · {{ 'My discussions' | tr }}</span></button>
       <header class="chat_with">
         <button type="button" class="chat_with-profile" (click)="openUserSheet()" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName">
-          <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
+          <img *ngIf="withIsBrand" class="community_author-avatar people_avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
           <img *ngIf="!withIsBrand && withPerson?.photo" class="community_author-avatar people_avatar" [src]="withPerson?.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!withIsBrand && !withPerson?.photo" class="community_author-avatar people_avatar" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-          <strong>{{ withIsBrand ? 'ChefCompass' : withName }}</strong>
+          <strong>{{ withIsBrand ? 'Chefs’ Compass' : withName }}</strong>
           <span class="chat_with-chevron" aria-hidden="true">›</span>
         </button>
         <div>
@@ -187,7 +187,7 @@
             <div class="chat_time-separator" *ngIf="showTimeSeparator(i)"><span>{{ timeSeparatorLabel(message) }}</span></div>
             <div class="chat_message" [attr.data-msg-id]="message.id" [class.chat_message--own]="isOwnMessage(message)" [class.chat_message--search-hit]="isSearchHit(message)" [class.chat_message--search-current]="isSearchCurrent(message)" [class.chat_message--search-dim]="chatSearchOpen && chatSearchQuery.trim() && !isSearchHit(message)" [ngClass]="messageGroupClass(i)">
               <span class="chat_avatar" [class.chat_avatar--brand]="messageIsBrand(message)" [attr.title]="messageAuthorName(message)" [attr.aria-label]="messageAuthorName(message)">
-                <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="ChefCompass" loading="lazy" decoding="async" />
+                <img *ngIf="messageIsBrand(message)" src="assets/bimi-logo.svg" alt="Chefs’ Compass" loading="lazy" decoding="async" />
                 <img *ngIf="!messageIsBrand(message) && messageAvatarPhoto(message)" [src]="messageAvatarPhoto(message)" [alt]="messageAuthorName(message)" loading="lazy" decoding="async" />
                 <span *ngIf="!messageIsBrand(message) && !messageAvatarPhoto(message)" class="chat_avatar-initials" [style.background]="messageAvatarColor(message)" aria-hidden="true">{{ messageAvatarInitials(message) }}</span>
               </span>
@@ -253,7 +253,7 @@
         <button type="submit" class="chat_send" [disabled]="messageBusy || !messageDraft.trim()">{{ (messageBusy ? 'Sending…' : 'Send') | tr }}</button>
       </form>
       <div class="chat_composer chat_composer--replies-disabled" *ngIf="canChat && repliesDisabled" role="note">
-        <p>{{ 'Replies are disabled in this ChefCompass discussion.' | tr }}</p>
+        <p>{{ 'Replies are disabled in this Chefs’ Compass discussion.' | tr }}</p>
       </div>
       <div class="chat_composer" *ngIf="!canChat" aria-disabled="true">
         <input type="text" disabled [attr.placeholder]="(withRequested ? 'Waiting for approval…' : 'Connect first, then write here…') | tr" [attr.aria-label]="'Message (available after connection approval)' | tr" />
@@ -266,12 +266,12 @@
         <section class="user_sheet" role="dialog" aria-modal="true" [attr.aria-label]="('Discussion details' | tr) + ' — ' + withName" (click)="$event.stopPropagation()">
           <button type="button" class="user_sheet-back" (click)="closeUserSheet()" [attr.aria-label]="'Back to the discussion' | tr">←</button>
           <div class="user_sheet-head">
-            <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/bimi-logo.svg" alt="ChefCompass" />
+            <img *ngIf="withIsBrand" class="user_sheet-avatar" src="assets/bimi-logo.svg" alt="Chefs’ Compass" />
             <img *ngIf="!withIsBrand && withPerson?.photo" class="user_sheet-avatar" [src]="withPerson?.photo" [alt]="withName" />
             <span *ngIf="!withIsBrand && !withPerson?.photo" class="user_sheet-avatar user_sheet-avatar--initials" [style.background]="withColor" aria-hidden="true">{{ withInitials }}</span>
-            <h2>{{ withIsBrand ? 'ChefCompass' : withName }}</h2>
+            <h2>{{ withIsBrand ? 'Chefs’ Compass' : withName }}</h2>
             <p *ngIf="!withIsBrand"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></p>
-            <p *ngIf="withIsBrand">{{ 'Official ChefCompass account' | tr }}</p>
+            <p *ngIf="withIsBrand">{{ 'Official Chefs’ Compass account' | tr }}</p>
           </div>
           <div class="user_sheet-actions">
             <a *ngIf="!withIsBrand" class="user_sheet-action" [routerLink]="withIsOwn ? ['/mon-profil'] : ['/profile', withName]"><span aria-hidden="true">👤</span>{{ 'Profile' | tr }}</a>
@@ -354,13 +354,35 @@
   </div>
   <div #peopleEnd *ngIf="peopleHasMore" aria-hidden="true"></div>
   <button type="button" class="community_more people_more" *ngIf="peopleHasMore" [disabled]="peopleLoading" (click)="loadMorePeople()">{{ peopleLoading ? ('Loading profiles…' | tr) : ('Show more' | tr) }}</button>
-  <div class="community_filter">
+  <div class="community_filter community_recipe-search">
+    <span class="community_search-icon" aria-hidden="true">⌕</span>
     <input
-      type="text"
+      type="text" inputmode="search"
       [(ngModel)]="filter" (ngModelChange)="onFilterChange()"
       [attr.placeholder]="'Filter community recipes, countries...' | tr"
       [attr.aria-label]="'Filter community recipes' | tr"
     />
+    <button type="button" class="community_search-clear" *ngIf="filter" (click)="filter = ''; onFilterChange()"
+      [attr.aria-label]="'Clear search' | tr" [attr.title]="'Clear search' | tr">✕</button>
+    <span class="community_search-separator" aria-hidden="true"></span>
+    <button type="button" class="community_filter-btn" (click)="recipeFilterOpen = !recipeFilterOpen"
+      [attr.aria-expanded]="recipeFilterOpen" [attr.aria-label]="'Filters' | tr">
+      <span aria-hidden="true">⚙</span>{{ 'Filter' | tr }}
+    </button>
+  </div>
+  <div class="community_filter-panel" *ngIf="recipeFilterOpen">
+      <label>{{ 'Category' | tr }}
+        <select [(ngModel)]="recipeCategory" (ngModelChange)="onFilterChange()">
+          <option value="">{{ 'All' | tr }}</option>
+          <option *ngFor="let c of recipeCategories" [value]="c">{{ c | tr }}</option>
+        </select>
+      </label>
+      <label>{{ 'Country' | tr }}
+        <select [(ngModel)]="recipeCountry" (ngModelChange)="onFilterChange()">
+          <option value="">{{ 'All' | tr }}</option>
+          <option *ngFor="let c of recipeCountries" [value]="c">{{ c | tr }}</option>
+        </select>
+      </label>
   </div>
 
   <p class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">

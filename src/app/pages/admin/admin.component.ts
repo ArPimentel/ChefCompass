@@ -21,6 +21,13 @@ export class AdminComponent implements OnInit, OnDestroy {
   users: any[] = [];
   allRecipes: any[] = [];
   selectedRecipeIds = new Set<string>();
+  bulkEnabled: Record<string, boolean> = {};
+  bulkValues: Record<string, string> = { recipe_type: '', country_of_origin: '', difficulty: '', prep_time: '', cook_time: '', price: '', moderationStatus: 'approved', allergens: '', diet: '', tags: '' };
+  bulkPreview: any = null;
+  bulkPatch: any = null;
+  importPayload: any = null;
+  importPreview: any = null;
+  bulkJournal: any = null;
   error = '';
   message = '';
   loading = false;
@@ -33,7 +40,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   sendTarget: 'one' | 'all' = 'one';
   sendMode: 'chat' | 'notification' = 'chat';
   /* Mode modérateur : exception explicite, discussion répondable.
-     Défaut false = membre ne peut pas répondre au fil ChefCompass. */
+     Défaut false = membre ne peut pas répondre au fil Chefs’ Compass. */
   sendReplyable = false;
   sendChannel = 'site';
   emailTemplates: any = null;
@@ -267,7 +274,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   toggleSelectedUser(id: string, checked: boolean): void { checked ? this.selectedUserIds.add(id) : this.selectedUserIds.delete(id); }
   deleteSelectedUsers(): Promise<void> | void {
     const ids = [...this.selectedUserIds]; if (!ids.length) return;
-    if (!this.confirmAction('Request deletion of the selected profiles? An admin email confirmation will be required.')) return;
+    if (!this.confirmAction('Request deletion of the selected profiles? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
     return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id }))); this.selectedUserIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   recipeTitle(r: any): string { return String(r?.name || r?.title || r?.recipe_name || r?.id || ''); }
@@ -278,9 +285,79 @@ export class AdminComponent implements OnInit, OnDestroy {
   selectAllRecipes(): void { this.selectedRecipeIds = new Set(this.allRecipes.slice(0, 50).map((r) => String(r.id))); if (this.allRecipes.length > 50) this.error = 'Maximum 50 recipes at a time.'; }
   deleteSelectedRecipes(): Promise<void> | void {
     const ids = [...this.selectedRecipeIds]; if (!ids.length) return;
-    if (!this.confirmAction('Request deletion of the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.')) return;
+    if (!this.confirmAction('Request deletion of the selected recipes? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
     return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'recipe', id }))); this.selectedRecipeIds.clear(); return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
+  private listValue(value: string): string[] { return value.split(',').map((x) => x.trim()).filter(Boolean); }
+  private buildBulkPatch(): any {
+    const patch: any = {};
+    for (const field of Object.keys(this.bulkValues)) {
+      if (!this.bulkEnabled[field]) continue;
+      const value = this.bulkValues[field];
+      patch[field] = ['allergens', 'diet', 'tags'].includes(field) ? this.listValue(value)
+        : ['prep_time', 'cook_time', 'price'].includes(field) ? Number(value) : value.trim();
+    }
+    return patch;
+  }
+  async previewBulkRecipes(): Promise<void> {
+    const ids = [...this.selectedRecipeIds]; const patch = this.buildBulkPatch();
+    if (!ids.length || !Object.keys(patch).length) { this.error = 'Select recipes and at least one field to change.'; return; }
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.bulkPreview = null; this.bulkJournal = null;
+    try { this.bulkPreview = await this.api.adminRecipesBulkPreview(ids, patch, this.token || undefined); this.bulkPatch = patch; }
+    catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+  async applyBulkRecipes(): Promise<void> {
+    if (!this.bulkPreview || !this.bulkPatch) return;
+    if (!this.confirmAction('Apply these changes to the selected recipes?')) return;
+    const ids = [...this.selectedRecipeIds]; const patch = this.bulkPatch;
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
+    try {
+      this.bulkJournal = await this.api.adminRecipesBulkApply(ids, patch, this.token || undefined);
+      this.bulkPreview = null; this.bulkPatch = null; this.message = 'Bulk changes applied.';
+      await this.load();
+    } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+  async exportSelectedRecipes(): Promise<void> {
+    const ids = [...this.selectedRecipeIds]; if (!ids.length) return;
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
+    try {
+      const data = await this.api.adminRecipesExport(ids, this.token || undefined);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'chefcompass-recipes.json'; a.click(); URL.revokeObjectURL(url);
+      this.message = 'JSON export ready.';
+    } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+  async onImportRecipesFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement; const file = input.files?.[0]; input.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { this.error = 'JSON file refused: 2 MB maximum.'; return; }
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.importPreview = null; this.importPayload = null; this.bulkJournal = null;
+    try {
+      const payload = JSON.parse(await file.text());
+      this.importPreview = await this.api.adminRecipesImportPreview(payload, this.token || undefined);
+      this.importPayload = payload;
+    } catch (e) {
+      this.error = e instanceof SyntaxError ? 'Invalid JSON file. Nothing was changed.'
+        : (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'Import refused. Nothing was changed.';
+    } finally { this.busyId = ''; }
+  }
+  async applyImportRecipes(): Promise<void> {
+    if (!this.importPreview || !this.importPayload) return;
+    if (!this.confirmAction('Apply this JSON import? No recipe will be created or deleted.')) return;
+    const payload = this.importPayload;
+    this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
+    try {
+      this.bulkJournal = await this.api.adminRecipesImportApply(payload, this.token || undefined);
+      this.importPreview = null; this.importPayload = null; this.message = 'JSON import applied.';
+      await this.load();
+    } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'Import refused. Nothing was changed.'; }
+    finally { this.busyId = ''; }
+  }
+  previewValue(value: any): string { return Array.isArray(value) ? value.join(', ') : String(value ?? ''); }
   photoRejectReasons: Record<string, string> = {};
   banFormId = ''; banReason = ''; banDuration = '7';
   banUser(u: any): Promise<void> | void {
@@ -299,7 +376,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.run('member-' + u.id, () => this.api.adminRemovePhoto(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   deleteUser(u: any): Promise<void> | void {
-    if (!this.confirmAction('Delete this profile for good, with its recipes and comments? This cannot be undone.')) return;
+    if (!this.confirmAction('Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
     return this.run('member-' + u.id, () => this.api.adminDeleteUser(u.id, this.token || undefined), 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   resumeUser(u: any): Promise<void> {
@@ -387,7 +464,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     return String(text || '')
       .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Arturo')
       .split('{{lien}}').join('https://chef-compass.fr/')
-      .split('{{annonce}}').join('Ceci est une annonce de test ChefCompass.')
+      .split('{{annonce}}').join('Ceci est une annonce de test Chefs’ Compass.')
       .split('{{motif}}').join('Commentaires contraires aux règles de politesse')
       .split('{{duree}}').join('pour 7 jours')
       .split('{{date_fin}}').join('31 décembre 2026');
@@ -400,18 +477,18 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   get emailPreviewButton(): string {
     const labels: any = {
-      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', profilePhotoRejected: 'Changer ma photo', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir ChefCompass', banned: 'Ouvrir ChefCompass', unbanned: 'Se connecter' },
-      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', profilePhotoRejected: 'Change my photo', reset: 'Reset my password', announcement: 'Open ChefCompass', banned: 'Open ChefCompass', unbanned: 'Sign in' },
-      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', profilePhotoRejected: 'Cambiar mi foto', reset: 'Restablecer mi contraseña', announcement: 'Abrir ChefCompass', banned: 'Abrir ChefCompass', unbanned: 'Iniciar sesión' },
+      fr: { verify: 'Confirmer mon e-mail', welcome: 'Compléter mon profil', profileApproved: 'Voir la communauté', profileRejected: 'Compléter mon profil', profilePhotoRejected: 'Changer ma photo', reset: 'Réinitialiser mon mot de passe', announcement: 'Ouvrir Chefs’ Compass', banned: 'Ouvrir Chefs’ Compass', unbanned: 'Se connecter' },
+      en: { verify: 'Confirm my email', welcome: 'Complete my profile', profileApproved: 'See the community', profileRejected: 'Complete my profile', profilePhotoRejected: 'Change my photo', reset: 'Reset my password', announcement: 'Open Chefs’ Compass', banned: 'Open Chefs’ Compass', unbanned: 'Sign in' },
+      es: { verify: 'Confirmar mi correo', welcome: 'Completar mi perfil', profileApproved: 'Ver la comunidad', profileRejected: 'Completar mi perfil', profilePhotoRejected: 'Cambiar mi foto', reset: 'Restablecer mi contraseña', announcement: 'Abrir Chefs’ Compass', banned: 'Abrir Chefs’ Compass', unbanned: 'Iniciar sesión' },
     };
-    return labels[this.emailLang]?.[this.emailKind] || 'ChefCompass';
+    return labels[this.emailLang]?.[this.emailKind] || 'Chefs’ Compass';
   }
   get emailPreviewEyebrow(): string {
     const labels: any = { fr: 'Annonce à la communauté', en: 'Community announcement', es: 'Anuncio a la comunidad' };
-    return this.emailKind === 'announcement' ? labels[this.emailLang] : 'ChefCompass';
+    return this.emailKind === 'announcement' ? labels[this.emailLang] : 'Chefs’ Compass';
   }
   get emailPreviewTitle(): string {
-    const labels: any = { fr: 'Un message de ChefCompass', en: 'A message from ChefCompass', es: 'Un mensaje de ChefCompass' };
+    const labels: any = { fr: 'Un message de Chefs’ Compass', en: 'A message from Chefs’ Compass', es: 'Un mensaje de Chefs’ Compass' };
     return this.emailKind === 'announcement' ? labels[this.emailLang] : this.emailPreviewSubject;
   }
   get emailPreviewTagline(): string {
@@ -419,7 +496,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     return labels[this.emailLang] || labels.fr;
   }
   get emailPreviewSignature(): string {
-    const labels: any = { fr: 'L’équipe ChefCompass', en: 'The ChefCompass team', es: 'El equipo de ChefCompass' };
+    const labels: any = { fr: 'L’équipe Chefs’ Compass', en: 'The Chefs’ Compass team', es: 'El equipo de Chefs’ Compass' };
     return labels[this.emailLang] || labels.fr;
   }
   get emailPreviewContact(): string {

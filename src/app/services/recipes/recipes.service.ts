@@ -10,7 +10,7 @@ import { Recipe } from '../../models/recipe/recipe.model';
 import { Recipes } from '../../models/recipe/recipes.model';
 
 /**
- * Recettes : API ChefCompass d'abord (GET /recipes, approuvées seulement).
+ * Recettes : API Chefs’ Compass d'abord (GET /recipes, approuvées seulement).
  * Si l'API est injoignable ou vide, fallback honnête sur le fichier local
  * assets/data/recipes.json, étiqueté démo dans l'interface (source$).
  * Recherche et filtres restent appliqués côté client.
@@ -66,7 +66,7 @@ export const DEMO_PROFILES: DemoProfile[] = [
   { name: 'Léa D.', specialty: 'Appetizers & sharing', color: '#00695C', online: false },
 ];
 /** Ancien auteur unique, conservé pour les liens déjà partagés. */
-export const DEMO_AUTHOR = 'ChefCompass';
+export const DEMO_AUTHOR = 'Chefs’ Compass';
 export function demoProfile(name: string): DemoProfile | undefined {
   return DEMO_PROFILES.find((p) => p.name.toLowerCase() === (name || '').trim().toLowerCase());
 }
@@ -159,6 +159,7 @@ export type RecipeDifficulty = 'easy' | 'medium' | 'hard';
 /** Difficulté estimée honnêtement depuis les données réelles : nombre
  *  d'étapes, d'ingrédients et temps total. Aucun champ inventé. */
 export function recipeDifficulty(recipe: Recipe): RecipeDifficulty {
+  if (recipe.difficulty === 'easy' || recipe.difficulty === 'medium' || recipe.difficulty === 'hard') return recipe.difficulty;
   const total = (recipe.prepTime || 0) + (recipe.cookTime || 0);
   const score = (recipe.steps?.length || 0) + (recipe.ingredientRecipes?.length || 0) / 2 + total / 45;
   return score <= 11 ? 'easy' : score <= 17 ? 'medium' : 'hard';
@@ -401,6 +402,8 @@ export class RecipesService {
       diets: (raw.diet || raw.diets || []).map((d: any, i: number) => ({ id: i, dietName: typeof d === 'string' ? d : d.dietName || '' })),
       steps: (raw.steps || []).map((step: any, i: number) => ({ id: i, stepDescription: typeof step === 'string' ? step : step.stepDescription || '' })),
       ingredientRecipes: ingredientList,
+      difficulty: ['easy','medium','hard'].includes(raw.difficulty) ? raw.difficulty : '',
+      tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
     } as Recipe;
   }
 

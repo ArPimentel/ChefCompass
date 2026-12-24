@@ -9,7 +9,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { LucideAngularModule, Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
-import { MatInputModule } from '@angular/material/input';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -23,10 +22,7 @@ import { AllRecipesComponent } from './pages/all-recipes/all-recipes.component';
 import { FavoritesComponent } from './pages/favorites/favorites.component';
 import { RecipesdisplayComponent } from './component/recipes-display/recipes-display.component';
 import { RecipeFormComponent } from './pages/recipe-form/recipe-form.component';
-import { SuccessModalComponent } from './component/success-modal/success-modal.component';
-import { ErrorModalComponent } from './component/error-modal/error-modal.component';
 import { LoginModalComponent } from './component/login-modal/login-modal.component';
-import { WarningModalComponent } from './component/warning-modal/warning-modal.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { TokenService } from './services/token/token.service';
 import { AuthInterceptor } from './services/auth-interceptor.service';
@@ -50,10 +46,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     FavoritesComponent,
     RecipesdisplayComponent,
     RecipeFormComponent,
-    ErrorModalComponent,
-    SuccessModalComponent,
     LoginModalComponent,
-    WarningModalComponent,
     NotfoundComponent,
     LogoAndGreetingComponent,
     LanguageSwitcherComponent,
@@ -70,7 +63,6 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     MatDialogModule,
     LucideAngularModule.pick({ Utensils, ChefHat, Star, Plus, User, Users, Home, Bell, Shield, MessageCircle, UserPlus, MessageSquare, SlidersHorizontal, BellOff, ArrowLeft }),
     CommonModule,
-    MatInputModule,
     NoopAnimationsModule,
     SharedModule,
   ],

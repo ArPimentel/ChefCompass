@@ -27,7 +27,7 @@ describe('MyProfileComponent reconnexion', () => {
     };
     const component = new MyProfileComponent(
       api, { open: () => {} } as any, auth,
-      { navigate: async () => true } as any, { lang: 'fr' } as any, {} as any
+      { navigate: async () => true } as any, { lang: 'fr' } as any
     );
 
     await component.ngOnInit();
@@ -50,7 +50,7 @@ describe('MyProfileComponent reconnexion', () => {
 describe('MyProfileComponent lieu appareils', () => {
   it('lieu texte ville/pays seulement, aucune carte', () => {
     const component = new MyProfileComponent(
-      {} as any, {} as any, {} as any, {} as any, { lang: 'fr' } as any, {} as any,
+      {} as any, {} as any, {} as any, {} as any, { lang: 'fr' } as any,
     );
     expect(component.sessionPlace({ city: 'Lille', country: 'FR' })).toContain('Lille');
     expect((component as any).deviceMapUrl).toBeUndefined();

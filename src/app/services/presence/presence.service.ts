@@ -14,7 +14,6 @@ import { environment } from '../../../environments/environment';
  */
 @Injectable({ providedIn: 'root' })
 export class PresenceService {
-  private timer: any = null;
   private started = false;
   private deviceHintsPromise: Promise<any> | null = null;
   private readonly tabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -25,7 +24,7 @@ export class PresenceService {
     if (this.started || !this.api.enabled) return;
     this.started = true;
     void this.beat();
-    this.timer = setInterval(() => void this.beat(), 12000);
+    setInterval(() => void this.beat(), 12000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void this.beat(); });
     window.addEventListener('online', () => void this.beat());
     window.addEventListener('pagehide', () => this.sendOffline());

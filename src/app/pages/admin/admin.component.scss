@@ -215,3 +215,15 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .recipe-select-card { display:flex; align-items:center; gap:14px; }
 .recipe-select { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
 .recipe-select input { width:22px; height:22px; flex:0 0 auto; }
+
+.bulk-panel{margin:0 0 18px;padding:18px;border:1.5px solid var(--line);border-radius:20px;background:var(--soft)}
+.bulk-panel h3{margin:0 0 6px}.bulk-panel>p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+.bulk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.bulk-field{display:flex;flex-direction:column;gap:7px;font-weight:700}
+.bulk-field>span{display:flex;align-items:center;gap:8px;min-height:32px}
+.bulk-field input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:0 0 auto}
+.bulk-import{display:inline-flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.bulk-import input{position:absolute;width:1px;height:1px;min-height:1px;opacity:0;pointer-events:none}
+.bulk-preview{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow-wrap:anywhere}
+.bulk-preview h4{margin:0 0 8px}.bulk-preview article{padding:10px 0;border-top:1px solid var(--line)}
+.bulk-preview ul{margin:6px 0 0;padding-left:20px;line-height:1.5}

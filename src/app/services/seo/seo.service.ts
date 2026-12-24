@@ -40,7 +40,7 @@ export class SeoService {
       ? (recipe.imageUrl.startsWith('http') ? recipe.imageUrl : `${SITE_URL}/${recipe.imageUrl.replace(/^\//, '')}`)
       : `${SITE_URL}/assets/banners/hero-accueil.webp`;
     this.setPage({
-      title: `${displayName} — Recette | ChefCompass`,
+      title: `${displayName} — Recette | Chefs’ Compass`,
       description: description || displayName,
       path,
       image,
@@ -56,7 +56,7 @@ export class SeoService {
       image: [image],
       url: SITE_URL + path,
       inLanguage: lang,
-      author: { '@type': 'Person', name: recipe.author || 'ChefCompass' },
+      author: { '@type': 'Person', name: recipe.author || 'Chefs’ Compass' },
       prepTime: iso(recipe.prepTime),
       cookTime: iso(recipe.cookTime),
       totalTime: iso((recipe.prepTime || 0) + (recipe.cookTime || 0)),

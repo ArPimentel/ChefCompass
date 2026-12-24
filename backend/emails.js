@@ -1,4 +1,4 @@
-// E-mails transactionnels ChefCompass — un seul modèle premium, FR/EN/ES.
+// E-mails transactionnels Chefs’ Compass — un seul modèle premium, FR/EN/ES.
 // HTML compatible boîtes mail : tableaux + styles inline, aucun JavaScript,
 // aucune image distante indispensable (le message reste beau images bloquées).
 const LANGS = ['fr', 'en', 'es'];
@@ -13,26 +13,26 @@ const COPY = {
     hello: (name) => name ? `Bonjour ${name},` : 'Bonjour,',
     fallback: 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :',
     ignore: 'Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail.',
-    footer: 'ChefCompass — recettes, communauté et saveurs du monde.',
-    noReply: 'E-mail automatique envoyé par ChefCompass.',
-    signature: 'L’équipe ChefCompass',
+    footer: 'Chefs’ Compass — recettes, communauté et saveurs du monde.',
+    noReply: 'E-mail automatique envoyé par Chefs’ Compass.',
+    signature: 'L’équipe Chefs’ Compass',
     contact: 'Une question ? Écris-nous :',
     verify: {
-      subject: 'Bienvenue sur ChefCompass — confirme ton e-mail',
-      preheader: 'Plus qu’un clic pour activer ton compte ChefCompass.',
+      subject: 'Bienvenue sur Chefs’ Compass — confirme ton e-mail',
+      preheader: 'Plus qu’un clic pour activer ton compte Chefs’ Compass.',
       eyebrow: 'Bienvenue dans la communauté',
       title: 'Ton voyage culinaire commence ici',
-      body: 'Ton compte ChefCompass est créé. Confirme ton adresse e-mail pour sécuriser ton compte, compléter ton profil et partager tes recettes avec la communauté.',
+      body: 'Ton compte Chefs’ Compass est créé. Confirme ton adresse e-mail pour sécuriser ton compte, compléter ton profil et partager tes recettes avec la communauté.',
       cta: 'Confirmer mon e-mail',
       noteTitle: 'Lien valable 24 heures',
       note: 'Pour ta sécurité, ce lien est personnel et ne peut être utilisé qu’une seule fois.',
       steps: ['Confirme ton adresse e-mail', 'Complète ton profil et ta description', 'Découvre les recettes et partage les tiennes'],
     },
     welcome: {
-      subject: 'Bienvenue sur ChefCompass — ton e-mail est confirmé',
+      subject: 'Bienvenue sur Chefs’ Compass — ton e-mail est confirmé',
       preheader: 'Ton compte est actif : à toi les recettes du monde.',
       eyebrow: 'Compte confirmé',
-      title: 'Bienvenue chez ChefCompass',
+      title: 'Bienvenue chez Chefs’ Compass',
       body: 'Ton adresse e-mail est confirmée et ta session est ouverte. Complète ton profil, enregistre tes recettes préférées et rejoins la communauté.',
       cta: 'Compléter mon profil',
       noteTitle: 'Prochaine étape',
@@ -40,47 +40,60 @@ const COPY = {
       steps: ['Complète ton profil', 'Choisis tes recettes favorites', 'Partage ton premier plat'],
     },
     reset: {
-      subject: 'ChefCompass — réinitialise ton mot de passe',
+      subject: 'Chefs’ Compass — réinitialise ton mot de passe',
       preheader: 'Choisis un nouveau mot de passe en toute sécurité.',
       eyebrow: 'Sécurité du compte',
       title: 'Un nouveau mot de passe ?',
-      body: 'Tu as demandé à réinitialiser ton mot de passe ChefCompass. Clique sur le bouton ci-dessous pour en choisir un nouveau.',
+      body: 'Tu as demandé à réinitialiser ton mot de passe Chefs’ Compass. Clique sur le bouton ci-dessous pour en choisir un nouveau.',
       cta: 'Réinitialiser mon mot de passe',
       noteTitle: 'Lien valable 1 heure',
       note: 'Ce lien est personnel et à usage unique. Tes sessions ouvertes seront fermées après le changement.',
       steps: [],
     },
     passwordChanged: {
-      subject: 'ChefCompass — ton mot de passe a été modifié',
-      preheader: 'Confirmation de sécurité de ton compte ChefCompass.',
+      subject: 'Chefs’ Compass — ton mot de passe a été modifié',
+      preheader: 'Confirmation de sécurité de ton compte Chefs’ Compass.',
       eyebrow: 'Sécurité du compte',
       title: 'Mot de passe modifié',
-      body: 'Ton mot de passe ChefCompass vient d’être modifié et tes anciennes sessions ont été fermées. Tu peux te reconnecter avec ton nouveau mot de passe.',
+      body: 'Ton mot de passe Chefs’ Compass vient d’être modifié et tes anciennes sessions ont été fermées. Tu peux te reconnecter avec ton nouveau mot de passe.',
       cta: 'Me connecter',
       noteTitle: 'Ce n’était pas toi ?',
       note: 'Si tu n’es pas à l’origine de ce changement, réinitialise immédiatement ton mot de passe depuis la page de connexion.',
       steps: [],
     },
+    newDevice: {
+      subject: 'Chefs’ Compass — nouvelle connexion à ton compte',
+      preheader: 'Connexion depuis un appareil ou un navigateur inhabituel.',
+      eyebrow: 'Sécurité du compte',
+      title: 'Nouvelle connexion détectée',
+      body: 'Une connexion à ton compte Chefs’ Compass vient d’avoir lieu depuis un appareil ou un navigateur que nous ne reconnaissons pas. Si c’était toi, tu n’as rien à faire. Sinon, sécurise ton compte tout de suite : change ton mot de passe et déconnecte les autres appareils.',
+      cta: 'Sécuriser mon compte',
+      noteTitle: 'Ce n’était pas toi ?',
+      note: 'Change ton mot de passe, puis ouvre « Appareils connectés » dans ton profil pour déconnecter les sessions que tu ne reconnais pas.',
+      ignore: 'Si c’était toi, ignore simplement cet e-mail : nous ne te le renverrons pas pour ce même appareil.',
+      steps: [],
+      labels: { device: 'Appareil', browser: 'Navigateur', location: 'Lieu approximatif', dateTime: 'Date et heure', phone: 'Téléphone', computer: 'Ordinateur', tablet: 'Tablette', changePassword: 'Changer mon mot de passe', revokeSessions: 'Voir et déconnecter mes appareils' },
+    },
     deleted: {
-      subject: 'ChefCompass — ton compte a été supprimé',
-      preheader: 'Confirmation de suppression de ton compte ChefCompass.',
+      subject: 'Chefs’ Compass — ton compte a été supprimé',
+      preheader: 'Confirmation de suppression de ton compte Chefs’ Compass.',
       eyebrow: 'Compte supprimé',
       title: 'Ton compte a été supprimé',
-      body: 'Ton compte ChefCompass et tes données personnelles ont été supprimés, comme tu l’as demandé. Merci d’avoir fait partie de la communauté.',
-      cta: 'Revenir sur ChefCompass',
+      body: 'Ton compte Chefs’ Compass et tes données personnelles ont été supprimés, comme tu l’as demandé. Merci d’avoir fait partie de la communauté.',
+      cta: 'Revenir sur Chefs’ Compass',
       noteTitle: 'Ce n’était pas toi ?',
       note: 'Si tu n’es pas à l’origine de cette suppression, contacte-nous rapidement. Tu peux aussi recréer un compte quand tu veux.',
       steps: [],
     },
     announcement: {
-      subject: 'ChefCompass — annonce à la communauté',
-      preheader: 'Une annonce de l’équipe ChefCompass pour la communauté.',
+      subject: 'Chefs’ Compass — annonce à la communauté',
+      preheader: 'Une annonce de l’équipe Chefs’ Compass pour la communauté.',
       eyebrow: 'Annonce à la communauté',
-      title: 'Un message de ChefCompass',
+      title: 'Un message de Chefs’ Compass',
       body: '',
-      cta: 'Ouvrir ChefCompass',
+      cta: 'Ouvrir Chefs’ Compass',
       noteTitle: 'À très vite dans la communauté',
-      note: 'Retrouve les recettes, les membres et les nouveautés sur ChefCompass.',
+      note: 'Retrouve les recettes, les membres et les nouveautés sur Chefs’ Compass.',
       steps: [],
     },
   },
@@ -89,26 +102,26 @@ const COPY = {
     hello: (name) => name ? `Hello ${name},` : 'Hello,',
     fallback: 'Button not working? Copy this link into your browser:',
     ignore: 'If you did not make this request, simply ignore this email.',
-    footer: 'ChefCompass — recipes, community and flavours of the world.',
-    noReply: 'Automatic email sent by ChefCompass.',
-    signature: 'The ChefCompass team',
+    footer: 'Chefs’ Compass — recipes, community and flavours of the world.',
+    noReply: 'Automatic email sent by Chefs’ Compass.',
+    signature: 'The Chefs’ Compass team',
     contact: 'Questions? Write to us:',
     verify: {
-      subject: 'Welcome to ChefCompass — confirm your email',
-      preheader: 'One click left to activate your ChefCompass account.',
+      subject: 'Welcome to Chefs’ Compass — confirm your email',
+      preheader: 'One click left to activate your Chefs’ Compass account.',
       eyebrow: 'Welcome to the community',
       title: 'Your culinary journey starts here',
-      body: 'Your ChefCompass account has been created. Confirm your email address to secure your account, complete your profile and share your recipes with the community.',
+      body: 'Your Chefs’ Compass account has been created. Confirm your email address to secure your account, complete your profile and share your recipes with the community.',
       cta: 'Confirm my email',
       noteTitle: 'Link valid for 24 hours',
       note: 'For your security, this link is personal and can only be used once.',
       steps: ['Confirm your email address', 'Complete your profile and description', 'Discover recipes and share your own'],
     },
     welcome: {
-      subject: 'Welcome to ChefCompass — your email is confirmed',
+      subject: 'Welcome to Chefs’ Compass — your email is confirmed',
       preheader: 'Your account is active: the world’s recipes await.',
       eyebrow: 'Account confirmed',
-      title: 'Welcome to ChefCompass',
+      title: 'Welcome to Chefs’ Compass',
       body: 'Your email address is confirmed. You can now sign in, complete your profile, save your favourite recipes and join the community.',
       cta: 'Complete my profile',
       noteTitle: 'Next step',
@@ -116,47 +129,60 @@ const COPY = {
       steps: ['Complete your profile', 'Choose your favourite recipes', 'Share your first dish'],
     },
     reset: {
-      subject: 'ChefCompass — reset your password',
+      subject: 'Chefs’ Compass — reset your password',
       preheader: 'Choose a new password securely.',
       eyebrow: 'Account security',
       title: 'Need a new password?',
-      body: 'You asked to reset your ChefCompass password. Click the button below to choose a new one.',
+      body: 'You asked to reset your Chefs’ Compass password. Click the button below to choose a new one.',
       cta: 'Reset my password',
       noteTitle: 'Link valid for 1 hour',
       note: 'This link is personal and single-use. Your open sessions will be closed after the change.',
       steps: [],
     },
     passwordChanged: {
-      subject: 'ChefCompass — your password has been changed',
-      preheader: 'Security confirmation for your ChefCompass account.',
+      subject: 'Chefs’ Compass — your password has been changed',
+      preheader: 'Security confirmation for your Chefs’ Compass account.',
       eyebrow: 'Account security',
       title: 'Password changed',
-      body: 'Your ChefCompass password has just been changed and your previous sessions have been closed. You can sign in again with your new password.',
+      body: 'Your Chefs’ Compass password has just been changed and your previous sessions have been closed. You can sign in again with your new password.',
       cta: 'Sign in',
       noteTitle: 'Wasn’t you?',
       note: 'If you did not make this change, reset your password immediately from the sign-in page.',
       steps: [],
     },
+    newDevice: {
+      subject: 'Chefs’ Compass — new sign-in to your account',
+      preheader: 'Sign-in from an unusual device or browser.',
+      eyebrow: 'Account security',
+      title: 'New sign-in detected',
+      body: 'Your Chefs’ Compass account was just signed in from a device or browser we do not recognise. If this was you, there is nothing to do. If not, secure your account now: change your password and sign out other devices.',
+      cta: 'Secure my account',
+      noteTitle: 'Wasn’t you?',
+      note: 'Change your password, then open “Connected devices” in your profile to sign out any sessions you do not recognise.',
+      ignore: 'If this was you, simply ignore this email: we will not send it again for this same device.',
+      steps: [],
+      labels: { device: 'Device', browser: 'Browser', location: 'Approximate location', dateTime: 'Date and time', phone: 'Phone', computer: 'Computer', tablet: 'Tablet', changePassword: 'Change my password', revokeSessions: 'View and sign out my devices' },
+    },
     deleted: {
-      subject: 'ChefCompass — your account has been deleted',
-      preheader: 'Confirmation that your ChefCompass account was deleted.',
+      subject: 'Chefs’ Compass — your account has been deleted',
+      preheader: 'Confirmation that your Chefs’ Compass account was deleted.',
       eyebrow: 'Account deleted',
       title: 'Your account has been deleted',
-      body: 'Your ChefCompass account and personal data have been deleted, as you requested. Thank you for being part of the community.',
-      cta: 'Return to ChefCompass',
+      body: 'Your Chefs’ Compass account and personal data have been deleted, as you requested. Thank you for being part of the community.',
+      cta: 'Return to Chefs’ Compass',
       noteTitle: 'Wasn’t you?',
       note: 'If you did not request this deletion, contact us quickly. You can also create a new account any time.',
       steps: [],
     },
     announcement: {
-      subject: 'ChefCompass — community announcement',
-      preheader: 'An announcement from the ChefCompass team for the community.',
+      subject: 'Chefs’ Compass — community announcement',
+      preheader: 'An announcement from the Chefs’ Compass team for the community.',
       eyebrow: 'Community announcement',
-      title: 'A message from ChefCompass',
+      title: 'A message from Chefs’ Compass',
       body: '',
-      cta: 'Open ChefCompass',
+      cta: 'Open Chefs’ Compass',
       noteTitle: 'See you soon in the community',
-      note: 'Find recipes, members and what is new on ChefCompass.',
+      note: 'Find recipes, members and what is new on Chefs’ Compass.',
       steps: [],
     },
   },
@@ -165,26 +191,26 @@ const COPY = {
     hello: (name) => name ? `Hola ${name},` : 'Hola,',
     fallback: '¿El botón no funciona? Copia este enlace en tu navegador:',
     ignore: 'Si no hiciste esta solicitud, simplemente ignora este correo.',
-    footer: 'ChefCompass — recetas, comunidad y sabores del mundo.',
-    noReply: 'Correo automático enviado por ChefCompass.',
-    signature: 'El equipo de ChefCompass',
+    footer: 'Chefs’ Compass — recetas, comunidad y sabores del mundo.',
+    noReply: 'Correo automático enviado por Chefs’ Compass.',
+    signature: 'El equipo de Chefs’ Compass',
     contact: '¿Preguntas? Escríbenos:',
     verify: {
-      subject: 'Bienvenido a ChefCompass — confirma tu correo',
-      preheader: 'Solo falta un clic para activar tu cuenta de ChefCompass.',
+      subject: 'Bienvenido a Chefs’ Compass — confirma tu correo',
+      preheader: 'Solo falta un clic para activar tu cuenta de Chefs’ Compass.',
       eyebrow: 'Bienvenido a la comunidad',
       title: 'Tu viaje culinario empieza aquí',
-      body: 'Tu cuenta de ChefCompass está creada. Confirma tu correo para proteger tu cuenta, completar tu perfil y compartir tus recetas con la comunidad.',
+      body: 'Tu cuenta de Chefs’ Compass está creada. Confirma tu correo para proteger tu cuenta, completar tu perfil y compartir tus recetas con la comunidad.',
       cta: 'Confirmar mi correo',
       noteTitle: 'Enlace válido durante 24 horas',
       note: 'Por tu seguridad, este enlace es personal y solo puede utilizarse una vez.',
       steps: ['Confirma tu correo', 'Completa tu perfil y tu descripción', 'Descubre recetas y comparte las tuyas'],
     },
     welcome: {
-      subject: 'Bienvenido a ChefCompass — tu correo está confirmado',
+      subject: 'Bienvenido a Chefs’ Compass — tu correo está confirmado',
       preheader: 'Tu cuenta está activa: te esperan las recetas del mundo.',
       eyebrow: 'Cuenta confirmada',
-      title: 'Bienvenido a ChefCompass',
+      title: 'Bienvenido a Chefs’ Compass',
       body: 'Tu correo está confirmado. Ya puedes iniciar sesión, completar tu perfil, guardar tus recetas favoritas y unirte a la comunidad.',
       cta: 'Completar mi perfil',
       noteTitle: 'Siguiente paso',
@@ -192,56 +218,70 @@ const COPY = {
       steps: ['Completa tu perfil', 'Elige tus recetas favoritas', 'Comparte tu primer plato'],
     },
     reset: {
-      subject: 'ChefCompass — restablece tu contraseña',
+      subject: 'Chefs’ Compass — restablece tu contraseña',
       preheader: 'Elige una nueva contraseña con seguridad.',
       eyebrow: 'Seguridad de la cuenta',
       title: '¿Una contraseña nueva?',
-      body: 'Pediste restablecer tu contraseña de ChefCompass. Pulsa el botón siguiente para elegir una nueva.',
+      body: 'Pediste restablecer tu contraseña de Chefs’ Compass. Pulsa el botón siguiente para elegir una nueva.',
       cta: 'Restablecer mi contraseña',
       noteTitle: 'Enlace válido durante 1 hora',
       note: 'Este enlace es personal y de un solo uso. Tus sesiones abiertas se cerrarán después del cambio.',
       steps: [],
     },
     passwordChanged: {
-      subject: 'ChefCompass — tu contraseña ha sido modificada',
-      preheader: 'Confirmación de seguridad de tu cuenta de ChefCompass.',
+      subject: 'Chefs’ Compass — tu contraseña ha sido modificada',
+      preheader: 'Confirmación de seguridad de tu cuenta de Chefs’ Compass.',
       eyebrow: 'Seguridad de la cuenta',
       title: 'Contraseña modificada',
-      body: 'Tu contraseña de ChefCompass acaba de modificarse y tus sesiones anteriores se han cerrado. Puedes volver a iniciar sesión con tu nueva contraseña.',
+      body: 'Tu contraseña de Chefs’ Compass acaba de modificarse y tus sesiones anteriores se han cerrado. Puedes volver a iniciar sesión con tu nueva contraseña.',
       cta: 'Iniciar sesión',
       noteTitle: '¿No fuiste tú?',
       note: 'Si no hiciste este cambio, restablece tu contraseña inmediatamente desde la página de inicio de sesión.',
       steps: [],
     },
+    newDevice: {
+      subject: 'Chefs’ Compass — nuevo inicio de sesión en tu cuenta',
+      preheader: 'Inicio de sesión desde un dispositivo o navegador inusual.',
+      eyebrow: 'Seguridad de la cuenta',
+      title: 'Nuevo inicio de sesión detectado',
+      body: 'Se acaba de iniciar sesión en tu cuenta de Chefs’ Compass desde un dispositivo o navegador que no reconocemos. Si fuiste tú, no tienes que hacer nada. Si no, protege tu cuenta ahora: cambia tu contraseña y cierra la sesión en los demás dispositivos.',
+      cta: 'Proteger mi cuenta',
+      noteTitle: '¿No fuiste tú?',
+      note: 'Cambia tu contraseña y luego abre «Dispositivos conectados» en tu perfil para cerrar las sesiones que no reconozcas.',
+      ignore: 'Si fuiste tú, simplemente ignora este correo: no te lo volveremos a enviar para este mismo dispositivo.',
+      steps: [],
+      labels: { device: 'Dispositivo', browser: 'Navegador', location: 'Ubicación aproximada', dateTime: 'Fecha y hora', phone: 'Teléfono', computer: 'Ordenador', tablet: 'Tableta', changePassword: 'Cambiar mi contraseña', revokeSessions: 'Ver y cerrar sesión en mis dispositivos' },
+    },
     deleted: {
-      subject: 'ChefCompass — tu cuenta ha sido eliminada',
-      preheader: 'Confirmación de eliminación de tu cuenta de ChefCompass.',
+      subject: 'Chefs’ Compass — tu cuenta ha sido eliminada',
+      preheader: 'Confirmación de eliminación de tu cuenta de Chefs’ Compass.',
       eyebrow: 'Cuenta eliminada',
       title: 'Tu cuenta ha sido eliminada',
-      body: 'Tu cuenta de ChefCompass y tus datos personales han sido eliminados, como pediste. Gracias por haber formado parte de la comunidad.',
-      cta: 'Volver a ChefCompass',
+      body: 'Tu cuenta de Chefs’ Compass y tus datos personales han sido eliminados, como pediste. Gracias por haber formado parte de la comunidad.',
+      cta: 'Volver a Chefs’ Compass',
       noteTitle: '¿No fuiste tú?',
       note: 'Si no pediste esta eliminación, escríbenos pronto. También puedes crear una cuenta nueva cuando quieras.',
       steps: [],
     },
     announcement: {
-      subject: 'ChefCompass — anuncio a la comunidad',
-      preheader: 'Un anuncio del equipo de ChefCompass para la comunidad.',
+      subject: 'Chefs’ Compass — anuncio a la comunidad',
+      preheader: 'Un anuncio del equipo de Chefs’ Compass para la comunidad.',
       eyebrow: 'Anuncio a la comunidad',
-      title: 'Un mensaje de ChefCompass',
+      title: 'Un mensaje de Chefs’ Compass',
       body: '',
-      cta: 'Abrir ChefCompass',
+      cta: 'Abrir Chefs’ Compass',
       noteTitle: 'Hasta pronto en la comunidad',
-      note: 'Encuentra recetas, miembros y novedades en ChefCompass.',
+      note: 'Encuentra recetas, miembros y novedades en Chefs’ Compass.',
       steps: [],
     },
   },
 };
 
-function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
+function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], extraLinks = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
   const stepsText = steps.length ? '\n' + steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
   const detailsText = details.length ? '\n' + details.map((d) => `${d.label} : ${d.value}`).join('\n') + '\n' : '';
-  const text = [hello, title, body + detailsText + stepsText, `${cta} :\n${ctaLink}`, `${noteTitle}. ${note}`, copy.ignore, `${copy.signature}\n${copy.contact} contact@chef-compass.fr\n${siteUrl}`, copy.footer].filter(Boolean).join('\n\n');
+  const extraText = extraLinks.length ? extraLinks.map((l) => `${l.label} :\n${l.href}`).join('\n\n') : '';
+  const text = [hello, title, body + detailsText + stepsText, `${cta} :\n${ctaLink}`, extraText, `${noteTitle}. ${note}`, copy.ignore, `${copy.signature}\n${copy.contact} contact@chef-compass.fr\n${siteUrl}`, copy.footer].filter(Boolean).join('\n\n');
   const stepsHtml = steps.length ? `
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px;border-collapse:separate;border-spacing:0 8px;">
                 ${steps.map((step, i) => `<tr>
@@ -265,8 +305,8 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffaf4;border-radius:28px;overflow:hidden;box-shadow:0 18px 48px rgba(74,44,20,.18);">
         <tr><td style="background:#241812;background:linear-gradient(135deg,#241812 0%,#4a2412 58%,#9a3412 100%);padding:34px 36px 30px;text-align:center;">
-          <a href="${escapeHtml(siteUrl)}" style="text-decoration:none;"><img src="${escapeHtml(String(siteUrl).replace(/\/$/, ''))}/assets/icon-512.png" width="76" height="76" alt="ChefCompass" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;"></a>
-          <div style="margin-top:10px;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.5px;color:#fff7ed;">Chef<span style="color:#fb923c;">Compass</span></div>
+          <a href="${escapeHtml(siteUrl)}" style="text-decoration:none;"><img src="${escapeHtml(String(siteUrl).replace(/\/$/, ''))}/assets/icon-512.png" width="76" height="76" alt="Chefs’ Compass" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;"></a>
+          <div style="margin-top:10px;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.5px;color:#fff7ed;">Chefs’ <span style="color:#fb923c;">Compass</span></div>
           <div style="margin-top:8px;font-size:15px;line-height:1.45;color:#fed7aa;">${escapeHtml(copy.tagline)}</div>
         </td></tr>
         <tr><td style="padding:36px 38px 14px;">
@@ -279,6 +319,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0 22px;"><tr><td align="center">
             <a href="${escapeHtml(ctaLink)}" style="display:inline-block;max-width:100%;padding:16px 30px;border-radius:999px;background:#ea580c;background:linear-gradient(135deg,#f97316,#c2410c);color:#ffffff;font-size:17px;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:0 10px 24px rgba(194,65,12,.28);">${escapeHtml(cta)} &nbsp;→</a>
           </td></tr></table>
+          ${extraLinks.length ? `<p style="margin:0 0 20px;text-align:center;font-size:15px;line-height:1.9;">${extraLinks.map((l) => `<a href="${escapeHtml(l.href)}" style="color:#c2410c;font-weight:800;text-decoration:underline;">${escapeHtml(l.label)}</a>`).join('<br>')}</p>` : ''}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff4e8;border:1px solid #fed7aa;border-radius:18px;">
             <tr><td style="padding:17px 19px;">
               <div style="font-size:15px;font-weight:800;color:#9a3412;">${escapeHtml(noteTitle)}</div>
@@ -304,7 +345,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
   return { subject, text, html, lang };
 }
 
-function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr', template = null, announcement = '', reason = '', endDate = '', duration = '' } = {}) {
+function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://chef-compass.fr', template = null, announcement = '', reason = '', endDate = '', duration = '', details = [], extraLinks = [] } = {}) {
   const lang = normalizeLang(langInput);
   const copy = COPY[lang];
   if (template && template.subject && template.body) {
@@ -312,12 +353,12 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
     const vars = { prenom: String(name || '').trim().slice(0, 60), lien: link || siteUrl, annonce: String(announcement || '').slice(0, 2000), motif: String(reason || '').slice(0, 500), date_fin: String(endDate || ''), duree: String(duration || '') };
     const subject = fillTemplate(template.subject, vars);
     const body = fillTemplate(template.body, vars).split('\n').filter((line) => !vars.lien || !line.includes(vars.lien)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    const item = copy[kind] || {}; const emailCopy = kind === 'announcement' ? { ...copy, ignore: '' } : copy; return renderEmail({ lang, copy: emailCopy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'ChefCompass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'ChefCompass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'ChefCompass', note: item.note || copy.footer });
+    const item = copy[kind] || {}; const emailCopy = kind === 'announcement' ? { ...copy, ignore: '' } : copy; return renderEmail({ lang, copy: emailCopy, siteUrl, subject, preheader: item.preheader || subject, eyebrow: item.eyebrow || 'Chefs’ Compass', title: item.title || subject, hello: '', body, steps: [], cta: item.cta || 'Chefs’ Compass', ctaLink: link || siteUrl, noteTitle: item.noteTitle || 'Chefs’ Compass', note: item.note || copy.footer });
   }
   const item = copy[kind] || copy.verify;
   const safeName = String(name || '').trim().slice(0, 60);
   return renderEmail({
-    lang, copy, siteUrl,
+    lang, copy: item.ignore ? { ...copy, ignore: item.ignore } : copy, siteUrl, details, extraLinks,
     subject: item.subject, preheader: item.preheader, eyebrow: item.eyebrow,
     title: item.title, hello: copy.hello(safeName), body: item.body,
     steps: item.steps, cta: item.cta, ctaLink: link || siteUrl,
@@ -329,28 +370,28 @@ function buildEmail(kind, langInput, { name = '', link = '', siteUrl = 'https://
 // Le webhook de modération garde, lui, son format technique.
 const ADMIN_COPY = {
   'deletion-confirmation': {
-    subject: 'ChefCompass — confirmation de suppression requise',
+    subject: 'Chefs’ Compass — confirmation de suppression requise',
     eyebrow: 'Suppression sécurisée',
     title: 'Confirme cette suppression',
-    body: (e) => `Une suppression définitive a été demandée : ${clean(e.deletionSummary || 'élément ChefCompass', 300)}. Rien n'a encore été supprimé.`,
+    body: (e) => `Une suppression définitive a été demandée : ${clean(e.deletionSummary || 'élément Chefs’ Compass', 300)}. Rien n'a encore été supprimé.`,
     todo: 'Ouvre le lien sécurisé, saisis le mot de passe du compte administrateur, puis tape exactement SUPPRIMER. Lien valable 1 heure, utilisable une seule fois.',
   },
   'profile-pending-approval': {
-    subject: 'ChefCompass — un nouveau membre attend ta validation',
+    subject: 'Chefs’ Compass — un nouveau membre attend ta validation',
     eyebrow: 'Nouveau membre',
     title: 'Un profil à valider',
     body: (e) => `${personName(e)} vient de confirmer son adresse e-mail. Son profil attend ta validation avant d’apparaître dans la communauté.`,
     todo: 'Ouvre la page Admin, lis sa description, puis approuve ou refuse son profil.',
   },
   'profile-photo-pending': {
-    subject: 'ChefCompass — une photo de profil à vérifier',
+    subject: 'Chefs’ Compass — une photo de profil à vérifier',
     eyebrow: 'Photo à vérifier',
     title: 'Une photo de profil attend ton avis',
     body: (e) => `${personName(e)} a ajouté une photo de profil. Elle reste invisible tant que tu ne l’as pas validée.`,
     todo: 'Ouvre la page Admin, regarde la photo, puis approuve-la ou refuse-la.',
   },
   'image-pending': {
-    subject: 'ChefCompass — une photo de recette à vérifier',
+    subject: 'Chefs’ Compass — une photo de recette à vérifier',
     eyebrow: 'Recette à vérifier',
     title: 'Une photo de recette attend ton avis',
     body: (e) => e.recipeName
@@ -359,21 +400,21 @@ const ADMIN_COPY = {
     todo: 'Ouvre la page Admin, vérifie que la photo montre bien un plat, puis approuve-la ou refuse-la.',
   },
   'content-report': {
-    subject: 'ChefCompass — un contenu a été signalé',
+    subject: 'Chefs’ Compass — un contenu a été signalé',
     eyebrow: 'Signalement',
     title: 'Un membre a signalé un contenu',
     body: (e) => `${e.reporterName ? clean(e.reporterName, 80) : 'Un membre'} a signalé ${e.contentType === 'comment' ? 'un commentaire' : 'un message'}. Il reste visible tant que tu n’as pas décidé.`,
     todo: 'Ouvre la page Admin, lis le contenu signalé, puis garde-le ou masque-le.',
   },
   'translation-report': {
-    subject: 'ChefCompass — une traduction a été signalée',
+    subject: 'Chefs’ Compass — une traduction a été signalée',
     eyebrow: 'Signalement',
     title: 'Une traduction semble incorrecte',
     body: (e) => `La traduction${e.recipeName ? ` de la recette « ${clean(e.recipeName, 120)} »` : ' d’une recette'} a été signalée par un membre.`,
     todo: 'Ouvre la page Admin pour vérifier la traduction concernée.',
   },
   'password-reset-no-email': {
-    subject: 'ChefCompass — un membre n’a pas reçu son e-mail',
+    subject: 'Chefs’ Compass — un membre n’a pas reçu son e-mail',
     eyebrow: 'Aide à un membre',
     title: 'Un e-mail de mot de passe n’est pas parti',
     body: (e) => `${personName(e)} a demandé un nouveau mot de passe, mais l’e-mail n’a pas pu être envoyé.`,
@@ -394,11 +435,11 @@ function formatDateFr(value) {
 }
 
 function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {}) {
-  const copy = { ...COPY.fr, ignore: 'Tu reçois cet e-mail parce que tu administres ChefCompass.' };
+  const copy = { ...COPY.fr, ignore: 'Tu reçois cet e-mail parce que tu administres Chefs’ Compass.' };
   const item = ADMIN_COPY[event.type] || {
-    subject: 'ChefCompass — quelque chose attend ton attention',
+    subject: 'Chefs’ Compass — quelque chose attend ton attention',
     eyebrow: 'À vérifier',
-    title: 'Une action t’attend sur ChefCompass',
+    title: 'Une action t’attend sur Chefs’ Compass',
     body: () => 'Un élément de la communauté attend ta vérification.',
     todo: 'Ouvre la page Admin pour voir ce qui t’attend.',
   };
@@ -426,4 +467,5 @@ function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {
   });
 }
 
-module.exports = { buildEmail, buildAdminEmail, normalizeLang, escapeHtml };
+const newDeviceLabels = (lang) => COPY[normalizeLang(lang)].newDevice.labels;
+module.exports = { buildEmail, buildAdminEmail, normalizeLang, escapeHtml, newDeviceLabels };

@@ -1,4 +1,4 @@
-// Persistance ChefCompass — PostgreSQL (Neon) via DATABASE_URL, 0 € strict.
+// Persistance Chefs’ Compass — PostgreSQL (Neon) via DATABASE_URL, 0 € strict.
 // - DATABASE_URL présente et joignable : schéma créé/migré de façon idempotente
 //   au démarrage, état chargé depuis la base, chaque mutation persistée.
 // - DATABASE_URL absente, driver pg manquant ou base injoignable : fallback
@@ -181,6 +181,38 @@ function createStore(state, env = process.env) {
            data = EXCLUDED.data, updated_at = now()`,
         [String(recipe.id), recipe.ownerId || null, recipe.moderationStatus || 'pending',
          recipe.reference === true, JSON.stringify(recipe)]);
+    },
+
+    /* Lot admin : une seule transaction Neon, rollback complet si une
+       recette échoue. En mémoire, l'appelant ne remplace l'état qu'après
+       succès, donc aucun changement partiel non plus. */
+    async saveRecipes(list) {
+      if (!list.length) return true;
+      if (store.mode !== 'postgres' || !store.pool) return true;
+      let client;
+      try {
+        client = await store.pool.connect();
+        await client.query('BEGIN');
+        for (const recipe of list) {
+          await client.query(
+            `INSERT INTO cc_recipes (id, owner_id, moderation_status, reference, data, updated_at)
+             VALUES ($1, $2, $3, $4, $5::jsonb, now())
+             ON CONFLICT (id) DO UPDATE SET owner_id = EXCLUDED.owner_id,
+               moderation_status = EXCLUDED.moderation_status, reference = EXCLUDED.reference,
+               data = EXCLUDED.data, updated_at = now()`,
+            [String(recipe.id), recipe.ownerId || null, recipe.moderationStatus || 'pending',
+             recipe.reference === true, JSON.stringify(recipe)]);
+        }
+        await client.query('COMMIT');
+        return true;
+      } catch (error) {
+        if (client) { try { await client.query('ROLLBACK'); } catch { /* connexion perdue */ } }
+        store.lastError = sanitizeError(error, env.DATABASE_URL);
+        console.warn('[db] échec saveRecipes, rollback:', store.lastError);
+        return false;
+      } finally {
+        if (client) client.release();
+      }
     },
 
     async deleteRecipe(recipe) {

@@ -8,7 +8,6 @@ import { faStar, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faStar as faStarSolid, faPlusMinus, faStarHalfAlt } from '@fortawesome/free-solid-svg-icons';
 import { UsersService } from 'src/app/services/users/users.service';
 import { Recipe } from 'src/app/models/recipe/recipe.model';
-import { DeleteRecipeService } from '../../services/delete/delete-recipe.service';
 import { LanguageService } from '../../services/language/language.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 import { AuthUserService } from '../../services/auth-user/auth-user.service';
@@ -91,7 +90,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   }
   private confirmOverlay: OverlayScrollHandle | null = null; rating = 0; tempRating = 0; isCommentTooShort = false;
   faStar = faStar; faStarSolid = faStarSolid; faPlusMinus = faPlusMinus; faTrash = faTrashCan; faStarHalf = faStarHalfAlt;
-  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, public deleteService: DeleteRecipeService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService, private seo: SeoService, private api: ApiService) {}
+  constructor(public language: LanguageService, private recipesService: RecipesService, private route: ActivatedRoute, public converter: ConverterRecipesService, public userService: UsersService, private router: Router, private overlayScroll: OverlayScrollService, public share: ShareService, public auth: AuthUserService, private loginModal: LoginModalService, private seo: SeoService, private api: ApiService) {}
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');

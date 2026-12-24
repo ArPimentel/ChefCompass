@@ -4,16 +4,16 @@ const LANGS = ['fr', 'en', 'es'];
 
 const DEFAULTS = {
   home: {
-    fr: { title: "Bienvenue sur Chef's Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Bienvenue sur Chef’s Compass. Explore les saveurs et l’inspiration du bout des doigts' },
-    en: { title: "Welcome to Chef's Compass", slogan: 'Global flavours from your kitchen', subtitle: "Welcome to Chef's Compass. Explore flavors and inspiration at your fingertips" },
-    es: { title: "Bienvenido a Chef's Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Bienvenido a Chef’s Compass. Explora sabores e inspiración al alcance de tu mano' },
+    fr: { title: "Bienvenue sur Chefs’ Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Bienvenue sur Chefs’ Compass. Explore les saveurs et l’inspiration du bout des doigts' },
+    en: { title: "Welcome to Chefs’ Compass", slogan: 'Global flavours from your kitchen', subtitle: "Welcome to Chefs’ Compass. Explore flavors and inspiration at your fingertips" },
+    es: { title: "Bienvenido a Chefs’ Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Bienvenido a Chefs’ Compass. Explora sabores e inspiración al alcance de tu mano' },
   },
   maintenance: {
     enabled: false,
     text: {
-      fr: 'Nous améliorons ChefCompass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.',
-      en: 'We are improving ChefCompass. If something does not work, please reload in a few minutes.',
-      es: 'Estamos mejorando ChefCompass. Si algo no funciona, recarga la página en unos minutos.',
+      fr: 'Nous améliorons Chefs’ Compass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.',
+      en: 'We are improving Chefs’ Compass. If something does not work, please reload in a few minutes.',
+      es: 'Estamos mejorando Chefs’ Compass. Si algo no funciona, recarga la página en unos minutos.',
     },
   },
   primaryColor: '#f96b11',
@@ -21,6 +21,15 @@ const DEFAULTS = {
 };
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
+// Marque visible : plusieurs chefs, donc « Chefs’ Compass ». Les anciens
+// textes enregistrés via Admin sont normalisés à la lecture/sauvegarde.
+const fixBrand = (v) => typeof v === 'string'
+  ? v.replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass').replace(/\bChef Compass\b/g, 'Chefs’ Compass')
+  : v;
+const fixBrandDeep = (v) => Array.isArray(v) ? v.map(fixBrandDeep)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fixBrandDeep(x)]))
+  : fixBrand(v);
+
 const plain = (v, max) => typeof v === 'string' && v.trim().length >= 2 && v.trim().length <= max
   && !/[<>]/.test(v) && !/javascript\s*:/i.test(v);
 const validColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim());
@@ -39,7 +48,7 @@ function mergedContent(saved) {
   if (saved.maintenance && typeof saved.maintenance.enabled === 'boolean') out.maintenance.enabled = saved.maintenance.enabled;
   if (validColor(saved.primaryColor)) out.primaryColor = saved.primaryColor.trim().toLowerCase();
   if (validBanner(saved.bannerImage)) out.bannerImage = saved.bannerImage;
-  return out;
+  return fixBrandDeep(out);
 }
 
 function validateContent(input) {
@@ -62,7 +71,7 @@ function validateContent(input) {
   else out.primaryColor = input.primaryColor.trim().toLowerCase();
   const banner = typeof input.bannerImage === 'string' ? input.bannerImage.trim() : null;
   if (banner === null || !validBanner(banner)) errors.push('bannerImage'); else out.bannerImage = banner;
-  return errors.length ? { ok: false, errors } : { ok: true, content: out };
+  return errors.length ? { ok: false, errors } : { ok: true, content: fixBrandDeep(out) };
 }
 
 module.exports = { LANGS, DEFAULTS, mergedContent, validateContent };

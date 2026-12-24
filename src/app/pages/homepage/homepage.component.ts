@@ -22,7 +22,7 @@ export class HomepageComponent {
   get subtitle(): string {
     const raw = (this.home?.subtitle || '').trim();
     const withoutWelcome = raw.replace(
-      /^(bienvenue sur chef[’']s compass|welcome to chef[’']s compass|bienvenido a chef[’']s compass)\s*[.!]?\s*/i,
+      /^(bienvenue sur chefs?[’'] compass|welcome to chefs?[’'] compass|bienvenido a chefs?[’'] compass)\s*[.!]?\s*/i,
       '',
     );
     return withoutWelcome

@@ -28,6 +28,9 @@ import { ApiError, ApiService } from 'src/app/services/api/api.service';
 export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   recipes: Recipe[] = [];
   filter = '';
+  recipeFilterOpen = false;
+  recipeCategory = '';
+  recipeCountry = '';
   shownCount = 8;
   showBackToTop = false;
   isLoading = true;
@@ -413,7 +416,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     return !!this.withPerson?.isOwn;
   }
   get withIsAdminDirect(): boolean { return !!this.withConversation?.adminDirect; }
-  /** Fil ChefCompass : non répondable membre par défaut ; exception
+  /** Fil Chefs’ Compass : non répondable membre par défaut ; exception
       seulement si l'admin a activé le mode modérateur (replyable). */
   get repliesDisabled(): boolean { return this.withIsAdminDirect && !this.isAdmin && this.withConversation?.replyable !== true; }
   get canReply(): boolean { return this.canChat && !this.repliesDisabled; }
@@ -425,12 +428,12 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     catch { this.messageError = 'Nothing was changed. Please try again.'; }
     finally { this.replyableBusy = false; }
   }
-  /** Logo seulement si l'AUTRE est l'admin (membre -> ChefCompass), jamais
+  /** Logo seulement si l'AUTRE est l'admin (membre -> Chefs’ Compass), jamais
       quand l'admin parle à un membre : l'autre garde photo/initiales. */
   get withIsBrand(): boolean {
     const c = this.withConversation;
     if (c) return this.convIsBrand(c);
-    return this.withName === 'ChefCompass' || this.withName === 'ChefCompass (admin)';
+    return ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass'].includes(this.withName) || this.withName === 'Chefs’ Compass (admin)';
   }
   get withRequested(): boolean { return this.withIsAdminDirect || this.hasConnectRequest(this.withName); }
   get withPerson() { return this.profiles.find((profile) => profile.name === this.withName) || null; }
@@ -445,10 +448,10 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     return this.conversationsList.filter((c) => c.status === 'approved');
   }
   /** Avatar liste conversations (style Instagram) : photo, sinon initiales. */
-  convInitials(c: any): string { return authorInitials(c?.otherName || 'ChefCompass'); }
-  personInitials(name: string): string { return authorInitials(name || 'ChefCompass'); }
+  convInitials(c: any): string { return authorInitials(c?.otherName || 'Chefs’ Compass'); }
+  personInitials(name: string): string { return authorInitials(name || 'Chefs’ Compass'); }
   convIsBrand(c: any): boolean {
-    if (c?.otherRole === 'admin' || c?.otherName === 'ChefCompass' || c?.otherName === 'ChefCompass (admin)') return true;
+    if (c?.otherRole === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass', 'Chefs’ Compass (admin)'].includes(c?.otherName)) return true;
     // Ancien payload sans otherRole : fil admin direct vu par un membre = logo ;
     // vu par l'admin, l'autre est un membre (photo/initiales), pas le logo.
     return !!c?.adminDirect && !c?.otherRole && !this.isAdmin;
@@ -495,7 +498,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   openConversationById(c: any): void {
     if (this.longPressFired) { this.longPressFired = false; return; }
-    this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass';
+    this.withConversationId = String(c.id); this.withName = c.otherName || 'Chefs’ Compass';
     this.chatWindowState = 'expanded'; this.resetChatScroll();
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
@@ -557,13 +560,13 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     } finally { this.messageBusy = false; }
   }
   isOwnMessage(message: any): boolean { return !!this.myId && String(message?.senderId || '') === this.myId; }
-  /** Avatar de chaque message : photo auteur, initiales, ou logo ChefCompass. */
+  /** Avatar de chaque message : photo auteur, initiales, ou logo Chefs’ Compass. */
   messageIsBrand(message: any): boolean {
-    return message?.senderRole === 'admin' || message?.senderName === 'ChefCompass' || message?.senderName === 'ChefCompass (admin)';
+    return message?.senderRole === 'admin' || ['Chefs’ Compass', 'ChefCompass', 'Chef’s Compass', 'Chefs’ Compass (admin)'].includes(message?.senderName);
   }
   messageAuthorName(message: any): string {
-    if (this.messageIsBrand(message)) return 'ChefCompass';
-    return String(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'ChefCompass');
+    if (this.messageIsBrand(message)) return 'Chefs’ Compass';
+    return String(message?.senderName || (this.isOwnMessage(message) ? storedAuthorName() : this.withName) || 'Chefs’ Compass');
   }
   messageAvatarPhoto(message: any): string {
     if (this.messageIsBrand(message)) return '';
@@ -969,15 +972,16 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       seen.add(key); return true;
     });
     const q = this.filter.trim().toLowerCase();
-    if (!q) return unique;
     return unique.filter((r) =>
-      [r.recipeName.replace(/-/g, ' '), r.description, r.country?.countryName || '', this.authorOf(r)]
-        .join(' ')
-        .toLowerCase()
-        .includes(q)
+      (!this.recipeCategory || r.category?.categoryName === this.recipeCategory)
+      && (!this.recipeCountry || r.country?.countryName === this.recipeCountry)
+      && (!q || [r.recipeName.replace(/-/g, ' '), r.description, r.country?.countryName || '', r.category?.categoryName || '', this.authorOf(r)]
+        .join(' ').toLowerCase().includes(q))
     );
   }
 
+  get recipeCategories(): string[] { return [...new Set(this.recipes.map((r) => r.category?.categoryName).filter(Boolean) as string[])].sort(); }
+  get recipeCountries(): string[] { return [...new Set(this.recipes.map((r) => r.country?.countryName).filter(Boolean) as string[])].sort(); }
   get pagedRecipes(): Recipe[] { return this.visibleRecipes.slice(0, this.shownCount); }
   get displayedCount(): number { return Math.min(this.shownCount, this.visibleRecipes.length); }
   get remainingCount(): number { return Math.max(0, this.visibleRecipes.length - this.shownCount); }
