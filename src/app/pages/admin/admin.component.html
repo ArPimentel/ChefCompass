@@ -61,6 +61,8 @@
             <strong>{{ u.firstName }} {{ u.lastName }}</strong>
             <span class="member_email">{{ u.email }}</span>
             <span class="badge badge--pending">{{ 'Awaiting approval' | tr }}</span>
+            <span class="badge" [ngClass]="u.verified ? 'badge--approved' : 'badge--pending'">{{ emailStatusLabel(u) | tr }}</span>
+            <span class="badge" [ngClass]="missingFields(u).length ? 'badge--pending' : 'badge--approved'">{{ profileStatusLabel(u) | tr }}</span>
             <span class="badge badge--pending" *ngIf="u.isTestProfile">TEST</span>
             <span class="member_view">{{ 'View full profile' | tr }} →</span>
           </div>
@@ -280,7 +282,7 @@
         <label class="field" *ngIf="sendTarget === 'one'">{{ 'Member' | tr }}
           <select [(ngModel)]="directUserId" [attr.aria-label]="'Member' | tr">
             <option value="">{{ 'Choose a member' | tr }}</option>
-            <option *ngFor="let u of messageRecipients" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }}</option>
+            <option *ngFor="let u of messageRecipients" [value]="u.id">{{ u.firstName }} {{ u.lastName }} — {{ u.email }} — {{ statusLabel(u) | tr }} · {{ emailStatusLabel(u) | tr }} · {{ profileStatusLabel(u) | tr }}</option>
           </select>
         </label>
         <label class="field">{{ 'How should they receive it?' | tr }}
@@ -358,7 +360,7 @@
           </footer>
         </article>
         <div class="member_card" *ngIf="emailKind === 'blank'">
-          <p class="member_bio">{{ 'Recipients: all approved members.' | tr }}</p>
+          <p class="member_bio">{{ 'Recipients: all registered members.' | tr }}</p>
           <label class="field">{{ 'How should they receive it?' | tr }}
             <select [(ngModel)]="blankChannel">
               <option value="both">{{ 'Site + email' | tr }}</option>
@@ -366,7 +368,7 @@
             </select>
           </label>
           <div class="actions">
-            <button type="button" class="btn btn--primary" [disabled]="!canSendBlankEmail || busyId === 'blank-email'" (click)="sendBlankEmail()">{{ 'Send to all approved members' | tr }}</button>
+            <button type="button" class="btn btn--primary" [disabled]="!canSendBlankEmail || busyId === 'blank-email'" (click)="sendBlankEmail()">{{ 'Send to all registered members' | tr }}</button>
           </div>
         </div>
         <div class="actions">
@@ -443,7 +445,7 @@
     </section>
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
-      <h2>{{ 'Members' | tr }} <span class="count">{{ users.length }}</span></h2>
+      <h2>{{ 'Members' | tr }} <span class="count">{{ memberUsers.length }}</span></h2>
       <article class="member_card">
         <h3>{{ 'Create a test profile' | tr }}</h3>
         <p class="member_spec">{{ 'For troubleshooting and debugging only. Simple form, admin only. Use a test email (example.com, .test…): no email is sent and real users still confirm their email as usual.' | tr }}</p>
@@ -466,7 +468,7 @@
       <label class="field" *ngIf="selectedUserIds.size">{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
         <textarea [(ngModel)]="deleteReason" rows="2" maxlength="500" [placeholder]="'Example: fake profile, repeated rude comments…' | tr"></textarea>
       </label>
-      <article *ngFor="let u of users" class="member_card">
+      <article *ngFor="let u of memberUsers" class="member_card">
         <div class="member_head">
           <label class="select-check" *ngIf="isSelectableUser(u)" [attr.aria-label]="'Select' | tr"><input type="checkbox" [checked]="selectedUserIds.has(u.id)" (change)="toggleSelectedUser(u.id, $any($event.target).checked)" [attr.aria-label]="'Select' | tr" /></label>
 
@@ -477,6 +479,8 @@
             <a class="member_name-link" [routerLink]="['/profile', profileName(u)]"><strong>{{ u.firstName }} {{ u.lastName }}</strong></a>
             <span class="member_email">{{ u.email }}</span>
             <span class="badge" [ngClass]="statusClass(u)">{{ statusLabel(u) | tr }}</span>
+            <span class="badge" [ngClass]="u.verified ? 'badge--approved' : 'badge--pending'">{{ emailStatusLabel(u) | tr }}</span>
+            <span class="badge" [ngClass]="missingFields(u).length ? 'badge--pending' : 'badge--approved'">{{ profileStatusLabel(u) | tr }}</span>
             <span class="badge badge--pending" *ngIf="u.isTestProfile">TEST</span>
           </div>
         </div>
@@ -565,7 +569,7 @@
         <p class="member_bio">{{ 'Profiles awaiting approval and profile photos are in the Community tab. Roles, bans and deletion are in the Members tab.' | tr }}</p>
         <p class="member_spec">{{ 'Profile photos awaiting moderation' | tr }}: {{ profilePhotos.length }}</p>
         <div class="actions" *ngIf="profilePhotos.length"><button type="button" class="btn btn--primary" (click)="selectTab('community')">{{ 'Moderate profile photos' | tr }}</button></div>
-        <p class="member_spec">{{ 'Members' | tr }}: {{ users.length }} · {{ 'Approved' | tr }}: {{ approvedCount }} · {{ 'Paused' | tr }}: {{ pausedCount }} · {{ 'Banned' | tr }}: {{ bannedCount }} · {{ 'Profiles awaiting approval' | tr }}: {{ profiles.length }}</p>
+        <p class="member_spec">{{ 'Members' | tr }}: {{ memberUsers.length }} · {{ 'Approved' | tr }}: {{ approvedCount }} · {{ 'Paused' | tr }}: {{ pausedCount }} · {{ 'Banned' | tr }}: {{ bannedCount }} · {{ 'Profiles awaiting approval' | tr }}: {{ profiles.length }}</p>
       </div>
     </section>
     <section class="admin_section" *ngIf="activeTab === 'navigation'">

@@ -102,18 +102,18 @@ export class AdminComponent implements OnInit, OnDestroy {
   /* Onglets Admin par page du site : chaque fonction existante vit dans
      un seul onglet, aucun doublon. */
   adminTabs = [
-    { id: 'home', label: 'Home', keywords: 'accueil inicio home banner banniere titre slogan sous-titre couleur couleurs maintenance contenu site texte textes forme formes' },
-    { id: 'community', label: 'Community', keywords: 'communaute comunidad community profils attente approuver refuser signalements commentaires messages moderation membres photo photos profil membre avatar' },
-    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris photos recette images cartes moderation' },
+    { id: 'home', label: 'Home', keywords: 'accueil inicio home banner banniere bandeau hero image imagen portada titre slogan sous-titre couleur couleurs maintenance contenu site texte textes forme formes' },
+    { id: 'community', label: 'Community', keywords: 'communaute comunidad community banner banniere bandeau hero image imagen portada profils attente approuver refuser signalements commentaires messages moderation membres photo photos profil membre avatar' },
+    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris favorites banner banniere bandeau hero image imagen portada photos recette images cartes moderation' },
     { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images photos' },
     { id: 'profile', label: 'User profile', keywords: 'profil perfil profile utilisateur photo photos membre avatar confidentialite compte pause moderation' },
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
-    { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre header footer haut bas pied en-tete onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
+    { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre nav barre-nav header entete en-tete encabezado barra navegacion top menu menu-haut menu haut footer haut bas pied onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
     { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test depannage debogage prueba crear perfil' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
-  adminSearchSuggestions = ['Buttons', 'Home', 'Community', 'Recipes and favorites', 'User profile', 'Notifications', 'Members', 'Emails'];
+  adminSearchSuggestions = ['Header', 'Navigation bar', 'Top menu', 'Buttons', 'Banner', 'Banner image', 'Home banner', 'Community banner', 'Favorites banner', 'Home', 'Community', 'Recipes and favorites', 'User profile', 'Notifications', 'Members', 'Emails'];
   activeTab = 'community';
   adminSearch = '';
   /* Appareil détecté : viewport + pointer/hover, dynamique au redimensionnement.
@@ -282,9 +282,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   get deviceLabel(): string {
     return this.deviceKind === 'phone' ? 'Smartphone' : this.deviceKind === 'tablet' ? 'Tablet' : 'Computer';
   }
-  get approvedCount(): number { return this.users.filter((u) => u.moderationStatus === 'approved').length; }
-  get pausedCount(): number { return this.users.filter((u) => u.profilePaused).length; }
-  get bannedCount(): number { return this.users.filter((u) => u.moderationStatus === 'banned').length; }
+  get approvedCount(): number { return this.memberUsers.filter((u) => u.moderationStatus === 'approved').length; }
+  get pausedCount(): number { return this.memberUsers.filter((u) => u.profilePaused).length; }
+  get bannedCount(): number { return this.memberUsers.filter((u) => u.moderationStatus === 'banned').length; }
 
 
   constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
@@ -429,10 +429,15 @@ export class AdminComponent implements OnInit, OnDestroy {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
   }
   selectedUserIds = new Set<string>();
-  /** Membres sélectionnables : affichés, jamais soi-même ni un admin. */
-  get selectableUsers(): any[] {
-    return this.users.filter((u) => u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || ''));
+  /** Liste entière des inscrits, jamais soi-même ni un admin.
+      Aucun filtre d'approbation, d'e-mail vérifié, de profil complet,
+      de pause ou de bannissement : le statut est affiché à côté. */
+  get memberUsers(): any[] {
+    return this.users
+      .filter((u) => u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || ''))
+      .sort((a, b) => `${a.firstName || ''} ${a.lastName || ''} ${a.email || ''}`.localeCompare(`${b.firstName || ''} ${b.lastName || ''} ${b.email || ''}`));
   }
+  get selectableUsers(): any[] { return this.memberUsers; }
   isSelectableUser(u: any): boolean {
     return u.role !== 'admin' && String(u.id) !== String(this.api.currentUser?.id || '');
   }
@@ -844,6 +849,8 @@ export class AdminComponent implements OnInit, OnDestroy {
       : u.moderationStatus === 'approved' ? 'Admitted'
       : u.moderationStatus === 'rejected' ? 'Refused' : 'Awaiting approval';
   }
+  emailStatusLabel(u: any): string { return u?.verified === true ? 'Email verified' : 'Email not verified'; }
+  profileStatusLabel(u: any): string { return this.missingFields(u).length ? 'Profile incomplete' : 'Profile complete'; }
   get canMessage(): boolean { return this.api.currentUser?.role === 'admin'; }
   /** Admin connecté : pas de code d'accès à saisir. */
   get signedInAdmin(): boolean { return this.api.currentUser?.role === 'admin' && this.api.currentUser?.moderationStatus === 'approved'; }
@@ -856,15 +863,10 @@ export class AdminComponent implements OnInit, OnDestroy {
       : u.moderationStatus === 'approved' ? 'badge--approved'
       : u.moderationStatus === 'rejected' ? 'badge--refused' : 'badge--pending';
   }
-  /* Tous les membres approuvés inscrits, même non amis et profil
-     incomplet : l'admin peut écrire en discussion privée à chacun.
-     Exclus : soi-même, non approuvés, non vérifiés, pause, bannis. */
-  get messageRecipients(): any[] {
-    return this.users
-      .filter((u) => u.id !== this.api.currentUser?.id && u.role !== 'admin'
-        && u.moderationStatus === 'approved' && u.verified === true && !u.profilePaused)
-      .sort((a, b) => `${a.firstName || ''} ${a.lastName || ''}`.localeCompare(`${b.firstName || ''} ${b.lastName || ''}`));
-  }
+  /* Tous les inscrits, même non amis, non approuvés, e-mail non
+     vérifié, profil incomplet, en pause ou bannis. Seuls exclus :
+     soi-même et les admins. Le statut reste visible dans la liste. */
+  get messageRecipients(): any[] { return this.memberUsers; }
   get canSendAdmin(): boolean {
     return !!this.directText.trim() && (this.sendTarget === 'all' || !!this.directUserId);
   }
@@ -968,15 +970,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   sendBlankEmail(): Promise<void> | void {
     if (!this.canSendBlankEmail) return;
     const question = this.blankChannel === 'both'
-      ? 'Send this email and site message to all approved members?'
-      : 'Send this email only to all approved members?';
+      ? 'Send this email and site message to all registered members?'
+      : 'Send this email only to all registered members?';
     if (!this.confirmAction(question)) return;
     const t = this.currentTemplate;
     return this.run('blank-email', () => this.api.adminBlankEmail({
       subject: String(t.subject).trim(), title: String(t.title).trim(),
       eyebrow: String(t.eyebrow || '').trim(), body: String(t.body).trim(),
       channel: this.blankChannel,
-    }), 'Blank email sent to all approved members.');
+    }), 'Blank email sent to all registered members.');
   }
   get emailPreviewNoteTitle(): string { return this.emailPreviewCopy().item[2]; }
   get emailPreviewNote(): string { return this.emailPreviewCopy().item[3]; }

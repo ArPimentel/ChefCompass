@@ -2256,3 +2256,112 @@ body app-community .conv_dots.conv_dots {
     background: #2a1d15 !important;
   }
 }
+
+
+/* Accueil ordinateur : footer sur photo, clair comme sombre.
+   Lettres blanches nettes, aucune lumière/glow ni dégradé dessous ;
+   seule une ombre sombre courte et franche assure la lecture. */
+@media (min-width: 769px) {
+  body .wrapper--home app-footer,
+  body .wrapper--home app-footer footer,
+  body .wrapper--home app-footer .content,
+  body .wrapper--home app-footer .footer,
+  body .wrapper--home app-footer .about {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  body .wrapper--home app-footer .footer h3,
+  body .wrapper--home app-footer .footer p,
+  body .wrapper--home app-footer .about_logo,
+  body .wrapper--home app-footer .about_logo span,
+  body .wrapper--home app-footer .about-link,
+  body .wrapper--home app-footer .settings-toggle {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .98), 0 0 1px rgba(0, 0, 0, .98) !important;
+    filter: none !important;
+  }
+  body .wrapper--home app-footer .about_logo fa-icon,
+  body .wrapper--home app-footer .about_logo svg,
+  body .wrapper--home app-footer .about_logo svg path {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    filter: none !important;
+  }
+  body .wrapper--home app-footer .about_logo:hover,
+  body .wrapper--home app-footer .about_logo:hover span,
+  body .wrapper--home app-footer .about_logo:focus-visible,
+  body .wrapper--home app-footer .about_logo:focus-visible span {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .98), 0 0 1px rgba(0, 0, 0, .98) !important;
+    filter: none !important;
+  }
+}
+
+/* Ordinateur, toutes sections : cloche et langue dans deux cases
+   séparées à droite, espace net de 12 px, jamais superposées.
+   Les pistes marque/nav peuvent rétrécir sur petit écran desktop
+   pour que le groupe de droite reste entièrement dans le header. */
+@media (min-width: 1024px) and (pointer: fine) {
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns:
+      minmax(190px, var(--cc-fixed-brand-zone))
+      minmax(440px, var(--cc-fixed-nav))
+      minmax(0, 1fr)
+      44px 44px 44px 44px 72px !important;
+    column-gap: 12px !important;
+  }
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass,
+  body .wrapper--home app-navbar header.header--home .chefs-compass.chefs-compass.chefs-compass {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu,
+  body .wrapper--home app-navbar header.header--home .links_menu.links_menu.links_menu {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell.nav-bell.nav-bell,
+  body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 7 !important; grid-row: 1 !important;
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    justify-self: center !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang,
+  body .wrapper--home app-navbar header.header--home .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 8 !important; grid-row: 1 !important;
+    width: 72px !important; min-width: 72px !important; max-width: 72px !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    justify-self: end !important; align-self: center !important;
+    position: relative !important; transform: none !important;
+  }
+  body app-navbar header .nav-bell .bell-wrap,
+  body app-navbar header .nav-bell .bell-btn {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    height: 44px !important; margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header .nav-lang .lang-switch,
+  body app-navbar header .nav-lang .lang-trigger {
+    width: 72px !important; min-width: 72px !important; max-width: 72px !important;
+    height: 44px !important; margin: 0 !important; transform: none !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1450px) and (pointer: fine) {
+  body app-navbar header .links_menu.links_menu.links_menu ul > li,
+  body app-navbar header .links_menu.links_menu.links_menu ul > button {
+    flex: 1 1 0 !important; width: auto !important; min-width: 0 !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab {
+    padding-inline: 4px !important; gap: 4px !important; font-size: .86rem !important;
+  }
+  body app-navbar header .brand-name { font-size: 1.05rem !important; }
+}

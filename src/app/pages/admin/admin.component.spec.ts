@@ -12,6 +12,14 @@ describe('AdminComponent quick search', () => {
       'Navigation and interface': 'Navigation et interface',
       Emails: 'E-mails',
       Members: 'Membres',
+      Header: 'Header',
+      'Navigation bar': 'Barre nav',
+      'Top menu': 'Menu du haut',
+      Banner: 'Bannière',
+      'Banner image': 'Image bannière',
+      'Home banner': 'Bannière accueil',
+      'Community banner': 'Bannière communauté',
+      'Favorites banner': 'Bannière favoris',
     };
     const language: any = { t: (label: string) => labels[label] || label };
     const admin = new AdminComponent({} as any, language, {} as any);
@@ -43,6 +51,53 @@ describe('AdminComponent quick search', () => {
       'recettes et favoris': 'recipes', 'ajouter une recette': 'add',
       'profil utilisateur': 'profile', notifications: 'notifications',
       'e-mails': 'emails', membres: 'members',
+    };
+    for (const [word, tab] of Object.entries(cases)) {
+      admin.adminSearch = word;
+      admin.searchFirstTab();
+      expect(admin.activeTab).toBe(tab);
+    }
+  });
+
+  it('suggests header/nav settings and opens Navigation on Enter', () => {
+    const admin = makeAdmin();
+    expect(admin.autocompleteWords).toContain('Header');
+    expect(admin.autocompleteWords).toContain('Barre nav');
+    expect(admin.autocompleteWords).toContain('Menu du haut');
+    const cases: Record<string, string> = {
+      header: 'navigation', 'barre nav': 'navigation', navigation: 'navigation',
+      'menu du haut': 'navigation', 'navigation bar': 'navigation',
+      'top menu': 'navigation', 'barra de navegación': 'navigation',
+      'menú superior': 'navigation',
+    };
+    for (const [word, tab] of Object.entries(cases)) {
+      admin.adminSearch = word;
+      admin.searchFirstTab();
+      expect(admin.activeTab).toBe(tab);
+    }
+  });
+
+  it('suggests banner settings and opens the right section on Enter', () => {
+    const admin = makeAdmin();
+    expect(admin.autocompleteWords).toContain('Bannière accueil');
+    expect(admin.autocompleteWords).toContain('Bannière communauté');
+    expect(admin.autocompleteWords).toContain('Bannière favoris');
+
+    const cases: Record<string, string> = {
+      'bannière': 'home',
+      'image bannière': 'home',
+      'bannière accueil': 'home',
+      'bannière communauté': 'community',
+      'bannière favoris': 'recipes',
+      banner: 'home',
+      'banner image': 'home',
+      'home banner': 'home',
+      'community banner': 'community',
+      'favorites banner': 'recipes',
+      'imagen banner': 'home',
+      'banner inicio': 'home',
+      'banner comunidad': 'community',
+      'banner favoritos': 'recipes',
     };
     for (const [word, tab] of Object.entries(cases)) {
       admin.adminSearch = word;
@@ -138,5 +193,24 @@ describe('AdminComponent swipe on the whole card/field', () => {
     const click: any = { preventDefault: jasmine.createSpy('preventDefault'), stopPropagation: jasmine.createSpy('stopPropagation') };
     admin.onAdminClickCapture(click);
     expect(click.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('AdminComponent member list', () => {
+  it('lists every registered member except self/admin, whatever the status', () => {
+    const admin = new AdminComponent({ currentUser: { id: 'admin-1' } } as any, { t: (x: string) => x } as any, {} as any);
+    admin.users = [
+      { id: 'admin-1', role: 'admin', firstName: 'Chefs', lastName: 'Compass' },
+      { id: 'admin-2', role: 'admin', firstName: 'Other', lastName: 'Admin' },
+      { id: 'pending', role: 'user', firstName: 'Pending', lastName: 'User', email: 'pending@example.com', moderationStatus: 'pending', verified: false, bio: '', specialties: [] },
+      { id: 'paused', role: 'moderator', firstName: 'Paused', lastName: 'User', email: 'paused@example.com', moderationStatus: 'approved', verified: true, profilePaused: true, bio: 'Une bio suffisamment longue pour le profil.', specialties: ['Dessert'] },
+      { id: 'banned', role: 'user', firstName: 'Banned', lastName: 'User', email: 'banned@example.com', moderationStatus: 'banned', verified: true, bio: '', specialties: [] },
+    ];
+    expect(admin.memberUsers.map((u: any) => u.id)).toEqual(['banned', 'paused', 'pending']);
+    expect(admin.messageRecipients.map((u: any) => u.id)).toEqual(['banned', 'paused', 'pending']);
+    expect(admin.statusLabel(admin.users[2])).toBe('Awaiting approval');
+    expect(admin.emailStatusLabel(admin.users[2])).toBe('Email not verified');
+    expect(admin.profileStatusLabel(admin.users[2])).toBe('Profile incomplete');
   });
 });

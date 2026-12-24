@@ -1121,14 +1121,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (url.pathname === '/admin/users' && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const email = normalizeEmail(b.email); if (!validEmail(email) || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields' }); if (users.has(email)) return send(res, 409, { error: 'email-already-used' }); const user = { id: token().slice(0, 12), email, firstName: String(b.firstName || '').slice(0, 60), lastName: String(b.lastName || '').slice(0, 60), role: isAdminEmail(email) ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: false, emailVerificationRequired: true, accountStatus: 'pending_email_verification', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang) }; users.set(email, user); const verification = await issueVerification(user); return send(res, 201, { ok: true, id: user.id, email, role: user.role, verificationEmailSent: verification.sent }); }
     if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, [...users.values()].map((u) => { expireBan(u); return { ...publicProfile(u), ...communityVisibility(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u), banReason: u.banReason || '', bannedUntil: u.bannedUntil || null, commentOffenses: Number(u.commentOffenses) || 0, commentMutedUntil: commentMutedUntil(u) }; })); }
     // Message admin direct : sans demande d'amitié préalable.
-    // Session admin connectée exigée (l'expéditeur est l'admin) ;
-    // destinataire banni/en pause/refusé/non vérifié respecté.
+    // Session admin connectée exigée (l'expéditeur est l'admin).
+    // Tous les inscrits sont destinataires possibles, quel que soit
+    // leur statut ; seuls soi-même et les admins sont exclus.
     const adminMsg = url.pathname.match(/^\/admin\/users\/([^/]+)\/message$/);
     if (adminMsg && req.method === 'POST') {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const target = userById(adminMsg[1]); if (!target) return send(res, 404, { error: 'not-found' });
       if (target.id === session.id) return send(res, 400, { error: 'invalid-recipient' });
-      if (target.role === 'admin' || !target.verified || emailBlocked(target) || isBanned(target) || isPaused(target) || target.moderationStatus !== 'approved') return send(res, 403, { error: 'recipient-unavailable' });
+      if (target.role === 'admin') return send(res, 403, { error: 'recipient-unavailable' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
       const mode = b.mode === undefined ? 'chat' : b.mode;
       const channel = b.channel === undefined ? 'site' : b.channel;
@@ -1143,8 +1144,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 201, { ok: true, mode, channel, emailSent, replyable: mode === 'chat' && b.replyable === true, ...(conversation ? { conversationId: conversation.id, message: publicMessage(message) } : {}), ...(notification ? { notificationId: notification.id } : {}) });
     }
     // E-mail type vide : sujet + intitulé coloré + titre + texte libre,
-    // même design backend. Destinataires : tous les membres approuvés
-    // inscrits (même non amis / profil incomplet), admin seulement.
+    // même design backend. Destinataires : tous les inscrits, quel que
+    // soit leur statut, sauf soi-même et les admins.
     // Canal : 'both' = discussion privée sur le site + e-mail,
     // 'email' = e-mail seulement. Aucun envoi si un champ manque.
     if (url.pathname === '/admin/blank-email' && req.method === 'POST') {
@@ -1161,9 +1162,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (eyebrow && /[<\r\n]/.test(eyebrow)) fields.push('eyebrow');
       if (text.length < 10 || /<\/?[a-z][^>]*>/i.test(text)) fields.push('body');
       if (fields.length) return send(res, 400, { error: 'invalid-blank-email', fields });
-      const recipients = [...users.values()].filter((u) => u.id !== session.id && u.role !== 'admin'
-        && u.verified === true && !emailBlocked(u) && u.moderationStatus === 'approved'
-        && (expireBan(u), !isPaused(u) && !isBanned(u)));
+      const recipients = [...users.values()].filter((u) => u.id !== session.id && u.role !== 'admin');
       let emailsSent = 0, emailsFailed = 0, siteSent = 0;
       for (const target of recipients) {
         if (channel === 'both') {
@@ -1177,8 +1176,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 201, { ok: true, channel, recipients: recipients.length, siteSent, emailsSent, emailsFailed });
     }
-    // Annonce admin aux seuls membres approuvés, profil complet et
-    // visible communauté : notification in-app + message système.
+    // Annonce admin à tous les inscrits, quel que soit leur statut,
+    // sauf soi-même et les admins : notification + message système.
     if (url.pathname === '/admin/announcement' && req.method === 'POST') {
       if (!session || session.role !== 'admin' || session.moderationStatus !== 'approved' || emailBlocked(session)) return send(res, 403, { error: 'admin-session-required' });
       const text = cleanText(b.text ?? b.message, 2000); if (!text) return send(res, 400, { error: 'message-empty', fields: ['text'] });
@@ -1186,7 +1185,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const channel = b.channel === undefined ? 'site' : b.channel;
       if (!['chat', 'notification'].includes(mode)) return send(res, 400, { error: 'invalid-mode', fields: ['mode'] });
       if (!['site', 'email', 'both'].includes(channel)) return send(res, 400, { error: 'invalid-channel', fields: ['channel'] });
-      const recipients = [...users.values()].filter((u) => u.id !== session.id && (expireBan(u), isAnnouncementRecipient(u)));
+      const recipients = [...users.values()].filter((u) => u.id !== session.id && u.role !== 'admin');
       let emailsSent = 0, emailsFailed = 0, notificationsSent = 0;
       for (const target of recipients) {
         if (channel !== 'email') {

@@ -431,8 +431,8 @@ const server = require('./server');
     r = await call('/conversations/share-recipe', 'POST', { userId: bossId, recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage vers admin refusé
     r = await call('/conversations/share-recipe', 'POST', { userIds: [bossId], recipeId: anyRecipeId }, token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.results[0].ok, false); // partage en lot aussi
     r = await call('/friends', 'GET', null, token); assert.ok(r.data.length === 0); // pas devenu ami pour autant
-    // Profil en attente/incomplet : exclu des destinataires admin
-    // (seuls les membres approuvés inscrits sont listés/joignables).
+    // Profil en attente/incomplet : toujours dans la liste entière des
+    // inscrits et joignable par l'admin, statut visible côté interface.
     r = await call('/auth/register', 'POST', { email: 'pending@example.com', password: 'motdepasse1', firstName: 'Pending' }); assert.strictEqual(r.status, 201);
     const pendingMail = earlyEmails.filter((e) => e.to && e.to.includes('pending@example.com')).at(-1); assert.ok(pendingMail);
     const pendingVerifyToken = pendingMail.text.match(/verify-email-token=([a-f0-9]+)/)[1];
@@ -441,21 +441,21 @@ const server = require('./server');
     // Admin : ni envoi ni réception d'invitations (demande + partage créant une demande refusés)
     r = await call('/conversations/requests', 'POST', { userId: pendingUser.id }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // admin ne peut pas envoyer d'invitation
     r = await call('/conversations/share-recipe', 'POST', { userId: pendingUser.id, recipeId: anyRecipeId }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-contact-only'); // partage admin sans fil approuvé refusé
-    r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // approuvés seulement
+    r = await call('/admin/users/' + pendingUser.id + '/message', 'POST', { text: 'Message individuel admin' }, bossToken); assert.strictEqual(r.status, 201); // pending/incomplet inclus
     r = await call('/conversations', 'GET', null, bossToken); assert.ok(!r.data.some((c) => c.status === 'pending' && !c.adminDirect)); // aucune invitation dans la boîte admin
     r = await call('/notifications', 'GET', null, bossToken); assert.ok(!r.data.notifications.some((n) => String(n.type).startsWith('request-'))); // aucune notification d'invitation admin
-    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'message-received'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
     r = await call('/profile/pause', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, true);
-    r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); // pause respectée en direct
+    r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Tu es en pause' }, bossToken); assert.strictEqual(r.status, 201); // membre en pause inclus
     r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, token); assert.strictEqual(r.status, 401); // sessions révoquées par la pause
-    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 0); // approuvé en pause + pending incomplet exclus
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 3); // pause + pending + non vérifié inclus, admin exclu
     r = await call('/auth/login', 'POST', { email: 'test@example.com', password: 'motdepasse1' }); assert.strictEqual(r.data.user.profilePaused, true); token = r.data.token;
-    r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
-    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement'));
-    r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, false);
-    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 1); // seul approuvé complet visible
     r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
-    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(!r.data.notifications.some((n) => n.type === 'admin-announcement'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement'));
+    r = await call('/profile/resume', 'POST', {}, token); assert.strictEqual(r.data.profilePaused, false);
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce générale' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 3); // tous les inscrits hors admin
+    r = await call('/notifications', 'GET', null, token); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement' && n.text === 'Annonce générale'));
+    r = await call('/notifications', 'GET', null, pendingToken); assert.ok(r.data.notifications.some((n) => n.type === 'admin-announcement'));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token); assert.ok(r.data.messages.some((m) => m.system === true && m.text === 'Annonce générale'));
     // E-mails du site éditables : admin connecté seulement
     r = await call('/admin/email-templates', 'GET', null, token); assert.strictEqual(r.status, 403);
@@ -468,10 +468,10 @@ const server = require('./server');
     const emailsBefore = earlyEmails.length;
     r = await call('/admin/email-templates/test', 'POST', { kind: 'announcement', lang: 'fr', templates: customTemplates }, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.sentTo, 'boss@example.com');
     assert.strictEqual(earlyEmails.length, emailsBefore + 1); assert.strictEqual(earlyEmails[earlyEmails.length - 1].subject, 'Annonce perso Chefs’ Compass');
-    r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 1);
-    assert.ok(earlyEmails[earlyEmails.length - 1].text.includes('Annonce par e-mail'));
+    r = await call('/admin/announcement', 'POST', { text: 'Annonce par e-mail', channel: 'email' }, bossToken); assert.strictEqual(r.status, 201); assert.strictEqual(r.data.channel, 'email'); assert.strictEqual(r.data.emailsSent, 3);
+    assert.ok(earlyEmails.slice(-3).every((e) => e.text.includes('Annonce par e-mail')));
     r = await call('/notifications', 'GET', null, token); assert.ok(!r.data.notifications.some((n) => n.text === 'Annonce par e-mail')); // e-mail seul, pas de chat
-    // E-mail type vide : tous approuvés, site+e-mail ou e-mail seul,
+    // E-mail type vide : tous les inscrits, site+e-mail ou e-mail seul,
     // aucun envoi réel (boîte de test locale earlyEmails seulement).
     r = await call('/admin/blank-email', 'POST', { subject: '', title: '', body: '', channel: 'email' }, bossToken);
     assert.strictEqual(r.status, 400); assert.ok(r.data.fields.includes('subject') && r.data.fields.includes('title') && r.data.fields.includes('body'));
@@ -480,12 +480,12 @@ const server = require('./server');
     r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre', title: 'Titre libre', eyebrow: 'Nouveauté', body: 'Texte libre e-mail seul.', channel: 'email' }, token);
     assert.strictEqual(r.status, 403); // admin seulement
     r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre', title: 'Titre libre', eyebrow: 'Nouveauté', body: 'Texte libre e-mail seul.', channel: 'email' }, bossToken);
-    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 1); assert.strictEqual(r.data.siteSent, 0); assert.strictEqual(r.data.emailsSent, 1);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.recipients, 3); assert.strictEqual(r.data.siteSent, 0); assert.strictEqual(r.data.emailsSent, 3);
     assert.ok(earlyEmails[earlyEmails.length - 1].html.includes('Titre libre') && earlyEmails[earlyEmails.length - 1].html.includes('Nouveauté'));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(!r.data.messages.some((m) => m.text.includes('Texte libre e-mail seul'))); // e-mail seul, pas de site
     r = await call('/admin/blank-email', 'POST', { subject: 'Sujet libre 2', title: 'Titre libre 2', eyebrow: 'Événement', body: 'Texte libre site et e-mail.', channel: 'both' }, bossToken);
-    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.siteSent, 1); assert.strictEqual(r.data.emailsSent, 1);
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.siteSent, 3); assert.strictEqual(r.data.emailsSent, 3);
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(r.data.messages.some((m) => m.text.includes('Titre libre 2') && m.text.includes('Texte libre site et e-mail'))); // site + e-mail
     // Envoi admin : une personne/tous × chat répondable / notification seule
@@ -499,8 +499,8 @@ const server = require('./server');
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
     assert.ok(!r.data.messages.some((m) => m.text === 'Notif perso sans reponse')); // pas dans le chat existant
     r = await call('/admin/announcement', 'POST', { text: 'Notif a tous sans reponse', mode: 'notification', channel: 'both' }, bossToken);
-    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'notification'); assert.strictEqual(r.data.recipients, 1);
-    assert.strictEqual(r.data.notificationsSent, 1); assert.strictEqual(r.data.emailsSent, 1); // e-mail option séparée conservée
+    assert.strictEqual(r.status, 201); assert.strictEqual(r.data.mode, 'notification'); assert.strictEqual(r.data.recipients, 3);
+    assert.strictEqual(r.data.notificationsSent, 3); assert.strictEqual(r.data.emailsSent, 3); // e-mail option séparée conservée
     r = await call('/notifications', 'GET', null, token);
     assert.ok(r.data.notifications.some((n) => n.type === 'admin-notification' && n.text === 'Notif a tous sans reponse' && !n.conversationId));
     r = await call('/conversations/' + adminConvId + '/messages', 'GET', null, token);
