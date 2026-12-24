@@ -139,7 +139,7 @@
           <strong>{{ withName }}</strong>
           <small *ngIf="withPerson?.isDemo"><span class="presence_dot" [class.presence_dot--online]="withOnline" [class.presence_dot--offline]="!withOnline" aria-hidden="true"></span> {{ (withOnline ? 'Online' : 'Offline') | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span> {{ '· example' | tr }}</small>
           <small *ngIf="withPerson && !withPerson.isDemo">{{ 'Member profile' | tr }}<span *ngIf="withSpecialty"> · {{ withSpecialty | tr }}</span></small>
-          <small *ngIf="!withIsAdminDirect && withName !== 'ChefCompass (admin)'"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
+          <small *ngIf="!withIsAdminDirect && withName !== 'ChefCompass' && withName !== 'ChefCompass (admin)'"><a [routerLink]="['/profile', withName]">{{ 'See profile & recipes' | tr }}</a></small>
         </div>
       </header>
 

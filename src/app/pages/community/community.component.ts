@@ -282,7 +282,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
   openConversationById(c: any): void {
     if (this.longPressFired) { this.longPressFired = false; return; }
-    this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass (admin)';
+    this.withConversationId = String(c.id); this.withName = c.otherName || 'ChefCompass';
     this.tab = 'chat'; this.view = 'conversations'; this.messages = []; void this.loadMessages(true);
   }
   get canChat(): boolean {

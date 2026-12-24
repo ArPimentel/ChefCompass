@@ -94,7 +94,9 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
 
   /** Texte simple, traduit FR/EN/ES, avec le nom de la personne/recette. */
   text(n: any): string {
-    const actor = n.actorName || this.language.t('A member');
+    // Anciennes notifications : « ChefCompass (admin) » / « … admin » → « ChefCompass » seul.
+    const rawActor = String(n.actorName || '').trim();
+    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) ? 'ChefCompass' : (rawActor || this.language.t('A member'));
     // Anciennes notifications : recipeName peut être le slug (Grilled-Shrimp-Skewers).
     // On le reformate en titre propre avant traduction dans la langue du destinataire.
     const rawName = String(n.recipeName || '').trim();
