@@ -30,7 +30,7 @@
   max-width: calc(100vw - 32px) !important;
   box-sizing: border-box !important;
 }
-.wrapper--home .flash-message { top: calc(64px + env(safe-area-inset-top, 0px)) !important; }
+.wrapper--home .flash-message { top: auto !important; bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important; }
 
 .wrapper--home app-navbar header.header--home {
   position: absolute !important;
