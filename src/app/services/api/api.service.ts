@@ -183,12 +183,12 @@ export class ApiService {
   reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
   requestDeletions(items: {type:string;id:string}[], reason?: string) { return this.post('/deletions/request', { items, reason }); }
-  adminDeletionHistory(adminToken?: string) { return this.request('/admin/deletion-history', { headers: this.adminHeaders(adminToken) }); }
-  adminRecipesExport(ids: string[], token?: string) { return this.post('/admin/recipes/export', { ids }, token ? { 'X-Admin-Token': token } : undefined); }
-  adminRecipesBulkPreview(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-preview', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
-  adminRecipesBulkApply(ids: string[], patch: any, token?: string) { return this.post('/admin/recipes/bulk-apply', { ids, patch }, token ? { 'X-Admin-Token': token } : undefined); }
-  adminRecipesImportPreview(payload: any, token?: string) { return this.post('/admin/recipes/import-preview', { payload }, token ? { 'X-Admin-Token': token } : undefined); }
-  adminRecipesImportApply(payload: any, token?: string) { return this.post('/admin/recipes/import-apply', { payload }, token ? { 'X-Admin-Token': token } : undefined); }
+  adminDeletionHistory() { return this.request('/admin/deletion-history'); }
+  adminRecipesExport(ids: string[]) { return this.post('/admin/recipes/export', { ids }); }
+  adminRecipesBulkPreview(ids: string[], patch: any) { return this.post('/admin/recipes/bulk-preview', { ids, patch }); }
+  adminRecipesBulkApply(ids: string[], patch: any) { return this.post('/admin/recipes/bulk-apply', { ids, patch }); }
+  adminRecipesImportPreview(payload: any) { return this.post('/admin/recipes/import-preview', { payload }); }
+  adminRecipesImportApply(payload: any) { return this.post('/admin/recipes/import-apply', { payload }); }
   deletionConfirmInfo(token: string) { return this.request('/deletions/confirm?token=' + encodeURIComponent(token)); }
   deletionConfirm(token: string, password: string, confirmation: string) { return this.post('/deletions/confirm', { token, password, confirmation }); }
   deleteRecipe(id: string) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'DELETE' }); }
@@ -237,20 +237,17 @@ export class ApiService {
   deleteFriend(userId: string) { return this.request('/friends/' + encodeURIComponent(userId), { method: 'DELETE' }); }
 
   // ---- Admin / modération --------------------------------------------
-  private adminHeaders(adminToken?: string): Record<string, string> | undefined {
-    return adminToken ? { 'X-Admin-Token': adminToken } : undefined;
+  adminQueue() { return this.request('/admin/moderation/queue'); }
+  adminUsers() { return this.request('/admin/users'); }
+  adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
+  adminProfileAction(id: string, action: 'approve' | 'reject') {
+    return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {});
   }
-  adminQueue(adminToken?: string) { return this.request('/admin/moderation/queue', { headers: this.adminHeaders(adminToken) }); }
-  adminUsers(adminToken?: string) { return this.request('/admin/users', { headers: this.adminHeaders(adminToken) }); }
-  adminCreateTestProfile(data: any, adminToken?: string) { return this.post('/admin/test-profile', data, this.adminHeaders(adminToken)); }
-  adminProfileAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
-    return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  adminImageAction(id: string, action: 'approve' | 'reject', reason = '') {
+    return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, { reason });
   }
-  adminImageAction(id: string, action: 'approve' | 'reject', adminToken?: string, reason = '') {
-    return this.post('/admin/moderation/images/' + encodeURIComponent(id) + '/' + action, { reason }, this.adminHeaders(adminToken));
-  }
-  adminContentAction(id: string, action: 'approve' | 'reject', adminToken?: string) {
-    return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {}, this.adminHeaders(adminToken));
+  adminContentAction(id: string, action: 'approve' | 'reject') {
+    return this.post('/admin/moderation/content/' + encodeURIComponent(id) + '/' + action, {});
   }
   adminMessageUser(id: string, text: string, mode: string = 'chat', channel: string = 'site', replyable: boolean = false) { return this.post('/admin/users/' + encodeURIComponent(id) + '/message', { text, mode, channel, replyable }); }
   adminBlankEmail(payload: { subject: string; title: string; eyebrow: string; body: string; channel: string }) { return this.post('/admin/blank-email', payload); }
@@ -264,24 +261,24 @@ export class ApiService {
   adminSaveEmailTemplates(templates: any) { return this.request('/admin/email-templates', { method: 'PUT', body: JSON.stringify({ templates }) }); }
   adminResetEmailTemplates() { return this.request('/admin/email-templates', { method: 'DELETE' }); }
   adminTestEmail(kind: string, lang: string, templates: any) { return this.post('/admin/email-templates/test', { kind, lang, templates }); }
-  adminBanUser(id: string, reason: string, durationDays: number | null, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', { reason, durationDays }, this.adminHeaders(adminToken)); }
-  adminUnbanUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}, this.adminHeaders(adminToken)); }
-  adminResumeUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}, this.adminHeaders(adminToken)); }
-  adminPauseUser(id: string, adminToken?: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/pause', {}, this.adminHeaders(adminToken)); }
-  adminRemovePhoto(id: string, adminToken?: string) {
-    return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE', headers: this.adminHeaders(adminToken) });
+  adminBanUser(id: string, reason: string, durationDays: number | null) { return this.post('/admin/users/' + encodeURIComponent(id) + '/ban', { reason, durationDays }); }
+  adminUnbanUser(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/unban', {}); }
+  adminResumeUser(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/resume', {}); }
+  adminPauseUser(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/pause', {}); }
+  adminRemovePhoto(id: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE' });
   }
   /* Motif obligatoire : envoyé à la personne et gardé dans l'historique. */
-  adminDeleteUser(id: string, reason: string, adminToken?: string) {
-    return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', body: JSON.stringify({ reason }), headers: this.adminHeaders(adminToken) });
+  adminDeleteUser(id: string, reason: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', body: JSON.stringify({ reason }) });
   }
   adminUpdateReview(id: string, body: { rating?: number; content?: string }) {
     return this.request('/admin/reviews/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) });
   }
   get isAdmin(): boolean { return this.currentUser?.role === 'admin' && this.currentUser?.moderationStatus === 'approved'; }
-  adminSetRole(id: string, role: string, adminToken?: string) {
+  adminSetRole(id: string, role: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/role', {
-      method: 'PATCH', body: JSON.stringify({ role }), headers: this.adminHeaders(adminToken),
+      method: 'PATCH', body: JSON.stringify({ role }),
     });
   }
 }

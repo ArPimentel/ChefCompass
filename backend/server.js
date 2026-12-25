@@ -33,7 +33,7 @@ const rateLimited = (key) => { const now = Date.now(); const list = (attempts.ge
 const validEmail = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
 const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
-function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin, Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'Accept-CH': 'Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
+function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin, Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'Accept-CH': 'Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
 const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // session persistante longue, renouvelée à l’usage
 function sessionsOf(user) { if (!Array.isArray(user.sessions)) user.sessions = user.sessionTokenHash ? [{ tokenHash: user.sessionTokenHash, expiresAt: Date.now() + SESSION_TTL_MS, createdAt: Date.now() }] : []; return user.sessions; }
@@ -315,7 +315,6 @@ function authState(req) {
   return { user: null, expired: false };
 }
 function auth(req) { return authState(req).user; }
-function isAdmin(req) { const expected = process.env.ADMIN_TOKEN; if (!expected) return null; const given = req.headers['x-admin-token'] || ''; const a = Buffer.from(String(given)), b = Buffer.from(expected); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const PROFILE_BIO_MIN_LENGTH = 30;
 const hasValidProfileBio = (bio) => String(bio || '').trim().length >= PROFILE_BIO_MIN_LENGTH;
 const isBanned = (u) => Boolean(u) && u.moderationStatus === 'banned' && !(u.bannedUntil && Date.parse(u.bannedUntil) <= Date.now());
@@ -1062,9 +1061,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   if (url.pathname.startsWith('/admin/')) {
     const session = auth(req);
-    const tokenAdmin = isAdmin(req) === true;
-    const isAdminUser = tokenAdmin || (session && !emailBlocked(session) && session.role === 'admin' && session.moderationStatus === 'approved');
-    const isModerator = tokenAdmin || (!emailBlocked(session) && (isAdminUser || (session && session.role === 'moderator' && session.moderationStatus === 'approved')));
+    // Aucun code d'accès admin : session admin/modérateur approuvée seulement.
+    const isAdminUser = !!(session && !emailBlocked(session) && session.role === 'admin' && session.moderationStatus === 'approved');
+    const isModerator = !emailBlocked(session) && (isAdminUser || !!(session && session.role === 'moderator' && session.moderationStatus === 'approved'));
     if (!isModerator) return send(res, session ? 403 : 401, { error: 'moderator-or-admin-required' });
     // Recettes admin : modification en lot + export/import JSON.
     // Admin seulement, aperçu sans écriture, application transactionnelle.
@@ -1112,7 +1111,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!firstName || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields', fields: [!firstName ? 'firstName' : 'password'] });
       if (users.has(email)) return send(res, 409, { error: 'email-already-used', fields: ['email'] });
       const specialty = String(b.specialty || '').trim().slice(0, 80);
-      const user = { id: token().slice(0, 12), email, firstName, lastName: String(b.lastName || 'Test').trim().slice(0, 60) || 'Test', role: 'user', moderationStatus: b.approve === true ? 'approved' : 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: true, emailVerificationRequired: false, accountStatus: b.approve === true ? 'approved' : 'pending_admin_moderation', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang), bio: String(b.bio || '').trim().slice(0, 500) || 'Profil de test Chefs’ Compass, créé par l’admin pour dépanner et tester le site.', specialties: specialty ? [specialty] : ['Cuisine de test'], isTestProfile: true, testProfileCreatedAt: new Date().toISOString(), testProfileCreatedBy: session ? session.id : 'admin-token' };
+      const user = { id: token().slice(0, 12), email, firstName, lastName: String(b.lastName || 'Test').trim().slice(0, 60) || 'Test', role: 'user', moderationStatus: b.approve === true ? 'approved' : 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: true, emailVerificationRequired: false, accountStatus: b.approve === true ? 'approved' : 'pending_admin_moderation', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang), bio: String(b.bio || '').trim().slice(0, 500) || 'Profil de test Chefs’ Compass, créé par l’admin pour dépanner et tester le site.', specialties: specialty ? [specialty] : ['Cuisine de test'], isTestProfile: true, testProfileCreatedAt: new Date().toISOString(), testProfileCreatedBy: session.id };
       users.set(email, user);
       const persisted = await store.saveUser(user);
       if (store.mode === 'postgres' && !persisted) { users.delete(email); return send(res, 503, { error: 'persistence-failed' }); }
@@ -1203,8 +1202,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       return send(res, 200, { history: [...deletionHistory()].reverse() });
     }
     // Purge admin d'un compte (fantôme non vérifié à recréer, par ex.).
-    // Même garde que les autres routes /admin/* (X-Admin-Token ou session
-    // admin approuvée), modérateur refusé. Compte vérifié protégé :
+    // Même garde que les autres routes /admin/* (session admin approuvée
+    // seulement, aucun code d'accès), modérateur refusé. Compte vérifié protégé :
     // refus sans ?force=1 explicite. Suppression complète, recettes
     // comprises, journal sans secret.
     const deleteUserMatch = url.pathname.match(/^\/admin\/users\/([^/]+)$/);
@@ -1213,7 +1212,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const target = [...users.values()].find((x) => x.id === deleteUserMatch[1]);
       if (!target) return send(res, 404, { error: 'not-found' });
       if (target.role === 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-delete-admin' }); if (session && target.id === session.id) return send(res, 400, { error: 'cannot-delete-self' });
-      const requester = session && session.role === 'admin' ? session : { id: 'admin-token', role: 'admin' };
+      const requester = session;
       const out = await createDeletionRequest(requester, [{ type: 'user', id: target.id }], b.reason ?? b.motif);
       return send(res, out.status, out.body);
     }
@@ -1280,7 +1279,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!target) return send(res, 404, { error: 'not-found' });
       if (session && target.id === session.id) return send(res, 400, { error: 'cannot-remove-own-photo' });
       if (target.role === 'admin' || isAdminEmail(target.email)) return send(res, 400, { error: 'cannot-remove-admin-photo' });
-      const requester = session && session.role === 'admin' ? session : { id: 'admin-token', role: 'admin' };
+      const requester = session;
       const previousHiddenUntil = target.photoHiddenUntil || null;
       target.photoHiddenUntil = Date.now() + 3600000;
       await store.saveUser(target);

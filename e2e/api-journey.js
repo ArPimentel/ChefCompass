@@ -10,7 +10,7 @@ const assert = require('assert');
 for (const k of ['DATABASE_URL','GOOGLE_CLIENT_ID','RECAPTCHA_SECRET','RECAPTCHA_SITE_KEY',
   'IMAGE_MODERATION_URL','MODERATION_WEBHOOK_URL','ADMIN_NOTIFICATION_EMAIL','FRONTEND_URL'])
   delete process.env[k];
-process.env.ADMIN_TOKEN = 'e2e-admin-token';
+delete process.env.ADMIN_TOKEN; // aucun code d'accès admin
 process.env.ADMIN_EMAIL = 'admin-e2e@example.com';
 
 const results = [];
@@ -37,11 +37,11 @@ async function step(name, fn) {
   const server = require('../backend/server');
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const call = async (path, method = 'GET', body, token, admin) => {
+  const call = async (path, method = 'GET', body, token) => {
     const res = await fetch(base + path, { method,
       headers: { 'Content-Type': 'application/json',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
-        ...(admin ? { 'X-Admin-Token': admin } : {}) },
+      },
       body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, data: await res.json().catch(() => ({})) };
   };
@@ -62,6 +62,18 @@ async function step(name, fn) {
       return r.data.recipes + ' recettes seed';
     });
 
+    // Admin E2E : vraie session connectée, aucun code d'accès.
+    let adminToken;
+    await step('Admin : inscription, e-mail simulé, connexion', async () => {
+      let r = await call('/auth/register', 'POST',
+        { email: 'admin-e2e@example.com', password: 'motdepasse-e2e-1', firstName: 'Admin', lastName: 'E2E' });
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      r = await call('/auth/verify-email?token=' + mailToken('admin-e2e@example.com'));
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.role, 'admin');
+      r = await call('/auth/login', 'POST', { email: 'admin-e2e@example.com', password: 'motdepasse-e2e-1' });
+      assert.strictEqual(r.status, 200); adminToken = r.data.token; assert.ok(adminToken);
+    });
+
     const makeUser = async (email, first, last, specialty) => {
       let r = await call('/auth/register', 'POST',
         { email, password: 'motdepasse-e2e-1', firstName: first, lastName: last });
@@ -79,12 +91,12 @@ async function step(name, fn) {
         bio: 'Chef de test automatisé, je partage mes recettes maison.',
         specialties: [specialty] }, token);
       assert.strictEqual(r.status, 200, JSON.stringify(r.data));
-      // Validation admin (modération) via jeton de test local.
-      r = await call('/admin/moderation/queue', 'GET', null, null, 'e2e-admin-token');
+      // Validation admin (modération) via session admin connectée.
+      r = await call('/admin/moderation/queue', 'GET', null, adminToken);
       const pending = r.data.profiles.find((p) => p.email === email);
       assert.ok(pending, 'profil en file de modération');
       r = await call('/admin/moderation/profiles/' + pending.id + '/approve',
-        'POST', {}, null, 'e2e-admin-token');
+        'POST', {}, adminToken);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
       // Connexion réelle après validation complète.
       r = await call('/auth/login', 'POST', { email, password: 'motdepasse-e2e-1' });
@@ -122,11 +134,11 @@ async function step(name, fn) {
       r = await call('/recipes');
       assert.ok(!r.data.some((x) => String(x.id) === String(recipeId)),
         'non publiée avant modération');
-      r = await call('/admin/moderation/queue', 'GET', null, null, 'e2e-admin-token');
+      r = await call('/admin/moderation/queue', 'GET', null, adminToken);
       const img = r.data.recipePhotos.find((x) => String(x.recipeId) === String(recipeId));
       assert.ok(img, 'photo en file de modération');
       r = await call('/admin/moderation/images/' + img.id + '/approve',
-        'POST', {}, null, 'e2e-admin-token');
+        'POST', {}, adminToken);
       assert.strictEqual(r.data.status, 'approved');
       r = await call('/recipes');
       assert.ok(r.data.some((x) => String(x.id) === String(recipeId)), 'publiée après validation');

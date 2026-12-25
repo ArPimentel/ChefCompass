@@ -516,7 +516,6 @@ export const ES: Record<string, string> = {
   "Connection problem: your profile was not saved. Please try again.": "Problema de conexión: tu perfil no se guardó. Inténtalo de nuevo.",
   "Your recipe has been deleted.": "Tu receta ha sido eliminada.",
   "We are improving Chefs’ Compass. If something does not work, please reload in a few minutes.": "Estamos mejorando Chefs’ Compass. Si algo no funciona, recarga la página en unos minutos.",
-  "Admin access code (if you are not signed in as admin)": "Código de acceso de admin (si no has iniciado sesión como admin)",
   "Photo link": "Enlace de la foto",
   "Ingredient": "Ingrediente",
   "Quantity": "Cantidad",
@@ -573,11 +572,9 @@ export const ES_API: Record<string, string> = {
   "Demo: simulated here only — nothing has really been sent.": "Demo: simulado aquí solamente — en realidad no se ha enviado nada.",
   "Chefs’ Compass moderation": "Moderación de Chefs’ Compass",
   "Admin: profiles, photos and roles. Moderator: photos and content only.": "Admin: perfiles, fotos y roles. Moderador: solo fotos y contenido.",
-  "Admin token (if not signed in as admin)": "Token de admin (si no has iniciado sesión como admin)",
   "Load the queue": "Cargar la cola",
   "Loading…": "Cargando…",
   "API unreachable: the moderation queue could not be loaded. Nothing was changed.": "API no disponible: la cola de moderación no pudo cargarse. No se modificó nada.",
-  "Access refused: sign in with an approved admin/moderator account, or enter the admin token.": "Acceso rechazado: inicia sesión con una cuenta admin/moderador aprobada o introduce el token de admin.",
   "API unreachable: the action was not applied. Try again.": "API no disponible: la acción no se aplicó. Inténtalo de nuevo.",
   "The API refused this action. Nothing was changed.": "La API rechazó esta acción. No se modificó nada.",
   "Profile approved.": "Perfil aprobado.",
@@ -695,7 +692,7 @@ export const ES_API: Record<string, string> = {
   "Save": "Guardar",
   "Delete this comment for good?": "¿Eliminar definitivamente este comentario?",
   "The comment was not changed. Please try again.": "El comentario no se modificó. Inténtalo de nuevo.",
-  "Access refused: sign in as admin or moderator, or enter the admin access code.": "Acceso rechazado: inicia sesión como admin o moderador, o introduce el código de acceso admin.",
+  "Access refused: sign in with an approved admin or moderator account.": "Acceso rechazado: inicia sesión con una cuenta admin o moderador aprobada.",
 };
 
 export const DESCRIPTIONS_ES: Record<string, string> = {
