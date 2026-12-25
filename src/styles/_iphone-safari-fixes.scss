@@ -217,3 +217,26 @@ body .wrapper--home app-homepage .page-container { position: relative !important
     max-width: calc(100% - 56px) !important; font-size: .88rem !important;
   }
 }
+
+
+/* Ajustement CI WebKit titre/cloche : réserve franche. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header:not(.header--home) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 56px !important;
+    column-gap: 8px !important;
+  }
+  body app-navbar header.header:not(.header--home) .nav-lang.nav-lang.nav-lang {
+    width: 56px !important;
+    max-width: 56px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  body app-navbar header.header:not(.header--home) .brand-name.brand-name.brand-name.brand-name {
+    max-width: 92px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: .85rem !important;
+  }
+}
