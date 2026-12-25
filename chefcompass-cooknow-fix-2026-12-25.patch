@@ -1,0 +1,41 @@
+diff --git a/src/styles/_stability.scss b/src/styles/_stability.scss
+--- a/src/styles/_stability.scss
++++ b/src/styles/_stability.scss
+@@ -412,16 +412,20 @@
+    cloche visible avant langue, footer entièrement dans l'écran. */
+ @media (min-width: 1024px) {
+   body .wrapper--home app-navbar header.header--home.header--home {
+-    grid-template-columns: 352px minmax(0, 1fr) 0 44px var(--cc-header-lang) !important;
++    grid-template-columns: 392px minmax(0, 1fr) 0 44px var(--cc-header-lang) !important;
+   }
+   body .wrapper--home app-navbar header.header--home .chefs-compass {
+     display: flex !important;
+     grid-column: 1 !important;
+     grid-row: 1 !important;
+     justify-self: start !important;
+-    width: 208px !important;
+-    min-width: 208px !important;
+-    max-width: 208px !important;
+-    overflow: visible !important;
++    /* Marque assez large pour icône + « Chefs' Compass » entier :
++       à 208px le texte débordait sous le bouton Cook now
++       (capture ultrawide 2560 d'Arturo, 2026-12-25). */
++    width: 248px !important;
++    min-width: 248px !important;
++    max-width: 248px !important;
++    flex: 0 0 248px !important;
++    overflow: hidden !important;
+     visibility: visible !important;
+     opacity: 1 !important;
+   }
+@@ -440,8 +444,10 @@
+   body .wrapper--home app-navbar header.header--home .home-cook-now {
+     display: inline-flex !important;
+     grid-column: 1 !important;
+     grid-row: 1 !important;
+     justify-self: end !important;
++    flex: 0 0 128px !important;
++    margin-left: 16px !important;
+     width: 128px !important;
+     min-width: 128px !important;
+     max-width: 128px !important;
