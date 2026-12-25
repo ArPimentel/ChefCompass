@@ -1,0 +1,91 @@
+// Smoke UI Chefs' Compass — contrôles statiques du code livré (routes,
+// nav, menus, retour, mobile/desktop/ultrawide, clair/sombre) + contrôle
+// lecture seule du site et de l'API en ligne si CC_SMOKE_LIVE=1.
+// Aucune écriture, aucun compte. Lancement : node e2e/ui-smoke.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const exists = (p) => fs.existsSync(path.join(root, p));
+const allStyles = () => fs.readdirSync(path.join(root, 'src/styles'))
+  .filter((f) => f.endsWith('.scss'))
+  .map((f) => read('src/styles/' + f)).join('\n');
+
+let ok = 0, total = 0;
+function check(name, cond) {
+  total++;
+  if (cond) { ok++; console.log('  ✓ ' + name); }
+  else console.log('  ✗ ' + name);
+}
+
+console.log('Smoke UI Chefs’ Compass (statique + lecture seule)');
+const routing = read('src/app/app-routing.module.ts');
+for (const route of ["path: ''", "path: 'recipes'", "path: 'community'",
+  "path: 'conversations'", "path: 'favourites'", "path: 'add-recipe'",
+  "path: 'mon-profil'", "path: 'admin'"])
+  check('Route ' + route, routing.includes(route));
+
+const navbar = fs.readdirSync(path.join(root, 'src/app/component/navbar'))
+  .map((f) => read('src/app/component/navbar/' + f)).join('\n');
+check('Nav : entrées principales présentes',
+  /Accueil|home/i.test(navbar) && /Recettes|recipes/i.test(navbar) &&
+  /Communauté|community/i.test(navbar));
+check('Cloche notifications dans le header', /bell|notif/i.test(navbar));
+check('Recettes mobile : marque bornée, cloche sans chevaucher le titre',
+  /brand-name\.brand-name\s*\{[^}]*text-overflow:\s*ellipsis/.test(allStyles()));
+
+const styles = allStyles();
+check('Mobile : nav basse ≤640px', /max-width:\s*640px/.test(styles));
+check('Desktop/tablette : nav haut dès 641px', /min-width:\s*641px/.test(styles));
+check('Ultrawide 2560 : palier ≥2100px', /min-width:\s*2100px/.test(styles));
+check('Mode sombre défini', /dark-mode/.test(styles));
+check('Accueil : image hero relative (fonctionne partout)',
+  read('src/app/pages/homepage/homepage.component.html')
+    .includes('src="assets/banners/hero-accueil.webp"'));
+check('Accueil sombre : image assombrie',
+  /dark-mode[^{]*\.home-hero-img\s*\{[^}]*brightness\(0?\.38\)/.test(styles) ||
+  /\.home-hero-img/.test(styles) && /brightness\(\.38\)/.test(styles));
+check('Bandeau flash borné (pas plein écran vert)',
+  /\.flash-message/.test(styles) && /max-width:\s*min\(520px/.test(styles));
+
+const appTs = read('src/app/app.component.ts');
+check('Retour arrière géré (historique interne)',
+  /navigation-history|navigateByUrl|goBack|history/i.test(appTs) ||
+  exists('src/app/services/navigation-history'));
+check('Menus ⋯ discussions/messages présents',
+  /more-horizontal|MoreHorizontal|⋯|\.\.\./.test(
+    fs.readdirSync(path.join(root, 'src/app/pages/community'))
+      .map((f) => { try { return read('src/app/pages/community/' + f); } catch { return ''; } })
+      .join('\n')));
+
+const index = read('src/index.html');
+check('SEO : canonical chef-compass.fr',
+  index.includes('https://chef-compass.fr/'));
+check('Marque Chefs’ Compass dans le titre', /Chefs’ Compass|Chefs' Compass/.test(index));
+
+(async () => {
+  if (process.env.CC_SMOKE_LIVE === '1') {
+    const site = process.env.CC_SMOKE_URL || 'https://chef-compass.fr/';
+    const api = process.env.CC_SMOKE_API || 'https://chefcompass-api-upc4.onrender.com';
+    try {
+      const r = await fetch(site, { redirect: 'follow' });
+      check('Site en ligne répond 200 (' + site + ')', r.status === 200);
+      const html = await r.text();
+      check('Site en ligne : marque Chefs’ Compass',
+        /Chefs’ Compass|Chefs' Compass/.test(html));
+    } catch (e) { check('Site en ligne joignable : ' + e.message, false); }
+    try {
+      const r = await fetch(api + '/health');
+      const data = await r.json();
+      check('API en ligne : health OK', r.status === 200 && data.ok === true);
+      check('API en ligne : recettes présentes', data.recipes > 0);
+      console.log('    (health : ' + data.recipes + ' recettes, ' +
+        (data.persistence || '?') + ')');
+    } catch (e) { check('API en ligne joignable : ' + e.message, false); }
+  } else {
+    console.log('  (contrôle en ligne sauté : CC_SMOKE_LIVE=1 pour l’activer)');
+  }
+  console.log('\nRésultat smoke UI : ' + ok + '/' + total + ' contrôles OK');
+  if (ok !== total) process.exit(1);
+})();

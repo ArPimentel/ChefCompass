@@ -317,3 +317,30 @@
   }
   body app-navbar header.header:not(.header--home) .search-slot { display: none !important; }
 }
+
+/* Recettes mobile — cloche jamais sur le titre (bug Playwright
+   2026-12-25) : la marque en nowrap débordait de sa colonne
+   grid dans la case cloche. Marque bornée à sa colonne,
+   titre tronqué proprement si l'écran est très étroit,
+   cloche/FR gardent leurs cases fixes à droite. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header:not(.header--home) .chefs-compass.chefs-compass {
+    overflow: hidden !important; max-width: 100% !important;
+  }
+  body app-navbar header.header:not(.header--home) .compass-link {
+    display: flex !important; align-items: center !important; gap: 6px !important;
+    min-width: 0 !important; max-width: 100% !important; overflow: hidden !important;
+  }
+  body app-navbar header.header:not(.header--home) .nav-logo {
+    flex: 0 0 34px !important; width: 34px !important; height: 34px !important;
+  }
+  body app-navbar header.header:not(.header--home) .brand-name.brand-name {
+    min-width: 0 !important; overflow: hidden !important;
+    text-overflow: ellipsis !important; white-space: nowrap !important;
+    font-size: 1rem !important;
+  }
+  body app-navbar header.header:not(.header--home) .nav-bell.nav-bell,
+  body app-navbar header.header:not(.header--home) .nav-lang.nav-lang {
+    z-index: 2 !important; background: transparent !important;
+  }
+}
