@@ -19,6 +19,7 @@ export const routes: Routes = [
   { path: 'profile/:name', loadChildren: () => import('./pages/profile/profile.module').then((m) => m.ProfileModule) },
   { path: 'favourites', component: FavoritesComponent },
   { path: 'add-recipe', component: RecipeFormComponent },
+  { path: 'securite', loadChildren: () => import('./pages/my-profile/security.module').then((m) => m.SecurityModule) },
   { path: 'mon-profil', loadChildren: () => import('./pages/my-profile/my-profile.module').then((m) => m.MyProfileModule) },
   { path: 'admin', loadChildren: () => import('./pages/admin/admin.module').then((m) => m.AdminModule) },
   { path: 'confirmation-suppression', loadChildren: () => import('./pages/deletion-confirm/deletion-confirm.module').then((m) => m.DeletionConfirmModule) },

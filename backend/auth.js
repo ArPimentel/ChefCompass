@@ -200,11 +200,11 @@ async function sendNewDeviceLoginEmail(user, info = {}, env = process.env, fetch
   const base = frontendUrl(env);
   return sendEmail(user && user.email, 'newDevice', lang, {
     name: user && user.firstName,
-    link: base + '/mon-profil?lang=' + lang + '&security=connected-devices#connection-settings-title',
+    link: base + '/securite?lang=' + lang,
     details,
     extraLinks: [
-      { label: labels.changePassword, href: base + '/?lang=' + lang + '&forgot-password=1' },
-      { label: labels.revokeSessions, href: base + '/mon-profil?lang=' + lang + '&security=connected-devices#connection-settings-title' },
+      { label: labels.changePassword, href: base + '/securite?lang=' + lang + '&action=password' },
+      { label: labels.revokeSessions, href: base + '/securite?lang=' + lang },
     ],
   }, env, fetchImpl);
 }

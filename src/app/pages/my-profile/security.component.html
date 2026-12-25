@@ -1,0 +1,40 @@
+<main class="security">
+  <p class="brand">Chefs’ Compass</p>
+  <h1>Sécuriser mon compte</h1>
+  <p *ngIf="loading">Chargement…</p>
+  <ng-container *ngIf="!loading && needsLogin">
+    <p>Connecte-toi pour voir tes appareils connectés, les déconnecter et changer ton mot de passe.</p>
+    <button type="button" class="btn btn--primary" (click)="openLogin()">Se connecter</button>
+    <section class="card">
+      <h2>Changer mon mot de passe</h2>
+      <p>Ou reçois un lien sécurisé par e-mail, valable 1 heure.</p>
+      <label>E-mail <input type="email" [(ngModel)]="email" autocomplete="email"></label>
+      <button type="button" class="btn btn--neutral" [disabled]="sending || !email" (click)="sendPasswordLink()">{{ sending ? 'Envoi…' : 'Recevoir le lien' }}</button>
+    </section>
+  </ng-container>
+  <ng-container *ngIf="!loading && !needsLogin">
+    <section class="card">
+      <h2>Appareils connectés</h2>
+      <p *ngIf="!sessions.length">Aucun appareil à afficher.</p>
+      <article class="device" *ngFor="let s of sessions">
+        <div><strong>{{ label(s) }}</strong><span *ngIf="s.current"> · Cet appareil</span></div>
+        <button type="button" class="btn btn--neutral" *ngIf="!s.current" [disabled]="revokingId === '' + s.id" (click)="revoke(s)">Déconnecter</button>
+      </article>
+      <ng-container *ngIf="others">
+        <button type="button" class="btn btn--danger" *ngIf="!confirmOthers" (click)="confirmOthers = true">Déconnecter les autres appareils</button>
+        <div *ngIf="confirmOthers"><p>Déconnecter tous les autres appareils ? Celui-ci restera connecté.</p>
+          <button type="button" class="btn btn--danger" [disabled]="revokingOthers" (click)="revokeOthers()">Oui, déconnecter</button>
+          <button type="button" class="btn btn--neutral" (click)="confirmOthers = false">Annuler</button></div>
+      </ng-container>
+    </section>
+    <section class="card">
+      <h2>Changer mon mot de passe</h2>
+      <p>Un lien sécurisé, valable 1 heure, sera envoyé à ton e-mail.</p>
+      <label>E-mail <input type="email" [(ngModel)]="email" autocomplete="email"></label>
+      <button type="button" class="btn btn--primary" [disabled]="sending || !email" (click)="sendPasswordLink()">{{ sending ? 'Envoi…' : 'Recevoir le lien' }}</button>
+    </section>
+  </ng-container>
+  <p class="success" *ngIf="message" role="status">{{ message }}</p>
+  <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+  <a routerLink="/">Retour à l’accueil</a>
+</main>

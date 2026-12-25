@@ -91,6 +91,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   constructor(private api: ApiService, private loginModal: LoginModalService, private auth: AuthUserService, private router: Router, private language: LanguageService) {}
 
   async ngOnInit(): Promise<void> {
+    if (new URLSearchParams(window.location.search).get('security')) { void this.router.navigateByUrl('/securite'); return; }
     // Connexion depuis cette page invitée (ex. après révocation sur un
     // autre appareil) : recharger le vrai profil sans refresh manuel.
     this.authSubscriptions.add(this.auth.loginSuccessEvent.subscribe(() => {
