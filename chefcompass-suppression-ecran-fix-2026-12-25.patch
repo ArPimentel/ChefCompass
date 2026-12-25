@@ -1,0 +1,79 @@
+diff --git a/src/app/app.component.html b/src/app/app.component.html
+index 46acbf7..52a286e 100644
+--- a/src/app/app.component.html
++++ b/src/app/app.component.html
+@@ -1,11 +1,11 @@
+ <a class="cc-skip-link" href="#contenu">{{ 'Skip to content' | tr }}</a>
+-<div class="wrapper" [class.wrapper--home]="isHome">
++<div class="wrapper" [class.wrapper--home]="isHome" [class.wrapper--bare]="isSecurity">
+   <section class="pages">
+     <ng-container *ngIf="isNavbarAbove && !isSecurity">
+       <app-navbar></app-navbar>
+     </ng-container>
+-  <div class="maintenance-banner" *ngIf="maintenanceVisible" role="status"><span>{{ maintenanceText }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
+-  <div class="demo-banner" *ngIf="!maintenanceVisible && recipesSource !== 'api'">
++  <div class="maintenance-banner" *ngIf="maintenanceVisible && !isSecurity" role="status"><span>{{ maintenanceText }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
++  <div class="demo-banner" *ngIf="!isSecurity && !maintenanceVisible && recipesSource !== 'api'">
+     <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'Connection problem: you are seeing example recipes. Your favourites and comments stay on this device.' | tr }}</span>
+     <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
+   </div>
+diff --git a/src/app/app.component.scss b/src/app/app.component.scss
+index 991436b..8fc3179 100644
+--- a/src/app/app.component.scss
++++ b/src/app/app.component.scss
+@@ -100,3 +100,8 @@ main.swipe-enter-prev { animation: swipe-enter-prev .28s ease-out; }
+ @media (prefers-reduced-motion: reduce) {
+   main.swipe-enter-next, main.swipe-enter-prev { animation: none; }
+ }
++
++/* Écrans dédiés (sécurité, confirmation suppression) : pas de nav,
++   footer ni padding header — sinon page vide + scroll inutile. */
++.wrapper--bare { min-height: 100dvh; }
++.wrapper--bare main { padding-top: 0 !important; }
+diff --git a/src/app/app.component.ts b/src/app/app.component.ts
+index efc5bea..395cdfd 100644
+--- a/src/app/app.component.ts
++++ b/src/app/app.component.ts
+@@ -64,7 +64,7 @@ export class AppComponent implements OnInit {
+   private lastPath = '/';
+   private sectionTouch: { x: number; y: number } | null = null;
+   private pendingSwipeDirection: 'next' | 'prev' | null = null;
+-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); this.isSecurity = window.location.pathname === '/securite'; }
++  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); this.isSecurity = ['/securite','/confirmation-suppression'].includes(window.location.pathname); document.body.classList.toggle('cc-bare-page', this.isSecurity); }
+   ngOnInit(): void {
+     // iPhone : nav basse collée au-dessus du clavier (visualViewport).
+     try {
+@@ -116,7 +116,7 @@ export class AppComponent implements OnInit {
+     // ramène à cette page (accueil, communauté, favoris, profil...).
+     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
+       const path = ((e as NavigationEnd).urlAfterRedirects || '/').split(/[?#]/)[0] || '/';
+-      this.isHome = path === '/'; this.isSecurity = path === '/securite';
++      this.isHome = path === '/'; this.isSecurity = path === '/securite' || path === '/confirmation-suppression'; document.body.classList.toggle('cc-bare-page', this.isSecurity);
+       try {
+         if (path === '/add-recipe' && this.lastPath !== '/add-recipe') {
+           sessionStorage.setItem('chefcompass-before-add', this.lastPath);
+diff --git a/src/app/pages/deletion-confirm/deletion-confirm.component.scss b/src/app/pages/deletion-confirm/deletion-confirm.component.scss
+index 0c10bcb..f9ec4c6 100644
+--- a/src/app/pages/deletion-confirm/deletion-confirm.component.scss
++++ b/src/app/pages/deletion-confirm/deletion-confirm.component.scss
+@@ -1 +1,7 @@
+-.del{max-width:640px;margin:24px auto;padding:16px}.del__card{border:1px solid var(--border,#d8c7b8);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}.del label{display:flex;flex-direction:column;gap:6px;font-weight:600}.del input{min-height:52px;border-radius:12px;padding:0 14px;font-size:16px}.del__btn{min-height:52px;border:0;border-radius:999px;background:#b42318;color:#fff;font-weight:700}.del__btn:disabled{opacity:.45}.del__error{color:#b42318;font-weight:600}
++.del{min-height:100dvh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:20px 16px}
++.del__card{width:100%;max-width:560px;box-sizing:border-box;border:1px solid var(--border,#d8c7b8);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}
++.del h1{margin:0}.del p{margin:0}.del ul{margin:0;padding-left:20px}
++.del label{display:flex;flex-direction:column;gap:6px;font-weight:600}
++.del input{min-height:52px;border-radius:12px;padding:0 14px;font-size:16px;box-sizing:border-box;width:100%}
++.del__btn{min-height:52px;border:0;border-radius:999px;background:#b42318;color:#fff;font-weight:700}
++.del__btn:disabled{opacity:.45}.del__error{color:#b42318;font-weight:600}
+diff --git a/src/styles.scss b/src/styles.scss
+index a6481b9..35773d7 100644
+--- a/src/styles.scss
++++ b/src/styles.scss
+@@ -61,3 +61,7 @@
+ 
+ /* Fiche recette : pas de recherche catalogue ni étoile superposée. */
+ @media (max-width:640px){body app-navbar header .search{max-width:calc(100vw - 84px)!important;margin-left:auto!important}}
++
++/* Écrans dédiés sans nav/footer : retirer les paddings globaux
++   header/nav basse qui créaient page vide + scroll. */
++body.cc-bare-page { padding-top: 0 !important; padding-bottom: 0 !important; }
