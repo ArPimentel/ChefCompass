@@ -141,8 +141,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     this.loginModal.open({ mode }, event.currentTarget as HTMLElement);
   }
   get displayComments(): any[] {
-    const examples = this.userService.exampleCommentsFor(this.recipe.id);
-    if (this.recipe.apiId) return [...examples, ...this.serverComments];
+    if (this.recipe.apiId) return this.serverComments;
     return this.userService.getCommentsByRecipeId(this.recipe.id);
   }
   async loadServerComments(): Promise<void> {

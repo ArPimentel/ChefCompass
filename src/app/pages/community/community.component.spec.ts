@@ -299,20 +299,17 @@ describe('CommunityComponent — polling sans clignotement', () => {
   });
 });
 
-describe('CommunityComponent — retour « Tout » recherche/filtres', () => {
-  it('dessert + Japon sans résultat, un geste ramène toutes les recettes', () => {
+describe('CommunityComponent — dernières créations des membres', () => {
+  it('garde seulement les créations membres approuvées, récentes d’abord, sans doublon', () => {
     const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
     c.recipes = [
-      { id: 1, recipeName: 'sushi', description: '', category: { categoryName: 'Plat' }, country: { countryName: 'Japon' } },
-      { id: 2, recipeName: 'tiramisu', description: '', category: { categoryName: 'Dessert' }, country: { countryName: 'Italie' } },
+      { id: 1, apiId: 'ref', recipeName: 'catalogue', author: 'Chefs’ Compass', ownerId: null },
+      { id: 2, apiId: 'm1', recipeName: 'ancienne', author: 'Awa', ownerId: 'u1', moderationStatus: 'approved', createdAt: '2026-12-20T10:00:00Z' },
+      { id: 3, apiId: 'm2', recipeName: 'récente', author: 'Diego', ownerId: 'u2', moderationStatus: 'approved', createdAt: '2026-12-25T10:00:00Z' },
+      { id: 4, apiId: 'm2', recipeName: 'doublon', author: 'Diego', ownerId: 'u2', moderationStatus: 'approved', createdAt: '2026-12-25T11:00:00Z' },
+      { id: 5, apiId: 'm3', recipeName: 'en attente', author: 'Emma', ownerId: 'u3', moderationStatus: 'pending', createdAt: '2026-12-25T12:00:00Z' },
     ] as any;
-    c.filter = 'dessert'; c.recipeCountry = 'Japon'; c.recipeFilterOpen = true;
-    expect(c.hasRecipeFilter).toBeTrue();
-    expect(c.visibleRecipes.length).toBe(0);
-    c.clearRecipeFilters();
-    expect(c.hasRecipeFilter).toBeFalse();
-    expect(c.recipeFilterOpen).toBeFalse();
-    expect(c.visibleRecipes.length).toBe(2);
+    expect(c.latestMemberCreations.map((r) => r.apiId)).toEqual(['m2', 'm1']);
   });
 });
 

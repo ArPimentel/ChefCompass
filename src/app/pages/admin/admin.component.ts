@@ -27,6 +27,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   deletionHistory: any[] = [];
   allRecipes: any[] = [];
   selectedRecipeIds = new Set<string>();
+  reviewedDuplicateKeys = new Set<string>(this.readReviewedDuplicates());
+  showReviewedDuplicates = false;
   bulkEnabled: Record<string, boolean> = {};
   bulkValues: Record<string, string> = { recipe_type: '', country_of_origin: '', difficulty: '', prep_time: '', cook_time: '', price: '', moderationStatus: 'approved', allergens: '', diet: '', tags: '' };
   bulkPreview: any = null;
@@ -103,7 +105,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   adminTabs = [
     { id: 'home', label: 'Home', keywords: 'accueil inicio home banner banniere bandeau hero image imagen portada titre slogan sous-titre couleur couleurs maintenance contenu site texte textes forme formes' },
     { id: 'community', label: 'Community', keywords: 'communaute comunidad community banner banniere bandeau hero image imagen portada profils attente approuver refuser signalements commentaires messages moderation membres photo photos profil membre avatar' },
-    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas favoritos favoris favorites banner banniere bandeau hero image imagen portada photos recette images cartes moderation' },
+    { id: 'recipes', label: 'Recipes and favorites', keywords: 'recettes recette recetas doublons doublon duplicates duplicate duplicados fusion merge favoritos favoris favorites banner banniere bandeau hero image imagen portada photos recette images cartes moderation' },
     { id: 'add', label: 'Add a recipe', keywords: 'ajouter ajouter recette anadir receta formulaire validation publication images photos' },
     { id: 'profile', label: 'User profile', keywords: 'profil perfil profile utilisateur photo photos membre avatar confidentialite compte pause moderation' },
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
@@ -112,7 +114,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test depannage debogage prueba crear perfil' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
-  adminSearchSuggestions = ['Header', 'Navigation bar', 'Top menu', 'Buttons', 'Banner', 'Banner image', 'Home banner', 'Community banner', 'Favorites banner', 'Home', 'Community', 'Recipes and favorites', 'User profile', 'Notifications', 'Members', 'Emails'];
+  adminSearchSuggestions = ['Header', 'Navigation bar', 'Top menu', 'Buttons', 'Banner', 'Banner image', 'Home banner', 'Community banner', 'Favorites banner', 'Home', 'Community', 'Recipes and favorites', 'Possible duplicates', 'User profile', 'Notifications', 'Members', 'Emails'];
   activeTab = 'community';
   adminSearch = '';
   /* Appareil détecté : viewport + pointer/hover, dynamique au redimensionnement.
@@ -564,6 +566,74 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
     return [];
   }
+  private readReviewedDuplicates(): string[] {
+    try { return JSON.parse(localStorage.getItem('chefcompass-reviewed-duplicates') || '[]'); }
+    catch { return []; }
+  }
+  private duplicateTokens(value: any): Set<string> {
+    return new Set(this.normalizeSearch(String(value || '')).split(' ').filter((w) => w.length > 2));
+  }
+  private tokenSimilarity(a: Set<string>, b: Set<string>): number {
+    if (!a.size || !b.size) return 0;
+    const common = [...a].filter((w) => b.has(w)).length;
+    return common / Math.max(a.size, b.size);
+  }
+  private duplicateIngredients(r: any): Set<string> {
+    const raw = Array.isArray(r?.ingredients) ? r.ingredients : Array.isArray(r?.ingredientRecipes) ? r.ingredientRecipes : [];
+    return new Set(raw.map((x: any) => this.normalizeSearch(String(typeof x === 'string' ? x : x?.name || x?.ingredientName || x?.ingredient?.name || ''))).filter(Boolean));
+  }
+  /**
+   * Détection seulement : aucun merge, aucune suppression automatique.
+   * L'admin compare, sélectionne manuellement, puis décide.
+   */
+  get possibleDuplicateGroups(): { key: string; reasons: string[]; recipes: any[] }[] {
+    const groups = new Map<string, { key: string; reasons: Set<string>; recipes: Map<string, any> }>();
+    const add = (a: any, b: any, reason: string) => {
+      const ids = [String(a.id), String(b.id)].sort();
+      const key = ids.join('|');
+      if (!groups.has(key)) groups.set(key, { key, reasons: new Set(), recipes: new Map() });
+      const group = groups.get(key)!;
+      group.reasons.add(reason);
+      group.recipes.set(String(a.id), a);
+      group.recipes.set(String(b.id), b);
+    };
+    for (let i = 0; i < this.allRecipes.length; i++) {
+      for (let j = i + 1; j < this.allRecipes.length; j++) {
+        const a = this.allRecipes[i], b = this.allRecipes[j];
+        if (String(a.id) === String(b.id)) continue;
+        const titleA = this.normalizeSearch(this.recipeTitle(a));
+        const titleB = this.normalizeSearch(this.recipeTitle(b));
+        const sameOwner = !!a.ownerId && String(a.ownerId) === String(b.ownerId);
+        const titleSimilarity = this.tokenSimilarity(this.duplicateTokens(titleA), this.duplicateTokens(titleB));
+        const ingredientSimilarity = this.tokenSimilarity(this.duplicateIngredients(a), this.duplicateIngredients(b));
+        if (titleA && titleA === titleB && sameOwner) add(a, b, 'Same title and same author');
+        else if (titleA && titleA === titleB) add(a, b, 'Same title, different authors');
+        if (sameOwner && titleSimilarity >= 0.8) add(a, b, 'Very similar titles, same author');
+        if (ingredientSimilarity >= 0.8 && titleSimilarity >= 0.5) add(a, b, 'Very similar ingredients and title');
+        if (a.dishKey && b.dishKey && String(a.dishKey) === String(b.dishKey) && sameOwner) add(a, b, 'Same dish key and same author');
+      }
+    }
+    return [...groups.values()]
+      .map((g) => ({ key: g.key, reasons: [...g.reasons], recipes: [...g.recipes.values()] }))
+      .filter((g) => this.showReviewedDuplicates || !this.reviewedDuplicateKeys.has(g.key))
+      .sort((a, b) => b.recipes.length - a.recipes.length || this.recipeTitle(a.recipes[0]).localeCompare(this.recipeTitle(b.recipes[0])));
+  }
+  get reviewedDuplicateCount(): number { return this.reviewedDuplicateKeys.size; }
+  selectDuplicateGroup(group: { recipes: any[] }): void {
+    this.selectedRecipeIds = new Set(group.recipes.map((r) => String(r.id)).slice(0, 50));
+    this.message = 'Duplicate group selected. Nothing was merged: compare them, then decide manually.';
+  }
+  markDuplicateReviewed(group: { key: string }): void {
+    this.reviewedDuplicateKeys.add(group.key);
+    try { localStorage.setItem('chefcompass-reviewed-duplicates', JSON.stringify([...this.reviewedDuplicateKeys])); } catch { /* stockage indisponible */ }
+    this.message = 'Marked as reviewed: these recipes stay separate. No merge was made.';
+  }
+  unmarkDuplicateReviewed(group: { key: string }): void {
+    this.reviewedDuplicateKeys.delete(group.key);
+    try { localStorage.setItem('chefcompass-reviewed-duplicates', JSON.stringify([...this.reviewedDuplicateKeys])); } catch { /* stockage indisponible */ }
+  }
+  isDuplicateReviewed(group: { key: string }): boolean { return this.reviewedDuplicateKeys.has(group.key); }
+
   recipeCategory(r: any): string {
     const raw = this.recipeText(r, 'recipe_type', 'category');
     const key = raw.toLowerCase().replace(/[^a-z]/g, '');

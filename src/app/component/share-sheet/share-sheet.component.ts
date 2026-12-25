@@ -109,7 +109,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       .filter((profile) => !mine.has(this.normalizeName(profile.name)) && !realNames.has(profile.name.toLowerCase()))
       .map((profile) => ({
         id: '', name: profile.name, specialty: profile.specialty,
-        color: profile.color || authorColor(profile.name), online: !!profile.online,
+        color: profile.color || authorColor(profile.name), online: false,
         isFriend: !!req[profile.name], initials: authorInitials(profile.name),
         isDemo: true, photo: '',
       }));

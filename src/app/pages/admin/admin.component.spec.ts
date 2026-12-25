@@ -214,3 +214,24 @@ describe('AdminComponent member list', () => {
     expect(admin.profileStatusLabel(admin.users[2])).toBe('Profile incomplete');
   });
 });
+
+describe('AdminComponent possible duplicates', () => {
+  it('detects pairs for human review and never merges automatically', () => {
+    const admin = new AdminComponent({} as any, { t: (x: string) => x } as any, {} as any);
+    admin.allRecipes = [
+      { id: '1', recipe_name: 'Tiramisu café', ownerId: 'u1', ingredients: ['mascarpone', 'café', 'cacao'] },
+      { id: '2', recipe_name: 'Tiramisu cafe', ownerId: 'u1', ingredients: ['mascarpone', 'café', 'cacao'] },
+      { id: '3', recipe_name: 'Soupe de légumes', ownerId: 'u2', ingredients: ['carotte', 'poireau'] },
+    ];
+    const groups = admin.possibleDuplicateGroups;
+    expect(groups.length).toBe(1);
+    expect(groups[0].recipes.map((r: any) => r.id).sort()).toEqual(['1', '2']);
+    admin.selectDuplicateGroup(groups[0]);
+    expect([...admin.selectedRecipeIds].sort()).toEqual(['1', '2']);
+    expect(admin.allRecipes.length).toBe(3);
+    admin.markDuplicateReviewed(groups[0]);
+    expect(admin.possibleDuplicateGroups.length).toBe(0);
+    admin.showReviewedDuplicates = true;
+    expect(admin.possibleDuplicateGroups.length).toBe(1);
+  });
+});

@@ -11,11 +11,12 @@
     <p class="community_demo" *ngIf="apiProfilesState === 'loading'" role="status">{{ 'Loading profiles…' | tr }}</p>
     <p class="community_demo" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
     <ul class="community_stats" [class.community_stats--loading]="isLoading" [attr.aria-hidden]="isLoading ? true : null">
-      <li><strong>{{ recipes.length }}</strong> {{ 'shared recipes' | tr }}</li>
+      <li><strong>{{ realMemberCount }}</strong> {{ 'real members' | tr }}</li>
+      <li><strong>{{ memberCreationCount }}</strong> {{ 'member creations' | tr }}</li>
       <li><strong>{{ countryCount }}</strong> {{ 'countries' | tr }}</li>
-      <li><strong>{{ localCount }}</strong> {{ 'shared by you' | tr }}</li>
-      <li><strong>{{ commentCount }}</strong> {{ 'comments from you' | tr }}</li>
+      <li><strong>{{ exampleProfileCount }}</strong> {{ 'example profiles (demo)' | tr }}</li>
     </ul>
+    <p class="community_demo">{{ 'Demo examples are labelled and never counted in real member statistics or ratings.' | tr }}</p>
   </header>
 
 
@@ -25,7 +26,7 @@
     <p *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
   </header>
   <nav class="community_tabs" [class.community_tabs--single]="isGuest" *ngIf="!conversationsPage" [attr.aria-label]="'Community sections' | tr">
-    <span class="active" aria-current="page">{{ 'People & recipes' | tr }}</span>
+    <span class="active" aria-current="page">{{ 'Chefs & creations' | tr }}</span>
     <a class="community_tabs-link" *ngIf="!isGuest" routerLink="/conversations">{{ 'Discussions' | tr }}</a>
   </nav>
   <nav class="community_tabs community_tabs--discussions" [class.community_tabs--thread-open]="!!withName" *ngIf="conversationsPage" [attr.aria-label]="'Discussions' | tr">
@@ -347,7 +348,7 @@
   </section>
 
   <ng-container *ngIf="!conversationsPage && tab === 'recipes'">
-  <h2 class="people_title">{{ 'People in the community' | tr }}</h2>
+  <h2 class="people_title">{{ 'The chefs' | tr }}</h2>
   <div class="community_filter people_search">
     <input type="search" [(ngModel)]="peopleSearch" (ngModelChange)="onPeopleSearch()" (keyup.enter)="completePeopleSearch()" autocomplete="off" (focus)="showPeopleSuggestions = true" (blur)="showPeopleSuggestions = false" [attr.placeholder]="'Search a person' | tr" [attr.aria-label]="'Search a person' | tr" />
     <div class="cc-suggestions" *ngIf="visiblePeopleSuggestions.length" role="listbox">
@@ -368,66 +369,21 @@
   </div>
   <div #peopleEnd *ngIf="peopleHasMore" aria-hidden="true"></div>
   <button type="button" class="community_more people_more" *ngIf="peopleHasMore" [disabled]="peopleLoading" (click)="loadMorePeople()">{{ peopleLoading ? ('Loading profiles…' | tr) : ('Show more' | tr) }}</button>
-  <!-- Barre Communauté : pleine largeur fixe, pas d'animation
-       extensible (celle-ci est réservée à la section Recettes).
-       Loupe à gauche, X si texte, filtres à l'intérieur. -->
-  <div class="community_filter community_recipe-search">
-    <span class="community_search-icon" aria-hidden="true">⌕</span>
-    <input #communitySearchInput
-      type="text" inputmode="search"
-      [(ngModel)]="filter" (ngModelChange)="onFilterChange()" (keyup.enter)="completeCommunityRecipeSearch()"
-      autocomplete="off" (focus)="showRecipeSuggestions = true" (blur)="showRecipeSuggestions = false"
-      [attr.placeholder]="'Filter community recipes, countries...' | tr"
-      [attr.aria-label]="'Filter community recipes' | tr"
-    />
-    <button type="button" class="community_search-clear" *ngIf="filter"
-      (click)="filter = ''; onFilterChange(); communitySearchInput.focus()"
-      [attr.aria-label]="'Clear search' | tr" [attr.title]="'Clear search' | tr">✕</button>
-    <span class="community_search-separator" aria-hidden="true"></span>
-    <button type="button" class="community_filter-btn"
-      [class.community_filter-btn--active]="!!recipeCategory || !!recipeCountry"
-      (click)="recipeFilterOpen = !recipeFilterOpen"
-      [attr.aria-expanded]="recipeFilterOpen" [attr.aria-label]="'Filters' | tr" [attr.title]="'Filters' | tr">
-      <span aria-hidden="true">⚙</span>{{ 'Filter' | tr }}
-      <span class="community_filter-badge" *ngIf="recipeCategory || recipeCountry">{{ (recipeCategory ? 1 : 0) + (recipeCountry ? 1 : 0) }}</span>
-    </button>
-  </div>
-  <div class="cc-suggestions cc-suggestions--community" *ngIf="visibleRecipeSuggestions.length" role="listbox">
-    <button type="button" class="cc-suggestion" role="option" *ngFor="let word of visibleRecipeSuggestions"
-      (mousedown)="$event.preventDefault(); pickRecipeSuggestion(word)">{{ word }}</button>
-  </div>
-  <div class="community_filter-panel" *ngIf="recipeFilterOpen">
-      <label>{{ 'Category' | tr }}
-        <select [(ngModel)]="recipeCategory" (ngModelChange)="onFilterChange()">
-          <option value="">{{ 'All' | tr }}</option>
-          <option *ngFor="let c of recipeCategories" [value]="c">{{ c | tr }}</option>
-        </select>
-      </label>
-      <label>{{ 'Country' | tr }}
-        <select [(ngModel)]="recipeCountry" (ngModelChange)="onFilterChange()">
-          <option value="">{{ 'All' | tr }}</option>
-          <option *ngFor="let c of recipeCountries" [value]="c">{{ c | tr }}</option>
-        </select>
-      </label>
-      <button type="button" class="community_filter-reset-btn community_filter-panel-all" (click)="clearRecipeFilters()">{{ 'All' | tr }} — {{ 'See all recipes' | tr }}</button>
+  <div class="community_creations-head">
+    <div>
+      <h2 class="people_title">{{ 'Latest member creations' | tr }}</h2>
+      <p class="community_creations-intro">{{ 'The newest recipes shared by members. The full catalogue lives in All recipes.' | tr }}</p>
+    </div>
+    <a class="community_catalogue-link" routerLink="/recipes">{{ 'See all recipes' | tr }} →</a>
   </div>
 
-  <div class="community_filter-reset" *ngIf="hasRecipeFilter">
-    <span class="community_filter-reset-chips" aria-hidden="true">
-      <span *ngIf="filter.trim()">« {{ filter.trim() }} »</span>
-      <span *ngIf="recipeCategory">{{ recipeCategory | tr }}</span>
-      <span *ngIf="recipeCountry">{{ recipeCountry | tr }}</span>
-    </span>
-    <button type="button" class="community_filter-reset-btn" (click)="clearRecipeFilters()">{{ 'See all recipes' | tr }}</button>
-  </div>
-
-  <div class="community_empty" *ngIf="!isLoading && visibleRecipes.length === 0">
-    <p>{{ 'No community recipe matches your filter yet.' | tr }}</p>
-    <button type="button" class="community_filter-reset-btn" *ngIf="hasRecipeFilter" (click)="clearRecipeFilters()">{{ 'See all recipes' | tr }}</button>
+  <div class="community_empty" *ngIf="!isLoading && latestMemberCreations.length === 0">
+    <p>{{ 'No member creation yet. Be the first to share one.' | tr }}</p>
+    <a class="community_filter-reset-btn" routerLink="/recipes">{{ 'See all recipes' | tr }}</a>
   </div>
 
   <div class="community_grid">
-    <article class="community_card" appCardSwipe *ngFor="let recipe of pagedRecipes; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
+    <article class="community_card" appCardSwipe *ngFor="let recipe of latestMemberCreations; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
       <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
@@ -503,10 +459,8 @@
       </div>
     </article>
   </div>
-  <div class="community_pagination">
-    <p class="community_count" *ngIf="visibleRecipes.length > 0">{{ displayedCount }} / {{ visibleRecipes.length }} {{ 'recipes shown' | tr }}</p>
-    <button type="button" class="community_more" *ngIf="remainingCount > 0" (click)="showMore()">{{ 'Show more' | tr }} ({{ remainingCount }})</button>
-    <button type="button" class="community_top" *ngIf="showBackToTop" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>
+  <div class="community_pagination" *ngIf="showBackToTop">
+    <button type="button" class="community_top" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>
   </div>
 
   </ng-container>
@@ -517,4 +471,3 @@
 <datalist id="people-search-words"><option *ngFor="let word of peopleSuggestions" [value]="word"></option></datalist>
 <datalist id="recipient-search-words"><option *ngFor="let word of recipientSuggestions" [value]="word"></option></datalist>
 <datalist id="chat-search-words"><option *ngFor="let word of chatSuggestions" [value]="word"></option></datalist>
-<datalist id="community-recipe-search-words"><option *ngFor="let word of communityRecipeSuggestions" [value]="word"></option></datalist>
