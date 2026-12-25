@@ -16,9 +16,9 @@ const DEFAULTS = {
     es: { subject: 'Bienvenido a Chefs’ Compass — tu correo está confirmado', body: 'Hola {{prenom}},\n\nTu correo está confirmado. Completa tu perfil, guarda tus recetas favoritas y únete a la comunidad.\n\nCompletar mi perfil: {{lien}}' },
   },
   profileApproved: {
-    fr: { subject: 'Chefs’ Compass — ton profil est validé', body: 'Bonjour {{prenom}},\n\nBonne nouvelle : ton profil Chefs’ Compass est validé. Tu apparais maintenant dans la communauté et tu peux partager tes recettes.\n\nVoir la communauté : {{lien}}' },
-    en: { subject: 'Chefs’ Compass — your profile is approved', body: 'Hello {{prenom}},\n\nGood news: your Chefs’ Compass profile is approved. You now appear in the community and can share your recipes.\n\nSee the community: {{lien}}' },
-    es: { subject: 'Chefs’ Compass — tu perfil está validado', body: 'Hola {{prenom}},\n\nBuenas noticias: tu perfil de Chefs’ Compass está validado. Ya apareces en la comunidad y puedes compartir tus recetas.\n\nVer la comunidad: {{lien}}' },
+    fr: { subject: 'Chefs’ Compass — ton profil est validé', body: 'Bonjour {{prenom}},\n\nBonne nouvelle : ton profil Chefs’ Compass est validé. Tu apparaîtras dans la communauté dès que ton profil est complet (bio, spécialité et e-mail vérifié), et tu peux déjà partager tes recettes.\n\nVoir la communauté : {{lien}}' },
+    en: { subject: 'Chefs’ Compass — your profile is approved', body: 'Hello {{prenom}},\n\nGood news: your Chefs’ Compass profile is approved. You will appear in the community as soon as your profile is complete (bio, specialty and verified email), and you can already share your recipes.\n\nSee the community: {{lien}}' },
+    es: { subject: 'Chefs’ Compass — tu perfil está validado', body: 'Hola {{prenom}},\n\nBuenas noticias: tu perfil de Chefs’ Compass está validado. Aparecerás en la comunidad en cuanto tu perfil esté completo (biografía, especialidad y correo verificado), y ya puedes compartir tus recetas.\n\nVer la comunidad: {{lien}}' },
   },
   profileRejected: {
     fr: { subject: 'Chefs’ Compass — ton profil n’a pas été validé', body: 'Bonjour {{prenom}},\n\nTon profil Chefs’ Compass n’a pas été validé pour le moment. Vérifie ta description et tes spécialités, puis réessaie.\n\nCompléter mon profil : {{lien}}' },

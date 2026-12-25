@@ -66,7 +66,7 @@
           <ng-container *ngIf="!communityVisible(u)">{{ 'Invisible in the community:' | tr }} <ng-container *ngFor="let reason of communityReasons(u); let last = last">{{ communityReasonLabel(reason) | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</ng-container>
         </p>
         <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
-        <p class="notice notice--warn" *ngIf="!canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
+        <p class="notice notice--warn" *ngIf="!canApprove(u)">{{ 'Approval is possible now. The profile stays invisible in the community until complete. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
           <button type="button" class="btn btn--approve btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
           <button type="button" class="btn btn--neutral btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
@@ -466,18 +466,20 @@
         <p class="member_spec">{{ 'For troubleshooting and debugging only. Simple form, admin only. Use a test email (example.com, .test…): no email is sent and real users still confirm their email as usual.' | tr }}</p>
         <label class="field">{{ 'First name' | tr }}<input [(ngModel)]="testFirstName" maxlength="60" autocomplete="off" /></label>
         <label class="field">{{ 'Test email' | tr }}<input [(ngModel)]="testProfileEmail" type="email" placeholder="test@example.com" autocomplete="off" /></label>
-        <label class="field">{{ 'Password' | tr }}<input [(ngModel)]="testPassword" type="text" minlength="8" autocomplete="off" /></label>
+        <label class="field">{{ 'Password' | tr }}<input [(ngModel)]="testPassword" type="password" minlength="8" autocomplete="off" /></label>
         <label class="field">{{ 'Specialty (optional)' | tr }}<input [(ngModel)]="testSpecialty" maxlength="80" autocomplete="off" /></label>
-        <label class="field"><span><input type="checkbox" [(ngModel)]="testApprove" /> {{ 'Approve right away (visible in the community, marked TEST)' | tr }}</span></label>
+        <label class="field field--check"><span><input type="checkbox" [(ngModel)]="testApprove" /> {{ 'Approve right away (visible in the community, marked TEST)' | tr }}</span></label>
         <div class="actions">
           <button type="button" class="btn btn--neutral" (click)="fillTestProfileExample()">{{ 'Fill an example' | tr }}</button>
           <button type="button" class="btn btn--primary" [disabled]="busyId === 'member-test-profile'" (click)="createTestProfile()">{{ 'Create the test profile' | tr }}</button>
         </div>
+        <p class="member_spec" *ngIf="testProfileFeedback" role="status">{{ testProfileFeedback | tr }}</p>
       </article>
       <div class="bulk-bar">
         <button type="button" class="btn btn--neutral" [disabled]="!selectableUsers.length" (click)="selectAllUsers()">{{ 'Select all' | tr }}</button>
         <button type="button" class="btn btn--neutral" [disabled]="!selectedUserIds.size" (click)="clearSelectedUsers()">{{ 'Clear selection' | tr }}</button>
         <span aria-live="polite">{{ selectedUserIds.size }} {{ 'selected' | tr }}</span>
+        <label class="field--check"><input type="checkbox" [(ngModel)]="deleteContentToo" /> {{ 'Also remove their public recipes (otherwise kept anonymized as Former member)' | tr }}</label>
         <button type="button" class="btn btn--danger" [disabled]="!selectedUserIds.size || busyId === 'bulk-delete'" (click)="deleteSelectedUsers()">{{ 'Request deletion' | tr }} ({{ selectedUserIds.size }})</button>
       </div>
       <label class="field" *ngIf="selectedUserIds.size">{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
@@ -505,10 +507,11 @@
           <ng-container *ngIf="!communityVisible(u)">{{ 'Invisible in the community:' | tr }} <ng-container *ngFor="let reason of communityReasons(u); let last = last">{{ communityReasonLabel(reason) | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</ng-container>
         </p>
         <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
-        <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is not possible yet. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
+        <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is possible now. The profile stays invisible in the community until complete. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
-          <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'rejected'" [disabled]="busyId === 'member-' + u.id" (click)="approveProfile(u.id)">{{ 'Revalidate profile' | tr }}</button>
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'banned'" [disabled]="busyId === 'member-' + u.id" (click)="unbanUser(u)">{{ 'Lift ban' | tr }}</button>
           <button type="button" class="btn btn--primary" *ngIf="u.profilePaused" [disabled]="busyId === 'member-' + u.id" (click)="resumeUser(u)">{{ 'Reactivate profile' | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="!u.profilePaused && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="pauseUser(u)">{{ 'Pause profile' | tr }}</button>
@@ -558,7 +561,15 @@
     </section>
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
-      <h2>{{ 'Profile deletion history' | tr }} <span class="count">{{ deletionHistory.length }}</span></h2>
+      <h2>{{ 'Profile deletion history' | tr }} <span class="count">{{ deletionTotal }}</span></h2>
+      <div class="bulk-bar">
+        <select [(ngModel)]="deletionStatus" (ngModelChange)="reloadDeletions()" [attr.aria-label]="'Status' | tr">
+          <option value="">{{ 'All' | tr }}</option><option value="requested">requested</option><option value="deleted">deleted</option><option value="cancelled">cancelled</option><option value="expired">expired</option>
+        </select>
+        <input type="search" [(ngModel)]="deletionQuery" (keyup.enter)="reloadDeletions()" [attr.placeholder]="'Search' | tr" />
+        <button type="button" class="btn btn--neutral" [disabled]="!deletionOffset" (click)="deletionPage(-1)">←</button>
+        <button type="button" class="btn btn--neutral" [disabled]="deletionOffset + deletionHistory.length >= deletionTotal" (click)="deletionPage(1)">→</button>
+      </div>
       <p class="member_spec" *ngIf="!deletionHistory.length">{{ 'No profile deletion yet. Every deletion reason will stay here permanently.' | tr }}</p>
       <article *ngFor="let h of deletionHistory" class="member_card">
         <p class="member_bio"><strong>{{ h.name || h.email }}</strong> · {{ h.email }}</p>
@@ -566,8 +577,13 @@
         <p class="member_spec">
           {{ 'Requested on' | tr }} {{ h.requestedAt | date:'medium' }}
           <ng-container *ngIf="h.status === 'deleted'"> · {{ 'Deleted on' | tr }} {{ h.deletedAt | date:'medium' }} · {{ 'Email to the person' | tr }} : {{ (h.personEmailSent ? 'sent' : 'not sent') | tr }}</ng-container>
-          <ng-container *ngIf="h.status !== 'deleted'"> · {{ 'Awaiting admin confirmation' | tr }}</ng-container>
+          <ng-container> · {{ h.status }}</ng-container>
         </p>
+        <p class="member_spec" *ngIf="h.audit?.length">{{ 'Audit' | tr }} : <span *ngFor="let a of h.audit">{{ a.action }} {{ a.at | date:'short' }} · </span></p>
+        <div class="actions">
+          <button type="button" class="btn btn--neutral" *ngIf="h.status === 'requested'" (click)="cancelDeletion(h)">{{ 'Cancel request' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="!h.anonymizedAt" (click)="anonymizeDeletion(h)">{{ 'Anonymize' | tr }}</button>
+        </div>
       </article>
     </section>
 

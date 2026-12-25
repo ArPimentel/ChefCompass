@@ -102,7 +102,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           || all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
-          this.recipe = recipe; this.servingsChoice = 0; this.checkedIngredients.clear(); this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
+          this.recipe = recipe; this.rating = recipe.ratingSummary?.myRating || 0; this.tempRating = this.rating; this.servingsChoice = 0; this.checkedIngredients.clear(); this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
@@ -125,10 +125,12 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   versionInitials(v: Recipe): string { return authorInitials(recipeAuthor(v)); }
   versionColor(v: Recipe): string { return authorColor(recipeAuthor(v)); }
   versionIsDemo(v: Recipe): boolean { return isDemoProfileName(recipeAuthor(v)); }
-  versionRating(v: Recipe): number { return this.userService.averageRating(v.id); }
+  versionRating(v: Recipe): number { return v.ratingSummary?.average || 0; }
+  get ratingBars(): { star: number; count: number; pct: number }[] { const d = this.recipe?.ratingSummary?.distribution || {}; const total = this.recipe?.ratingSummary?.count || 0; return [5,4,3,2,1].map((star) => ({ star, count: d[star] || 0, pct: total ? Math.round(((d[star] || 0) / total) * 100) : 0 })); }
   setTempRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.tempRating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; }
   resetTempRating(): void { this.tempRating = this.rating; }
-  setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; }
+  setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; void this.saveRating(); }
+  async saveRating(): Promise<void> { if (!this.recipe?.apiId || !this.rating) return; try { const r = await this.api.rateRecipe(String(this.recipe.apiId), this.rating); if (r?.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: r.ratingSummary }; } catch { /* note gardée pour le commentaire */ } }
   getStarType(i: number): any { return this.tempRating >= i ? this.faStarSolid : this.tempRating >= i - 0.5 ? this.faStarHalf : this.faStar; }
   getStarTypeForComment(i: number, score: number): any { return score >= i ? this.faStarSolid : score >= i - 0.5 ? this.faStarHalf : this.faStar; }
   get commenterName(): string {
@@ -252,7 +254,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     } else {
       this.userService.addComment(recipeId, comment.trim(), this.rating);
     }
-    this.commentText = ''; this.rating = 0; this.tempRating = 0; this.isCommentTooShort = false;
+    this.commentText = ''; this.isCommentTooShort = false;
   }
   askDelete(): void {
     this.confirmOverlay = this.overlayScroll.acquire();

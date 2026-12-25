@@ -24,15 +24,30 @@ async function step(name, fn) {
 (async () => {
   // Faux Resend : capture les e-mails au lieu de les envoyer.
   const emails = [];
+  const googleProfiles = {
+    'google-existing': { email: 'google-existing-e2e@example.com', sub: 'sub-existing', given_name: 'Google', family_name: 'Existing' },
+    'google-new': { email: 'google-new-e2e@example.com', sub: 'sub-new', given_name: 'Google', family_name: 'New' },
+  };
   const stub = http.createServer((req, res) => {
     let d = ''; req.on('data', (c) => d += c);
-    req.on('end', () => { try { emails.push(JSON.parse(d || '{}')); } catch {}
-      res.setHeader('Content-Type', 'application/json'); res.end('{"id":"e2e"}'); });
+    req.on('end', () => {
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url.startsWith('/tokeninfo')) {
+        const token = new URL(req.url, 'http://127.0.0.1').searchParams.get('id_token');
+        const profile = googleProfiles[token];
+        if (!profile) { res.statusCode = 400; return res.end('{}'); }
+        return res.end(JSON.stringify({ ...profile, aud: 'google-e2e-client', iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 3600, email_verified: 'true' }));
+      }
+      try { emails.push(JSON.parse(d || '{}')); } catch {}
+      res.end('{"id":"e2e"}');
+    });
   });
   await new Promise((r) => stub.listen(0, '127.0.0.1', r));
   process.env.RESEND_API_KEY = 'e2e-fake-key';
   process.env.RESEND_API_URL = 'http://127.0.0.1:' + stub.address().port + '/emails';
   process.env.MAIL_FROM = 'Chefs’ Compass <contact@chef-compass.fr>';
+  process.env.GOOGLE_CLIENT_ID = 'google-e2e-client';
+  process.env.GOOGLE_TOKENINFO_URL = 'http://127.0.0.1:' + stub.address().port + '/tokeninfo';
 
   const server = require('../backend/server');
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -44,6 +59,12 @@ async function step(name, fn) {
       },
       body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, data: await res.json().catch(() => ({})) };
+  };
+  const resetMailToken = (to) => {
+    const mail = [...emails].reverse().find((m) =>
+      JSON.stringify(m.to || '').includes(to) && /reset-password-token=/.test(JSON.stringify(m)));
+    assert.ok(mail, 'e-mail de définition de mot de passe capturé pour ' + to);
+    return JSON.stringify(mail).match(/reset-password-token=([A-Za-z0-9_-]+)/)[1];
   };
   const mailToken = (to) => {
     const mail = [...emails].reverse().find((m) =>
@@ -109,6 +130,100 @@ async function step(name, fn) {
     await step('Inscription + e-mail simulé + validation + connexion (Bob)',
       async () => { bob = await makeUser('bob-e2e@example.com', 'Bob', 'Test', 'Pâtisserie'); });
 
+    await step('Google : e-mail vérifié par Google, session immédiate', async () => {
+      // Compte mot de passe existant mais jamais confirmé par le lien.
+      let r = await call('/auth/register', 'POST', { email: 'google-existing-e2e@example.com', password: 'motdepasse-e2e-1', firstName: 'Google', lastName: 'Existing' });
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      r = await call('/auth/login', 'POST', { email: 'google-existing-e2e@example.com', password: 'motdepasse-e2e-1' });
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'email-not-verified');
+      r = await call('/auth/google', 'POST', { idToken: 'google-existing', lang: 'fr' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      assert.strictEqual(r.data.emailVerifiedByGoogle, true);
+      const existingToken = r.data.token;
+      r = await call('/profile', 'GET', null, existingToken);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.verified, true);
+      assert.strictEqual(r.data.emailVerificationRequired, false);
+      // Nouveau compte Google : vérifié, session ouverte, modération pending.
+      r = await call('/auth/google', 'POST', { idToken: 'google-new', lang: 'fr' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      assert.strictEqual(r.data.isNewUser, true);
+      const newToken = r.data.token;
+      r = await call('/profile', 'GET', null, newToken);
+      assert.strictEqual(r.data.verified, true);
+      assert.strictEqual(r.data.moderationStatus, 'pending');
+      // En attente + incomplet : invisible dans la liste publique et son compteur.
+      r = await call('/community/profiles?limit=50&offset=0');
+      assert.strictEqual(r.status, 200);
+      assert.ok(!r.data.profiles.some((p) => /Google (New|Existing)/.test(p.firstName + ' ' + p.lastName)), 'profil pending visible publiquement');
+      assert.strictEqual(r.data.total, r.data.profiles.length);
+      // Résumé Admin Communauté : tous les pending comptent, même
+      // incomplets / e-mail non vérifié (bug compteur à 0).
+      r = await call('/auth/register', 'POST', { email: 'pending-unverified-e2e@example.com', password: 'motdepasse-e2e-1', firstName: 'Pending', lastName: 'Unverified' });
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      r = await call('/admin/moderation/queue', 'GET', null, adminToken);
+      assert.strictEqual(r.status, 200);
+      const queued = r.data.profiles.map((p) => p.email);
+      for (const email of ['google-new-e2e@example.com', 'google-existing-e2e@example.com', 'pending-unverified-e2e@example.com'])
+        assert.ok(queued.includes(email), 'pending absent du résumé admin : ' + email);
+      const unverified = r.data.profiles.find((p) => p.email === 'pending-unverified-e2e@example.com');
+      assert.strictEqual(unverified.verified, false);
+      // L'admin peut valider même incomplet/non vérifié…
+      r = await call('/admin/moderation/profiles/' + unverified.id + '/approve', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.moderationStatus, 'approved');
+      assert.strictEqual(r.data.communityVisible, false);
+      // …mais le profil reste invisible publiquement et hors file pending.
+      r = await call('/community/profiles?limit=50&offset=0');
+      assert.ok(!r.data.profiles.some((p) => p.email === 'pending-unverified-e2e@example.com' || (p.firstName + ' ' + p.lastName) === 'Pending Unverified'));
+      r = await call('/admin/moderation/queue', 'GET', null, adminToken);
+      assert.ok(!r.data.profiles.some((p) => p.email === 'pending-unverified-e2e@example.com'));
+      // Cas Arturo : compte supprimé, reconnexion Google = nouveau compte
+      // vérifié par Google, session immédiate, aucune confirmation e-mail.
+      r = await call('/account', 'DELETE', { confirmation: 'SUPPRIMER', recipes: 'anonymize' }, newToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/auth/google', 'POST', { idToken: 'google-new', lang: 'fr' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      assert.strictEqual(r.data.isNewUser, true);
+      assert.strictEqual(r.data.emailVerifiedByGoogle, true);
+      const googleToken = r.data.token;
+      r = await call('/profile', 'GET', null, googleToken);
+      assert.strictEqual(r.data.verified, true);
+      assert.strictEqual(r.data.emailVerificationRequired, false);
+      const googleId = r.data.id;
+      // Déconnexion, puis mot de passe refusé avec message clair compte Google.
+      r = await call('/auth/logout', 'POST', {}, googleToken);
+      assert.strictEqual(r.status, 200);
+      r = await call('/auth/login', 'POST', { email: 'google-new-e2e@example.com', password: 'motdepasse-e2e-1' });
+      assert.strictEqual(r.status, 409, JSON.stringify(r.data));
+      assert.strictEqual(r.data.error, 'google-account-no-password');
+      assert.strictEqual(r.data.canSetPassword, true);
+      // Définir un mot de passe par e-mail, puis connexion mot de passe OK.
+      r = await call('/auth/forgot-password', 'POST', { email: 'google-new-e2e@example.com', lang: 'fr' });
+      assert.strictEqual(r.status, 200);
+      r = await call('/auth/reset-password', 'POST', { token: resetMailToken('google-new-e2e@example.com'), password: 'Motdepasse-e2e-2!', lang: 'fr' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/auth/login', 'POST', { email: 'google-new-e2e@example.com', password: 'Motdepasse-e2e-2!' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      const passwordToken = r.data.token;
+      // Reconnexion Google toujours possible sur le même compte.
+      r = await call('/auth/google', 'POST', { idToken: 'google-new', lang: 'fr' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false);
+      // Validation admin du profil incomplet : acquise, invisible jusqu'à complet.
+      r = await call('/admin/moderation/profiles/' + googleId + '/approve', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.moderationStatus, 'approved');
+      assert.strictEqual(r.data.communityVisible, false);
+      r = await call('/community/profiles?limit=50&offset=0');
+      assert.ok(!r.data.profiles.some((p) => (p.firstName + ' ' + p.lastName) === 'Google New'));
+      // Profil complété (bio + spécialité, e-mail déjà vérifié par Google) : visible.
+      r = await call('/profile', 'PUT', { firstName: 'Google', lastName: 'New',
+        bio: 'Chef de test automatisé, je partage mes recettes maison.',
+        specialties: ['Cuisine maison'] }, passwordToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/community/profiles?limit=50&offset=0');
+      assert.ok(r.data.profiles.some((p) => (p.firstName + ' ' + p.lastName) === 'Google New'), 'visible une fois complet');
+    });
+
     await step('Communauté : les deux profils validés sont visibles', async () => {
       const r = await call('/community/profiles?limit=50&offset=0');
       const list = r.data.profiles || r.data;
@@ -152,7 +267,12 @@ async function step(name, fn) {
     });
 
     await step('Commentaire noté sur la recette', async () => {
-      const r = await call('/recipes/' + recipeId + '/reviews', 'POST',
+      // Admin : ni note ni commentaire, refusés côté serveur.
+      let r = await call('/recipes/' + recipeId + '/rating', 'PUT', { rating: 5 }, adminToken);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-cannot-rate');
+      r = await call('/recipes/' + recipeId + '/comments', 'POST', { content: 'Commentaire admin interdit.' }, adminToken);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-cannot-comment');
+      r = await call('/recipes/' + recipeId + '/reviews', 'POST',
         { rating: 5, comment: 'Excellent, test automatique.' }, bob.token);
       assert.strictEqual(r.status, 201, JSON.stringify(r.data));
     });
@@ -182,6 +302,56 @@ async function step(name, fn) {
       assert.ok(r.data.notifications.some((n) => n.type === 'message-received'));
       r = await call('/notifications/read-all', 'POST', {}, bob.token);
       assert.strictEqual(r.status, 200);
+      // Suppression réelle (swipe) : la sienne oui, celle d'autrui non.
+      r = await call('/notifications', 'GET', null, bob.token);
+      const mine = r.data.notifications[0];
+      assert.ok(mine?.id);
+      r = await call('/notifications/' + mine.id, 'DELETE', null, alice.token);
+      assert.strictEqual(r.status, 404);
+      r = await call('/notifications/' + mine.id, 'DELETE', null, bob.token);
+      assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, bob.token);
+      assert.ok(!r.data.notifications.some((n) => n.id === mine.id));
+    });
+
+    await step('Refus profil : invisible, recettes masquées, correction, revalidation', async () => {
+      let r = await call('/admin/moderation/profiles/' + alice.id + '/reject', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.moderationStatus, 'rejected');
+      assert.strictEqual(r.data.communityVisible, false);
+      r = await call('/community/profiles?limit=50&offset=0&q=Alice');
+      assert.ok(!r.data.profiles.some((x) => x.id === alice.id), 'refusée visible en recherche communauté');
+      assert.strictEqual(r.data.total, r.data.profiles.length);
+      r = await call('/recipes');
+      assert.ok(!r.data.some((x) => String(x.id) === String(recipeId)), 'recette refusée encore publique');
+      r = await call('/admin/moderation/queue', 'GET', null, adminToken);
+      assert.ok(r.data.rejectedProfiles.some((x) => x.id === alice.id), 'refusée absente Admin');
+      // Membre informée, session limitée : connexion OK pour corriger.
+      r = await call('/auth/login', 'POST', { email: alice.email, password: 'motdepasse-e2e-1' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      const rejectedToken = r.data.token;
+      r = await call('/notifications', 'GET', null, rejectedToken);
+      assert.ok(r.data.notifications.some((n) => n.type === 'profile-rejected'));
+      r = await call('/conversations', 'GET', null, rejectedToken);
+      assert.ok(!r.data.some((c) => !c.adminDirect), 'discussion sociale visible pour refusée');
+      // Enregistrement du profil corrigé = redemande automatique.
+      r = await call('/profile', 'PUT', { firstName: 'Alice', lastName: 'Test',
+        bio: 'Chef de test automatisé, profil corrigé après refus admin.',
+        specialties: ['Cuisine maison'] }, rejectedToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.reviewRequested, true);
+      assert.strictEqual(r.data.moderationStatus, 'pending');
+      r = await call('/community/profiles?limit=50&offset=0&q=Alice');
+      assert.ok(!r.data.profiles.some((x) => x.id === alice.id), 'pending visible avant revalidation');
+      // Admin réexamine et revalide : profil + recette reviennent.
+      r = await call('/admin/moderation/profiles/' + alice.id + '/approve', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.moderationStatus, 'approved');
+      r = await call('/community/profiles?limit=50&offset=0&q=Alice');
+      assert.ok(r.data.profiles.some((x) => x.id === alice.id), 'revalidée invisible');
+      r = await call('/recipes');
+      assert.ok(r.data.some((x) => String(x.id) === String(recipeId)), 'recette revalidée invisible');
+      alice.token = rejectedToken;
     });
 
     await step('Sécurité : invité refusé sur les zones membre', async () => {

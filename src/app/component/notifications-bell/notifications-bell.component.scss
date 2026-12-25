@@ -191,3 +191,14 @@
 .bell-avatar:has(.bell-avatar-brand){background:#fff3e6!important;border:1px solid rgba(198,83,10,.28);box-sizing:border-box}
 .bell-avatar .bell-avatar-brand{width:100%!important;height:100%!important;object-fit:contain!important;padding:6px;box-sizing:border-box}
 :host-context(body.dark-mode) .bell-avatar:has(.bell-avatar-brand){background:#fff3e6!important}
+
+/* Swipe gauche = poubelle, ... = menu, annulation 5 s (Instagram). */
+.bell-row{position:relative;overflow:hidden;border-radius:14px}
+.bell-row .bell-item{position:relative;z-index:1;transition:transform .18s ease;touch-action:pan-y}
+.bell-delete{position:absolute;top:0;right:0;bottom:0;width:76px;border:0;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:0}
+.bell-more{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.bell-menu{position:absolute;top:44px;right:8px;z-index:3;background:#fff;color:#3a2a20;border:1px solid rgba(198,83,10,.3);border-radius:14px;box-shadow:0 10px 28px rgba(58,42,32,.25);padding:6px}
+.bell-menu-delete{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#b3261e;font:inherit;font-weight:700;padding:10px 12px;cursor:pointer;border-radius:10px}
+.bell-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#3a2a20;color:#fff;border-radius:14px;padding:10px 14px;margin:10px 0}
+.bell-undo button{border:0;background:transparent;color:#ffb37a;font:inherit;font-weight:800;cursor:pointer;padding:6px}
+:host-context(body.dark-mode) .bell-menu{background:#2e2118;color:#f3e9df}

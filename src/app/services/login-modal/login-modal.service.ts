@@ -3,6 +3,8 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { take } from 'rxjs/operators';
 import { LoginModalComponent } from '../../component/login-modal/login-modal.component';
 import { OverlayScrollService } from '../overlay-scroll/overlay-scroll.service';
+import { Router, NavigationStart } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 type LoginInitialState = Partial<LoginModalComponent>;
 
@@ -18,7 +20,12 @@ export class LoginModalService {
   constructor(
     private modalService: BsModalService,
     private overlayScroll: OverlayScrollService,
-  ) {}
+    router: Router,
+  ) {
+    // Changement de section = modale fermée, jamais de chevauchement
+    // résiduel sur la nouvelle page (bug vidéo 2026-12-25).
+    router.events.pipe(filter((e) => e instanceof NavigationStart)).subscribe(() => this.close());
+  }
 
   open(initialState: LoginInitialState = {}, opener?: HTMLElement | null): BsModalRef<LoginModalComponent> {
     const handle = this.overlayScroll.acquire({ lockPage: true, opener });

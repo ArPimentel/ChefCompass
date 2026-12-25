@@ -352,6 +352,8 @@ function createStore(state, env = process.env) {
          notification.read === true, JSON.stringify(notification)]);
     },
 
+    deleteNotification(id) { return run('notification-delete', 'DELETE FROM cc_notifications WHERE id = $1', [String(id)]); },
+
     saveTranslation(translation) {
       return run('translation',
         `INSERT INTO cc_recipe_translations (id, recipe_id, target_lang, data, updated_at)

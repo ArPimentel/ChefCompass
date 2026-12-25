@@ -280,21 +280,21 @@ const COPY = {
 // Types éditables Admin : même en-tête/titre/note premium que les autres.
 const EXTRA_COPY = {
   fr: {
-    profileApproved: { eyebrow:'Profil validé', title:'Bienvenue dans la communauté', cta:'Voir la communauté', noteTitle:'Ton profil est visible', note:'Les membres peuvent maintenant découvrir ton profil et tes recettes.', preheader:'Ton profil Chefs’ Compass est validé.', steps:[] },
+    profileApproved: { eyebrow:'Profil validé', title:'Bienvenue dans la communauté', cta:'Voir la communauté', noteTitle:'Visible une fois ton profil complet', note:'Complète ta bio, ta spécialité et la vérification de ton e-mail : ton profil apparaîtra alors dans la communauté.', preheader:'Ton profil Chefs’ Compass est validé.', steps:[] },
     profileRejected: { eyebrow:'Profil à compléter', title:'Encore un petit effort', cta:'Compléter mon profil', noteTitle:'Ce qu’il faut vérifier', note:'Relis ta description et tes spécialités, puis renvoie ton profil en validation.', preheader:'Ton profil Chefs’ Compass n’a pas encore été validé.', steps:[] },
     profilePhotoRejected: { eyebrow:'Photo à changer', title:'Choisis une autre photo', cta:'Changer ma photo', noteTitle:'Photo de profil', note:'Envoie une photo claire de toi depuis ton profil pour une nouvelle vérification.', preheader:'Ta photo de profil Chefs’ Compass n’a pas été validée.', steps:[] },
     banned: { eyebrow:'Compte suspendu', title:'Ton compte est suspendu', cta:'Ouvrir Chefs’ Compass', noteTitle:'Respect de la communauté', note:'Tu pourras revenir à la fin de la suspension en respectant les règles de politesse et de bon usage.', preheader:'Ton compte Chefs’ Compass est suspendu.', steps:[] },
     unbanned: { eyebrow:'Compte réactivé', title:'Bon retour parmi nous', cta:'Se connecter', noteTitle:'Ton compte est actif', note:'Tu peux te reconnecter et retrouver la communauté dès maintenant.', preheader:'Ton compte Chefs’ Compass est réactivé.', steps:[] },
   },
   en: {
-    profileApproved: { eyebrow:'Profile approved', title:'Welcome to the community', cta:'See the community', noteTitle:'Your profile is visible', note:'Members can now discover your profile and your recipes.', preheader:'Your Chefs’ Compass profile is approved.', steps:[] },
+    profileApproved: { eyebrow:'Profile approved', title:'Welcome to the community', cta:'See the community', noteTitle:'Visible once your profile is complete', note:'Complete your bio, specialty and email verification: your profile will then appear in the community.', preheader:'Your Chefs’ Compass profile is approved.', steps:[] },
     profileRejected: { eyebrow:'Profile to complete', title:'One more small step', cta:'Complete my profile', noteTitle:'What to check', note:'Review your description and specialties, then send your profile for approval again.', preheader:'Your Chefs’ Compass profile was not approved yet.', steps:[] },
     profilePhotoRejected: { eyebrow:'Photo to change', title:'Choose another photo', cta:'Change my photo', noteTitle:'Profile photo', note:'Send a clear photo of yourself from your profile for a new check.', preheader:'Your Chefs’ Compass profile photo was not approved.', steps:[] },
     banned: { eyebrow:'Account suspended', title:'Your account is suspended', cta:'Open Chefs’ Compass', noteTitle:'Community respect', note:'You can return when the suspension ends, respecting the community rules.', preheader:'Your Chefs’ Compass account is suspended.', steps:[] },
     unbanned: { eyebrow:'Account active again', title:'Welcome back', cta:'Sign in', noteTitle:'Your account is active', note:'You can sign in and return to the community now.', preheader:'Your Chefs’ Compass account is active again.', steps:[] },
   },
   es: {
-    profileApproved: { eyebrow:'Perfil validado', title:'Bienvenido a la comunidad', cta:'Ver la comunidad', noteTitle:'Tu perfil es visible', note:'Los miembros ya pueden descubrir tu perfil y tus recetas.', preheader:'Tu perfil de Chefs’ Compass está validado.', steps:[] },
+    profileApproved: { eyebrow:'Perfil validado', title:'Bienvenido a la comunidad', cta:'Ver la comunidad', noteTitle:'Visible cuando tu perfil esté completo', note:'Completa tu biografía, tu especialidad y la verificación de tu correo: tu perfil aparecerá entonces en la comunidad.', preheader:'Tu perfil de Chefs’ Compass está validado.', steps:[] },
     profileRejected: { eyebrow:'Perfil por completar', title:'Un último esfuerzo', cta:'Completar mi perfil', noteTitle:'Qué revisar', note:'Revisa tu descripción y tus especialidades, y vuelve a enviar tu perfil a validación.', preheader:'Tu perfil de Chefs’ Compass aún no ha sido validado.', steps:[] },
     profilePhotoRejected: { eyebrow:'Foto por cambiar', title:'Elige otra foto', cta:'Cambiar mi foto', noteTitle:'Foto de perfil', note:'Envía una foto clara de ti desde tu perfil para una nueva revisión.', preheader:'Tu foto de perfil de Chefs’ Compass no ha sido validada.', steps:[] },
     banned: { eyebrow:'Cuenta suspendida', title:'Tu cuenta está suspendida', cta:'Abrir Chefs’ Compass', noteTitle:'Respeto a la comunidad', note:'Podrás volver al final de la suspensión respetando las normas de la comunidad.', preheader:'Tu cuenta de Chefs’ Compass está suspendida.', steps:[] },
@@ -340,7 +340,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffaf4;border-radius:28px;overflow:hidden;box-shadow:0 18px 48px rgba(74,44,20,.18);">
         <tr><td style="background:#241812;background:linear-gradient(135deg,#241812 0%,#4a2412 58%,#9a3412 100%);padding:34px 36px 30px;text-align:center;">
-          <a href="${escapeHtml(siteUrl)}" style="text-decoration:none;"><img src="${escapeHtml(String(siteUrl).replace(/\/$/, ''))}/assets/icon-512.png" width="76" height="76" alt="Chefs’ Compass" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;"></a>
+          <a href="https://chef-compass.fr" style="text-decoration:none;"><img src="https://chef-compass.fr/assets/email-logo.png" width="76" height="76" alt="" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;color:#fff7ed;font-size:0;line-height:0;"></a>
           <div style="margin-top:10px;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.5px;color:#fff7ed;">Chefs’ <span style="color:#fb923c;">Compass</span></div>
           <div style="margin-top:8px;font-size:15px;line-height:1.45;color:#fed7aa;">${escapeHtml(copy.tagline)}</div>
         </td></tr>

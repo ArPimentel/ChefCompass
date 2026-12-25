@@ -170,6 +170,7 @@ export class ApiService {
   blockUser(id: string) { return this.post('/users/' + encodeURIComponent(id) + '/block', {}); }
   unblockUser(id: string) { return this.post('/users/' + encodeURIComponent(id) + '/unblock', {}); }
   updateProfile(body: any) { return this.request('/profile', { method: 'PUT', body: JSON.stringify(body) }); }
+  requestProfileReview() { return this.post('/profile/request-review', {}); }
   /** Suppression définitive du compte : mot de passe + confirmation + choix recettes. */
   deleteAccount(body: { password?: string; confirmation: string; recipes: 'delete' | 'anonymize'; lang: string }) {
     return this.request('/account', { method: 'DELETE', body: JSON.stringify(body) });
@@ -182,8 +183,10 @@ export class ApiService {
   translateRecipe(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate', { targetLang }); }
   reportTranslation(id: string, targetLang: string) { return this.post('/recipes/' + encodeURIComponent(id) + '/translate/report', { targetLang }); }
   updateRecipe(id: string, body: any) { return this.request('/recipes/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) }); }
-  requestDeletions(items: {type:string;id:string}[], reason?: string) { return this.post('/deletions/request', { items, reason }); }
-  adminDeletionHistory() { return this.request('/admin/deletion-history'); }
+  requestDeletions(items: {type:string;id:string;contentChoice?:string}[], reason?: string) { return this.post('/deletions/request', { items, reason }); }
+  adminDeletionHistory(params: any = {}) { const q = new URLSearchParams(params).toString(); return this.request('/admin/deletions' + (q ? '?' + q : '')); }
+  adminCancelDeletion(id: string) { return this.post('/admin/deletions/' + encodeURIComponent(id) + '/cancel', {}); }
+  adminAnonymizeDeletion(id: string) { return this.post('/admin/deletions/' + encodeURIComponent(id) + '/anonymize', {}); }
   adminRecipesExport(ids: string[]) { return this.post('/admin/recipes/export', { ids }); }
   adminRecipesBulkPreview(ids: string[], patch: any) { return this.post('/admin/recipes/bulk-preview', { ids, patch }); }
   adminRecipesBulkApply(ids: string[], patch: any) { return this.post('/admin/recipes/bulk-apply', { ids, patch }); }
@@ -231,6 +234,7 @@ export class ApiService {
   cancelConversation(id: string) { return this.request('/conversations/' + encodeURIComponent(id), { method: 'DELETE' }); }
   notifications() { return this.request('/notifications', {}, 8000); }
   markNotificationRead(id: string) { return this.post('/notifications/' + encodeURIComponent(id) + '/read', {}); }
+  deleteNotification(id: string) { return this.request('/notifications/' + encodeURIComponent(id), { method: 'DELETE' }); }
   markAllNotificationsRead() { return this.post('/notifications/read-all', {}); }
   saveNotificationPreferences(prefs: { mutedCategories?: string[]; soundEnabled?: boolean; soundVolume?: number; vibrationEnabled?: boolean }) { return this.post('/notifications/preferences', prefs); }
   /** Retire aussi toute demande/conversation avec cette personne. */
@@ -240,6 +244,7 @@ export class ApiService {
   adminQueue() { return this.request('/admin/moderation/queue'); }
   adminUsers() { return this.request('/admin/users'); }
   adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
+  rateRecipe(id: string, rating: number) { return this.request('/recipes/' + encodeURIComponent(id) + '/rating', { method: 'PUT', body: JSON.stringify({ rating }) }); }
   adminProfileAction(id: string, action: 'approve' | 'reject') {
     return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {});
   }

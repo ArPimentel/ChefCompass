@@ -122,6 +122,11 @@
         </ol>
       </section>
     </article>
+    <section class="recipe_rating-summary" *ngIf="recipe.ratingSummary?.count">
+      <strong>★ {{ recipe.ratingSummary!.average }} / 5</strong> <span>({{ recipe.ratingSummary!.count }} {{ 'ratings' | tr }})</span>
+      <span class="card_rating-badge" *ngIf="recipe.ratingSummary!.badge">{{ (recipe.ratingSummary!.badge === 'gem' ? 'Hidden gem' : recipe.ratingSummary!.badge === 'top-rated' ? 'Top rated' : 'Popular') | tr }}</span>
+      <div class="rating-bar" *ngFor="let b of ratingBars"><span>{{ b.star }}★</span><span class="rating-bar__track"><span [style.width.%]="b.pct"></span></span><small>{{ b.count }}</small></div>
+    </section>
     <article class="recipe_comments">
       <section class="recipe_comments--send">
         <div class="comment_guest-gate" *ngIf="!auth.isLoggedIn() && !auth.isCheckingSession">
@@ -132,7 +137,7 @@
             <button type="button" class="comment_signup-btn" (click)="openLogin('signup', $event)">{{ 'Create my account' | tr }}</button>
           </div>
         </div>
-        <ng-container *ngIf="auth.isLoggedIn()">
+        <ng-container *ngIf="auth.isLoggedIn() && !isAdmin">
         <div class="comment_identity">
           <span class="comment_avatar" [style.background]="commenterColor" aria-hidden="true">{{ commenterInitials }}</span>
           <span><strong>{{ commenterName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>
@@ -209,15 +214,5 @@
       <span *ngIf="commentsLoading">{{ 'Loading comments…' | tr }}</span><span *ngIf="!commentsLoading && displayComments.length === 0">{{ 'No comments yet.' | tr }}</span>
     </article>
 
-    <a class="recipe_author" [attr.aria-label]="'Recipe author profile' | tr" [routerLink]="['/profile', authorName]">
-      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" loading="lazy" decoding="async" />
-      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
-      <div class="recipe_author--text">
-        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
-      </div>
-      <span class="recipe_author--link">{{ 'See profile & recipes →' | tr }}</span>
-    </a>
   </div>
 </div>

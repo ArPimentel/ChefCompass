@@ -9,5 +9,41 @@
       [attr.aria-pressed]="taste === t.key"
       (click)="chooseTaste(t.key)"><span aria-hidden="true">{{ t.icon }}</span> {{ t.label | tr }}<span class="taste-chip__state" *ngIf="taste === t.key" aria-hidden="true">{{ t.key ? '×' : '✓' }}</span></button>
   </div>
+<div class="rating-sort" role="group">
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='top'" (click)="sortMode = sortMode==='top' ? '' : 'top'">★ {{ 'Top rated' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='popular'" (click)="sortMode = sortMode==='popular' ? '' : 'popular'">{{ 'Popular' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='gems'" (click)="sortMode = sortMode==='gems' ? '' : 'gems'">{{ 'Hidden gems' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="minRating===4" (click)="minRating = minRating===4 ? 0 : 4">★ 4+</button>
+  </div>
 </section>
+<!-- Filtres personnalisés : même logique que Communauté.
+     Mobile = bottom sheet, desktop = popover (styles globaux). -->
+<div class="creation-filters">
+  <button type="button" class="creation-filters__open" (click)="openFilters()" [attr.aria-expanded]="filtersOpen" aria-haspopup="dialog">
+    <span aria-hidden="true">⚙</span> {{ 'Filter' | tr }}
+    <span class="creation-filters__badge" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
+  </button>
+  <div class="creation-filters__active" *ngIf="activeFilterCount">
+    <button type="button" class="creation-chip" *ngFor="let key of appliedCategories" (click)="removeActiveFilter('category', key)">{{ categoryLabel(key) | tr }} <span aria-hidden="true">×</span></button>
+    <button type="button" class="creation-chip" *ngFor="let key of appliedCountries" (click)="removeActiveFilter('country', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
+    <button type="button" class="creation-filters__reset" (click)="resetFilters()">{{ 'Reset' | tr }}</button>
+  </div>
+  <div class="creation-filters__backdrop" *ngIf="filtersOpen" (click)="closeFilters()"></div>
+  <section class="creation-filters__panel" *ngIf="filtersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr">
+    <div class="creation-filters__grab" aria-hidden="true"></div>
+    <header><h3>{{ 'Filters' | tr }}</h3><button type="button" class="creation-filters__close" (click)="closeFilters()" [attr.aria-label]="'Close filters' | tr">✕</button></header>
+    <div class="creation-filters__body">
+      <fieldset><legend>{{ 'Category' | tr }}</legend>
+        <button type="button" class="creation-option" *ngFor="let o of categoryOptions" [class.is-selected]="draftCategories.has(o.key)" [attr.aria-pressed]="draftCategories.has(o.key)" (click)="toggleDraft(draftCategories, o.key)"><span>{{ o.label | tr }}</span><small>{{ o.count }}</small></button>
+      </fieldset>
+      <fieldset><legend>{{ 'Country' | tr }}</legend>
+        <button type="button" class="creation-option" *ngFor="let o of countryOptions" [class.is-selected]="draftCountries.has(o.key)" [attr.aria-pressed]="draftCountries.has(o.key)" (click)="toggleDraft(draftCountries, o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
+      </fieldset>
+    </div>
+    <footer>
+      <button type="button" class="creation-filters__reset-btn" (click)="resetFilters()">{{ 'Reset' | tr }}</button>
+      <button type="button" class="creation-filters__apply" (click)="applyFilters()">{{ 'Apply filters' | tr }} ({{ draftResultCount }})</button>
+    </footer>
+  </section>
+</div>
 <section class="recipes-empty cc-empty" *ngIf="isEmpty"><span class="cc-empty__icon" aria-hidden="true">🍽️</span><h2>{{ 'No recipe matches these filters' | tr }}</h2><p>{{ 'Try removing one filter or clearing them all to see more recipes.' | tr }}</p><div class="active-filters"><button type="button" class="filter-chip" *ngFor="let f of activeFilters" (click)="removeFilter(f.key, f.value)">{{ f.label }} <span aria-hidden="true">×</span></button></div><div class="recipes-empty-actions"><button type="button" (click)="clearFilters()">{{ 'See all recipes' | tr }}</button></div></section><div class="cc-skeleton-grid" *ngIf="!recipes" role="status" [attr.aria-label]="'Loading recipes…' | tr"><div class="cc-skeleton cc-skeleton--card"></div><div class="cc-skeleton cc-skeleton--card"></div><div class="cc-skeleton cc-skeleton--card"></div></div><app-recipesdisplay *ngIf="recipes" [recipes]="displayedRecipes"></app-recipesdisplay>

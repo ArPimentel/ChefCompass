@@ -140,6 +140,19 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
     const all = selectable.length > 0 && selectable.every((p) => this.selectedIds.has(p.id));
     selectable.forEach((p) => all ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id));
   }
+
+  /** Raison précise du refus serveur, jamais un message vague. */
+  private shareErrorMessage(e: any): string {
+    const code = e?.code || e?.error || e?.body?.error || e?.body?.results?.find((r: any) => r?.error)?.error || '';
+    if (code === 'profile-pending-approval') return 'Your profile is awaiting administrator approval: sending recipes unlocks after approval. Nothing was sent.';
+    if (code === 'profile-paused') return 'Your profile is paused: reactivate it before sending. Nothing was sent.';
+    if (code === 'recipe-not-found') return 'This recipe is not published yet, so it cannot be sent. Nothing was sent.';
+    if (code === 'connection-not-approved') return 'This person is not an approved friend yet. Nothing was sent to them.';
+    if (code === 'recipient-unavailable' || code === 'admin-contact-only') return 'This person cannot receive recipes right now. Nothing was sent.';
+    if (e?.status === 401) return 'Sign in to send your request. Nothing has been sent.';
+    return 'Nothing has been sent. Please try again.';
+  }
+
   async sendSelected(): Promise<void> {
     const recipients = this.selectedFriends;
     if (!this.auth.isLoggedIn() || !this.recipe || !recipients.length || this.busy) return;
@@ -150,10 +163,10 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       this.sentTo = recipients.filter((p) => results.find((r: any) => String(r.userId) === p.id)?.ok);
       this.failedTo = recipients.filter((p) => !this.sentTo.includes(p));
       this.sent = this.sentTo.length > 0;
-      if (!this.sent) this.sendError = 'Nothing has been sent. Please try again.';
-    } catch {
+      if (!this.sent) this.sendError = this.shareErrorMessage({ code: results.find((r: any) => r?.error)?.error });
+    } catch (e) {
       this.failedTo = recipients;
-      this.sendError = 'Nothing has been sent. Please try again.';
+      this.sendError = this.shareErrorMessage(e);
     } finally { this.busy = false; }
   }
   choose(p: Person): void { if (this.isAdmin && !p.isFriend) return; if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
@@ -172,9 +185,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
         this.sent = true;
       } catch (e) {
         const err = e as ApiError;
-        this.sendError = err?.status === 403
-          ? 'Your profile is awaiting approval: discussion requests are blocked until an administrator approves it. Nothing was sent.'
-          : 'Nothing has been sent. Please try again.';
+        this.sendError = this.shareErrorMessage(err);
       } finally { this.busy = false; }
       return;
     }

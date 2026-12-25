@@ -106,6 +106,16 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.apiProfile = list.find((profile: any) =>
         [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase() ||
         String(profile.firstName || '').toLowerCase() === this.name.toLowerCase()) || null;
+      // Refusé/en attente : invisible publiquement, mais l'admin doit
+      // pouvoir ouvrir sa fiche depuis Admin pour réexaminer/revalider.
+      if (!this.apiProfile && this.isAdmin) {
+        try {
+          const members: any = await this.api.adminUsers();
+          this.apiProfile = (Array.isArray(members) ? members : []).find((profile: any) =>
+            [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim().toLowerCase() === this.name.toLowerCase() ||
+            String(profile.firstName || '').toLowerCase() === this.name.toLowerCase()) || null;
+        } catch { /* fiche publique seulement */ }
+      }
       if (this.apiProfile) {
         this.recipes = this.allRecipes.filter((r) =>
           String(r.ownerId || '') === String(this.apiProfile.id) || recipeAuthor(r).toLowerCase() === this.name.toLowerCase());
@@ -137,7 +147,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (!this.ownRecipesLoaded) return;
     this.recipes = [...this.ownApiRecipes];
   }
-  get displayRecipes(): Recipe[] { return this.ownRecipesLoaded ? this.ownApiRecipes : this.recipes; }
+  get displayRecipes(): Recipe[] { if (this.apiProfile?.moderationStatus === 'rejected' && !this.isAdmin && !this.isOwnProfile) return []; return this.ownRecipesLoaded ? this.ownApiRecipes : this.recipes; }
   get recipeCount(): number { return this.displayRecipes.length; }
   recipeStatus(recipe: Recipe): string {
     return recipe.moderationStatus === 'approved' ? 'Published'
@@ -272,6 +282,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   logout(): void { this.auth.logout(); this.router.navigate(['/']); }
   get displayName(): string { return normalizeBrandName(this.name); }
   get initials(): string { return authorInitials(this.displayName); }
+  get isFormerMember(): boolean { return ['Former member','Chef not found'].includes(this.name) && !this.isRealProfile; }
   get isDemoProfile(): boolean { return !!demoProfile(this.name); }
   get specialty(): string { return this.realSpecialty || demoProfile(this.name)?.specialty || ''; }
   /** Présence d'exemple stable (démo), vrai statut avec comptes/back-end. */

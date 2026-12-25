@@ -41,6 +41,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   recaptchaState: 'idle' | 'loading' | 'ready' | 'failed' | 'expired' = 'idle';
   signupAttempted = false;
   emailNotVerified = false;
+  googleNoPassword = false;
   /** État visible du mot de passe oublié : jamais un clic sans retour. */
   forgotState: 'idle' | 'sending' | 'success' | 'error' = 'idle';
   forgotMessage = '';
@@ -292,9 +293,12 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       checkEmail: { fr: 'Vérifie ton e-mail', en: 'Check your email', es: 'Revisa tu correo' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
       apiUnreachableLogin: { fr: 'Problème de connexion : tu n’es pas connecté. Tes favoris restent sur cet appareil.', en: 'Connection problem: you are not signed in. Your favourites stay on this device.', es: 'Problema de conexión: no has iniciado sesión. Tus favoritos quedan en este dispositivo.' },
+      googleNoPassword: { fr: 'Ce compte a été créé avec Google et n’a pas encore de mot de passe Chefs’ Compass. Continue avec Google, ou définis un mot de passe par e-mail.', en: 'This account was created with Google and has no Chefs’ Compass password yet. Continue with Google, or set a password by email.', es: 'Esta cuenta se creó con Google y aún no tiene contraseña de Chefs’ Compass. Continúa con Google o define una contraseña por correo.' },
+      definePassword: { fr: 'Définir un mot de passe par e-mail', en: 'Set a password by email', es: 'Definir una contraseña por correo' },
+      googleSetPasswordHint: { fr: 'Compte Google : envoie-toi le lien pour définir un mot de passe Chefs’ Compass. Tu pourras ensuite te connecter avec Google ou avec ce mot de passe.', en: 'Google account: send yourself the link to set a Chefs’ Compass password. You can then sign in with Google or with that password.', es: 'Cuenta de Google: envíate el enlace para definir una contraseña de Chefs’ Compass. Después podrás entrar con Google o con esa contraseña.' },
       invalidLogin: { fr: 'E-mail ou mot de passe incorrect. Tu n’es pas connecté.', en: 'Incorrect email or password. You are not signed in.', es: 'Correo o contraseña incorrectos. No has iniciado sesión.' },
       bannedLogin: { fr: 'Ton compte a été suspendu par l’administrateur : connexion impossible.', en: 'Your account was suspended by the administrator: sign-in is not possible.', es: 'Tu cuenta fue suspendida por el administrador: no es posible iniciar sesión.' },
-      rejectedLogin: { fr: 'Ton profil a été refusé par l’administrateur : connexion impossible.', en: 'Your profile was rejected by the administrator: sign-in is not possible.', es: 'Tu perfil fue rechazado por el administrador: no es posible iniciar sesión.' },
+      rejectedLogin: { fr: 'Ton profil a été refusé et il est masqué. Connecte-toi pour le corriger puis redemander la validation.', en: 'Your profile was refused and is hidden. Sign in to correct it and request a new review.', es: 'Tu perfil fue rechazado y está oculto. Inicia sesión para corregirlo y solicitar una nueva revisión.' },
       pendingLogin: { fr: 'Connecté, mais ton profil est encore en attente de validation par l’administrateur : il n’est pas visible dans la communauté et les demandes de discussion sont bloquées jusque-là. Tes favoris sont synchronisés.', en: 'Signed in, but your profile is still awaiting administrator approval: it is not visible in the community and discussion requests are blocked until then. Your favourites are synced.', es: 'Sesión iniciada, pero tu perfil sigue en espera de validación del administrador: no es visible en la comunidad y las solicitudes de discusión están bloqueadas hasta entonces. Tus favoritos están sincronizados.' },
       pausedLogin: { fr: 'Ton profil est en pause et invisible dans la communauté. Veux-tu le réactiver ?', en: 'Your profile is paused and invisible in the community. Reactivate it?', es: 'Tu perfil está en pausa e invisible en la comunidad. ¿Quieres reactivarlo?' },
       approvedLogin: { fr: 'Bienvenue ! Tu es connecté.', en: 'Welcome! You are signed in.', es: '¡Bienvenido! Has iniciado sesión.' },
@@ -430,6 +434,17 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     this.finishLogin();
   }
 
+  /** Compte Google sans mot de passe : définir un mot de passe par e-mail. */
+  definePassword(): void {
+    this.switchMode('forgot');
+    this.forgotMessage = this.t('googleSetPasswordHint');
+  }
+  /** Compte Google : relancer le choix de compte Google. */
+  continueWithGoogle(): void {
+    const google = (window as any).google;
+    if (google?.accounts?.id?.prompt) google.accounts.id.prompt();
+    else this.googleButton?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   async reactivateProfile(): Promise<void> { this.busy = true; try { await this.api.resumeProfile(); this.pausedPrompt = false; this.demoMessage = this.t('approvedLogin'); this.finishLogin(); } catch { this.errorMessage = this.t('apiUnreachableLogin'); } finally { this.busy = false; } }
   stayPaused(): void { this.pausedPrompt = false; this.finishLogin(0); }
   async resendVerification(): Promise<void> {
@@ -462,7 +477,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       }
     }
     if (!this.formValid || this.busy || (this.mode === 'forgot' && this.forgotCooldownSeconds > 0)) return;
-    this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.busy = true;
+    this.errorMessage = ''; this.demoMessage = ''; this.emailNotVerified = false; this.googleNoPassword = false; this.busy = true;
     try {
       if (this.mode === 'forgot') {
         this.forgotState = 'sending';
@@ -519,6 +534,9 @@ export class LoginModalComponent implements OnInit, OnDestroy {
           : err?.code === 'email-already-used' ? this.t('signupExists')
           : this.t('signupInvalid');
         if ((err?.code || '').startsWith('recaptcha')) { this.recaptchaToken = ''; this.recaptchaState = 'expired'; const g = (window as any).grecaptcha; if (g?.reset && this.recaptchaWidgetId !== null) { try { g.reset(this.recaptchaWidgetId); } catch {} } }
+      } else if (err?.code === 'google-account-no-password') {
+        this.googleNoPassword = true;
+        this.errorMessage = this.t('googleNoPassword');
       } else if (err?.code === 'email-not-verified') {
         this.emailNotVerified = true;
         this.errorMessage = this.t('emailNotVerified');

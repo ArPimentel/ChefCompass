@@ -30,6 +30,12 @@ import { firstCompletion, matchingSuggestions, uniqueSuggestions } from 'src/app
 })
 export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   recipes: Recipe[] = [];
+  /* Filtres créations membres : brouillon dans le panneau, appliqués
+     seulement via « Appliquer les filtres ». Catégorie + pays combinables. */
+  creationFiltersOpen = false;
+  draftCategories = new Set<string>(); draftCountries = new Set<string>();
+  appliedCategories = new Set<string>(); appliedCountries = new Set<string>();
+  readonly creationCategoryKeys = ['Appetizers','Breakfasts','MainDishes','SideDishes','Desserts'];
   showBackToTop = false;
   isLoading = true;
   commentDrafts: Record<number, string> = {};
@@ -57,6 +63,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   apiProfilesState: 'loading' | 'api' | 'demo' = 'loading';
   /** Pagination serveur Communauté : lots de 20, recherche, compteur. */
   peopleSearch = ''; peopleTotal = 0; peopleHasMore = false; peopleLoading = false;
+  private peopleOffset = 0; private peopleHidden = 0;
   private peopleTimer: any = null; private peopleObserver: IntersectionObserver | null = null;
   conversationsList: any[] = [];
   contactError = '';
@@ -295,7 +302,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
       await this.loadPeople(true);
       const me: any = this.api.currentUser;
-      if (!this.peopleSearch && me?.id && me.role !== 'admin' && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
+      if (!this.peopleSearch && me?.id && me.role !== 'admin' && me.moderationStatus === 'approved' && String(me.bio || '').trim().length >= 30 && (me.specialties || []).some((x: any) => String(x || '').trim()) && !this.apiProfiles.some((x: any) => String(x.id) === String(me.id))) this.apiProfiles = [me, ...this.apiProfiles];
       this.apiProfilesState = 'api';
     } catch {
       this.apiProfiles = [];
@@ -311,16 +318,29 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.resolveRouteConversation();
     if (this.withName || this.withConversationId || this.withId) await this.loadMessages(true);
   }
+  /** Profil affichable publiquement : approuvé, bio >= 30, spécialité, non pausé. */
+  private isPublicProfile(x: any): boolean {
+    return !!x && x.role !== 'admin' && x.moderationStatus === 'approved' &&
+      x.profilePaused !== true && String(x.bio || '').trim().length >= 30 &&
+      (x.specialties || []).some((v: any) => String(v || '').trim());
+  }
   async loadPeople(reset: boolean): Promise<void> {
     if (this.peopleLoading) return;
     this.peopleLoading = true;
     try {
-      const offset = reset ? 0 : this.apiProfiles.length;
-      const data: any = await this.api.communityProfiles(this.peopleSearch.trim(), 20, offset);
-      const page = (Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : [])).filter((x: any) => x.role !== 'admin');
+      if (reset) { this.peopleOffset = 0; this.peopleHidden = 0; }
+      const data: any = await this.api.communityProfiles(this.peopleSearch.trim(), 20, this.peopleOffset);
+      const rawPage = (Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : []));
+      this.peopleOffset += rawPage.length;
+      // Jamais de profil en attente/incomplet/pausé dans la liste publique,
+      // même si un ancien backend le renvoie encore (déploiement décalé).
+      const page = rawPage.filter((x: any) => this.isPublicProfile(x));
+      this.peopleHidden += rawPage.length - page.length;
       const seen = new Set((reset ? [] : this.apiProfiles).map((x: any) => String(x.id)));
       this.apiProfiles = [...(reset ? [] : this.apiProfiles), ...page.filter((x: any) => !seen.has(String(x.id)))];
-      this.peopleTotal = Number(data?.total ?? this.apiProfiles.length);
+      // Compteur cohérent : total serveur moins les profils masqués vus,
+      // jamais moins que le nombre réellement affiché. Démo non comptée.
+      this.peopleTotal = Math.max(this.apiProfiles.length, Number(data?.total ?? 0) - this.peopleHidden);
       this.peopleHasMore = data?.hasMore === true;
     } finally { this.peopleLoading = false; setTimeout(() => this.peopleSentinel(document.querySelector('.people_more')), 0); }
   }
@@ -336,7 +356,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.peopleObserver = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) this.loadMorePeople(); }, { rootMargin: '400px' });
     this.peopleObserver.observe(el);
   }
-  get peopleShown(): number { return this.apiProfiles.length; }
+  get peopleShown(): number { return Math.min(this.apiProfiles.length, Math.max(this.peopleTotal, this.apiProfiles.length)); }
   async loadConversations(): Promise<void> {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
     try {
@@ -410,9 +430,9 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string; moderationStatus?: string; profilePaused?: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
-    const mine = storedAuthorName();
-    // 1) Profils approuvés réels de l'API, en premier.
-    const real = this.apiProfiles.filter((profile) => profile.role !== 'admin' && (!profile.profilePaused || this.api.currentUser?.role === 'admin')).map((profile) => {
+    // 1) Profils publics réels de l'API (approuvés + complets), en premier.
+    // Un profil en attente/incomplet, même le sien, n'apparaît jamais ici.
+    const real = this.apiProfiles.filter((profile) => this.isPublicProfile(profile)).map((profile) => {
       const name = normalizeBrandName([profile.firstName, profile.lastName].filter(Boolean).join(' ').trim()) || 'Approved member';
       const id = String(profile.id || '');
       const conversation = this.conversationWith(id);
@@ -451,16 +471,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
           attachedRecipe: this.isAdmin ? '' : this.attachedRecipeName(name), unreadCount: 0,
         };
       });
-    // 3) Mon profil en attente de validation : visible pour moi, pas public.
-    const pendingOwn = this.api.hasToken && this.myStatus === 'pending' && mine && !realNames.has(mine.toLowerCase())
-      ? [{
-          id: this.myId, name: mine, initials: authorInitials(mine), count: byName.get(mine) || 0,
-          color: authorColor(mine), isDemo: false, isOwn: true,
-          specialty: 'Profile awaiting approval', online: false, photo: '', bio: '',
-          requested: false, requestStatus: '', attachedRecipe: '', unreadCount: 0,
-        }]
-      : [];
-    return [...real, ...pendingOwn, ...demo]
+    return [...real, ...demo]
       .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(a.isOwn) - Number(b.isOwn) || a.name.localeCompare(b.name));
   }
 
@@ -1221,18 +1232,39 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
    * « Toutes les recettes ». Même recette, même id, mêmes
    * favoris/commentaires : seul le point d'affichage change.
    */
-  get latestMemberCreations(): Recipe[] {
+  private get memberCreationsPool(): Recipe[] {
     const seen = new Set<string>();
-    return this.recipes
-      .filter((r) => {
-        const key = String(r.apiId || r.id);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return this.isMemberCreation(r);
-      })
-      .sort((a, b) => this.creationTime(b) - this.creationTime(a))
-      .slice(0, 8);
+    return this.recipes.filter((r) => {
+      const key = String(r.apiId || r.id);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return this.isMemberCreation(r);
+    }).sort((a, b) => this.creationTime(b) - this.creationTime(a));
   }
+  get creationCategoryOptions() { return this.creationCategoryKeys.map((key) => ({ key, count: this.memberCreationsPool.filter((r) => r.category?.categoryName === key).length })); }
+  get creationCountryOptions() {
+    const counts = new Map<string, number>();
+    for (const r of this.memberCreationsPool) { const c = r.country?.countryName; if (c) counts.set(c, (counts.get(c) || 0) + 1); }
+    return [...counts.entries()].map(([key, count]) => ({ key, count })).sort((a, b) => a.key.localeCompare(b.key));
+  }
+  get activeCreationFilterCount(): number { return this.appliedCategories.size + this.appliedCountries.size; }
+  get draftCreationResultCount(): number { return this.filterCreations(this.draftCategories, this.draftCountries).length; }
+  private filterCreations(cats: Set<string>, countries: Set<string>): Recipe[] {
+    return this.memberCreationsPool.filter((r) =>
+      (!cats.size || cats.has(r.category?.categoryName || '')) &&
+      (!countries.size || countries.has(r.country?.countryName || '')));
+  }
+  get latestMemberCreations(): Recipe[] {
+    const list = this.filterCreations(this.appliedCategories, this.appliedCountries);
+    return list.slice(0, this.activeCreationFilterCount ? 24 : 8);
+  }
+  openCreationFilters(): void { this.draftCategories = new Set(this.appliedCategories); this.draftCountries = new Set(this.appliedCountries); this.creationFiltersOpen = true; }
+  closeCreationFilters(): void { this.creationFiltersOpen = false; }
+  toggleDraft(set: Set<string>, key: string): void { set.has(key) ? set.delete(key) : set.add(key); }
+  applyCreationFilters(): void { this.appliedCategories = new Set(this.draftCategories); this.appliedCountries = new Set(this.draftCountries); this.creationFiltersOpen = false; }
+  resetCreationFilters(): void { this.draftCategories.clear(); this.draftCountries.clear(); this.appliedCategories.clear(); this.appliedCountries.clear(); }
+  removeCreationFilter(kind: 'category' | 'country', key: string): void { (kind === 'category' ? this.appliedCategories : this.appliedCountries).delete(key); }
+  @HostListener('document:keydown.escape') onEscapeFilters(): void { this.creationFiltersOpen = false; }
 
   private isMemberCreation(recipe: Recipe): boolean {
     if (recipe.moderationStatus && recipe.moderationStatus !== 'approved') return false;

@@ -211,7 +211,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
    *  le bloc du DOM (*ngIf), aucun CSS ne peut le ressusciter. */
   get showRecipeSearch(): boolean {
     const path = this.currentPath;
-    return path === '/recipes' || path.startsWith('/recipes/')
+    return path === '/recipes'
       ;
   }
 

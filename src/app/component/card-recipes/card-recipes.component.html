@@ -18,6 +18,8 @@
         <span>{{ 'by' | tr }} {{ authorName | tr }}<span *ngIf="isDemoAuthor" class="card_demo-badge">{{ 'Example profile' | tr }}</span></span>
         <span class="card_price" [attr.title]="'Approximate cost' | tr">≈ {{ recipe.price }} € · {{ recipe.pricePerServing }} €/{{ 'serving' | tr }}</span>
       </p>
+      <p class="card_rating" *ngIf="recipe.ratingSummary?.count">★ {{ recipe.ratingSummary!.average }} <small>({{ recipe.ratingSummary!.count }})</small><span class="card_rating-badge" *ngIf="recipe.ratingSummary!.badge">{{ (recipe.ratingSummary!.badge === 'gem' ? 'Hidden gem' : recipe.ratingSummary!.badge === 'top-rated' ? 'Top rated' : 'Popular') | tr }}</span></p>
+      <p class="card_rating card_rating--none" *ngIf="!recipe.ratingSummary?.count">{{ 'No rating yet' | tr }}</p>
       <p class="card_information--description">{{ recipe.description | tr }}</p>
     </section>
   </a>
@@ -35,4 +37,3 @@
 <button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="(('Send this recipe to someone: ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr)">↗</button>
 </article>
 
-<button type="button" class="card_admin-delete" *ngIf="isAdmin" [disabled]="deleting" (click)="adminDelete($event)">{{ 'Delete recipe (admin)' | tr }}</button>

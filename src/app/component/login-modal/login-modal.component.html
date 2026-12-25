@@ -29,6 +29,10 @@
         </div>
         <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
         <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
+        <ng-container *ngIf="googleNoPassword">
+          <button type="button" class="modal-action" [disabled]="busy" (click)="continueWithGoogle()">{{ t('google') }}</button>
+          <button type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="definePassword()">{{ t('definePassword') }}</button>
+        </ng-container>
         <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
         <button type="button" class="modal-forgot" (click)="switchMode('forgot')">{{ t('forgot') }}</button>
         <a href="#" class="modal-continue" (click)="close(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>

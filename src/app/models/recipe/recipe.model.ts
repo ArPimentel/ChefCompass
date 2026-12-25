@@ -51,4 +51,5 @@ export interface Recipe {
   /** Dates réelles API (jamais inventées) pour JSON-LD. */
   createdAt?: string;
   updatedAt?: string;
+  ratingSummary?: { average: number; count: number; distribution: Record<number, number>; bayesian: number; badge: 'gem'|'top-rated'|'popular'|null; myRating: number };
 }
