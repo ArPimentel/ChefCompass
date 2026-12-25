@@ -153,3 +153,24 @@ body.dark-mode .wrapper--home app-homepage .home-hero-img {
   filter: brightness(.38) saturate(.88) !important;
 }
 body .wrapper--home app-homepage .page-container { position: relative !important; z-index: 1 !important; }
+
+/* 2026-12-25 WebKit iPhone : titre dépassait la cloche de 3px.
+   Marque strictement bornée à sa colonne, titre flex rétrécissable. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header:not(.header--home) .chefs-compass.chefs-compass.chefs-compass {
+    width: 100% !important; max-width: 100% !important;
+    min-width: 0 !important; overflow: hidden !important;
+    box-sizing: border-box !important; padding-right: 8px !important;
+  }
+  body app-navbar header.header:not(.header--home) .compass-link.compass-link {
+    display: flex !important; width: 100% !important; max-width: 100% !important;
+    min-width: 0 !important; overflow: hidden !important; box-sizing: border-box !important;
+  }
+  body app-navbar header.header:not(.header--home) .brand-name.brand-name.brand-name {
+    flex: 1 1 0 !important; min-width: 0 !important;
+    max-width: calc(100% - 42px) !important;
+    overflow: hidden !important; text-overflow: ellipsis !important;
+    white-space: nowrap !important; letter-spacing: 0 !important;
+    font-size: .95rem !important; box-sizing: border-box !important;
+  }
+}
