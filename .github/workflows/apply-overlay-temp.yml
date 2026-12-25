@@ -44,5 +44,5 @@ jobs:
           git diff --cached --stat | tail -50
           if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
           git commit -m 'feat: cloche recettes mobile et tests auto (bell-title merged bdc02a0)'
-          git push -f origin overlay-bell-title-bdc02a0
+          git push -f origin HEAD:refs/heads/overlay-bell-title-bdc02a0
           gh pr create --base main --head overlay-bell-title-bdc02a0 --title 'feat: cloche recettes mobile et tests auto' --body 'Archive fournie chefcompass-recettes-mobile-bell-title-merged-bdc02a0.zip appliquee en overlay. Base href /. Lockfiles racine exclus.' || gh pr view overlay-bell-title-bdc02a0 --json url,number,state
