@@ -1401,7 +1401,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
         emailSent = await sendTemplateEmail(owner, 'profilePhotoRejected', emailTemplate('profilePhotoRejected', owner.lang), { reason: rejectionReason, link: frontendUrl() + '/mon-profil?lang=' + normalizeLang(owner.lang) });
       }
       const { reason, image, ...safeItem } = item;
-      return send(res, 200, { ...safeItem, emailSent, emailWarning: emailSent === false ? 'email-not-sent' : null });
+      return send(res, 200, { ...safeItem, recipe: r || null, emailSent, emailWarning: emailSent === false ? 'email-not-sent' : null });
     }
     return send(res, 404, { error: 'not-found' });
   }

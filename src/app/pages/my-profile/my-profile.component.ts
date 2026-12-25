@@ -69,6 +69,8 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   selectedRecipeIds = new Set<string>();
   confirmBulkDelete = false;
   deletingSelected = false;
+  // Catalogue visuel d'abord ; édition/sélection en mode Gérer (Arturo 2026-12-25)
+  manageRecipes = false;
   // Plusieurs recettes : recherche + filtre statut + affichage par lots de 8
   recipeSearch = '';
   recipeStatusFilter: 'all' | 'approved' | 'pending' | 'rejected' = 'all';
@@ -507,6 +509,15 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   completeRecipeSearch(): void { this.recipeSearch = firstCompletion(this.recipeSearch, this.myRecipeSuggestions); this.onRecipeFilterChange(); }
   clearRecipeSearch(): void { this.recipeSearch = ''; this.recipeStatusFilter = 'all'; this.onRecipeFilterChange(); }
   showMoreMyRecipes(): void { this.visibleRecipeCount += this.recipePageSize; }
+  recipeSlug(recipe: any): string { return recipe.recipeSlug || this.recipeTitle(recipe); }
+  recipeMeta(recipe: any): string {
+    const parts: string[] = [];
+    const mins = Number(recipe.totalTime || recipe.time || recipe.preparationTime || 0);
+    if (mins > 0) parts.push(mins >= 60 ? Math.floor(mins / 60) + ' h' + (mins % 60 ? ' ' + (mins % 60) + ' min' : '') : mins + ' min');
+    if (recipe.category) parts.push(String(recipe.category));
+    if (recipe.price) parts.push('≈ ' + recipe.price + ' €');
+    return parts.join(' · ');
+  }
   recipeStatus(recipe: any): string {
     return recipe.moderationStatus === 'approved' ? 'Published'
       : recipe.moderationStatus === 'rejected' ? 'Refused after checking'

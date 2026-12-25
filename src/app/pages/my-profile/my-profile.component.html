@@ -1,5 +1,5 @@
 <main class="my-profile">
-  <h1>{{ (role === 'admin' ? 'My profile' : 'Complete my profile') | tr }}</h1>
+  <h1>{{ 'My profile' | tr }}</h1>
 
   <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
   <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
@@ -30,8 +30,16 @@
       {{ 'Your profile was rejected by the administrator.' | tr }}
     </p>
 
+    <section class="profile-summary" *ngIf="role !== 'admin'" aria-labelledby="profile-summary-name">
+      <div class="profile-summary__banner"><p>Chefs’ Compass</p><strong>{{ 'Your kitchen, your signature' | tr }}</strong><span>{{ 'A profile for cooks who keep learning, tasting and refining.' | tr }}</span></div>
+      <div class="profile-summary__card">
+        <span class="avatar-wrap"><img *ngIf="photo || currentPhoto || pendingPhoto" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" /><span *ngIf="!(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span></span>
+        <div><h2 id="profile-summary-name">{{ firstName }} {{ lastName }}</h2><p class="profile-summary__badge">{{ 'Member profile' | tr }}</p><p *ngIf="bio">{{ bio }}</p><p>{{ 'This is your account' | tr }}<span *ngIf="specialties"> · {{ specialties }}</span></p><p *ngIf="status === 'approved' && bioValid && !profilePaused">{{ 'Your profile is visible in the community.' | tr }}</p><p><span class="presence-dot presence-dot--inline" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline"></span> {{ (hideOnline ? 'Offline' : 'Online') | tr }}</p><strong>{{ myRecipes.length }} {{ 'recipe' | tr }}{{ myRecipes.length === 1 ? '' : 's' }}</strong></div>
+      </div>
+      <nav class="profile-summary__actions" [attr.aria-label]="'My account' | tr"><a href="#mes-recettes">{{ 'My recipes' | tr }}</a><a href="#confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a href="#modifier-profil">{{ 'Edit profile' | tr }}</a><button type="button" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
+    </section>
     <!-- 1. Profil -->
-    <section class="card" aria-labelledby="profile-card-title">
+    <section class="card" id="modifier-profil" aria-labelledby="profile-card-title">
       <h2 id="profile-card-title" class="card__title">{{ 'Profile' | tr }}</h2>
       <div class="identity">
         <span class="avatar-wrap">
@@ -182,12 +190,24 @@
 
     <!-- 4. Mes recettes -->
     <section class="card my-recipes" *ngIf="role !== 'admin'" id="mes-recettes" aria-labelledby="my-recipes-title">
-      <h2 id="my-recipes-title" class="card__title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
+      <div class="my-recipes__head">
+        <h2 id="my-recipes-title" class="card__title">{{ 'My recipes' | tr }} ({{ myRecipes.length }})</h2>
+        <div class="my-recipes__head-actions">
+          <a class="btn btn--neutral my-recipes__add" [routerLink]="['/add-recipe']">+ {{ 'Add a recipe' | tr }}</a>
+          <button type="button" class="btn btn--neutral my-recipes__manage" *ngIf="myRecipes.length"
+            [attr.aria-pressed]="manageRecipes" (click)="manageRecipes = !manageRecipes; confirmDeleteRecipeId = null; confirmBulkDelete = false">
+            {{ (manageRecipes ? 'Done' : 'Manage') | tr }}
+          </button>
+        </div>
+      </div>
       <p *ngIf="recipesLoading">{{ 'Loading…' | tr }}</p>
       <p class="error" *ngIf="recipesError" role="alert">{{ recipesError | tr }}</p>
       <button type="button" class="btn btn--neutral" *ngIf="recipesError" (click)="loadMyRecipes()">{{ 'Try again' | tr }}</button>
       <p class="success" *ngIf="recipeMessage" role="status">{{ recipeMessage | tr }}</p>
-      <p *ngIf="!recipesLoading && !recipesError && !myRecipes.length" class="empty">{{ 'You have not published any recipe yet.' | tr }}</p>
+      <div *ngIf="!recipesLoading && !recipesError && !myRecipes.length" class="empty my-recipes__empty">
+        <p>{{ 'You have not published any recipe yet.' | tr }}</p>
+        <a class="btn btn--neutral" [routerLink]="['/add-recipe']">+ {{ 'Add a recipe' | tr }}</a>
+      </div>
       <div class="my-recipes__toolbar" *ngIf="myRecipes.length > 1">
         <label class="my-recipes__search">
           <span class="sr-only">{{ 'Search my recipes…' | tr }}</span>
@@ -211,28 +231,42 @@
         {{ 'No recipe matches your search.' | tr }}
         <button type="button" class="btn btn--neutral my-recipes__clear" (click)="clearRecipeSearch()">{{ 'Clear search' | tr }}</button>
       </p>
-      <div class="my-recipes__bulk" *ngIf="myRecipes.length">
+      <div class="my-recipes__bulk" *ngIf="manageRecipes && myRecipes.length">
         <button type="button" class="btn btn--neutral" [disabled]="!filteredMyRecipes.length" (click)="selectAllMyRecipes()">{{ 'Select all' | tr }}</button>
         <span aria-live="polite">{{ selectedRecipeIds.size }} {{ 'selected' | tr }}</span>
         <button type="button" class="btn btn--danger" [disabled]="!selectedRecipeIds.size || deletingSelected" (click)="confirmBulkDelete = true">{{ 'Delete selected' | tr }} ({{ selectedRecipeIds.size }})</button>
       </div>
-      <div class="my-recipe__confirm my-recipes__bulk-confirm" *ngIf="confirmBulkDelete && selectedRecipeIds.size" role="alert">
+      <div class="my-recipe__confirm my-recipes__bulk-confirm" *ngIf="manageRecipes && confirmBulkDelete && selectedRecipeIds.size" role="alert">
         <p>{{ 'Delete the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.' | tr }} ({{ selectedRecipeIds.size }})</p>
         <button type="button" class="btn btn--danger" [disabled]="deletingSelected" (click)="deleteSelectedRecipes()">{{ (deletingSelected ? 'Deleting…' : 'Delete selected') | tr }}</button>
         <button type="button" class="btn btn--neutral" [disabled]="deletingSelected" (click)="confirmBulkDelete = false">{{ 'Keep my recipes' | tr }}</button>
       </div>
       <div class="my-recipes__grid">
         <article class="my-recipe" *ngFor="let recipe of visibleMyRecipes">
-          <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" decoding="async" />
+          <a class="my-recipe__visual" *ngIf="recipe.moderationStatus === 'approved'"
+             [routerLink]="['/recipes', recipeSlug(recipe)]" [queryParams]="{ recipeId: recipe.id }"
+             [attr.aria-label]="('View the recipe' | tr) + ' : ' + (recipeTitle(recipe) | tr)">
+            <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" decoding="async" />
+            <span class="my-recipe__img my-recipe__img--empty" *ngIf="!recipeImage(recipe)" aria-hidden="true">🍽️</span>
+            <span class="my-recipe__badge my-recipe__badge--approved">{{ recipeStatus(recipe) | tr }}</span>
+          </a>
+          <div class="my-recipe__visual" *ngIf="recipe.moderationStatus !== 'approved'">
+            <img *ngIf="recipeImage(recipe)" [src]="recipeImage(recipe)" alt="" class="my-recipe__img" loading="lazy" decoding="async" />
+            <span class="my-recipe__img my-recipe__img--empty" *ngIf="!recipeImage(recipe)" aria-hidden="true">🍽️</span>
+            <span class="my-recipe__badge" [class.my-recipe__badge--rejected]="recipe.moderationStatus === 'rejected'">{{ recipeStatus(recipe) | tr }}</span>
+          </div>
           <div class="my-recipe__body">
-            <label class="my-recipe__select"><input type="checkbox" [checked]="selectedRecipeIds.has('' + recipe.id)" (change)="toggleSelectedRecipe('' + recipe.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
+            <label class="my-recipe__select" *ngIf="manageRecipes"><input type="checkbox" [checked]="selectedRecipeIds.has('' + recipe.id)" (change)="toggleSelectedRecipe('' + recipe.id, $any($event.target).checked)" /> {{ 'Select' | tr }}</label>
             <strong>{{ recipeTitle(recipe) | tr }}</strong>
-            <span class="my-recipe__status">{{ recipeStatus(recipe) | tr }}</span>
+            <span class="my-recipe__meta" *ngIf="recipeMeta(recipe)">{{ recipeMeta(recipe) | tr }}</span>
+            <p class="my-recipe__desc" *ngIf="recipe.description">{{ recipe.description | tr }}</p>
             <div class="my-recipe__actions" *ngIf="confirmDeleteRecipeId !== '' + recipe.id">
-              <a class="btn btn--neutral my-recipe__edit" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">{{ '✏️ Edit' | tr }}</a>
-              <button type="button" class="btn btn--danger my-recipe__delete" (click)="askDeleteRecipe(recipe)">{{ '🗑 Delete' | tr }}</button>
+              <a class="my-recipe__link" *ngIf="recipe.moderationStatus === 'approved'"
+                 [routerLink]="['/recipes', recipeSlug(recipe)]" [queryParams]="{ recipeId: recipe.id }">{{ 'View the recipe' | tr }}</a>
+              <a class="my-recipe__link my-recipe__edit" [routerLink]="['/add-recipe']" [queryParams]="{ edit: recipe.id }">✏️ {{ 'Edit' | tr }}</a>
+              <button type="button" class="my-recipe__link my-recipe__delete" *ngIf="manageRecipes" (click)="askDeleteRecipe(recipe)">🗑 {{ 'Delete' | tr }}</button>
             </div>
-            <div class="my-recipe__confirm" *ngIf="confirmDeleteRecipeId === '' + recipe.id" role="alert">
+            <div class="my-recipe__confirm" *ngIf="manageRecipes && confirmDeleteRecipeId === '' + recipe.id" role="alert">
               <p>{{ 'Delete this recipe everywhere? It will disappear from the list, Community, your profile and favourites. This cannot be undone.' | tr }}</p>
               <button type="button" class="btn btn--danger my-recipe__delete" [disabled]="deletingRecipeId === '' + recipe.id" (click)="deleteRecipe(recipe)">{{ (deletingRecipeId === '' + recipe.id ? 'Deleting…' : 'Yes, delete my recipe') | tr }}</button>
               <button type="button" class="btn btn--neutral my-recipe__keep" (click)="cancelDeleteRecipe()">{{ 'Keep my recipe' | tr }}</button>

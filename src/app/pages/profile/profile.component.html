@@ -21,6 +21,7 @@
       <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>
     </div>
   </section>
+  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" routerLink="/admin" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
 
   <!-- Menu admin sur le profil membre : visible seulement connecté
        admin, jamais sur soi-même ni un autre admin. -->
@@ -100,7 +101,7 @@
     <p class="profile_admin-error" *ngIf="adminError" role="alert">{{ adminError | tr }}</p>
   </section>
 
-  <section class="profile_recipes" *ngIf="!isOwnProfile" aria-labelledby="profile-recipes-title">
+  <section class="profile_recipes" aria-labelledby="profile-recipes-title">
     <h2 id="profile-recipes-title">{{ 'Recipes by' | tr }} {{ name }} <span class="profile_recipes-count">({{ recipeCount }})</span></h2>
     <p class="profile_fav-note">{{ '★ Add any of these recipes to your list freely — no connection needed.' | tr }}</p>
     <div *ngIf="!isLoading && recipeCount === 0" class="profile_empty-card">
@@ -110,7 +111,7 @@
     </div>
   </section>
 
-  <div class="profile_grid" *ngIf="!isOwnProfile">
+  <div class="profile_grid">
     <article class="profile_card" appCardSwipe *ngFor="let recipe of pagedDisplayRecipes; trackBy: trackRecipe">
       <a class="profile_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
@@ -147,12 +148,12 @@
       </div>
     </article>
   </div>
-  <div class="profile_list-more" *ngIf="!isOwnProfile && displayRecipes.length > 12">
+  <div class="profile_list-more" *ngIf="displayRecipes.length > 12">
     <p class="profile_list-count">{{ pagedDisplayRecipes.length }} / {{ displayRecipes.length }} {{ 'recipes shown' | tr }}</p>
     <button type="button" class="profile_more-btn" *ngIf="sharedRemaining > 0" (click)="showMoreShared()">{{ 'Show more' | tr }} ({{ sharedRemaining }})</button>
   </div>
 
-  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" routerLink="/admin" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>   <section class="profile_connect" *ngIf="!isOwnProfile && !isCheckingSession">     <div class="guest-gate" *ngIf="isGuestOwnName">       <strong>🔒 {{ 'Log in to see and edit your profile.' | tr }}</strong>       <p>{{ 'Create an account to have your own profile.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>       <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="openLogin('signup')">{{ 'Create my account' | tr }}</button>     </div>     <div class="guest-gate" *ngIf="isGuest && !isGuestOwnName">       <strong>🔒 {{ 'Log in to unlock discussions' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
+   <section class="profile_connect" *ngIf="!isOwnProfile && !isCheckingSession">     <div class="guest-gate" *ngIf="isGuestOwnName">       <strong>🔒 {{ 'Log in to see and edit your profile.' | tr }}</strong>       <p>{{ 'Create an account to have your own profile.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>       <button type="button" class="guest-gate__btn guest-gate__btn--ghost" (click)="openLogin('signup')">{{ 'Create my account' | tr }}</button>     </div>     <div class="guest-gate" *ngIf="isGuest && !isGuestOwnName">       <strong>🔒 {{ 'Log in to unlock discussions' | tr }}</strong>       <p>{{ 'You can explore profiles and recipes as a guest. To chat, log in, then send a connection request that' | tr }} {{ name }} {{ 'must approve.' | tr }}</p>       <button type="button" class="guest-gate__btn" (click)="openLogin('login')">{{ 'Login' | tr }}</button>     </div>
     <p class="profile_demo-note" *ngIf="contactError" role="alert">{{ contactError | tr }}</p>
     <button type="button" class="profile_connect-btn" *ngIf="!isGuestOwnName && isRealProfile && canUseInvitations && !conversation && !blockedDone" [disabled]="contactBusy" (click)="sendConnectRequest()">🔒 {{ 'Connect with' | tr }} {{ name }}</button>
     <p *ngIf="blockedDone" role="status">{{ 'This member is blocked. They can no longer contact you. You can unblock them in your profile privacy settings.' | tr }}</p>
