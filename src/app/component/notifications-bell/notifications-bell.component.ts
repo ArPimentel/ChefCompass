@@ -94,7 +94,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     if (this.timer) clearTimeout(this.timer);
-    if (this.open) document.body.style.overflow = '';
+    if (this.open) { document.body.style.overflow = ''; document.body.classList.remove('cc-notifications-open'); }
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('focus', this.onFocusOnline);
     window.removeEventListener('online', this.onFocusOnline);
@@ -141,6 +141,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     this.open = true;
     this.closing = false;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('cc-notifications-open');
     if (this.loggedIn) {
       this.loading = true;
       await this.refresh();
@@ -160,6 +161,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     this.open = false;
     this.closing = false;
     document.body.style.overflow = '';
+    document.body.classList.remove('cc-notifications-open');
   }
   /** Balayage vers la droite sur la page = retour, comme Instagram. */
   onTouchStart(event: TouchEvent): void {

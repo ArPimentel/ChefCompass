@@ -66,6 +66,20 @@ export class AppComponent implements OnInit {
   private pendingSwipeDirection: 'next' | 'prev' | null = null;
   constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); }
   ngOnInit(): void {
+    // iPhone : nav basse collée au-dessus du clavier (visualViewport).
+    try {
+      const vv = window.visualViewport;
+      if (vv) {
+        const syncKeyboard = () => {
+          const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          document.documentElement.style.setProperty('--cc-keyboard-offset', offset + 'px');
+          document.body.classList.toggle('cc-keyboard-open', offset > 80);
+        };
+        vv.addEventListener('resize', syncKeyboard);
+        vv.addEventListener('scroll', syncKeyboard);
+        syncKeyboard();
+      }
+    } catch { /* visualViewport absent */ }
     this.siteContent.load();
     this.presence.start(); // heartbeat présence + session 12 s, tous appareils
     this.authUser.sessionEndedEvent.subscribe(() => this.onSessionEnded());
