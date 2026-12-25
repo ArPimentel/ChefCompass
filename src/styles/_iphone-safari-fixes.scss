@@ -702,3 +702,14 @@ body .carousel-btn, body .scroll-btn, body .arrow-btn {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   box-sizing: border-box !important; transform: none !important;
 }
+/* Mobile sombre : panneau clair, tout le texte brun, options compactes. */
+@media (max-width: 760px) {
+  body :is(app-community, app-all-recipes) .creation-filters__panel header,
+  body :is(app-community, app-all-recipes) .creation-filters__panel footer { background: transparent; color: #3a1c00; }
+  body :is(app-community, app-all-recipes) .creation-filters__panel h3,
+  body :is(app-community, app-all-recipes) .creation-filters__close,
+  body :is(app-community, app-all-recipes) .creation-filters__reset-btn { color: #3a1c00; }
+  body :is(app-community, app-all-recipes) .creation-filters__body fieldset { display: flex; flex-wrap: wrap; gap: 8px; }
+  body :is(app-community, app-all-recipes) .creation-option { width: auto; height: 48px; margin: 0; color: #3a1c00; }
+  body :is(app-community, app-all-recipes) .creation-option small { color: #7a2e00; opacity: .8; }
+}
