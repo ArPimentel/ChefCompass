@@ -209,15 +209,5 @@
       <span *ngIf="commentsLoading">{{ 'Loading comments…' | tr }}</span><span *ngIf="!commentsLoading && displayComments.length === 0">{{ 'No comments yet.' | tr }}</span>
     </article>
 
-    <a class="recipe_author" [attr.aria-label]="'Recipe author profile' | tr" [routerLink]="['/profile', authorName]">
-      <img *ngIf="recipe.authorPhoto" class="recipe_author--photo" [src]="recipe.authorPhoto" [alt]="authorName" loading="lazy" decoding="async" />
-      <span *ngIf="!recipe.authorPhoto" class="recipe_author--avatar" [style.background]="authorColor" aria-hidden="true">{{ authorInitials }}</span>
-      <div class="recipe_author--text">
-        <p class="recipe_author--name">{{ 'Recipe by' | tr }} <strong>{{ authorName | tr }}</strong></p>
-        <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
-        <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
-      </div>
-      <span class="recipe_author--link">{{ 'See profile & recipes →' | tr }}</span>
-    </a>
   </div>
 </div>

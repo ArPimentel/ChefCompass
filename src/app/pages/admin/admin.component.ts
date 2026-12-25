@@ -4,6 +4,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
 import { normalizeBrandName } from 'src/app/services/brand-name';
 import { matchingSuggestions } from 'src/app/services/autocomplete';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -288,7 +289,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   get bannedCount(): number { return this.memberUsers.filter((u) => u.moderationStatus === 'banned').length; }
 
 
-  constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
+  constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService, private recipesService: RecipesService) {
     // Ancien code d'accès supprimé : effacer toute trace locale.
     try { sessionStorage.removeItem('chefcompass-admin-token'); } catch { /* stockage indisponible */ }
   }
@@ -395,10 +396,21 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'reject'), 'Profile rejected.');
   }
   approveImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'approve'), 'Image approved.');
+    return this.run('image-' + id, async () => {
+      const r = await this.api.adminImageAction(id, 'approve');
+      // Catalogue immédiatement à jour, sans attendre un rechargement.
+      if (r?.recipe) this.recipesService.upsertApiRecipe(r.recipe);
+      void this.recipesService.refreshAll();
+      return r;
+    }, 'Image approved.');
   }
   rejectImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject'), 'Image rejected.');
+    return this.run('image-' + id, async () => {
+      const r = await this.api.adminImageAction(id, 'reject');
+      if (r?.recipe) this.recipesService.upsertApiRecipe(r.recipe);
+      void this.recipesService.refreshAll();
+      return r;
+    }, 'Image rejected.');
   }
   async rejectProfilePhoto(id: string): Promise<void> {
     const reason = String(this.photoRejectReasons[id] || '').trim();

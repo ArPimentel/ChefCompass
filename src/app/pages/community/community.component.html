@@ -399,65 +399,7 @@
         </p>
       </div>
 
-      <div class="community_comments">
-        <button type="button" class="community_comments-toggle" (click)="toggleComments(recipe)">
-          {{ 'Comments (' | tr }}{{ commentCountOf(recipe) }})
-        </button>
-        <div class="community_comments-panel" *ngIf="openComments[recipe.id]">
-          <button type="button" class="community_comments-close" (click)="toggleComments(recipe)" [attr.aria-label]="'Close' | tr">✕</button>
-          <p class="community_comments-empty" *ngIf="commentsOf(recipe).length === 0">
-            {{ 'No comments yet. Tell the cook what you thought!' | tr }}
-          </p>
-          <ul class="community_comments-list">
-            <li *ngFor="let comment of commentsOf(recipe)">
-              <div class="comment_head">
-                <a class="comment_person" [routerLink]="['/profile', userService.commentAuthor(comment)]">
-                  <span class="comment_avatar" [style.background]="userService.commentColor(comment)" aria-hidden="true">{{ userService.commentInitials(comment) }}</span>
-                  <span class="comment_name">{{ userService.commentAuthor(comment) | tr }}</span>
-                </a>
-                <span class="comment_stars" *ngIf="comment.score">{{ comment.score }} ★</span>
-              </div>
-              <p>{{ comment.server ? comment.content : (comment.content | tr) }}</p>
-              <div class="chat_message-actions" *ngIf="comment.server">
-                <button type="button" *ngIf="isOwnServerComment(comment)" (click)="deleteServerComment(recipe, comment)">{{ 'Delete' | tr }}</button>
-                <button type="button" *ngIf="!isOwnServerComment(comment) && !reportedComments.has(comment.id || '')" (click)="reportComment(comment)">{{ 'Report' | tr }}</button>
-                <span *ngIf="!isOwnServerComment(comment) && reportedComments.has(comment.id || '')">{{ 'Reported. Thank you.' | tr }}</span>
-              </div>
-              <small>
-                <span *ngIf="userService.commentIsDemo(comment)">{{ 'Example profile' | tr }}</span>
-                <span *ngIf="comment.server && isOwnServerComment(comment)">{{ 'Your profile' | tr }}</span>
-                <span *ngIf="comment.server && !isOwnServerComment(comment)">{{ 'Member profile' | tr }}</span>
-                <span *ngIf="!comment.server && !userService.commentIsDemo(comment)">{{ 'Your profile' | tr }}</span>
-                <span *ngIf="comment.date"> · {{ language.formatDate(comment.date) }}</span>
-              </small>
-            </li>
-          </ul>
-          <div class="comment_identity">
-            <span class="comment_avatar" [style.background]="userService.localProfileColor" aria-hidden="true">{{ userService.localProfileInitials }}</span>
-            <span><strong>{{ userService.localProfileName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>
-          </div>
-          <div class="community_comment-rating" role="radiogroup" [attr.aria-label]="'Your rating' | tr">
-            <span>{{ 'Your rating' | tr }}</span>
-            <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]" role="radio"
-              [attr.aria-checked]="commentRatings[recipe.id] === star"
-              [attr.aria-label]="star + ' / 5'"
-              [class.community_comment-star--active]="(commentRatings[recipe.id] || 0) >= star"
-              (click)="setCommentRating(recipe, star)">★</button>
-          </div>
-          <div class="community_comments-form">
-            <input
-              type="text"
-              [(ngModel)]="commentDrafts[recipe.id]"
-              [attr.placeholder]="'Write a comment...' | tr"
-              [attr.aria-label]="('Comment on ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr"
-              (keyup.enter)="addComment(recipe)"
-            />
-            <button type="button" class="community_comments-publish" [disabled]="commentBusy[recipe.id]" (click)="addComment(recipe)">{{ (commentBusy[recipe.id] ? 'Publishing…' : 'Post') | tr }}</button>
-          </div>
-          <p class="community_comments-error" *ngIf="commentErrors[recipe.id]">{{ commentErrors[recipe.id] | tr }}</p>
-        </div>
-      </div>
-    </article>
+      </article>
   </div>
   <div class="community_pagination" *ngIf="showBackToTop">
     <button type="button" class="community_top" (click)="backToTop()">↑ {{ 'Back to top' | tr }}</button>

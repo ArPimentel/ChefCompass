@@ -320,7 +320,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       const page = (Array.isArray(data?.profiles) ? data.profiles : (Array.isArray(data) ? data : [])).filter((x: any) => x.role !== 'admin');
       const seen = new Set((reset ? [] : this.apiProfiles).map((x: any) => String(x.id)));
       this.apiProfiles = [...(reset ? [] : this.apiProfiles), ...page.filter((x: any) => !seen.has(String(x.id)))];
-      this.peopleTotal = Number(data?.total ?? this.apiProfiles.length);
+      this.peopleTotal = Math.max(Number(data?.total ?? 0), this.apiProfiles.length);
       this.peopleHasMore = data?.hasMore === true;
     } finally { this.peopleLoading = false; setTimeout(() => this.peopleSentinel(document.querySelector('.people_more')), 0); }
   }
@@ -336,7 +336,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.peopleObserver = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) this.loadMorePeople(); }, { rootMargin: '400px' });
     this.peopleObserver.observe(el);
   }
-  get peopleShown(): number { return this.apiProfiles.length; }
+  get peopleShown(): number { return Math.min(this.apiProfiles.length, Math.max(this.peopleTotal, this.apiProfiles.length)); }
   async loadConversations(): Promise<void> {
     if (!this.api.hasToken) { this.conversationsList = []; return; }
     try {

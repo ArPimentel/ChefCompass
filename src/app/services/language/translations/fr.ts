@@ -301,7 +301,7 @@ export const FR: Record<string, string> = {
   // Envoi recette
   'Send this recipe — to who?': 'Envoyer cette recette — à qui ?',
   'Your friends': 'Tes amis', 'Select several approved friends, then send the recipe to each of them.': 'Sélectionne plusieurs amis approuvés, puis envoie la recette à chacun.', 'Select all friends': 'Tout sélectionner', 'Approved friend': 'Ami approuvé', 'Send to selected friends': 'Envoyer aux amis sélectionnés', 'Recipe sent to': 'Recette envoyée à', 'Could not send to': 'Envoi impossible pour', 'Search a person…': 'Rechercher une personne…',
-  'No person found.': 'Aucune personne trouvée.', 'Back': 'Retour', 'Done': 'Terminé',
+  'No person found.': 'Aucune personne trouvée.', 'Back': 'Retour', 'Manage': 'Gérer', 'Edit': 'Modifier', 'Done': 'Terminé',
   'Send the request with this recipe': 'Envoyer la demande avec cette recette',
   'Choose someone else': 'Choisir quelqu’un d’autre',
   'Request saved in this browser for': 'Demande enregistrée dans ce navigateur pour',

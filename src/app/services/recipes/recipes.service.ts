@@ -658,14 +658,22 @@ export class RecipesService {
       };
       filtered = [...filtered].sort((a, b) => score(a) - score(b));
     }
-    // Liste sans recherche : une carte par plat (version principale).
-    const seenDishes = new Set<string>();
-    const grouped = (q || mainIngredient) ? filtered : filtered.filter((r) => {
+    // Liste sans recherche : une carte par plat, mais la version
+    // membre approuvée la plus récente représente le plat. Avant,
+    // la première recette rencontrée gagnait : l'arepa de référence
+    // masquait celle qu'Arturo venait de publier et faire approuver.
+    const representative = new Map<string, Recipe>();
+    const rank = (r: Recipe): number =>
+      (r.ownerId ? 2 : r.source === 'api' ? 1 : 0) * 1e15
+      + (Date.parse(r.createdAt || '') || 0);
+    for (const r of filtered) {
       const key = recipeDishKey(r);
-      if (seenDishes.has(key)) return false;
-      seenDishes.add(key);
-      return true;
-    });
+      const current = representative.get(key);
+      if (!current || rank(r) > rank(current)) representative.set(key, r);
+    }
+    const grouped = (q || mainIngredient) ? filtered
+      : [...representative.values()].sort((a, b) =>
+          (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
     const bucket = (r: Recipe): string => {
       const category = normalizeCategory(r.category.categoryName || '');
       return ['Desserts', 'MainDishes', 'Appetizers', 'Breakfasts', 'SideDishes'].includes(category) ? category : 'MainDishes';
