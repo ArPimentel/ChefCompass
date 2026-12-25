@@ -52,12 +52,12 @@ main { min-width: 0; }
 /* Message clair après Annuler (retour à la page d'origine) */
 .flash-message {
   position: fixed; left: 50%; transform: translateX(-50%);
-  top: 92px; z-index: 200; margin: 0; max-width: min(92vw, 520px);
+  top: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2000; margin: 0; max-width: min(92vw, 520px);
   background: #2E7D32; color: #fff; font-weight: 700; text-align: center;
   padding: 12px 20px; border-radius: 16px;
   box-shadow: rgba(0, 0, 0, .28) 0 8px 24px;
 }
-@media (max-width: 1450px) { .flash-message { top: 140px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; } }
+@media (max-width: 1450px) { .flash-message { top: auto; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; } }
 
 /* Correctifs esthétiques Arturo 2026-12-21 : contenu jamais masqué
    par la barre fixe, y compris demi-écran (barre en deux rangées). */

@@ -108,3 +108,48 @@ button, a, input, select, textarea, [role="button"] {
     transform: none !important; box-sizing: border-box !important;
   }
 }
+
+/* 2026-12-25 captures github.io : bandeau déconnexion vert énorme.
+   Cause : top (app.component/home) + bottom (design-system) en même
+   temps sur position:fixed = étiré plein écran, texte coupé en haut.
+   Règle unique finale : petit bandeau borné au-dessus de la nav basse. */
+body .flash-message,
+body .wrapper--home .flash-message {
+  position: fixed !important;
+  top: auto !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 50% !important; right: auto !important;
+  transform: translateX(-50%) !important;
+  width: max-content !important;
+  max-width: min(520px, calc(100vw - 32px)) !important;
+  height: auto !important;
+  max-height: 40vh !important; max-height: 40dvh !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  margin: 0 !important; padding: 12px 18px !important;
+  background: #3a2415 !important; color: #fff8f1 !important;
+  border: 1px solid rgba(255, 248, 241, .35) !important;
+  border-radius: 16px !important;
+  font-size: .95rem !important; font-weight: 700 !important;
+  line-height: 1.4 !important; text-align: center !important;
+  white-space: normal !important; overflow-wrap: break-word !important;
+  z-index: 9500 !important;
+}
+@media (min-width: 1024px) {
+  body .flash-message, body .wrapper--home .flash-message { bottom: 24px !important; }
+}
+/* Accueil : vraie image relative au base href (fonctionne sur
+   chef-compass.fr/ et arpimentel.github.io/ChefCompass/), là où
+   url('/assets/...') et url('../assets/...') tombaient en 404
+   sous le sous-chemin github.io -> fond noir sans photo. */
+body .wrapper--home app-homepage .home-hero-img {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center center !important;
+  z-index: 0 !important; pointer-events: none !important;
+  filter: brightness(1.05) !important;
+}
+body.dark-mode .wrapper--home app-homepage .home-hero-img {
+  filter: brightness(.38) saturate(.88) !important;
+}
+body .wrapper--home app-homepage .page-container { position: relative !important; z-index: 1 !important; }
