@@ -3,7 +3,7 @@ def run(*a):
     print('$',' '.join(a), flush=True)
     r=subprocess.run(a)
     if r.returncode: raise SystemExit(r.returncode)
-run('bash','-lc','export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"; nvm install 18 && nvm use 18 && node -v && rm -rf node_modules && npm ci --no-audit --no-fund && npm run build:admin && npm run build && ls dist/admin && ls dist')
+run('bash','-lc','export NVM_DIR=/usr/local/share/nvm; . "$NVM_DIR/nvm.sh"; nvm install 18 && nvm use 18 && node -v && rm -rf node_modules && npm ci --no-audit --no-fund && npm run build:admin && npm run build && ls dist/admin && ls dist')
 run('git','rm','-q','--ignore-unmatch','tmp2.py')
 run('git','add','-A')
 run('git','status','--short')
