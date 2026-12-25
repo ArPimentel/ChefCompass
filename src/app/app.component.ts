@@ -47,7 +47,7 @@ export function sectionSwipeTarget(path: string, dx: number): string | null {
 @Component({ selector: 'app-root', templateUrl: './app.component.html', styleUrls: ['./app.component.scss'] })
 export class AppComponent implements OnInit {
   isNavbarAbove = false; isLoginModalVisible = false; searchQuery = '';
-  isHome = true;
+  isHome = true; isSecurity = false;
   flashMessage = '';
   private maintenanceClosedFor = '';
   get maintenanceText(): string { return this.siteContent.content.maintenance.text[this.language.lang]; }
@@ -64,7 +64,7 @@ export class AppComponent implements OnInit {
   private lastPath = '/';
   private sectionTouch: { x: number; y: number } | null = null;
   private pendingSwipeDirection: 'next' | 'prev' | null = null;
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); }
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); this.isSecurity = window.location.pathname === '/securite'; }
   ngOnInit(): void {
     // iPhone : nav basse collée au-dessus du clavier (visualViewport).
     try {
@@ -88,8 +88,8 @@ export class AppComponent implements OnInit {
     // Lien de confirmation e-mail : /?verify-email-token=… → POST /auth/verify-email
     try {
       const resetToken = new URLSearchParams(window.location.search).get('reset-password-token');
-      if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'reset', resetToken }); }
-      if (new URLSearchParams(window.location.search).get('forgot-password')) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); this.loginModal.open({ mode: 'forgot' }); }
+      if (resetToken) { window.history.replaceState({}, '', window.location.pathname + window.location.hash); setTimeout(() => this.loginModal.open({ mode: 'reset', resetToken }), 350); }
+      if (new URLSearchParams(window.location.search).get('forgot-password')) { this.router.navigateByUrl('/securite?action=password'); }
       const token = new URLSearchParams(window.location.search).get('verify-email-token');
       const welcome = new URLSearchParams(window.location.search).get('welcome');
       if (welcome && !token) {
@@ -116,7 +116,7 @@ export class AppComponent implements OnInit {
     // ramène à cette page (accueil, communauté, favoris, profil...).
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
       const path = ((e as NavigationEnd).urlAfterRedirects || '/').split(/[?#]/)[0] || '/';
-      this.isHome = path === '/';
+      this.isHome = path === '/'; this.isSecurity = path === '/securite';
       try {
         if (path === '/add-recipe' && this.lastPath !== '/add-recipe') {
           sessionStorage.setItem('chefcompass-before-add', this.lastPath);
