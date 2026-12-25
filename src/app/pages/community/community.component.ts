@@ -30,11 +30,6 @@ import { firstCompletion, matchingSuggestions, uniqueSuggestions } from 'src/app
 })
 export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   recipes: Recipe[] = [];
-  filter = '';
-  recipeFilterOpen = false;
-  recipeCategory = '';
-  recipeCountry = '';
-  shownCount = 8;
   showBackToTop = false;
   isLoading = true;
   commentDrafts: Record<number, string> = {};
@@ -251,7 +246,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.withConversationId = nextConversationId;
     this.withId = nextId;
     const authorParam = params.get('author') || '';
-    if (authorParam) { this.tab = 'recipes'; this.filter = authorParam; }
+    if (authorParam) { this.tab = 'recipes'; this.peopleSearch = authorParam; }
     if (this.withName || this.withConversationId || this.withId || this.pendingShareSlug) this.tab = 'chat';
     if (reload && changed) {
       this.chatWindowState = 'expanded'; this.resetChatScroll(); this.messages = []; this.messageError = '';
@@ -451,7 +446,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
           id: '', name, count: byName.get(name) || 0, initials: authorInitials(name),
           color: authorColor(name), isDemo: !!demoProfileEntry, isOwn,
           specialty: demoProfileEntry?.specialty || (isOwn ? 'Your recipes' : 'Recipe creator'),
-          online: isOwn ? true : !!demoProfileEntry?.online, photo: '', bio: '',
+          online: false, photo: '', bio: '',
           requested: !this.isAdmin && this.hasConnectRequest(name), requestStatus: !this.isAdmin && this.hasConnectRequest(name) ? 'pending' : '',
           attachedRecipe: this.isAdmin ? '' : this.attachedRecipeName(name), unreadCount: 0,
         };
@@ -1169,26 +1164,14 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       .filter((word) => word.length > 2);
     return uniqueSuggestions([...words, ...this.messages.map((m) => String(m.recipeName || ''))]).slice(0, 200);
   }
-  get communityRecipeSuggestions(): string[] {
-    return uniqueSuggestions([
-      ...this.recipes.map((r) => this.converter.getFormattedRecipeName(r.recipeName)),
-      ...this.recipeCountries, ...this.recipeCategories,
-    ]);
-  }
   showPeopleSuggestions = false;
-  showRecipeSuggestions = false;
   get visiblePeopleSuggestions(): string[] {
     return this.showPeopleSuggestions ? matchingSuggestions(this.peopleSearch, this.peopleSuggestions) : [];
   }
-  get visibleRecipeSuggestions(): string[] {
-    return this.showRecipeSuggestions ? matchingSuggestions(this.filter, this.communityRecipeSuggestions) : [];
-  }
   pickPeopleSuggestion(word: string): void { this.peopleSearch = word; this.showPeopleSuggestions = false; this.onPeopleSearch(); }
-  pickRecipeSuggestion(word: string): void { this.filter = word; this.showRecipeSuggestions = false; this.onFilterChange(); }
   completePeopleSearch(): void { this.showPeopleSuggestions = false; this.peopleSearch = firstCompletion(this.peopleSearch, this.peopleSuggestions); this.onPeopleSearch(); }
   completeRecipientSearch(): void { this.recipientFilter = firstCompletion(this.recipientFilter, this.recipientSuggestions); }
   completeChatSearch(): void { this.chatSearchQuery = firstCompletion(this.chatSearchQuery, this.chatSuggestions); this.onChatSearchChange(); }
-  completeCommunityRecipeSearch(): void { this.showRecipeSuggestions = false; this.filter = firstCompletion(this.filter, this.communityRecipeSuggestions); this.onFilterChange(); }
   stepChatSearch(direction: 1 | -1): void {
     const n = this.chatSearchResults.length; if (!n) return;
     this.chatSearchIndex = (this.chatSearchIndex + direction + n) % n;
@@ -1228,41 +1211,44 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   colorOf(recipe: Recipe): string { return authorColor(this.authorOf(recipe)); }
   isDemoAuthor(recipe: Recipe): boolean { return isDemoProfileName(this.authorOf(recipe)); }
   get withColor(): string { return authorColor(this.withName); }
-  get withOnline(): boolean { if (this.withIsBrand) return false; const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken ? true : !!demoProfile(this.withName)?.online; }
+  get withOnline(): boolean { if (this.withIsBrand) return false; const c = this.conversationsList.find((x: any) => x.otherName === this.withName || String(x.id) === this.withConversationId); if (c) return c.otherOnline === true; const p = this.apiProfiles.find((x: any) => [x.firstName, x.lastName].filter(Boolean).join(' ') === this.withName); if (p) return p.online === true; return this.withIsOwn && !this.api.hasToken; }
   get withSpecialty(): string { const sp = this.withPerson?.specialty || demoProfile(this.withName)?.specialty || ''; return sp === 'Member profile' ? '' : sp; }
 
-  get visibleRecipes(): Recipe[] {
-    // Compteur réel : une seule carte par recette (pas de doublon API/local).
+  /**
+   * Communauté = espace humain, pas un second catalogue.
+   * On montre seulement les dernières créations des membres ;
+   * le catalogue complet et les filtres culinaires vivent dans
+   * « Toutes les recettes ». Même recette, même id, mêmes
+   * favoris/commentaires : seul le point d'affichage change.
+   */
+  get latestMemberCreations(): Recipe[] {
     const seen = new Set<string>();
-    const unique = this.recipes.filter((r) => {
-      const key = String(r.apiId || r.id);
-      if (seen.has(key)) return false;
-      seen.add(key); return true;
-    });
-    const q = this.filter.trim().toLowerCase();
-    return unique.filter((r) =>
-      (!this.recipeCategory || r.category?.categoryName === this.recipeCategory)
-      && (!this.recipeCountry || r.country?.countryName === this.recipeCountry)
-      && (!q || [r.recipeName.replace(/-/g, ' '), r.description, r.country?.countryName || '', r.category?.categoryName || '', this.authorOf(r)]
-        .join(' ').toLowerCase().includes(q))
-    );
+    return this.recipes
+      .filter((r) => {
+        const key = String(r.apiId || r.id);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return this.isMemberCreation(r);
+      })
+      .sort((a, b) => this.creationTime(b) - this.creationTime(a))
+      .slice(0, 8);
   }
 
-  get recipeCategories(): string[] { return [...new Set(this.recipes.map((r) => r.category?.categoryName).filter(Boolean) as string[])].sort(); }
-  get recipeCountries(): string[] { return [...new Set(this.recipes.map((r) => r.country?.countryName).filter(Boolean) as string[])].sort(); }
-  get pagedRecipes(): Recipe[] { return this.visibleRecipes.slice(0, this.shownCount); }
-  get displayedCount(): number { return Math.min(this.shownCount, this.visibleRecipes.length); }
-  get remainingCount(): number { return Math.max(0, this.visibleRecipes.length - this.shownCount); }
-  showMore(): void { this.shownCount += 8; }
-  onFilterChange(): void { this.shownCount = 8; }
-  /* Retour facile : un seul geste efface recherche + type de plat
-     + pays, toutes les recettes reviennent (pas de désélection
-     une par une). */
-  get hasRecipeFilter(): boolean { return !!(this.filter.trim() || this.recipeCategory || this.recipeCountry); }
-  clearRecipeFilters(): void {
-    this.filter = ''; this.recipeCategory = ''; this.recipeCountry = '';
-    this.recipeFilterOpen = false; this.onFilterChange();
+  private isMemberCreation(recipe: Recipe): boolean {
+    if (recipe.moderationStatus && recipe.moderationStatus !== 'approved') return false;
+    if (recipe.ownerProfilePaused) return false;
+    if (recipe.ownerId) return true;
+    if (this.isLocal(recipe)) return true;
+    const author = this.authorOf(recipe).trim().toLowerCase();
+    return !!author && !isBrandName(author) && author !== 'approved member';
   }
+
+  private creationTime(recipe: Recipe): number {
+    const date = Date.parse(recipe.createdAt || recipe.updatedAt || '');
+    if (!Number.isNaN(date)) return date;
+    return recipe.id > 1_000_000_000_000 ? recipe.id : 0;
+  }
+
   /** Retour haut seulement après un long scroll (pas collé en permanence). */
   @HostListener('window:scroll')
   onWindowScroll(): void {
@@ -1270,12 +1256,23 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   backToTop(): void { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
+  get realMemberCount(): number { return this.apiProfiles.filter((p) => p.role !== 'admin').length; }
+  get exampleProfileCount(): number { return this.profiles.filter((p) => p.isDemo).length; }
+  get memberCreationCount(): number {
+    const seen = new Set<string>();
+    return this.recipes.filter((r) => {
+      const key = String(r.apiId || r.id);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return this.isMemberCreation(r) && !this.isDemoAuthor(r);
+    }).length;
+  }
   get localCount(): number {
     return this.recipes.filter((r) => this.isLocal(r)).length;
   }
 
   get countryCount(): number {
-    return new Set(this.recipes.map((r) => r.country?.countryName).filter(Boolean)).size;
+    return new Set(this.recipes.filter((r) => this.isMemberCreation(r) && !this.isDemoAuthor(r)).map((r) => r.country?.countryName).filter(Boolean)).size;
   }
 
   get commentCount(): number {
@@ -1284,13 +1281,13 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   commentsOf(recipe: Recipe): DemoComment[] {
     if (recipe.apiId) {
-      return [...this.userService.exampleCommentsFor(recipe.id), ...(this.serverComments[recipe.id] || [])].slice(-5);
+      return [...(this.serverComments[recipe.id] || [])].slice(-5);
     }
     return this.userService.getLatestCommentsByRecipeId(recipe.id, 5);
   }
   commentCountOf(recipe: Recipe): number {
     return recipe.apiId
-      ? this.userService.exampleCommentsFor(recipe.id).length + (this.serverComments[recipe.id]?.length || 0)
+      ? (this.serverComments[recipe.id]?.length || 0)
       : this.userService.getCommentsByRecipeId(recipe.id).length;
   }
   async loadServerComments(recipe: Recipe): Promise<void> {

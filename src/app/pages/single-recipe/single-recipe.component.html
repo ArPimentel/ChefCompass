@@ -53,7 +53,7 @@
         <p class="recipe_author--sub" *ngIf="isDemoAuthor">{{ 'Example profile' | tr }}</p>
         <p class="recipe_author--sub" *ngIf="!isDemoAuthor">{{ 'Shared by a member' | tr }}</p>
       </div>
-      <a class="recipe_author--link" [routerLink]="['/community']" [queryParams]="{ author: authorName }">{{ 'See their recipes' | tr }}</a>
+      <a class="recipe_author--link" [routerLink]="['/profile', authorName]">{{ 'See their recipes' | tr }}</a>
     </section>
     <section class="recipe_versions" *ngIf="otherVersions.length > 0">
       <h2>{{ 'Other versions of this dish' | tr }} ({{ otherVersions.length + 1 }} {{ 'versions' | tr }})</h2>
@@ -66,7 +66,7 @@
             <strong>{{ versionAuthor(v) }}</strong>
             <span *ngIf="versionIsDemo(v)" class="recipe_version--badge">{{ 'Example profile' | tr }}</span>
             <span *ngIf="v.demoVersion" class="recipe_version--badge">{{ 'Example version' | tr }}</span>
-            <small>★ {{ versionRating(v) }} · ⏱ {{ converter.calculateTotalTime(v) | tr }}</small>
+            <small><ng-container *ngIf="versionRating(v) > 0">★ {{ versionRating(v) }} · </ng-container><ng-container *ngIf="versionRating(v) === 0">{{ 'No rating yet' | tr }} · </ng-container>⏱ {{ converter.calculateTotalTime(v) | tr }}</small>
           </span>
           <span class="recipe_version--link">{{ 'See this version →' | tr }}</span>
         </a>

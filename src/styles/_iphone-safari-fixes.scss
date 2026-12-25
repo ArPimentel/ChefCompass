@@ -218,50 +218,11 @@ body .wrapper--home app-homepage .page-container { position: relative !important
   }
 }
 
-
-/* Ajustement CI WebKit titre/cloche : réserve franche. */
-@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
-  body app-navbar header.header:not(.header--home) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 44px 56px !important;
-    column-gap: 8px !important;
-  }
-  body app-navbar header.header:not(.header--home) .nav-lang.nav-lang.nav-lang {
-    width: 56px !important;
-    max-width: 56px !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-  }
-  body app-navbar header.header:not(.header--home) .brand-name.brand-name.brand-name.brand-name {
-    max-width: 92px !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    font-size: .85rem !important;
-  }
-}
-
-
-/* Sélecteur réel : le header porte header--recipes, pas header. */
-@media (max-width: 760px) {
-  body app-navbar header:not(.header--home) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 44px 56px !important;
-    column-gap: 8px !important;
-  }
-  body app-navbar header:not(.header--home) .nav-lang.nav-lang.nav-lang {
-    width: 56px !important;
-    max-width: 56px !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-  }
-  body app-navbar header:not(.header--home) .brand-name.brand-name.brand-name.brand-name {
-    display: block !important;
-    flex: 0 1 auto !important;
-    max-width: 92px !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    font-size: .85rem !important;
-  }
-}
+/* Communauté humaine : chefs d'abord, dernières créations ensuite. */
+app-community .community_creations-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:28px 4px 14px; }
+app-community .community_creations-head .people_title { margin:0 0 6px; }
+app-community .community_creations-intro { margin:0; opacity:.82; max-width:640px; }
+app-community .community_catalogue-link { flex:0 0 auto; font-weight:800; color:#c6530a; text-decoration:none; }
+app-community .community_catalogue-link:hover, app-community .community_catalogue-link:focus-visible { text-decoration:underline; }
+body.dark-mode app-community .community_catalogue-link { color:#ffb37a; }
+@media (max-width:640px) { app-community .community_creations-head { align-items:flex-start; flex-direction:column; gap:8px; } }

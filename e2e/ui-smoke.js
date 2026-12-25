@@ -52,6 +52,27 @@ check('Admin : aucun champ code d’accès, bouton taille normale',
 check('Communauté mobile : recherche personne dans le flux, marge sous la barre',
   /\.community_filter\.people_search\s*\{[^}]*position:\s*static/.test(styles) &&
   /\.community_filter\.people_search\s*\{[^}]*margin-bottom:\s*12px/.test(styles));
+const communityHtml = read('src/app/pages/community/community.component.html');
+const communityTs = read('src/app/pages/community/community.component.ts');
+check('Communauté humaine : chefs + dernières créations, sans catalogue ni filtres culinaires',
+  communityHtml.includes('Latest member creations') &&
+  communityHtml.includes('latestMemberCreations') &&
+  !communityHtml.includes('community_recipe-search') &&
+  !communityHtml.includes('community_filter-panel') &&
+  !communityTs.includes('recipeCategory') &&
+  communityTs.includes('slice(0, 8)'));
+check('Admin doublons : détection humaine, aucune fusion automatique',
+  read('src/app/pages/admin/admin.component.html').includes('Possible duplicates') &&
+  read('src/app/pages/admin/admin.component.ts').includes('possibleDuplicateGroups') &&
+  read('src/app/pages/admin/admin.component.ts').includes('Keep separate') === false &&
+  read('src/app/pages/admin/admin.component.html').includes('Keep separate (reviewed)'));
+check('Notes réelles seulement : aucun demoRating/demoReviews',
+  !read('src/app/pages/all-recipes/all-recipes.component.ts').includes('demoRating') &&
+  !read('src/app/pages/all-recipes/all-recipes.component.ts').includes('demoReviews') &&
+  read('src/app/services/users/users.service.ts').includes('!c.demo && c.score > 0'));
+check('Démo séparée des stats réelles Communauté',
+  read('src/app/pages/community/community.component.html').includes('realMemberCount') &&
+  read('src/app/pages/community/community.component.html').includes('example profiles (demo)'));
 check('Favoris mobile : swipe horizontal recette à recette',
   !read('src/app/component/recipes-display/recipes-display.component.ts').includes("closest('.favourites-layout')) return") &&
   /app-favorites \.favourites-layout \.allrecipes_container > \.infinite-scroll\s*\{[^}]*scroll-snap-type:\s*x mandatory/.test(styles) &&

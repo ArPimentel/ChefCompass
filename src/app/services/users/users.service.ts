@@ -161,9 +161,9 @@ export class UsersService {
     const a = DEMO_PROFILES[Math.abs(recipeId) % DEMO_PROFILES.length];
     const b = DEMO_PROFILES[(Math.abs(recipeId) + 3) % DEMO_PROFILES.length];
     return [
-      { recipeId, author: a.name, demo: true, score: 4 + (Math.abs(recipeId) % 3) * 0.5, date: '',
+      { recipeId, author: a.name, demo: true, score: 0, date: '',
         content: 'Example comment: I tried this recipe and loved the flavours!' },
-      { recipeId, author: b.name, demo: true, score: 3.5 + (Math.abs(recipeId) % 4) * 0.5, date: '',
+      { recipeId, author: b.name, demo: true, score: 0, date: '',
         content: 'Example comment: clear steps, I will make it again this weekend.' },
     ];
   }
@@ -173,12 +173,12 @@ export class UsersService {
   getCommentsByRecipeId(recipeId: number): DemoComment[] {
     const local = this.comments.filter((c) => c.recipeId === recipeId)
       .map((c) => ({ ...c, author: c.author || this.localProfileName }));
-    return [...this.exampleComments(recipeId), ...local];
+    return local;
   }
 
-  /** Note moyenne d'une version précise (commentaires d'exemple + les tiens). */
+  /** Note moyenne réelle seulement : les exemples démo ne comptent jamais. */
   averageRating(recipeId: number): number {
-    const scored = this.getCommentsByRecipeId(recipeId).filter((c) => c.score > 0);
+    const scored = this.getCommentsByRecipeId(recipeId).filter((c) => !c.demo && c.score > 0);
     if (!scored.length) return 0;
     return Math.round((scored.reduce((sum, c) => sum + c.score, 0) / scored.length) * 10) / 10;
   }

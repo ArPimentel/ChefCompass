@@ -117,6 +117,29 @@
     </section>
 
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'recipes'">
+      <h2>{{ 'Possible duplicates' | tr }} <span class="count">{{ possibleDuplicateGroups.length }}</span></h2>
+      <p class="member_bio">{{ 'Detection only: nothing is merged or deleted automatically. Compare each pair, then decide manually.' | tr }}</p>
+      <label class="bulk-field" *ngIf="reviewedDuplicateCount"><span><input type="checkbox" [(ngModel)]="showReviewedDuplicates" /> {{ 'Show groups already reviewed' | tr }} ({{ reviewedDuplicateCount }})</span></label>
+      <p class="empty" *ngIf="!possibleDuplicateGroups.length">{{ 'No possible duplicate to review.' | tr }}</p>
+      <article *ngFor="let group of possibleDuplicateGroups" class="member_card">
+        <strong>{{ group.reasons.join(' · ') | tr }}</strong>
+        <ul>
+          <li *ngFor="let r of group.recipes">
+            <strong>{{ recipeTitle(r) | tr }}</strong> <small>#{{ r.id }}</small>
+            — {{ recipeOwnerLabel(r) | tr }}<ng-container *ngIf="r.moderationStatus"> · {{ r.moderationStatus | tr }}</ng-container>
+            <ng-container *ngIf="recipeCategory(r)"> · {{ recipeCategory(r) | tr }}</ng-container>
+            <ng-container *ngIf="recipeCountry(r)"> · {{ recipeCountry(r) | tr }}</ng-container>
+          </li>
+        </ul>
+        <div class="actions">
+          <button type="button" class="btn btn--neutral" (click)="selectDuplicateGroup(group)">{{ 'Select this group' | tr }}</button>
+          <button type="button" class="btn btn--approve" *ngIf="!isDuplicateReviewed(group)" (click)="markDuplicateReviewed(group)">{{ 'Keep separate (reviewed)' | tr }}</button>
+          <button type="button" class="btn btn--neutral" *ngIf="isDuplicateReviewed(group)" (click)="unmarkDuplicateReviewed(group)">{{ 'Review again' | tr }}</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'recipes'">
       <h2>{{ 'All recipes' | tr }} <span class="count">{{ filteredRecipes.length }} / {{ allRecipes.length }}</span></h2>
       <div class="recipe-toolbar" *ngIf="allRecipes.length">
         <label class="bulk-field recipe-search"><span>{{ 'Search recipes' | tr }}</span><input type="search" [(ngModel)]="recipeFilters.search" /></label>
