@@ -174,3 +174,25 @@ body .wrapper--home app-homepage .page-container { position: relative !important
     font-size: .95rem !important; box-sizing: border-box !important;
   }
 }
+
+/* Favoris mobile (Arturo 2026-12-25) : swipe horizontal recette
+   à recette. Le rail défile en x avec snap une carte ; le lien
+   carte en pan-y laisse le scroll vertical de la page au
+   navigateur et livre l'horizontal au handler Pointer Events
+   (carte suit le doigt, exactement une recette, tap = ouvrir). */
+@media (max-width: 900px) {
+  body app-favorites .favourites-layout .allrecipes_container > .infinite-scroll {
+    overflow-x: auto !important; overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-padding-inline: 16px !important;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  body app-favorites .favourites-layout .allrecipes_container > .infinite-scroll::-webkit-scrollbar { display: none !important; }
+  body app-favorites .favourites-layout .allrecipes_container--card > app-card-recipes {
+    scroll-snap-align: start !important; scroll-snap-stop: always !important;
+  }
+  body app-favorites app-card-recipes .card_link { touch-action: pan-y !important; }
+}
