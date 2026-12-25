@@ -1260,7 +1260,8 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   openCreationFilters(): void { this.draftCategories = new Set(this.appliedCategories); this.draftCountries = new Set(this.appliedCountries); this.creationFiltersOpen = true; }
   closeCreationFilters(): void { this.creationFiltersOpen = false; }
-  toggleDraft(set: Set<string>, key: string): void { set.has(key) ? set.delete(key) : set.add(key); }
+  toggleDraftCategory(key: string): void { const next = new Set(this.draftCategories); next.has(key) ? next.delete(key) : next.add(key); this.draftCategories = next; }
+  toggleDraftCountry(key: string): void { const next = new Set(this.draftCountries); next.has(key) ? next.delete(key) : next.add(key); this.draftCountries = next; }
   applyCreationFilters(): void { this.appliedCategories = new Set(this.draftCategories); this.appliedCountries = new Set(this.draftCountries); this.creationFiltersOpen = false; }
   resetCreationFilters(): void { this.draftCategories.clear(); this.draftCountries.clear(); this.appliedCategories.clear(); this.appliedCountries.clear(); }
   removeCreationFilter(kind: 'category' | 'country', key: string): void { (kind === 'category' ? this.appliedCategories : this.appliedCountries).delete(key); }

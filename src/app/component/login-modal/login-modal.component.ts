@@ -411,16 +411,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     const user = await this.authUserService.onLoginSuccess(response);
     this.isLoggedIn = this.authUserService.isLoggedIn();
     if (!user) { this.errorMessage = this.t('invalidLogin'); return; }
-    // Chrome/Android : proposer l'enregistrement dans le gestionnaire
-    // de mots de passe après une connexion réussie (formulaire natif
-    // username/current-password ci-dessus + Credential Management).
-    try {
-      const w = window as any;
-      if (w.PasswordCredential && navigator.credentials?.store) {
-        void navigator.credentials.store(new w.PasswordCredential({ id: this.email.trim(), password: this.password, name: this.email.trim() })).catch(() => {});
-      }
-    } catch { /* navigateur sans Credential Management : prompt natif du formulaire */ }
-    this.users.mergeGuestFavoritesIntoAccount(user.email || this.email);
+    // Aucun stockage d'identifiants par le site : autocomplete natif seulement.
+    this.users.mergeGuestFavoritesIntoAccount(user.id || '');
     await this.users.syncFavoritesFromApi();
     if ((user as any).profilePaused) { this.pausedPrompt = true; this.demoMessage = this.t('pausedLogin'); return; }
     if (user.moderationStatus === 'pending') {

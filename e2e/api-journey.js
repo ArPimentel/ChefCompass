@@ -275,6 +275,24 @@ async function step(name, fn) {
       r = await call('/recipes/' + recipeId + '/reviews', 'POST',
         { rating: 5, comment: 'Excellent, test automatique.' }, bob.token);
       assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      const commentId = r.data.id;
+      // Modifier son commentaire sans toucher sa note, date de modification.
+      r = await call('/comments/' + commentId, 'PATCH', { content: 'Excellent, modifié.' }, alice.token);
+      assert.strictEqual(r.status, 403);
+      r = await call('/comments/' + commentId, 'PATCH', { content: 'Excellent, modifié.' }, bob.token);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.ok(r.data.updatedAt && r.data.content.includes('modifié'));
+      // Modifier puis supprimer sa note indépendamment du commentaire.
+      r = await call('/recipes/' + recipeId + '/rating', 'PUT', { rating: 3 }, bob.token);
+      assert.strictEqual(r.data.ratingSummary.average, 3);
+      assert.strictEqual(r.data.ratingSummary.count, 1);
+      r = await call('/recipes/' + recipeId + '/rating', 'DELETE', null, bob.token);
+      assert.strictEqual(r.data.ratingSummary.count, 0);
+      r = await call('/recipes/' + recipeId + '/comments', 'GET', null, bob.token);
+      assert.ok(r.data.some((c) => c.id === commentId), 'commentaire gardé sans note');
+      // Supprimer son commentaire directement, sans e-mail admin.
+      r = await call('/comments/' + commentId, 'DELETE', null, bob.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, commentId);
     });
 
     await step('Discussion : demande, acceptation, message, réponse', async () => {

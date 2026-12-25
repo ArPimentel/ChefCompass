@@ -127,9 +127,17 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   versionIsDemo(v: Recipe): boolean { return isDemoProfileName(recipeAuthor(v)); }
   versionRating(v: Recipe): number { return v.ratingSummary?.average || 0; }
   get ratingBars(): { star: number; count: number; pct: number }[] { const d = this.recipe?.ratingSummary?.distribution || {}; const total = this.recipe?.ratingSummary?.count || 0; return [5,4,3,2,1].map((star) => ({ star, count: d[star] || 0, pct: total ? Math.round(((d[star] || 0) / total) * 100) : 0 })); }
-  setTempRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.tempRating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; }
+  setTempRating(rating: number, event: any): void { const rect = (event.currentTarget as HTMLElement).getBoundingClientRect(); this.tempRating = event.clientX - rect.left > rect.width / 3 ? rating : rating - 0.5; }
   resetTempRating(): void { this.tempRating = this.rating; }
-  setRating(rating: number, event: any): void { const rect = (event.target as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 2 ? rating : rating - 0.5; this.tempRating = this.rating; void this.saveRating(); }
+  setRating(rating: number, event: any): void { const rect = (event.currentTarget as HTMLElement).getBoundingClientRect(); this.rating = event.clientX - rect.left > rect.width / 3 ? rating : rating - 0.5; this.tempRating = this.rating; void this.saveRating(); }
+  async deleteRating(): Promise<void> {
+    if (!this.recipe?.apiId || !this.rating) return;
+    if (!this.confirmDeleteRating) { this.confirmDeleteRating = true; return; }
+    try { const r = await this.api.deleteOwnRating(String(this.recipe.apiId));
+      this.rating = 0; this.tempRating = 0; this.confirmDeleteRating = false;
+      if (r?.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: r.ratingSummary };
+    } catch { this.commentError = 'The rating was not deleted. Please try again.'; }
+  }
   async saveRating(): Promise<void> { if (!this.recipe?.apiId || !this.rating) return; try { const r = await this.api.rateRecipe(String(this.recipe.apiId), this.rating); if (r?.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: r.ratingSummary }; } catch { /* note gardée pour le commentaire */ } }
   getStarType(i: number): any { return this.tempRating >= i ? this.faStarSolid : this.tempRating >= i - 0.5 ? this.faStarHalf : this.faStar; }
   getStarTypeForComment(i: number, score: number): any { return score >= i ? this.faStarSolid : score >= i - 0.5 ? this.faStarHalf : this.faStar; }
@@ -153,7 +161,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
       const list = await this.api.comments(String(this.recipe.apiId));
       this.serverComments = (Array.isArray(list) ? list : []).map((c: any) => ({
         ...c, recipeId: this.recipe.id, content: c.content || c.comment || '',
-        score: Number(c.score ?? c.rating) || 0, date: c.date || c.createdAt || '',
+        score: Number(c.score ?? c.rating) || 0, date: c.date || c.createdAt || '', updatedAt: c.updatedAt || c.editedAt || '',
         author: c.authorName || 'Approved member', server: true,
       }));
       const scored = this.serverComments.filter((c: any) => c.score > 0);
@@ -189,9 +197,12 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     try { if (!window.confirm(this.language.t('Are you sure you want to save these changes?'))) return; } catch { return; }
     this.editBusy = true;
     try {
-      const updated = await this.api.adminUpdateReview(String(comment.id), { rating: this.editRating, content: this.editText.trim() });
+      const updated = this.isAdmin
+        ? await this.api.adminUpdateReview(String(comment.id), { rating: this.editRating, content: this.editText.trim() })
+        : await this.api.updateOwnComment(String(comment.id), this.editText.trim());
       this.serverComments = this.serverComments.map((c) => String(c.id) === String(comment.id)
-        ? { ...c, content: updated.content || this.editText.trim(), score: Number(updated.rating ?? this.editRating) || 0 } : c);
+        ? { ...c, content: updated.content || this.editText.trim(), score: this.isAdmin ? (Number(updated.rating ?? this.editRating) || 0) : c.score, updatedAt: updated.updatedAt || updated.editedAt || new Date().toISOString() } : c);
+      if (this.isAdmin && this.recipe.apiId) void this.loadServerComments();
       this.editingCommentId = '';
     } catch { this.commentError = 'The comment was not changed. Please try again.'; }
     finally { this.editBusy = false; }
@@ -199,13 +210,13 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   isOwnServerComment(comment: any): boolean {
     return !!comment?.server && !!comment.userId && String(comment.userId) === String(this.api.currentUser?.id || '');
   }
-  confirmBlockCommentId = '';
+  confirmBlockCommentId = ''; confirmDeleteCommentId = ''; confirmDeleteRating = false;
   async blockCommentAuthor(comment: any): Promise<void> {
     if (!comment?.userId) return;
     try {
       await this.api.blockUser(String(comment.userId));
       this.serverComments = this.serverComments.filter((c) => String(c.userId) !== String(comment.userId));
-      this.confirmBlockCommentId = '';
+      this.confirmBlockCommentId = ''; this.confirmDeleteCommentId = ''; this.confirmDeleteRating = false;
     } catch { this.commentError = 'This member was not blocked. Please try again.'; }
   }
   async reportComment(comment: any): Promise<void> {
@@ -217,12 +228,14 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   }
   async deleteServerComment(comment: any): Promise<void> {
     if (!comment?.id || (!this.isOwnServerComment(comment) && !this.isAdmin)) return;
-    if (this.isAdmin && !this.isOwnServerComment(comment)) {
-      try { if (!window.confirm(this.language.t('Delete this comment for good?'))) return; } catch { return; }
-    }
+    if (this.confirmDeleteCommentId !== String(comment.id)) { this.confirmDeleteCommentId = String(comment.id); return; }
     try {
-      await this.api.deleteComment(String(comment.id));
-      this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
+      const out = await this.api.deleteComment(String(comment.id));
+      if (out?.deleted) {
+        this.serverComments = this.serverComments.filter((c) => String(c.id) !== String(comment.id));
+        if (out.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: out.ratingSummary };
+        this.commentError = ''; this.confirmDeleteCommentId = '';
+      } else this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
     } catch { this.commentError = 'The comment was not deleted. Please try again.'; }
   }
   async addComment(recipeId: number, comment: string): Promise<void> {

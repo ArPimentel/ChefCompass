@@ -44,6 +44,7 @@ const USER_KEY = 'chefcompass-user';
 export class ApiService {
   readonly enabled = !!(environment as any).useBackend && !!environment.apiBaseUrl;
   private configPromise: Promise<AuthConfig> | null = null;
+  private memoryUser: SessionUser | null = null; // e-mail en mémoire seulement, jamais localStorage
 
   private async request(path: string, options: RequestInit = {}, timeoutMs = 20000): Promise<any> {
     if (!this.enabled) throw new ApiError(0, { error: 'backend-disabled' });
@@ -82,18 +83,30 @@ export class ApiService {
   }
   get hasToken(): boolean { return !!this.token; }
   get currentUser(): SessionUser | null {
+    if (this.memoryUser) return this.memoryUser;
     try {
       const raw = localStorage.getItem(USER_KEY);
-      return raw ? (JSON.parse(raw) as SessionUser) : null;
+      if (!raw) return null;
+      const user = JSON.parse(raw) as SessionUser;
+      if (user.email) { delete user.email; localStorage.setItem(USER_KEY, JSON.stringify(user)); }
+      localStorage.removeItem('chefcompass-account-email');
+      localStorage.removeItem('userEmail'); localStorage.removeItem('userPassword');
+      return user;
     } catch { return null; }
+  }
+  private storeUser(user: SessionUser): void {
+    this.memoryUser = user;
+    const { email, ...sansEmail } = user as SessionUser & { email?: string };
+    localStorage.setItem(USER_KEY, JSON.stringify(sansEmail));
+    localStorage.removeItem('chefcompass-account-email');
+    localStorage.removeItem('userEmail'); localStorage.removeItem('userPassword');
   }
   saveSession(token: string, user: SessionUser): void {
     try {
       localStorage.setItem(TOKEN_KEY, token);
       localStorage.removeItem('authToken');
       if (user) {
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
-        if (user.email) localStorage.setItem('chefcompass-account-email', user.email.trim().toLowerCase());
+        this.storeUser(user);
         const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
         if (name) localStorage.setItem('chefcompass-chat-name', name);
       }
@@ -102,7 +115,7 @@ export class ApiService {
   updateSessionUser(patch: Partial<SessionUser>): SessionUser | null {
     const user = { ...(this.currentUser || ({} as SessionUser)), ...patch } as SessionUser;
     try {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      this.storeUser(user);
       const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
       if (name) localStorage.setItem('chefcompass-chat-name', name);
     } catch { /* idem */ }
@@ -115,6 +128,7 @@ export class ApiService {
   revokeOtherSessions() { return this.post('/auth/sessions/revoke-others', {}); }
   logout() { return this.post('/auth/logout', {}); }
   clearSession(): void {
+    this.memoryUser = null;
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem('authToken');
@@ -201,6 +215,8 @@ export class ApiService {
   addComment(recipeId: string, body: any) { return this.post('/recipes/' + encodeURIComponent(recipeId) + '/comments', body); }
   deleteReview(id: string) { return this.request('/reviews/' + encodeURIComponent(id), { method: 'DELETE' }); }
   deleteComment(id: string) { return this.request('/comments/' + encodeURIComponent(id), { method: 'DELETE' }); }
+  updateOwnComment(id: string, content: string) { return this.request('/comments/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ content }) }); }
+  deleteOwnRating(id: string) { return this.request('/recipes/' + encodeURIComponent(id) + '/rating', { method: 'DELETE' }); }
   reportComment(id: string) { return this.post('/comments/' + encodeURIComponent(id) + '/report', {}); }
   moderationImage(image: string, recipeId?: string) { return this.post('/moderation/image', { image, recipeId }); }
 
