@@ -889,4 +889,5 @@ export const DESCRIPTIONS_ES: Record<string, string> = {
   "Your profile was refused and is hidden from the community. Your recipes are hidden too. Complete or correct your profile below, save it, then request a new review.": "Tu perfil fue rechazado y está oculto en la comunidad. Tus recetas también están ocultas. Completa o corrige tu perfil abajo, guárdalo y solicita una nueva revisión.",
   "Your profile was refused and is hidden from the community. Complete or correct it in My profile, then request a new review.": "Tu perfil fue rechazado y está oculto en la comunidad. Complétalo o corrígelo en Mi perfil y solicita una nueva revisión.",
   "Review requested. Your profile stays hidden until the administrator approves it.": "Revisión solicitada. Tu perfil seguirá oculto hasta que el administrador lo apruebe.",
+  'Delete my rating': 'Eliminar mi nota', 'Modified on': 'Modificado el', 'Your rating': 'Tu nota',
 };

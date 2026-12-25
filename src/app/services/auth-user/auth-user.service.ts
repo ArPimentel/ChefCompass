@@ -135,20 +135,19 @@ export class AuthUserService {
   isLoggedIn(): boolean { return this.sessionState === 'valid' && !!this.tokenService.getToken() && !!this.api.currentUser?.id; }
   get isCheckingSession(): boolean { return this.sessionState === 'checking'; }
 
-  saveUserCredentials(email: string, _password: string, userFirstName: string): void {
-    try {
-      localStorage.setItem('userEmail', email);
-      /* mot de passe jamais stocké */
-      localStorage.setItem('userFirstName', userFirstName);
-    } catch { /* stockage indisponible */ }
+  saveUserCredentials(_email: string, _password: string, userFirstName: string): void {
+    // Ni e-mail ni mot de passe en localStorage : seul le gestionnaire
+    // du navigateur (autocomplete) peut proposer de les mémoriser.
+    this.userFirstName = userFirstName || this.userFirstName;
+    try { ['userEmail','userPassword','chefcompass-account-email'].forEach(k=>localStorage.removeItem(k)); } catch {}
   }
 
   getUserCredentials(): { email: string; password: string; userFirstName: string } {
     const user = this.api.currentUser;
     return {
-      email: user?.email || localStorage.getItem('userEmail') || '',
+      email: user?.email || '',
       password: '',
-      userFirstName: user?.firstName || localStorage.getItem('userFirstName') || '',
+      userFirstName: user?.firstName || this.userFirstName || '',
     };
   }
 

@@ -439,7 +439,7 @@ function ratingSummary(recipeId, viewer) {
   const bayesian = Math.round((((5 * 3.5) + vals.reduce((a, b) => a + b, 0)) / (5 + count)) * 100) / 100;
   const mine = viewer ? byUser.get(viewer.id) : null;
   const badge = count >= 3 && bayesian >= 4.4 ? 'gem' : count >= 10 && bayesian >= 4.2 ? 'top-rated' : count >= 20 ? 'popular' : null;
-  return { average, count, distribution, bayesian, badge, myRating: mine ? Number(mine.rating) : 0 };
+  return { average, count, distribution, bayesian, badge, myRating: mine ? Number(mine.rating) : 0, myRatingUpdatedAt: mine ? (mine.updatedAt || mine.createdAt || null) : null };
 }
 async function upsertRating(user, recipe, rating) {
   let r = reviews.find((x) => String(x.recipeId) === String(recipe.id) && x.userId === user.id && x.kind === 'rating');
@@ -518,7 +518,7 @@ function publicComment(comment) {
     rating: Number(comment.rating) || 0, score: Number(comment.rating) || 0,
     comment: comment.comment || comment.content || '', content: comment.content || comment.comment || '',
     moderationStatus: comment.moderationStatus || 'approved', authorModerationStatus: author?.moderationStatus || '', authorProfilePaused: isPaused(author),
-    createdAt: comment.createdAt || null, date: comment.createdAt || null,
+    createdAt: comment.createdAt || null, date: comment.createdAt || null, updatedAt: comment.updatedAt || comment.editedAt || null, editedAt: comment.editedAt || comment.updatedAt || null,
   };
 }
 function publicMessage(message) {
@@ -1378,10 +1378,14 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
       const review = reviews.find((x) => x.id === reviewEdit[1]);
       if (!review) return send(res, 404, { error: 'not-found' });
-      if (b.rating !== undefined) { const rating = Number(b.rating); if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] }); review.rating = rating; }
+      if (b.rating !== undefined) { const rating = Number(b.rating); if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
+        const author = userById(review.userId); const recipe = recipes.find((r) => String(r.id) === String(review.recipeId));
+        if (rating > 0 && author && recipe) await upsertRating(author, recipe, rating);
+        if (rating === 0) { const i = reviews.findIndex((x) => String(x.recipeId) === String(review.recipeId) && x.userId === review.userId && x.kind === 'rating'); if (i >= 0) { const [gone] = reviews.splice(i, 1); await store.deleteReview(gone); } }
+        review.rating = rating; }
       const text = b.content ?? b.comment ?? b.text;
       if (text !== undefined) { const content = cleanText(text, 1000); if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] }); review.comment = content; review.content = content; }
-      review.editedByAdminAt = new Date().toISOString();
+      review.editedByAdminAt = new Date().toISOString(); review.editedAt = review.editedByAdminAt; review.updatedAt = review.editedByAdminAt;
       await store.saveReview(review);
       return send(res, 200, publicComment(review));
     }
@@ -1592,7 +1596,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const rating = b.rating === undefined || b.rating === null || b.rating === '' ? 0 : Number(b.rating);
     if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
     if (rating > 0) await upsertRating(user, recipe, rating);
-    const r = { id: token().slice(0, 16), recipeId: String(recipe.id), userId: user.id, authorName: displayName(user), rating: 0, comment: content, content, moderationStatus: 'approved', createdAt: new Date().toISOString() };
+    const r = { id: token().slice(0, 16), recipeId: String(recipe.id), userId: user.id, authorName: displayName(user), rating: 0, comment: content, content, moderationStatus: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     reviews.push(r); await store.saveReview(r);
     if (recipe.ownerId && recipe.ownerId !== user.id) await notify(recipe.ownerId, 'comment-created', { actorId: user.id, actorName: senderDisplayName(user), recipeId: String(recipe.id), recipeName: recipeLabel(recipe), recipeSlug: recipe.slug || recipe.recipeSlug || '', commentId: r.id });
     return send(res, 201, publicComment(r));
@@ -1714,7 +1718,29 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   if (recipeMatch && req.method === 'DELETE') { const out = await createDeletionRequest(user, [{ type: 'recipe', id: recipeMatch[1] }]); return send(res, out.status, out.body); }
   const reviewDel = url.pathname.match(/^\/(?:reviews|comments)\/([^/]+)$/);
-  if (reviewDel && req.method === 'DELETE') { const out = await createDeletionRequest(user, [{ type: 'review', id: reviewDel[1] }]); return send(res, out.status, out.body); }
+  if (reviewDel && req.method === 'PATCH') {
+    if (user.role === 'admin') return send(res, 403, { error: 'admin-use-moderation' });
+    const review = reviews.find((x) => x.id === reviewDel[1] && x.kind !== 'rating');
+    if (!review) return send(res, 404, { error: 'not-found' });
+    if (review.userId !== user.id) return send(res, 403, { error: 'forbidden' });
+    if (commentMutedUntil(user)) return send(res, 403, { error: 'comment-muted', mutedUntil: commentMutedUntil(user) });
+    const content = cleanText(b.content ?? b.comment ?? b.text, 1000);
+    if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
+    const languageCheck = checkCommentLanguage(content);
+    if (languageCheck.blocked) { const result = await applyCommentSanction(user, languageCheck.severe); return send(res, 403, { error: 'comment-language-blocked', ...result }); }
+    review.comment = content; review.content = content;
+    review.editedAt = new Date().toISOString(); review.updatedAt = review.editedAt;
+    await store.saveReview(review);
+    return send(res, 200, publicComment(review));
+  }
+  if (reviewDel && req.method === 'DELETE') {
+    const review = reviews.find((x) => x.id === reviewDel[1] && x.kind !== 'rating');
+    if (review && review.userId === user.id && user.role !== 'admin') {
+      reviews.splice(reviews.indexOf(review), 1); await store.deleteReview(review);
+      return send(res, 200, { ok: true, deleted: review.id, ratingSummary: ratingSummary(review.recipeId, user) });
+    }
+    const out = await createDeletionRequest(user, [{ type: 'review', id: reviewDel[1] }]); return send(res, out.status, out.body);
+  }
   if (url.pathname === '/profile' && req.method === 'PUT' && user.role === 'admin') { const nextFirst = typeof b.firstName === 'string' ? b.firstName.trim().slice(0, 60) : String(user.firstName || ''); const nextLast = typeof b.lastName === 'string' ? b.lastName.trim().slice(0, 60) : String(user.lastName || ''); if (!nextFirst || !nextLast) return send(res, 400, { error: 'profile-incomplete', fields: [!nextFirst && 'firstName', !nextLast && 'lastName'].filter(Boolean) }); const beforeAdmin = { firstName: user.firstName, lastName: user.lastName }; user.firstName = nextFirst; user.lastName = nextLast; const persistedAdmin = await store.saveUser(user); if (store.mode === 'postgres' && !persistedAdmin) { Object.assign(user, beforeAdmin); return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: false, photo: null, bio: '', specialties: [], photoStatus: null, photoPending: false, pendingPhoto: null }); }
   if (url.pathname === '/profile' && req.method === 'PUT') { const beforeProfile = { firstName: user.firstName, lastName: user.lastName, bio: user.bio, specialties: user.specialties, photo: user.photo, moderationStatus: user.moderationStatus, accountStatus: user.accountStatus, reviewRequestedAt: user.reviewRequestedAt }; const nextBio = typeof b.bio === 'string' ? b.bio.trim().slice(0, 500) : String(user.bio || '').trim(); const isProfileSave = ['firstName','lastName','bio','specialties'].some((k) => k in b); if (isProfileSave) { const nextFirst = typeof b.firstName === 'string' ? b.firstName.trim() : String(user.firstName || '').trim(); const nextLast = typeof b.lastName === 'string' ? b.lastName.trim() : String(user.lastName || '').trim(); const nextSpecs = Array.isArray(b.specialties) ? b.specialties.map((x) => String(x).trim()).filter(Boolean) : (user.specialties || []); const missingFields = []; if (!nextFirst) missingFields.push('firstName'); if (!nextLast) missingFields.push('lastName'); if (!hasValidProfileBio(nextBio)) missingFields.push('bio'); if (!nextSpecs.length) missingFields.push('specialties'); if (missingFields.length) return send(res, 400, { error: 'profile-incomplete', fields: missingFields, minBioLength: PROFILE_BIO_MIN_LENGTH }); } if (typeof b.firstName === 'string' && b.firstName.trim()) user.firstName = b.firstName.trim().slice(0, 60); if (typeof b.lastName === 'string' && b.lastName.trim()) user.lastName = b.lastName.trim().slice(0, 60); user.bio = nextBio; if (Array.isArray(b.specialties)) user.specialties = b.specialties.map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8); let photoStatus = null; if (b.photo) { const v = validateImageDataUrl(b.photo); if (!v.ok) return send(res, 400, v); const c = user.role === 'admin' ? { status: 'approved', reason: 'admin-own-photo' } : await classifyFoodImage(b.photo); photoStatus = c.status; if (c.status === 'approved') user.photo = b.photo; else if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'profile-photo', recipeId: null, ownerId: user.id, image: b.photo, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'profile-photo-pending', queueId: item.id, ownerId: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, createdAt: item.createdAt }); } } const reviewRequested = isProfileSave && user.moderationStatus === 'rejected'; if (reviewRequested) { user.moderationStatus = 'pending'; user.accountStatus = accountStatusOf(user); user.reviewRequestedAt = new Date().toISOString(); } const persistedProfile = await store.saveUser(user); if (store.mode === 'postgres' && !persistedProfile) { Object.assign(user, beforeProfile); return send(res, 503, { error: 'persistence-failed', message: 'Profil non enregistré, réessaie.' }); } if (reviewRequested) await notifyAdmin({ type: 'profile-pending-approval', userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, createdAt: user.createdAt }); return send(res, 200, { reviewRequested, id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, moderationStatus: user.moderationStatus, profilePaused: isPaused(user), photo: user.photo || null, bio: user.bio || '', specialties: user.specialties || [], photoStatus, photoPending: photoStatus === 'pending', pendingPhoto: photoStatus === 'pending' ? b.photo : null }); }
   if (url.pathname === '/friends' && req.method === 'GET') { const ids = conversations.filter((c) => c.status === 'approved' && !c.adminDirect && (c.from === user.id || c.to === user.id)).map((c) => c.from === user.id ? c.to : c.from); return send(res, 200, [...new Set(ids)].filter((id) => userById(id)?.moderationStatus === 'approved' && !isPaused(userById(id)) && !isBanned(userById(id)))); } // refusé/pausé/banni/supprimé : hors liste publique

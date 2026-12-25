@@ -150,13 +150,18 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     this.error = '';
     if (this.api.hasToken) this.needsLogin = false;
     try {
-      await this.api.session(); // valide + prolonge la session glissante 7 jours
-      const profile = await this.api.profile();
+      // Parallèle : profil (valide la session), bloqués, recettes,
+      // sessions — plus d'attente séquentielle ~1,5 s.
+      const [profile, blocked] = await Promise.all([
+        this.api.profile(),
+        this.api.blockedUsers().catch(() => []),
+        this.loadMyRecipes().catch(() => undefined),
+        this.loadSessions().catch(() => undefined),
+      ]);
       this.needsLogin = false;
       this.loadedUserId = String(profile.id || this.api.currentUser?.id || '');
       this.applyProfile(profile);
-      if (this.role !== 'admin') { try { this.blockedUsers = await this.api.blockedUsers(); } catch { this.blockedUsers = []; } }
-      void this.loadSessions();
+      this.blockedUsers = this.role !== 'admin' ? blocked : [];
       this.startSessionsRefresh();
       this.api.updateSessionUser({
         id: profile.id, email: profile.email, firstName: profile.firstName,
@@ -167,7 +172,6 @@ export class MyProfileComponent implements OnInit, OnDestroy {
       });
       this.hasPassword = profile.hasPassword !== false;
       if (profile.photoPending) this.message = 'Photo pending moderation, current photo stays visible';
-      if (this.role !== 'admin') await this.loadMyRecipes();
     } catch (e) {
       const err = e as ApiError;
       if (err?.status === 401) {

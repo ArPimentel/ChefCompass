@@ -385,7 +385,7 @@
     <div class="creation-filters__active" *ngIf="activeCreationFilterCount">
       <button type="button" class="creation-chip" *ngFor="let key of appliedCategories" (click)="removeCreationFilter('category', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
       <button type="button" class="creation-chip" *ngFor="let key of appliedCountries" (click)="removeCreationFilter('country', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
-      <button type="button" class="creation-filters__reset" (click)="resetCreationFilters()">{{ 'Reset' | tr }}</button>
+      <button type="button" class="creation-filters__reset" (pointerdown)="$event.preventDefault(); resetCreationFilters()">{{ 'Reset' | tr }}</button>
     </div>
     <div class="creation-filters__backdrop" *ngIf="creationFiltersOpen" (click)="closeCreationFilters()"></div>
     <section class="creation-filters__panel" *ngIf="creationFiltersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr">
@@ -393,15 +393,15 @@
       <header><h3>{{ 'Filters' | tr }}</h3><button type="button" class="creation-filters__close" (click)="closeCreationFilters()" [attr.aria-label]="'Close filters' | tr">✕</button></header>
       <div class="creation-filters__body">
         <fieldset><legend>{{ 'Category' | tr }}</legend>
-          <button type="button" class="creation-option" *ngFor="let o of creationCategoryOptions" [class.is-selected]="draftCategories.has(o.key)" [attr.aria-pressed]="draftCategories.has(o.key)" (click)="toggleDraft(draftCategories, o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
+          <button type="button" class="creation-option" *ngFor="let o of creationCategoryOptions" [class.is-selected]="draftCategories.has(o.key)" [attr.aria-pressed]="draftCategories.has(o.key)" (pointerdown)="$event.preventDefault(); $event.stopPropagation(); toggleDraftCategory(o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
         </fieldset>
         <fieldset><legend>{{ 'Country' | tr }}</legend>
-          <button type="button" class="creation-option" *ngFor="let o of creationCountryOptions" [class.is-selected]="draftCountries.has(o.key)" [attr.aria-pressed]="draftCountries.has(o.key)" (click)="toggleDraft(draftCountries, o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
+          <button type="button" class="creation-option" *ngFor="let o of creationCountryOptions" [class.is-selected]="draftCountries.has(o.key)" [attr.aria-pressed]="draftCountries.has(o.key)" (pointerdown)="$event.preventDefault(); $event.stopPropagation(); toggleDraftCountry(o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
         </fieldset>
       </div>
       <footer>
-        <button type="button" class="creation-filters__reset-btn" (click)="resetCreationFilters()">{{ 'Reset' | tr }}</button>
-        <button type="button" class="creation-filters__apply" (click)="applyCreationFilters()">{{ 'Apply filters' | tr }} ({{ draftCreationResultCount }})</button>
+        <button type="button" class="creation-filters__reset-btn" (pointerdown)="$event.preventDefault(); resetCreationFilters()">{{ 'Reset' | tr }}</button>
+        <button type="button" class="creation-filters__apply" (pointerdown)="$event.preventDefault(); applyCreationFilters()">{{ 'Apply filters' | tr }} ({{ draftCreationResultCount }})</button>
       </footer>
     </section>
   </div>

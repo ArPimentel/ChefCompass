@@ -804,4 +804,5 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "Your profile was refused and is hidden from the community. Your recipes are hidden too. Complete or correct your profile below, save it, then request a new review.": "Ton profil a été refusé et il est masqué dans la communauté. Tes recettes sont masquées aussi. Complète ou corrige ton profil ci-dessous, enregistre-le, puis redemande la validation.",
   "Your profile was refused and is hidden from the community. Complete or correct it in My profile, then request a new review.": "Ton profil a été refusé et il est masqué dans la communauté. Complète-le ou corrige-le dans Mon profil, puis redemande la validation.",
   "Review requested. Your profile stays hidden until the administrator approves it.": "Validation redemandée. Ton profil reste masqué jusqu’à l’approbation de l’administrateur.",
+  'Delete my rating': 'Supprimer ma note', 'Modified on': 'Modifié le', 'Your rating': 'Ta note',
 };

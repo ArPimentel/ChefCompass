@@ -1,16 +1,16 @@
 <main class="my-profile">
   <h1>{{ 'My profile' | tr }}</h1>
 
-  <p *ngIf="loading">{{ 'Loading…' | tr }}</p>
+  <div *ngIf="loading && !firstName" class="profile-skeleton" aria-busy="true" aria-label="Loading"><span></span><span></span><span></span></div>
   <p class="error" *ngIf="error" role="alert">{{ error | tr }}</p>
   <button type="button" class="btn btn--primary" *ngIf="needsLogin" (click)="openLogin()">{{ 'Login' | tr }}</button>
   <button type="button" class="btn btn--neutral" *ngIf="!loading && !needsLogin && error" (click)="load()">{{ 'Try again' | tr }}</button>
 
-  <nav class="profile-quick" *ngIf="!loading && !needsLogin" [attr.aria-label]="'My profile' | tr">
+  <nav class="profile-quick" *ngIf="(!loading || firstName) && !needsLogin" [attr.aria-label]="'My profile' | tr">
     <a class="btn btn--neutral" routerLink="/conversations" [queryParams]="{from:'profile'}">💬 {{ 'My discussions' | tr }}</a>
     <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" routerLink="/admin">🛡️ Admin</a>
   </nav>
-  <ng-container *ngIf="!loading && !needsLogin">
+  <ng-container *ngIf="(!loading || firstName) && !needsLogin">
     <p class="status" *ngIf="role !== 'admin' && status === 'pending'">
       {{ 'Your profile is awaiting administrator approval: it is not visible in the community yet, and editing unlocks after approval.' | tr }}
     </p>
@@ -37,7 +37,7 @@
         <span class="avatar-wrap"><img *ngIf="photo || currentPhoto || pendingPhoto" [src]="photo || currentPhoto || pendingPhoto" alt="" class="photo" /><span *ngIf="!(photo || currentPhoto || pendingPhoto)" class="photo photo--initials" aria-hidden="true">{{ initials }}</span></span>
         <div><h2 id="profile-summary-name">{{ firstName }} {{ lastName }}</h2><p class="profile-summary__badge">{{ 'Member profile' | tr }}</p><p *ngIf="bio">{{ bio }}</p><p>{{ 'This is your account' | tr }}<span *ngIf="specialties"> · {{ specialties }}</span></p><p *ngIf="status === 'approved' && bioValid && !profilePaused">{{ 'Your profile is visible in the community.' | tr }}</p><p><span class="presence-dot presence-dot--inline" [class.presence-dot--online]="!hideOnline" [class.presence-dot--offline]="hideOnline"></span> {{ (hideOnline ? 'Offline' : 'Online') | tr }}</p><strong>{{ myRecipes.length }} {{ 'recipe' | tr }}{{ myRecipes.length === 1 ? '' : 's' }}</strong></div>
       </div>
-      <nav class="profile-summary__actions" [attr.aria-label]="'My account' | tr"><a href="#mes-recettes">{{ 'My recipes' | tr }}</a><a href="#confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a href="#modifier-profil">{{ 'Edit profile' | tr }}</a><button type="button" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
+      <nav class="profile-summary__actions" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a routerLink="/mon-profil" fragment="modifier-profil">{{ 'Edit profile' | tr }}</a><button type="button" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
     </section>
     <!-- 1. Profil -->
     <section class="card" id="modifier-profil" aria-labelledby="profile-card-title">
@@ -207,7 +207,6 @@
       <p class="success" *ngIf="recipeMessage" role="status">{{ recipeMessage | tr }}</p>
       <div *ngIf="!recipesLoading && !recipesError && !myRecipes.length" class="empty my-recipes__empty">
         <p>{{ 'You have not published any recipe yet.' | tr }}</p>
-        <a class="btn btn--neutral" [routerLink]="['/add-recipe']">+ {{ 'Add a recipe' | tr }}</a>
       </div>
       <div class="my-recipes__toolbar" *ngIf="myRecipes.length > 1">
         <label class="my-recipes__search">
