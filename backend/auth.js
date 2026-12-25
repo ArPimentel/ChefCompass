@@ -73,6 +73,7 @@ async function verifyGoogleIdToken(idToken, env = process.env, fetchImpl = fetch
       && (data.iss === 'accounts.google.com' || data.iss === 'https://accounts.google.com')
       && Number(data.exp) * 1000 > Date.now()
       && typeof data.email === 'string' && data.email.includes('@')
+      && typeof data.sub === 'string' && data.sub.length > 0
       && emailVerified;
     if (!valid) return { ok: false, configured: true, error: 'google-token-invalid' };
     return {

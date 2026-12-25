@@ -69,6 +69,8 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   selectedRecipeIds = new Set<string>();
   confirmBulkDelete = false;
   deletingSelected = false;
+  // Catalogue visuel d'abord ; édition/sélection en mode Gérer (Arturo 2026-12-25)
+  manageRecipes = false;
   // Plusieurs recettes : recherche + filtre statut + affichage par lots de 8
   recipeSearch = '';
   recipeStatusFilter: 'all' | 'approved' | 'pending' | 'rejected' = 'all';
@@ -78,7 +80,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   dangerOpen = false;
   deletePassword = '';
   deleteConfirmation = '';
-  recipesChoice: 'delete' | 'anonymize' = 'delete';
+  recipesChoice: 'delete' | 'anonymize' = 'anonymize';
   deletingAccount = false;
   deleteError = '';
   pasteMessage = '';
@@ -395,6 +397,23 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     event.preventDefault();
     void this.save();
   }
+  reviewBusy = false;
+  async requestReview(): Promise<void> {
+    if (this.reviewBusy || this.status !== 'rejected') return;
+    this.saveAttempted = true;
+    if (this.missingFields.length) { this.error = 'Complete your profile before saving. Still missing:'; return; }
+    this.reviewBusy = true; this.error = ''; this.message = '';
+    try {
+      const r: any = await this.api.requestProfileReview();
+      this.status = r?.moderationStatus || 'pending';
+      this.api.updateSessionUser({ moderationStatus: this.status });
+      this.message = 'Review requested. Your profile stays hidden until the administrator approves it.';
+    } catch (e) {
+      this.error = (e as ApiError)?.code === 'profile-incomplete'
+        ? 'Complete your profile before saving. Still missing:'
+        : 'Connection problem: your profile was not saved. Please try again.';
+    } finally { this.reviewBusy = false; }
+  }
   async save(): Promise<void> {
     if (this.saving || this.photoProcessing) return; // anti double tap
     this.bioSaveAttempted = true;
@@ -438,6 +457,11 @@ export class MyProfileComponent implements OnInit, OnDestroy {
       // Sauvegarde vérifiée serveur : on quitte la page vers Communauté,
       // confirmation en bandeau flash à l'arrivée.
       if (this.role === 'admin') { this.message = 'Profile saved'; return; }
+      if (profile.reviewRequested || this.status === 'pending') {
+        this.api.updateSessionUser({ moderationStatus: this.status });
+        this.message = 'Review requested. Your profile stays hidden until the administrator approves it.';
+        return;
+      }
       try { sessionStorage.setItem('chefcompass-flash', verified.photoPending ? 'Photo pending moderation, current photo stays visible' : 'Profile saved'); } catch {}
       void this.router.navigate(['/community']);
     } catch (e) {
@@ -507,6 +531,15 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   completeRecipeSearch(): void { this.recipeSearch = firstCompletion(this.recipeSearch, this.myRecipeSuggestions); this.onRecipeFilterChange(); }
   clearRecipeSearch(): void { this.recipeSearch = ''; this.recipeStatusFilter = 'all'; this.onRecipeFilterChange(); }
   showMoreMyRecipes(): void { this.visibleRecipeCount += this.recipePageSize; }
+  recipeSlug(recipe: any): string { return recipe.recipeSlug || this.recipeTitle(recipe); }
+  recipeMeta(recipe: any): string {
+    const parts: string[] = [];
+    const mins = Number(recipe.totalTime || recipe.time || recipe.preparationTime || 0);
+    if (mins > 0) parts.push(mins >= 60 ? Math.floor(mins / 60) + ' h' + (mins % 60 ? ' ' + (mins % 60) + ' min' : '') : mins + ' min');
+    if (recipe.category) parts.push(String(recipe.category));
+    if (recipe.price) parts.push('≈ ' + recipe.price + ' €');
+    return parts.join(' · ');
+  }
   recipeStatus(recipe: any): string {
     return recipe.moderationStatus === 'approved' ? 'Published'
       : recipe.moderationStatus === 'rejected' ? 'Refused after checking'

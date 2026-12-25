@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, NavigationStart } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../services/api/api.service';
 import { AuthUserService } from '../../services/auth-user/auth-user.service';
@@ -44,6 +45,12 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   get isTouchDevice(): boolean { return typeof navigator !== 'undefined' && 'vibrate' in navigator && typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches; }
   get categories() { return this.isAdmin ? this.allCategories.filter((c) => c.id !== 'invitations') : this.allCategories; }
   activeFilter = 'all';
+  swipeId: string | null = null;
+  swipeX = 0;
+  menuId: string | null = null;
+  undoNotification: any = null;
+  private undoTimer: any = null;
+  private itemTouch: { id: string; x: number; y: number } | null = null;
   filterOpen = false;
   mutedCategories: string[] = [];
   soundEnabled = true;
@@ -87,6 +94,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     window.addEventListener('online', this.onFocusOnline);
     void this.refresh();
     this.schedule();
+    this.subs.add(this.router.events.pipe(filter((e) => e instanceof NavigationStart)).subscribe(() => this.forceClose()));
     this.subs.add(this.auth.loginSuccessEvent.subscribe(() => { this.knownIds = null; void this.refresh(); }));
     this.subs.add(this.auth.sessionEndedEvent.subscribe(() => {
       this.notifications = []; this.unreadCount = 0; this.forceClose(); this.knownIds = null;
@@ -197,7 +205,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       case 'recipe-approved': return this.language.t('Your recipe was approved and is now visible.') + (recipe ? ' ' + recipe : '');
       case 'recipe-rejected': return this.language.t('Your recipe was refused after checking.') + (recipe ? ' ' + recipe : '');
       case 'profile-approved': return this.language.t('Your profile was approved: you are visible in the community.');
-      case 'profile-rejected': return this.language.t('Your profile was refused by the administrator.');
+      case 'profile-rejected': return this.language.t('Your profile was refused and is hidden from the community. Complete or correct it in My profile, then request a new review.');
       case 'account-verified': return this.language.t('Your email is confirmed. Welcome to Chefs’ Compass!');
       case 'admin-announcement': return this.language.t('Announcement from Chefs’ Compass:') + ' ' + (n.text || '');
       case 'admin-notification': return 'Chefs’ Compass: ' + (n.text || '');
@@ -312,7 +320,73 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     } catch { this.mutedCategories = before; }
   }
 
+  // trackBy : le polling 3 s remplace le tableau ; sans identité stable
+  // Angular recrée les boutons et le tap iPhone perd son click.
+  trackGroup = (_: number, g: any): string => String(g?.label || _);
+  trackNotification = (_: number, n: any): string => String(n?.id || _);
+
+
+  onItemTouchStart(n: any, event: TouchEvent): void {
+    const t = event.changedTouches[0];
+    this.itemTouch = { id: String(n.id), x: t.clientX, y: t.clientY };
+    if (this.swipeId !== String(n.id)) { this.swipeId = null; this.swipeX = 0; }
+  }
+  onItemTouchMove(n: any, event: TouchEvent): void {
+    if (!this.itemTouch || this.itemTouch.id !== String(n.id)) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - this.itemTouch.x;
+    const dy = Math.abs(t.clientY - this.itemTouch.y);
+    if (dx < -8 && Math.abs(dx) > dy) {
+      this.swipeId = String(n.id);
+      this.swipeX = Math.min(160, -dx);
+      event.stopPropagation();
+    }
+  }
+  onItemTouchEnd(n: any, event: TouchEvent): void {
+    if (this.swipeId === String(n.id) && this.swipeX > 8) {
+      event.stopPropagation();
+      if (this.swipeX >= 140) { this.deleteWithUndo(n); }
+      else if (this.swipeX < 40) { this.swipeId = null; this.swipeX = 0; }
+      else { this.swipeX = 76; }
+    }
+    this.itemTouch = null;
+  }
+  itemTransform(n: any): string {
+    return this.swipeId === String(n.id) && this.swipeX ? 'translateX(-' + this.swipeX + 'px)' : '';
+  }
+  toggleMenu(n: any, event: Event): void {
+    event.stopPropagation();
+    this.menuId = this.menuId === String(n.id) ? null : String(n.id);
+  }
+  /** Suppression réelle côté serveur après 5 s, annulable avant. */
+  deleteWithUndo(n: any): void {
+    this.menuId = null; this.swipeId = null; this.swipeX = 0;
+    this.flushUndo();
+    this.notifications = this.notifications.filter((x) => String(x.id) !== String(n.id));
+    if (!n.read && !this.isMuted(n)) this.unreadCount = Math.max(0, this.unreadCount - 1);
+    this.undoNotification = n;
+    this.undoTimer = setTimeout(() => this.flushUndo(), 5000);
+  }
+  undoDelete(): void {
+    if (!this.undoNotification) return;
+    if (this.undoTimer) clearTimeout(this.undoTimer);
+    this.undoTimer = null;
+    const n = this.undoNotification;
+    this.undoNotification = null;
+    this.notifications = [n, ...this.notifications];
+    if (!n.read && !this.isMuted(n)) this.unreadCount += 1;
+    void this.refresh();
+  }
+  private flushUndo(): void {
+    if (this.undoTimer) clearTimeout(this.undoTimer);
+    this.undoTimer = null;
+    const n = this.undoNotification;
+    this.undoNotification = null;
+    if (n) void this.api.deleteNotification(String(n.id)).catch(() => this.refresh());
+  }
+
   async openNotification(n: any): Promise<void> {
+    if (this.swipeId === String(n.id) && this.swipeX > 8) { this.swipeId = null; this.swipeX = 0; return; }
     // Lu d'abord, panneau fermé, puis destination d'origine exacte.
     if (!n.read) {
       n.read = true;

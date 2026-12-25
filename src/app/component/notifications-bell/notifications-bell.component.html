@@ -88,11 +88,15 @@
       </p>
 
       <div class="bell-scroll" *ngIf="visible.length">
-        <ng-container *ngFor="let g of groups">
+        <ng-container *ngFor="let g of groups; trackBy: trackGroup">
           <h3 class="bell-group">{{ g.label | tr }}</h3>
           <ul class="bell-list">
-            <li *ngFor="let n of g.items">
-              <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" (click)="openNotification(n)">
+            <li class="bell-row" *ngFor="let n of g.items; trackBy: trackNotification"
+              (touchstart)="onItemTouchStart(n, $event)" (touchmove)="onItemTouchMove(n, $event)" (touchend)="onItemTouchEnd(n, $event)">
+              <button type="button" class="bell-delete" *ngIf="swipeId === '' + n.id" (click)="deleteWithUndo(n)" [attr.aria-label]="'Delete notification' | tr">
+                <lucide-icon name="trash-2" aria-hidden="true"></lucide-icon>
+              </button>
+              <button type="button" class="bell-item" [class.bell-item--unread]="!n.read" [style.transform]="itemTransform(n)" (click)="openNotification(n)">
                 <span class="bell-avatar" aria-hidden="true">
                   <img decoding="async" loading="lazy" *ngIf="isChefCompass(n)" class="bell-avatar-brand" src="assets/chefcompass-logo.svg" alt="Chefs’ Compass">
                   <img decoding="async" loading="lazy" *ngIf="!isChefCompass(n) && n.actorPhoto" [src]="n.actorPhoto" alt="">
@@ -107,11 +111,23 @@
                 </span>
                 <span class="bell-dot" *ngIf="!n.read" aria-hidden="true"></span>
               </button>
+              <button type="button" class="bell-more" (click)="toggleMenu(n, $event)" [attr.aria-label]="'Notification actions' | tr" [attr.aria-expanded]="menuId === '' + n.id">
+                <lucide-icon name="more-horizontal" aria-hidden="true"></lucide-icon>
+              </button>
+              <div class="bell-menu" *ngIf="menuId === '' + n.id" role="menu">
+                <button type="button" role="menuitem" class="bell-menu-delete" (click)="deleteWithUndo(n)">
+                  <lucide-icon name="trash-2" aria-hidden="true"></lucide-icon>{{ 'Delete notification' | tr }}
+                </button>
+              </div>
             </li>
           </ul>
         </ng-container>
       </div>
 
+      <div class="bell-undo" *ngIf="undoNotification" role="status">
+        <span>{{ 'Notification deleted.' | tr }}</span>
+        <button type="button" (click)="undoDelete()">{{ 'Undo' | tr }}</button>
+      </div>
       <button type="button" class="bell-all" *ngIf="unreadCount > 0" (click)="markAllRead()">
         {{ 'Mark all as read' | tr }}
       </button>

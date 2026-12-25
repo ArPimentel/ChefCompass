@@ -57,8 +57,14 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium webkit
 
+      # PR/push : tester le code de la branche, pas l'ancien site en ligne.
+      # Le build + serveur local sont faits par playwright.config.js
+      # (webServer -> e2e/playwright/serve-branch.js, npm ci épinglé),
+      # donc même l'ancien workflow sans cette étape teste la branche.
       - name: Parcours navigateur (WebKit iPhone, Chromium mobile/desktop/ultrawide)
         working-directory: e2e/playwright
+        env:
+          CC_E2E_URL: ${{ github.event_name == 'schedule' && 'https://chef-compass.fr/' || 'http://127.0.0.1:8899' }}
         run: npx playwright test
 
       - name: Captures et rapport si échec

@@ -211,7 +211,7 @@ html { scrollbar-gutter: stable; }
     position: relative !important;
     z-index: 0 !important;
     transform: none !important;
-    animation: cc-route-fade .18s ease-out !important;
+    animation: none !important;
   }
   body .reveal,
   body.immersive .reveal {
@@ -1251,7 +1251,7 @@ app-community .page-banner__stats, app-community .community-stats { min-height: 
   app-community .page-banner { margin: 12px 16px 16px !important; }
   app-community .community-search, app-community .search-bar, app-community input[type="search"] { margin-bottom: 16px !important; }
 }
-main, .route-outlet, router-outlet + * { animation: cc-fade .18s ease both; }
+main, .route-outlet, router-outlet + * { animation: none; } /* pas de fondu de section : fantômes superposés */
 @keyframes cc-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { main, .route-outlet, router-outlet + * { animation: none; } }
 

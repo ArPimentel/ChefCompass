@@ -4,6 +4,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
 import { SiteContentService } from 'src/app/services/site-content/site-content.service';
 import { normalizeBrandName } from 'src/app/services/brand-name';
 import { matchingSuggestions } from 'src/app/services/autocomplete';
+import { RecipesService } from 'src/app/services/recipes/recipes.service';
 
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
@@ -24,7 +25,7 @@ export class AdminComponent implements OnInit, OnDestroy {
      historique permanent des motifs (Admin > Membres). */
   deleteFormId = '';
   deleteReason = '';
-  deletionHistory: any[] = [];
+  deletionHistory: any[] = []; deletionTotal = 0; deletionOffset = 0; deletionStatus = ''; deletionQuery = ''; deleteContentToo = false;
   allRecipes: any[] = [];
   selectedRecipeIds = new Set<string>();
   reviewedDuplicateKeys = new Set<string>(this.readReviewedDuplicates());
@@ -66,7 +67,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   testProfileEmail = '';
   testPassword = '';
   testSpecialty = '';
-  testApprove = false;
+  testApprove = true;
+  testProfileFeedback = '';
   directUserId = '';
   directText = '';
   /* Envoi admin : destinataire (une personne / tous) × mode
@@ -288,7 +290,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   get bannedCount(): number { return this.memberUsers.filter((u) => u.moderationStatus === 'banned').length; }
 
 
-  constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
+  constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService, private recipesService: RecipesService) {
     // Ancien code d'accès supprimé : effacer toute trace locale.
     try { sessionStorage.removeItem('chefcompass-admin-token'); } catch { /* stockage indisponible */ }
   }
@@ -326,7 +328,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     try {
       this.queue = await this.api.adminQueue();
       this.users = this.isAdmin ? await this.api.adminUsers() : [];
-      this.deletionHistory = this.isAdmin ? (await this.api.adminDeletionHistory().catch(() => ({ history: [] }))).history || [] : [];
+      if (this.isAdmin) { const d = await this.api.adminDeletionHistory({ limit: 20, offset: this.deletionOffset, ...(this.deletionStatus ? { status: this.deletionStatus } : {}), ...(this.deletionQuery ? { q: this.deletionQuery } : {}) }).catch(() => ({ history: [], total: 0 })); this.deletionHistory = d.history || []; this.deletionTotal = d.total ?? this.deletionHistory.length; }
       this.allRecipes = this.isAdmin ? await this.api.recipes() : [];
       this.selectedRecipeIds = new Set([...this.selectedRecipeIds].filter((id) => this.allRecipes.some((r) => String(r.id) === id)));
       if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
@@ -374,20 +376,29 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.testSpecialty = this.testSpecialty || 'Cuisine de test';
   }
   createTestProfile(): Promise<void> | void {
-    const email = this.testProfileEmail.trim().toLowerCase();
+    this.testProfileFeedback = '';
+    if (!this.testFirstName.trim()) { this.testProfileFeedback = 'First name required.'; return; }
+    let email = this.testProfileEmail.trim().toLowerCase();
     const domain = email.split('@')[1] || '';
     const testDomain = ['example.com', 'example.org', 'example.net'].includes(domain) || /\.(test|invalid|example)$/.test(domain);
-    if (!this.testFirstName.trim() || !testDomain || this.testPassword.length < 8) {
-      this.error = 'Test profile: first name, a test email (example.com, .test…) and a password of 8 characters minimum.';
-      return;
+    if (!testDomain) {
+      const slug = this.testFirstName.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') || 'test';
+      email = slug + '-' + Date.now().toString(36) + '@example.com';
+      this.testProfileEmail = email;
     }
+    if (this.testPassword.length < 8) this.testPassword = 'Test-' + Date.now().toString(36) + '-chef';
     const data = { firstName: this.testFirstName.trim(), email, password: this.testPassword, specialty: this.testSpecialty.trim(), approve: this.testApprove };
     return this.run('member-test-profile', async () => {
       const r = await this.api.adminCreateTestProfile(data);
       this.testPassword = '';
+      this.testProfileFeedback = 'Test profile created and visible in the community: ' + data.firstName + ' (' + data.email + ').';
       return r;
     }, 'Test profile created. It is marked TEST in the member list.');
   }
+  async reloadDeletions(): Promise<void> { this.deletionOffset = 0; await this.load(); }
+  async deletionPage(delta: number): Promise<void> { this.deletionOffset = Math.max(0, this.deletionOffset + delta * 20); await this.load(); }
+  cancelDeletion(h: any): Promise<void> { return this.run('member-deletion-cancel', () => this.api.adminCancelDeletion(h.requestId), 'Deletion request cancelled.'); }
+  anonymizeDeletion(h: any): Promise<void> { return this.run('member-deletion-anonymize', () => this.api.adminAnonymizeDeletion(h.id), 'Deletion history anonymized.'); }
   approveProfile(id: string): Promise<void> {
     return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve'), 'Profile approved.');
   }
@@ -395,10 +406,21 @@ export class AdminComponent implements OnInit, OnDestroy {
     return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'reject'), 'Profile rejected.');
   }
   approveImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'approve'), 'Image approved.');
+    return this.run('image-' + id, async () => {
+      const r = await this.api.adminImageAction(id, 'approve');
+      // Catalogue immédiatement à jour, sans attendre un rechargement.
+      if (r?.recipe) this.recipesService.upsertApiRecipe(r.recipe);
+      void this.recipesService.refreshAll();
+      return r;
+    }, 'Image approved.');
   }
   rejectImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject'), 'Image rejected.');
+    return this.run('image-' + id, async () => {
+      const r = await this.api.adminImageAction(id, 'reject');
+      if (r?.recipe) this.recipesService.upsertApiRecipe(r.recipe);
+      void this.recipesService.refreshAll();
+      return r;
+    }, 'Image rejected.');
   }
   async rejectProfilePhoto(id: string): Promise<void> {
     const reason = String(this.photoRejectReasons[id] || '').trim();
@@ -452,7 +474,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
     if (!this.confirmAction('Request deletion of the selected profiles? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
     const reason = this.deleteReason.trim();
-    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id })), reason); this.selectedUserIds.clear(); this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+    return this.run('bulk-delete', async () => { const r = await this.api.requestDeletions(ids.map((id) => ({ type: 'user', id, contentChoice: this.deleteContentToo ? 'delete' : 'anonymize' })), reason); this.selectedUserIds.clear(); this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   recipeTitle(r: any): string { return String(r?.name || r?.title || r?.recipe_name || r?.id || ''); }
   toggleSelectedRecipe(id: string, checked: boolean): void {
@@ -872,11 +894,14 @@ export class AdminComponent implements OnInit, OnDestroy {
   profileName(u: any): string { return u?.role === 'admin' ? 'Chefs’ Compass' : normalizeBrandName([u?.firstName, u?.lastName].filter(Boolean).join(' ').trim()); }
   missingFields(u: any): string[] {
     const missing: string[] = [];
+    if (u?.verified === false) missing.push('a verified email');
     if (String(u?.bio || '').trim().length < 30) missing.push('a bio of at least 30 characters');
     if (!Array.isArray(u?.specialties) || !u.specialties.some((x: any) => String(x || '').trim())) missing.push('at least one specialty');
     return missing;
   }
-  canApprove(u: any): boolean { return this.missingFields(u).length === 0; }
+  /** L'admin peut valider même incomplet/non vérifié : le profil reste
+   *  invisible en communauté jusqu'à bio + spécialité + e-mail vérifié. */
+  canApprove(_u: any): boolean { return true; }
   communityReasons(u: any): string[] {
     if (Array.isArray(u?.communityHiddenReasons)) return u.communityHiddenReasons;
     if (u?.role === 'admin') return ['admin-private'];
@@ -897,6 +922,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       'admin-private': 'admin account is private',
       banned: 'account is banned',
       'not-approved': 'profile not approved yet',
+      'profile-rejected': 'profile refused',
       'email-unverified': 'email not verified',
       'profile-paused': 'profile paused',
       'bio-too-short': 'bio too short',

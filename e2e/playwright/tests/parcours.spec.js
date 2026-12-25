@@ -65,6 +65,8 @@ test('recettes mobile : cloche sans chevaucher le titre', async ({ page }) => {
   const vp = page.viewportSize();
   test.skip(!vp || vp.width > 640, 'mobile seulement');
   await page.goto('/recipes');
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  await page.waitForTimeout(300);
   const boites = await page.evaluate(() => {
     const r = (s) => { const e = document.querySelector(s); if (!e) return null;
       const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
@@ -75,4 +77,24 @@ test('recettes mobile : cloche sans chevaucher le titre', async ({ page }) => {
   expect(boites.marque.right, 'marque avant la cloche, sans chevauchement').toBeLessThanOrEqual(boites.cloche.left + 1);
   if (boites.titre) expect(boites.titre.right, 'titre avant la cloche').toBeLessThanOrEqual(boites.cloche.left + 1);
   expect(boites.cloche.right, 'cloche avant la langue, à droite').toBeLessThanOrEqual(boites.langue.left + 1);
+});
+
+test('recettes mobile : recherche ouverte sans recouvrir étoile favoris', async ({ page }) => {
+  const vp = page.viewportSize();
+  test.skip(!vp || vp.width > 640, 'mobile seulement');
+  await page.goto('/recipes');
+  await page.locator('.search_module--input').tap();
+  await page.keyboard.type('arepa');
+  await page.waitForTimeout(600); // fin expansion barre
+  const boites = await page.evaluate(() => {
+    const r = (s) => { const e = document.querySelector(s); if (!e) return null;
+      const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+    return { etoile: r('app-navbar header .nav-fav'), barre: r('app-navbar header .search-bar'),
+             cloche: r('app-navbar header .nav-bell'), langue: r('app-navbar header .nav-lang') };
+  });
+  expect(boites.etoile && boites.barre, 'étoile et recherche présentes').toBeTruthy();
+  expect(boites.etoile.right, 'étoile avant la recherche ouverte, sans superposition')
+    .toBeLessThanOrEqual(boites.barre.left + 1);
+  expect(boites.cloche.right, 'cloche avant la langue, à droite')
+    .toBeLessThanOrEqual(boites.langue.left + 1);
 });

@@ -97,7 +97,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
     const to = Math.max(0, Math.min(max, (targetIndex ?? (Math.round(from / step) + direction)) * step));
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollLeft = to; return true; }
-    cancelAnimationFrame((scroller as any)._ccRaf || 0);
+    cancelAnimationFrame((scroller as any)._ccRaf || 0); cancelAnimationFrame((scroller as any)._ccDragRaf || 0); (scroller as any)._ccDragRaf = 0;
     const previousSnap = scroller.style.scrollSnapType;
     scroller.style.scrollSnapType = 'none';
     const start = performance.now(); const duration = 260;
@@ -260,6 +260,10 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     const swipe = this.touchSwipe;
     if (!swipe || e.pointerId !== swipe.pointerId) return;
     this.touchSwipe = null;
+    // Annuler l'écriture scrollLeft en attente du drag : sinon elle
+    // peut s'appliquer après le début du snap et le perturber.
+    cancelAnimationFrame((swipe.scroller as any)._ccDragRaf || 0);
+    (swipe.scroller as any)._ccDragRaf = 0;
     if (!swipe.dragging) return; // tap simple : clic recette normal
     swipe.scroller.style.scrollSnapType = swipe.previousSnap;
     const dx = e.clientX - swipe.startX;
