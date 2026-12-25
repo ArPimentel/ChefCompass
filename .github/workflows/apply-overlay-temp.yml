@@ -31,8 +31,8 @@ jobs:
           if [ -f "$ROOT/.github/workflows/tests-auto.yml" ]; then echo '--- tests-auto.yml ---'; cat "$ROOT/.github/workflows/tests-auto.yml"; fi
           grep -R '<base href' "$ROOT/src/index.html" "$ROOT/www/index.html" 2>/dev/null || true
           if find "$ROOT" -maxdepth 4 \( -name '.env' -o -name '*serviceAccount*.json' -o -name '*.pem' -o -name 'id_rsa*' \) | grep .; then echo 'Suspicious secret-like file in archive'; exit 1; fi
-          rsync -a --delete --exclude='.git' --exclude='node_modules' --exclude='/package-lock.json' --exclude='/pnpm-lock.yaml' --exclude='/yarn.lock' --exclude='/bun.lockb' "$ROOT/" ./
-          rm -f .github/workflows/apply-overlay-temp.yml
+          rsync -a --delete --exclude='.git' --exclude='node_modules' --exclude='.github/workflows' --exclude='/backend/package-lock.json' --exclude='/package-lock.json' --exclude='/pnpm-lock.yaml' --exclude='/yarn.lock' --exclude='/bun.lockb' "$ROOT/" ./
+          echo 'workflows handled manually via UI'
           for f in src/index.html www/index.html; do if [ -f "$f" ]; then sed -i -E 's#<base href="[^"]*" ?/?>#<base href="/" />#' "$f"; grep '<base href' "$f" || true; fi; done
           git status --short | head -200
           echo '--- root lockfiles status (must be empty) ---'
