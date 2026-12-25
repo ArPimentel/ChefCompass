@@ -196,3 +196,24 @@ body .wrapper--home app-homepage .page-container { position: relative !important
   }
   body app-favorites app-card-recipes .card_link { touch-action: pan-y !important; }
 }
+
+/* 2026-12-25 WebKit iPhone run réel : titre.right 155.36 >
+   cloche.left+1 152.34. Marge franche : colonne langue bornée
+   64px (la cloche recule à droite), marque plafonnée loin de
+   la cloche, titre plus petit et tronqué si besoin. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header:not(.header--home) {
+    grid-template-columns: minmax(0, 1fr) 44px 64px !important;
+    column-gap: 8px !important;
+  }
+  body app-navbar header.header:not(.header--home) .nav-lang.nav-lang {
+    width: 64px !important; max-width: 64px !important; min-width: 0 !important;
+    box-sizing: border-box !important; overflow: hidden !important;
+  }
+  body app-navbar header.header:not(.header--home) .chefs-compass.chefs-compass.chefs-compass {
+    max-width: calc(100% - 16px) !important; padding-right: 16px !important;
+  }
+  body app-navbar header.header:not(.header--home) .brand-name.brand-name.brand-name {
+    max-width: calc(100% - 56px) !important; font-size: .88rem !important;
+  }
+}
