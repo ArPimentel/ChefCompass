@@ -86,7 +86,7 @@
   display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;
   margin-top: 18px; padding-top: 16px; border-top: 1.5px solid var(--line);
 }
-.member_role label, .field, .admin_token {
+.member_role label, .field {
   display: flex; flex-direction: column; gap: 8px;
   font-weight: 700; line-height: 1.4;
 }
@@ -98,9 +98,7 @@ select, textarea, input {
   background: var(--field); color: var(--ink); font-size: 1rem;
 }
 textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
-.admin_access { display: flex; flex-direction: column; gap: 16px; }
-.admin_token { max-width: 460px; }
-.admin_reload { flex: none; margin-bottom: 8px; }
+.admin_reload { flex: none; width: auto; max-width: min(320px, 100%); min-height: 52px; height: auto; margin-bottom: 8px; }
 .notice {
   margin: 16px 0 0; padding: 16px 18px; border-radius: 16px;
   font-weight: 700; line-height: 1.5;

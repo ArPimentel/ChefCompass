@@ -6,16 +6,8 @@
     <p class="admin_role" *ngIf="queue">{{ 'Your role:' | tr }} <strong>{{ (isAdmin ? 'Admin' : 'Moderator') | tr }}</strong></p>
   </div>
 
-  <section class="admin_card admin_access" *ngIf="!signedInAdmin">
-    <label class="admin_token">
-      {{ 'Admin access code (if you are not signed in as admin)' | tr }}
-      <input type="password" [(ngModel)]="token" autocomplete="off" />
-    </label>
-    <button type="button" class="btn btn--primary" (click)="load()" [disabled]="loading">
-      {{ (loading ? 'Loading…' : 'Refresh moderation') | tr }}
-    </button>
-  </section>
-  <button type="button" class="btn btn--neutral admin_reload" *ngIf="signedInAdmin" (click)="load()" [disabled]="loading">
+  <p class="notice notice--warn" *ngIf="!signedInStaff">{{ 'Access refused: sign in with an approved admin or moderator account.' | tr }}</p>
+  <button type="button" class="btn btn--neutral admin_reload" (click)="load()" [disabled]="loading">
     {{ (loading ? 'Loading…' : 'Refresh moderation') | tr }}
   </button>
   <p class="notice notice--error" *ngIf="error" role="alert">{{ error | tr }}</p>

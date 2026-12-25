@@ -427,7 +427,6 @@ export const FR: Record<string, string> = {
   "Connection problem: your profile was not saved. Please try again.": "Problème de connexion : ton profil n’a pas été enregistré. Réessaie.",
   "Your recipe has been deleted.": "Ta recette a été supprimée.",
   "We are improving Chefs’ Compass. If something does not work, please reload in a few minutes.": "Nous améliorons Chefs’ Compass. Si quelque chose ne fonctionne pas, recharge la page dans quelques minutes.",
-  "Admin access code (if you are not signed in as admin)": "Code d'accès admin (si tu n'es pas connecté en admin)",
   "Photo link": "Lien de la photo",
   "Ingredient": "Ingrédient",
   "Quantity": "Quantité",
@@ -486,11 +485,9 @@ export const FR_API: Record<string, string> = {
   "Demo: simulated here only — nothing has really been sent.": "Démo : simulé ici seulement — rien n’a vraiment été envoyé.",
   "Chefs’ Compass moderation": "Modération Chefs’ Compass",
   "Admin: profiles, photos and roles. Moderator: photos and content only.": "Admin : profils, photos et rôles. Modérateur : photos et contenu seulement.",
-  "Admin token (if not signed in as admin)": "Token admin (si pas connecté admin)",
   "Load the queue": "Charger la file",
   "Loading…": "Chargement…",
   "API unreachable: the moderation queue could not be loaded. Nothing was changed.": "API injoignable : la file de modération n’a pas pu être chargée. Rien n’a été modifié.",
-  "Access refused: sign in with an approved admin/moderator account, or enter the admin token.": "Accès refusé : connecte-toi avec un compte admin/modérateur approuvé, ou saisis le token admin.",
   "API unreachable: the action was not applied. Try again.": "API injoignable : l’action n’a pas été appliquée. Réessaie.",
   "The API refused this action. Nothing was changed.": "L’API a refusé cette action. Rien n’a été modifié.",
   "Profile approved.": "Profil validé.",
@@ -610,7 +607,7 @@ export const FR_API: Record<string, string> = {
   "Cancel": "Annuler",
   "Delete this comment for good?": "Supprimer définitivement ce commentaire ?",
   "The comment was not changed. Please try again.": "Le commentaire n’a pas été modifié. Réessaie.",
-  "Access refused: sign in as admin or moderator, or enter the admin access code.": "Accès refusé : connecte-toi en admin ou modérateur, ou saisis le code d’accès admin.",
+  "Access refused: sign in with an approved admin or moderator account.": "Accès refusé : connecte-toi avec un compte admin ou modérateur approuvé.",
 };
 
 export const DESCRIPTIONS_FR: Record<string, string> = {

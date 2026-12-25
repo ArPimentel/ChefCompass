@@ -46,6 +46,12 @@ check('Accueil : image hero relative (fonctionne partout)',
 check('Accueil sombre : image assombrie',
   /dark-mode[^{]*\.home-hero-img\s*\{[^}]*brightness\(0?\.38\)/.test(styles) ||
   /\.home-hero-img/.test(styles) && /brightness\(\.38\)/.test(styles));
+check('Admin : aucun champ code d’accès, bouton taille normale',
+  !/Admin access code|admin_token|admin_access/.test(read('src/app/pages/admin/admin.component.html')) &&
+  /\.admin_reload\s*\{[^}]*max-width:\s*min\(320px/.test(read('src/app/pages/admin/admin.component.scss')));
+check('Communauté mobile : recherche personne dans le flux, marge sous la barre',
+  /\.community_filter\.people_search\s*\{[^}]*position:\s*static/.test(styles) &&
+  /\.community_filter\.people_search\s*\{[^}]*margin-bottom:\s*12px/.test(styles));
 check('Bandeau flash borné (pas plein écran vert)',
   /\.flash-message/.test(styles) && /max-width:\s*min\(520px/.test(styles));
 

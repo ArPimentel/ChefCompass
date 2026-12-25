@@ -8,8 +8,8 @@ import { matchingSuggestions } from 'src/app/services/autocomplete';
 /**
  * Modération API : file (profils en attente pour l'admin, images pour
  * admin/modérateur) et rôles (admin seulement).
- * Accès : session admin/modérateur approuvée, ou token admin saisi ici
- * (gardé en sessionStorage seulement, jamais affiché ni journalisé).
+ * Accès : session admin/modérateur approuvée seulement.
+ * Aucun code d'accès : connexion au compte admin obligatoire.
  * Toute action ne se dit réussie qu'après réponse API + rechargement.
  */
 @Component({
@@ -18,7 +18,6 @@ import { matchingSuggestions } from 'src/app/services/autocomplete';
   styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent implements OnInit, OnDestroy {
-  token = '';
   queue: any = null;
   users: any[] = [];
   /* Suppression de profil : motif obligatoire avant le niveau 2,
@@ -288,7 +287,8 @@ export class AdminComponent implements OnInit, OnDestroy {
 
 
   constructor(private api: ApiService, private language: LanguageService, private siteContentService: SiteContentService) {
-    try { this.token = sessionStorage.getItem('chefcompass-admin-token') || ''; } catch { this.token = ''; }
+    // Ancien code d'accès supprimé : effacer toute trace locale.
+    try { sessionStorage.removeItem('chefcompass-admin-token'); } catch { /* stockage indisponible */ }
   }
 
   ngOnInit(): void {
@@ -302,7 +302,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       mq.addEventListener?.('change', this.deviceListener);
       this.mediaQueries.push(mq);
     }
-    if (this.api.hasToken || this.token) void this.load();
+    if (this.api.hasToken) void this.load();
   }
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.deviceListener);
@@ -322,13 +322,9 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
     try {
-      try {
-        if (this.token) sessionStorage.setItem('chefcompass-admin-token', this.token);
-        else sessionStorage.removeItem('chefcompass-admin-token');
-      } catch { /* stockage indisponible */ }
-      this.queue = await this.api.adminQueue(this.token || undefined);
-      this.users = this.isAdmin ? await this.api.adminUsers(this.token || undefined) : [];
-      this.deletionHistory = this.isAdmin ? (await this.api.adminDeletionHistory(this.token || undefined).catch(() => ({ history: [] }))).history || [] : [];
+      this.queue = await this.api.adminQueue();
+      this.users = this.isAdmin ? await this.api.adminUsers() : [];
+      this.deletionHistory = this.isAdmin ? (await this.api.adminDeletionHistory().catch(() => ({ history: [] }))).history || [] : [];
       this.allRecipes = this.isAdmin ? await this.api.recipes() : [];
       this.selectedRecipeIds = new Set([...this.selectedRecipeIds].filter((id) => this.allRecipes.some((r) => String(r.id) === id)));
       if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
@@ -339,7 +335,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.allRecipes = [];
       this.error = err?.unreachable
         ? 'Connection problem: nothing was changed. Please try again.'
-        : 'Access refused: sign in as admin or moderator, or enter the admin access code.';
+        : 'Access refused: sign in with an approved admin or moderator account.';
     } finally {
       this.loading = false;
     }
@@ -385,22 +381,22 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
     const data = { firstName: this.testFirstName.trim(), email, password: this.testPassword, specialty: this.testSpecialty.trim(), approve: this.testApprove };
     return this.run('member-test-profile', async () => {
-      const r = await this.api.adminCreateTestProfile(data, this.token || undefined);
+      const r = await this.api.adminCreateTestProfile(data);
       this.testPassword = '';
       return r;
     }, 'Test profile created. It is marked TEST in the member list.');
   }
   approveProfile(id: string): Promise<void> {
-    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve', this.token || undefined), 'Profile approved.');
+    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve'), 'Profile approved.');
   }
   rejectProfile(id: string): Promise<void> {
-    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'reject', this.token || undefined), 'Profile rejected.');
+    return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'reject'), 'Profile rejected.');
   }
   approveImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'approve', this.token || undefined), 'Image approved.');
+    return this.run('image-' + id, () => this.api.adminImageAction(id, 'approve'), 'Image approved.');
   }
   rejectImage(id: string): Promise<void> {
-    return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject', this.token || undefined), 'Image rejected.');
+    return this.run('image-' + id, () => this.api.adminImageAction(id, 'reject'), 'Image rejected.');
   }
   async rejectProfilePhoto(id: string): Promise<void> {
     const reason = String(this.photoRejectReasons[id] || '').trim();
@@ -409,7 +405,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (this.busyId) return;
     this.busyId = 'image-' + id; this.error = ''; this.message = '';
     try {
-      const result = await this.api.adminImageAction(id, 'reject', this.token || undefined, reason);
+      const result = await this.api.adminImageAction(id, 'reject', reason);
       delete this.photoRejectReasons[id];
       await this.load();
       if (result?.emailSent === false) this.error = 'Profile photo refused and member notified on the site, but the email could not be sent. Check the email service.';
@@ -420,10 +416,10 @@ export class AdminComponent implements OnInit, OnDestroy {
     } finally { this.busyId = ''; }
   }
   hideReported(id: string): Promise<void> {
-    return this.run('report-' + id, () => this.api.adminContentAction(id, 'approve', this.token || undefined), 'Content hidden.');
+    return this.run('report-' + id, () => this.api.adminContentAction(id, 'approve'), 'Content hidden.');
   }
   keepReported(id: string): Promise<void> {
-    return this.run('report-' + id, () => this.api.adminContentAction(id, 'reject', this.token || undefined), 'Content kept.');
+    return this.run('report-' + id, () => this.api.adminContentAction(id, 'reject'), 'Content kept.');
   }
   private confirmAction(question: string): boolean {
     try { return window.confirm(this.language.t(question)); } catch { return false; }
@@ -496,7 +492,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     const ids = [...this.selectedRecipeIds]; const patch = this.buildBulkPatch();
     if (!ids.length || !Object.keys(patch).length) { this.error = 'Select recipes and at least one field to change.'; return; }
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.bulkPreview = null; this.bulkJournal = null;
-    try { this.bulkPreview = await this.api.adminRecipesBulkPreview(ids, patch, this.token || undefined); this.bulkPatch = patch; }
+    try { this.bulkPreview = await this.api.adminRecipesBulkPreview(ids, patch); this.bulkPatch = patch; }
     catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
     finally { this.busyId = ''; }
   }
@@ -506,7 +502,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     const ids = [...this.selectedRecipeIds]; const patch = this.bulkPatch;
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
     try {
-      this.bulkJournal = await this.api.adminRecipesBulkApply(ids, patch, this.token || undefined);
+      this.bulkJournal = await this.api.adminRecipesBulkApply(ids, patch);
       this.bulkPreview = null; this.bulkPatch = null; this.message = 'Bulk changes applied.';
       await this.load();
     } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
@@ -516,7 +512,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     const ids = [...this.selectedRecipeIds]; if (!ids.length) return;
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
     try {
-      const data = await this.api.adminRecipesExport(ids, this.token || undefined);
+      const data = await this.api.adminRecipesExport(ids);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = 'chefcompass-recipes.json'; a.click(); URL.revokeObjectURL(url);
@@ -531,7 +527,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.importPreview = null; this.importPayload = null; this.bulkJournal = null;
     try {
       const payload = JSON.parse(await file.text());
-      this.importPreview = await this.api.adminRecipesImportPreview(payload, this.token || undefined);
+      this.importPreview = await this.api.adminRecipesImportPreview(payload);
       this.importPayload = payload;
     } catch (e) {
       this.error = e instanceof SyntaxError ? 'Invalid JSON file. Nothing was changed.'
@@ -544,7 +540,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     const payload = this.importPayload;
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
     try {
-      this.bulkJournal = await this.api.adminRecipesImportApply(payload, this.token || undefined);
+      this.bulkJournal = await this.api.adminRecipesImportApply(payload);
       this.importPreview = null; this.importPayload = null; this.message = 'JSON import applied.';
       await this.load();
     } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'Import refused. Nothing was changed.'; }
@@ -756,7 +752,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (v['servings'] !== '') recipe.servings = Number(v['servings']);
     const payload = { schema: 'chefcompass-recipes-v1', recipes: [recipe] };
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = ''; this.editPreview = null; this.editPayload = null;
-    try { this.editPreview = await this.api.adminRecipesImportPreview(payload, this.token || undefined); this.editPayload = payload; }
+    try { this.editPreview = await this.api.adminRecipesImportPreview(payload); this.editPayload = payload; }
     catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
     finally { this.busyId = ''; }
   }
@@ -766,7 +762,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     const payload = this.editPayload;
     this.busyId = 'bulk-recipes'; this.error = ''; this.message = '';
     try {
-      this.bulkJournal = await this.api.adminRecipesImportApply(payload, this.token || undefined);
+      this.bulkJournal = await this.api.adminRecipesImportApply(payload);
       this.message = 'Recipe updated.'; this.cancelEditRecipe();
       await this.load();
     } catch (e) { this.error = (e as ApiError)?.unreachable ? 'Connection problem: nothing was changed. Please try again.' : 'This action was refused. Nothing was changed.'; }
@@ -780,28 +776,28 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (!this.confirmAction('Ban this member? They will be signed out immediately and receive an email with the reason and end date.')) return;
     const reason = this.banReason.trim();
     const days = this.banDuration === 'permanent' ? null : Number(this.banDuration);
-    return this.run('member-' + u.id, async () => { const r = await this.api.adminBanUser(u.id, reason, days, this.token || undefined); this.banFormId = ''; this.banReason = ''; return r; }, 'Member banned.');
+    return this.run('member-' + u.id, async () => { const r = await this.api.adminBanUser(u.id, reason, days); this.banFormId = ''; this.banReason = ''; return r; }, 'Member banned.');
   }
   unbanUser(u: any): Promise<void> | void {
     if (!this.confirmAction('Lift the ban for this member?')) return;
-    return this.run('member-' + u.id, () => this.api.adminUnbanUser(u.id, this.token || undefined), 'Ban lifted.');
+    return this.run('member-' + u.id, () => this.api.adminUnbanUser(u.id), 'Ban lifted.');
   }
   removePhoto(u: any): Promise<void> | void {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
-    const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id, this.token || undefined); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
+    const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
   }
   deleteUser(u: any): Promise<void> | void {
     if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
     if (!this.confirmAction('Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
     const reason = this.deleteReason.trim();
-    return this.run('member-' + u.id, async () => { const r = await this.api.adminDeleteUser(u.id, reason, this.token || undefined); this.deleteFormId = ''; this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
+    return this.run('member-' + u.id, async () => { const r = await this.api.adminDeleteUser(u.id, reason); this.deleteFormId = ''; this.deleteReason = ''; return r; }, 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.');
   }
   resumeUser(u: any): Promise<void> {
-    return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id, this.token || undefined), 'Profile reactivated.');
+    return this.run('member-' + u.id, () => this.api.adminResumeUser(u.id), 'Profile reactivated.');
   }
   pauseUser(u: any): Promise<void> | void {
     if (!this.confirmAction('Pause this profile? It will disappear from the community and the member will be signed out everywhere. You can reactivate it later.')) return;
-    return this.run('member-' + u.id, () => this.api.adminPauseUser(u.id, this.token || undefined), 'Profile paused.');
+    return this.run('member-' + u.id, () => this.api.adminPauseUser(u.id), 'Profile paused.');
   }
   profileName(u: any): string { return u?.role === 'admin' ? 'Chefs’ Compass' : normalizeBrandName([u?.firstName, u?.lastName].filter(Boolean).join(' ').trim()); }
   missingFields(u: any): string[] {
@@ -852,8 +848,12 @@ export class AdminComponent implements OnInit, OnDestroy {
   emailStatusLabel(u: any): string { return u?.verified === true ? 'Email verified' : 'Email not verified'; }
   profileStatusLabel(u: any): string { return this.missingFields(u).length ? 'Profile incomplete' : 'Profile complete'; }
   get canMessage(): boolean { return this.api.currentUser?.role === 'admin'; }
-  /** Admin connecté : pas de code d'accès à saisir. */
+  /** Admin connecté : aucun code d'accès, session seulement. */
   get signedInAdmin(): boolean { return this.api.currentUser?.role === 'admin' && this.api.currentUser?.moderationStatus === 'approved'; }
+  get signedInStaff(): boolean {
+    const u = this.api.currentUser;
+    return !!u && u.moderationStatus === 'approved' && (u.role === 'admin' || u.role === 'moderator');
+  }
   initials(u: any): string {
     return [u?.firstName, u?.lastName].filter(Boolean).map((x: string) => x.trim()[0]).join('').slice(0, 2).toUpperCase() || 'CC';
   }
@@ -1067,6 +1067,6 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   setRole(id: string, role: string): Promise<void> | void {
     if (!this.confirmAction('Are you sure you want to save these changes?')) return;
-    return this.run('role-' + id, () => this.api.adminSetRole(id, role, this.token || undefined), 'Role updated.');
+    return this.run('role-' + id, () => this.api.adminSetRole(id, role), 'Role updated.');
   }
 }
