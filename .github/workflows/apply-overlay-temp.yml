@@ -1,0 +1,52 @@
+name: Apply overlay temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download overlay-home-image-bdc02a0 --pattern '*.zip' --dir /tmp/rel
+          ls -lh /tmp/rel
+          mkdir -p /tmp/ov
+          unzip -q /tmp/rel/*.zip -d /tmp/ov
+          find /tmp/ov -maxdepth 2 | head -100
+          SRC=/tmp/ov
+          if [ ! -e "$SRC/package.json" ] && [ ! -d "$SRC/src" ]; then
+            entries=("$SRC"/*)
+            if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then SRC="${entries[0]}"; fi
+          fi
+          if [ ! -d "$SRC/src" ] && [ -d "$SRC/frontend/src" ]; then SRC="$SRC/frontend"; fi
+          echo "SRC=$SRC"
+          ls -la "$SRC" | head -50
+          rsync -a --exclude='.git/' --exclude='node_modules/' --exclude='dist/' --exclude='.angular/' --exclude='package-lock.json' --exclude='yarn.lock' --exclude='pnpm-lock.yaml' --exclude='bun.lockb' --exclude='bun.lock' --exclude='*.zip' "$SRC"/ ./
+          python3 - <<'PY'
+          import re,pathlib
+          p=pathlib.Path('src/index.html')
+          if p.exists():
+              t=p.read_text()
+              t2=re.sub(r'<base\s+href="[^"]*"\s*/?>', '<base href="/">', t, count=1)
+              if '<base href="/">' not in t2:
+                  t2=t2.replace('<head>', '<head>\n  <base href="/">', 1)
+              p.write_text(t2)
+              print(re.findall(r'<base[^>]*>', t2))
+          PY
+          rm -f .github/workflows/apply-overlay-temp.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --name-only | grep -E '(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$'; then echo LOCKFILE_IN_DIFF; exit 1; fi
+          if git diff --cached --quiet; then echo NO_CHANGES; exit 1; fi
+          git commit -m "feat(home): apply flash overlay home image (merged bdc02a0)"
+          git push origin HEAD:main
+          git rev-parse HEAD
