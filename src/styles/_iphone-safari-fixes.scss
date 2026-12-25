@@ -465,7 +465,7 @@ body app-language-switcher .lang-menu button {
   body .wrapper app-navbar header,
   body .wrapper--home app-navbar header--home.header--home.header--home {
     display: grid !important;
-    grid-template-columns: 208px max-content minmax(0, 1fr) 44px 44px 44px 44px 72px !important;
+    grid-template-columns: 176px max-content minmax(0, 1fr) 44px 44px 44px 44px 72px !important;
     grid-template-rows: 64px !important;
     column-gap: 10px !important; row-gap: 0 !important;
     align-items: center !important;
@@ -642,7 +642,7 @@ body app-single-recipe .recipe_comments--star-btn svg { pointer-events: none !im
 }
 @media (min-width: 1101px) and (pointer: fine) {
   body .wrapper.wrapper.wrapper app-navbar header[class] {
-    grid-template-columns: 208px max-content minmax(0, 1fr) 44px 44px 44px 44px 72px !important;
+    grid-template-columns: 176px max-content minmax(0, 1fr) 44px 44px 44px 44px 72px !important;
     padding-inline: max(16px, calc((100vw - 1680px) / 2)) !important;
   }
   body .wrapper.wrapper.wrapper app-navbar header[class] > .chefs-compass { width: auto !important; max-width: none !important; overflow: visible !important; }
