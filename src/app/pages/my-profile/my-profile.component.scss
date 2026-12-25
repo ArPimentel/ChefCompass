@@ -224,3 +224,28 @@ textarea { min-height: 104px; resize: vertical; }
 .my-recipes__bulk-confirm { margin:0 0 14px; }
 .my-recipe__select { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
 .my-recipe__select input { width:22px; height:22px; flex:0 0 auto; }
+
+/* Mes recettes = petit catalogue visuel, édition secondaire (Arturo 2026-12-25) */
+.my-recipes__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.my-recipes__head .card__title{margin:0}
+.my-recipes__head-actions{display:flex;flex-wrap:wrap;gap:8px}
+.my-recipes__head-actions .btn{min-height:44px;padding:8px 14px}
+.my-recipes__empty{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.my-recipes__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.my-recipe{padding:0;overflow:hidden;gap:0}
+.my-recipe__visual{position:relative;display:block;text-decoration:none}
+.my-recipe__img{aspect-ratio:4/3;border-radius:0}
+.my-recipe__img--empty{display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:var(--mp-subcard)}
+.my-recipe__badge{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(59,36,18,.88);color:#fff3e2}
+.my-recipe__badge--approved{background:rgba(28,107,58,.92);color:#eafff1}
+.my-recipe__badge--rejected{background:rgba(153,27,27,.92);color:#ffecec}
+.my-recipe__body{padding:10px 12px 12px;gap:5px}
+.my-recipe__meta{font-size:.85rem;color:var(--mp-muted)}
+.my-recipe__desc{margin:0;font-size:.88rem;line-height:1.4;color:var(--mp-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.my-recipe__actions{flex-direction:row;flex-wrap:wrap;gap:6px 14px;margin-top:auto;padding-top:6px}
+.my-recipe__link{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;background:none;border:0;cursor:pointer;font:inherit;font-size:.92rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.my-recipe__delete{color:#b91c1c}
+:host-context(body.dark-mode) .my-recipe__delete{color:#ff9d94}
+.my-recipe__confirm .my-recipe__delete,.my-recipe__confirm .my-recipe__keep{width:100%;padding:10px 12px}
+@media(max-width:560px){.my-recipes__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.my-recipe__desc{display:none}}
+@media(min-width:900px){.my-recipes__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

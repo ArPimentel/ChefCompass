@@ -70,6 +70,11 @@ check('Notes réelles seulement : aucun demoRating/demoReviews',
   !read('src/app/pages/all-recipes/all-recipes.component.ts').includes('demoRating') &&
   !read('src/app/pages/all-recipes/all-recipes.component.ts').includes('demoReviews') &&
   read('src/app/services/users/users.service.ts').includes('!c.demo && c.score > 0'));
+check('Mes recettes : petit catalogue visuel, édition en mode Gérer',
+  read('src/app/pages/my-profile/my-profile.component.html').includes('my-recipe__visual') &&
+  read('src/app/pages/my-profile/my-profile.component.html').includes('manageRecipes') &&
+  read('src/app/pages/my-profile/my-profile.component.html').includes('*ngIf="manageRecipes"') &&
+  read('src/app/pages/my-profile/my-profile.component.scss').includes('my-recipe__badge'));
 check('Démo séparée des stats réelles Communauté',
   read('src/app/pages/community/community.component.html').includes('realMemberCount') &&
   read('src/app/pages/community/community.component.html').includes('example profiles (demo)'));
@@ -77,6 +82,13 @@ check('Favoris mobile : swipe horizontal recette à recette',
   !read('src/app/component/recipes-display/recipes-display.component.ts').includes("closest('.favourites-layout')) return") &&
   /app-favorites \.favourites-layout \.allrecipes_container > \.infinite-scroll\s*\{[^}]*scroll-snap-type:\s*x mandatory/.test(styles) &&
   /app-favorites app-card-recipes \.card_link \{ touch-action: pan-y/.test(styles));
+check('Catalogue : version membre approuvée représentante, refresh à l’entrée',
+  read('src/app/services/recipes/recipes.service.ts').includes('representative') &&
+  read('src/app/pages/all-recipes/all-recipes.component.ts').includes('refreshAll()') &&
+  read('src/app/pages/admin/admin.component.ts').includes('upsertApiRecipe(r.recipe)'));
+check('Header mobile : sélecteur réel sans classe .header fantôme',
+  !read('src/styles/_iphone-safari-fixes.scss').includes('header.header') &&
+  read('src/styles/_iphone-safari-fixes.scss').includes('header:not(.header--home) .nav-bell'));
 check('Bandeau flash borné (pas plein écran vert)',
   /\.flash-message/.test(styles) && /max-width:\s*min\(520px/.test(styles));
 
