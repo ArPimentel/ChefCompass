@@ -1,0 +1,40 @@
+diff --git a/backend/server.js b/backend/server.js
+index 32f51e6..1bac448 100644
+--- a/backend/server.js
++++ b/backend/server.js
+@@ -1281,7 +1281,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
+     const deletionAnonymize = url.pathname.match(/^\/admin\/deletions\/([^/]+)\/anonymize$/);
+     if (deletionAnonymize && req.method === 'POST') {
+       if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+-      const entry = deletionHistory().find((x) => x.id === deletionAnonymize[1] || x.requestId === deletionAnonymize[1]);
++      const anonymizeId = decodeURIComponent(deletionAnonymize[1]);
++      const entry = deletionHistory().find((x) => x.id === anonymizeId || x.requestId === anonymizeId);
+       if (!entry) return send(res, 404, { error: 'not-found' });
+       if (!entry.anonymizedAt) { entry.emailHash = hash(String(entry.email || '')); entry.email = null; entry.name = 'Former member'; entry.anonymizedAt = new Date().toISOString(); (entry.audit = entry.audit || []).push({ action: 'anonymized', by: session.id, at: entry.anonymizedAt }); await persistDeletionHistory(); }
+       return send(res, 200, { ok: true, entry });
+diff --git a/src/app/services/language/translations/es.ts b/src/app/services/language/translations/es.ts
+index 62923b8..0ce62b3 100644
+--- a/src/app/services/language/translations/es.ts
++++ b/src/app/services/language/translations/es.ts
+@@ -361,6 +361,8 @@ export const ES: Record<string, string> = {
+   "Be the first to share one": "Sé el primero en compartir una",
+   "See their recipes": "Ver sus recetas",
+   "Cancel request": "Cancelar la solicitud",
++  "Anonymize": "Anonimizar",
++  "Deletion history anonymized.": "Historial anonimizado: nombre y correo retirados.",
+   "Cancel this request": "Cancelar esta solicitud",
+   "This is you — recipes shared from this browser": "Eres tú — recetas compartidas desde este navegador",
+   "This is your own profile. Discussions here are with other community members, from their profile.": "Este es tu propio perfil. Las discusiones son con otros miembros de la comunidad, desde su perfil.",
+diff --git a/src/app/services/language/translations/fr.ts b/src/app/services/language/translations/fr.ts
+index ef05ae4..448bc11 100644
+--- a/src/app/services/language/translations/fr.ts
++++ b/src/app/services/language/translations/fr.ts
+@@ -281,7 +281,7 @@ export const FR: Record<string, string> = {
+   'Add your recipe and it will appear here, in this browser, right away.':
+     'Ajoute ta recette et elle apparaîtra ici, dans ce navigateur, tout de suite.',
+   'Be the first to share one': 'Sois le premier à en partager une',
+-  'See their recipes': 'Voir ses recettes', 'Cancel request': 'Annuler la demande', 'Cancel this request': 'Annuler cette demande',
++  'See their recipes': 'Voir ses recettes', 'Cancel request': 'Annuler la demande', 'Anonymize': 'Anonymiser', 'Deletion history anonymized.': 'Historique anonymisé : nom et e-mail retirés.', 'Cancel this request': 'Annuler cette demande',
+   'This is you — recipes shared from this browser': 'C’est toi — recettes partagées depuis ce navigateur',
+   'This is your own profile. Discussions here are with other community members, from their profile.':
+     'C’est ton propre profil. Les discussions se font avec les autres membres de la communauté, depuis leur profil.',
