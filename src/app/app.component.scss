@@ -100,3 +100,8 @@ main.swipe-enter-prev { animation: swipe-enter-prev .28s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   main.swipe-enter-next, main.swipe-enter-prev { animation: none; }
 }
+
+/* Écrans dédiés (sécurité, confirmation suppression) : pas de nav,
+   footer ni padding header — sinon page vide + scroll inutile. */
+.wrapper--bare { min-height: 100dvh; }
+.wrapper--bare main { padding-top: 0 !important; }

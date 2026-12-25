@@ -1,11 +1,11 @@
 <a class="cc-skip-link" href="#contenu">{{ 'Skip to content' | tr }}</a>
-<div class="wrapper" [class.wrapper--home]="isHome">
+<div class="wrapper" [class.wrapper--home]="isHome" [class.wrapper--bare]="isSecurity">
   <section class="pages">
     <ng-container *ngIf="isNavbarAbove && !isSecurity">
       <app-navbar></app-navbar>
     </ng-container>
-  <div class="maintenance-banner" *ngIf="maintenanceVisible" role="status"><span>{{ maintenanceText }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
-  <div class="demo-banner" *ngIf="!maintenanceVisible && recipesSource !== 'api'">
+  <div class="maintenance-banner" *ngIf="maintenanceVisible && !isSecurity" role="status"><span>{{ maintenanceText }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
+  <div class="demo-banner" *ngIf="!isSecurity && !maintenanceVisible && recipesSource !== 'api'">
     <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'Connection problem: you are seeing example recipes. Your favourites and comments stay on this device.' | tr }}</span>
     <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
   </div>

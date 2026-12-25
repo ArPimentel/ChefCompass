@@ -64,7 +64,7 @@ export class AppComponent implements OnInit {
   private lastPath = '/';
   private sectionTouch: { x: number; y: number } | null = null;
   private pendingSwipeDirection: 'next' | 'prev' | null = null;
-  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); this.isSecurity = window.location.pathname === '/securite'; }
+  constructor(private loginModal: LoginModalService, private router: Router, private api: ApiService, private recipesService: RecipesService, private authUser: AuthUserService, private users: UsersService, private seo: SeoService, private siteContent: SiteContentService, private language: LanguageService, private presence: PresenceService, public toast: ToastService) { this.isHome = isHomePath(this.router.url); this.isSecurity = ['/securite','/confirmation-suppression'].includes(window.location.pathname); document.body.classList.toggle('cc-bare-page', this.isSecurity); }
   ngOnInit(): void {
     // iPhone : nav basse collée au-dessus du clavier (visualViewport).
     try {
@@ -116,7 +116,7 @@ export class AppComponent implements OnInit {
     // ramène à cette page (accueil, communauté, favoris, profil...).
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
       const path = ((e as NavigationEnd).urlAfterRedirects || '/').split(/[?#]/)[0] || '/';
-      this.isHome = path === '/'; this.isSecurity = path === '/securite';
+      this.isHome = path === '/'; this.isSecurity = path === '/securite' || path === '/confirmation-suppression'; document.body.classList.toggle('cc-bare-page', this.isSecurity);
       try {
         if (path === '/add-recipe' && this.lastPath !== '/add-recipe') {
           sessionStorage.setItem('chefcompass-before-add', this.lastPath);
