@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/dl
           gh release download "$TAG" --pattern "$ASSET" --dir /tmp/dl
           ls -lh /tmp/dl
-      - name: Apply overlay (root lockfiles excluded, base href /)
+      - name: Apply overlay (root lockfiles and workflows excluded, base href /)
         env:
           ASSET: ${{ inputs.asset }}
         run: |
@@ -55,10 +55,17 @@ jobs:
             fi
           fi
           echo "SRC=$SRC"
+          echo "--- WORKFLOW DIFFS IN OVERLAY (to apply manually) ---"
+          for wf in "$SRC"/.github/workflows/*; do
+            [ -e "$wf" ] || continue
+            base=$(basename "$wf")
+            echo "=== $base ==="
+            diff -u ".github/workflows/$base" "$wf" || true
+          done
+          echo "--- END WORKFLOW DIFFS ---"
           rm -rf "$SRC/.git" "$SRC/node_modules"
           rm -f "$SRC/package-lock.json" "$SRC/yarn.lock" "$SRC/pnpm-lock.yaml" "$SRC/bun.lock" "$SRC/bun.lockb" "$SRC/npm-shrinkwrap.json"
-          rm -f "$SRC/.github/workflows/apply-overlay-temp.yml"
-          rsync -a "$SRC"/ ./
+          rsync -a --exclude='.github/workflows/' "$SRC"/ ./
           if [ -f src/index.html ]; then
             perl -0777 -pi -e 's|<base\s+href="[^"]*"\s*/?>|<base href="/">|i' src/index.html
             grep -n "<base" src/index.html || true
@@ -66,7 +73,6 @@ jobs:
           for f in package-lock.json yarn.lock pnpm-lock.yaml bun.lock bun.lockb npm-shrinkwrap.json; do
             git checkout -- "$f" 2>/dev/null || rm -f "$f"
           done
-          rm -f .github/workflows/apply-overlay-temp.yml
           git status --short
       - name: Commit and push overlay branch
         env:
