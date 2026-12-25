@@ -226,3 +226,120 @@ app-community .community_catalogue-link { flex:0 0 auto; font-weight:800; color:
 app-community .community_catalogue-link:hover, app-community .community_catalogue-link:focus-visible { text-decoration:underline; }
 body.dark-mode app-community .community_catalogue-link { color:#ffb37a; }
 @media (max-width:640px) { app-community .community_creations-head { align-items:flex-start; flex-direction:column; gap:8px; } }
+
+
+/* Notifications iPhone 2026-12-25 : panneau visible mais touches mortes.
+   Cause : panneau dans le header (contexte d'empilement bas), recouvert
+   par les couches fixes sœurs (nav basse, partage, toasts). Quand les
+   notifications sont ouvertes, tout l'ancêtre passe au-dessus et les
+   couches concurrentes ne captent plus les touches. */
+body.cc-notifications-open app-navbar {
+  position: relative !important; z-index: 10000 !important;
+}
+body.cc-notifications-open app-navbar header {
+  z-index: 10000 !important;
+}
+body.cc-notifications-open app-notifications-bell .bell-panel {
+  z-index: 10001 !important; pointer-events: auto !important;
+  touch-action: pan-y !important;
+}
+body.cc-notifications-open app-notifications-bell .bell-panel button,
+body.cc-notifications-open app-notifications-bell .bell-panel a,
+body.cc-notifications-open app-notifications-bell .bell-panel input {
+  pointer-events: auto !important; touch-action: manipulation !important;
+  position: relative !important; z-index: 2 !important;
+}
+body.cc-notifications-open app-notifications-bell .bell-panel lucide-icon,
+body.cc-notifications-open app-notifications-bell .bell-panel svg {
+  pointer-events: none !important;
+}
+body.cc-notifications-open .links_menu,
+body.cc-notifications-open app-share-sheet,
+body.cc-notifications-open .cc-toasts,
+body.cc-notifications-open .flash-message {
+  pointer-events: none !important;
+}
+
+/* Envoi recette iPhone 2026-12-25 : options/message/personne inclicables,
+   même cause overlay : feuille sous nav basse/toasts. Elle passe au-dessus,
+   les couches concurrentes ne captent plus les touches. */
+body:has(app-share-sheet .sheet-backdrop) app-share-sheet .sheet-backdrop {
+  z-index: 10002 !important; pointer-events: auto !important;
+}
+body:has(app-share-sheet .sheet-backdrop) app-share-sheet .sheet button,
+body:has(app-share-sheet .sheet-backdrop) app-share-sheet .sheet input,
+body:has(app-share-sheet .sheet-backdrop) app-share-sheet .sheet a {
+  pointer-events: auto !important; touch-action: manipulation !important;
+  position: relative !important; z-index: 2 !important;
+}
+body:has(app-share-sheet .sheet-backdrop) .links_menu,
+body:has(app-share-sheet .sheet-backdrop) .cc-toasts,
+body:has(app-share-sheet .sheet-backdrop) .flash-message {
+  pointer-events: none !important;
+}
+/* Ligne orange parasite carte personne (Diego) : ni outline ni bordure,
+   sélection = fond seulement. */
+app-share-sheet .sheet_person,
+app-share-sheet .sheet_person.selected,
+app-share-sheet .sheet_person:focus,
+app-share-sheet .sheet_person:focus-visible {
+  outline: none !important; border: 0 !important; box-shadow: none !important;
+}
+/* Footer mobile collé à la nav basse : aucun vide, réserve = hauteur nav. */
+@media (max-width: 900px), (pointer: coarse) {
+  body:not(.chat-open-mobile) .wrapper app-footer {
+    margin: 0 !important; padding: 0 !important;
+  }
+  body:not(.chat-open-mobile) .wrapper app-footer footer {
+    margin: 0 !important;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Nav basse mobile fixe collée au-dessus du clavier iPhone. */
+@media (max-width: 1023px) {
+  body app-navbar header .links_menu {
+    bottom: var(--cc-keyboard-offset, 0px) !important;
+  }
+  body.cc-keyboard-open app-navbar header .links_menu {
+    padding-bottom: 6px !important;
+  }
+}
+
+/* Toast favoris lisible clair et sombre : fond brun, texte crème forcés. */
+body .cc-toast, body:not(.dark-mode) .cc-toast, body.dark-mode .cc-toast {
+  background: #3a2415 !important; color: #fff8f1 !important;
+}
+body .cc-toast span, body .cc-toast__close { color: #fff8f1 !important; }
+body .cc-toast--error { background: #8f1d17 !important; color: #fff !important; }
+/* Menu langue iPhone : au-dessus recherche/header, touches directes. */
+body app-navbar header .nav-lang { position: relative !important; z-index: 10003 !important; overflow: visible !important; }
+body app-language-switcher .lang-menu { z-index: 10004 !important; pointer-events: auto !important; }
+body app-language-switcher .lang-trigger,
+body app-language-switcher .lang-menu button {
+  pointer-events: auto !important; touch-action: manipulation !important; min-height: 44px !important;
+}
+
+/* Cloche mobile toujours haut droite juste avant FR (capture Android
+   Recettes : cloche au centre). Placement grille forcé, toutes sections. */
+@media (max-width: 760px), (max-width: 768px) and (pointer: coarse) {
+  body app-navbar header.header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 64px !important;
+    column-gap: 8px !important; align-items: center !important;
+  }
+  body app-navbar header.header .nav-bell {
+    grid-column: 2 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+    margin: 0 !important; width: 44px !important; height: 44px !important;
+    position: relative !important; left: auto !important; right: auto !important;
+    transform: none !important;
+  }
+  body app-navbar header.header .nav-lang {
+    grid-column: 3 !important; grid-row: 1 !important;
+    justify-self: end !important; margin: 0 !important;
+  }
+  body app-navbar header.header .chefs-compass {
+    grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important;
+  }
+}
