@@ -16,7 +16,7 @@ const { DEFAULTS: CONTENT_DEFAULTS, mergedContent, validateContent } = require('
 const { translateTexts } = require('./translation');
 const { checkCommentLanguage } = require('./profanity');
 const port = process.env.PORT || 3000;
-const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://arpimentel.github.io', 'http://localhost:4200'].filter(Boolean));
+const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
 const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [] };

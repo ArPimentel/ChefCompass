@@ -1,0 +1,29 @@
+<header class="admin-shell-header">
+  <strong>Chefs' Compass — Admin</strong>
+  <span *ngIf="state === 'panel' && userEmail">{{ userEmail }}</span>
+  <button *ngIf="state === 'panel' || state === 'refused'" type="button" (click)="logout()">Se déconnecter</button>
+</header>
+
+<main>
+  <p *ngIf="state === 'checking'" class="admin-shell-note">Vérification de la session…</p>
+
+  <form *ngIf="state === 'login'" class="admin-login" (ngSubmit)="login()">
+    <h1>Panneau d'administration</h1>
+    <p>Connecte-toi avec le compte admin. Même API que le site public.</p>
+    <label>E-mail
+      <input type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
+    </label>
+    <label>Mot de passe
+      <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
+    </label>
+    <p *ngIf="error" class="admin-login-error">{{ error }}</p>
+    <button type="submit" [disabled]="busy || !email || !password">{{ busy ? 'Connexion…' : 'Se connecter' }}</button>
+  </form>
+
+  <section *ngIf="state === 'refused'" class="admin-login">
+    <h1>Accès refusé</h1>
+    <p>{{ error || 'Ce compte n\'est ni admin ni modérateur.' }}</p>
+  </section>
+
+  <router-outlet *ngIf="state === 'panel'"></router-outlet>
+</main>

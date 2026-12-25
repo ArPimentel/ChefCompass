@@ -9,6 +9,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "build:prod": "ng build --configuration production --base-href /",
+    "build:admin": "ng build admin --configuration production",
+    "start:admin": "ng serve admin --port 4201",
     "test:e2e": "node e2e/api-journey.js",
     "test:smoke": "node e2e/ui-smoke.js",
     "test:auto": "node e2e/run-all.js",
