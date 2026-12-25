@@ -1,0 +1,15 @@
+{
+  "name": "chefs-compass-e2e-playwright",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tests navigateur Chefs' Compass : WebKit iPhone (moteur Safari), Chromium mobile et desktop. Dossier séparé, lockfile de production intact.",
+  "scripts": {
+    "test": "playwright test",
+    "test:webkit": "playwright test --project=webkit-iphone13",
+    "test:chromium": "playwright test --project=chromium-mobile --project=chromium-desktop",
+    "install:browsers": "playwright install chromium webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
