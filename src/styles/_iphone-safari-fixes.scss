@@ -240,3 +240,28 @@ body .wrapper--home app-homepage .page-container { position: relative !important
     font-size: .85rem !important;
   }
 }
+
+
+/* Sélecteur réel : le header porte header--recipes, pas header. */
+@media (max-width: 760px) {
+  body app-navbar header:not(.header--home) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px 56px !important;
+    column-gap: 8px !important;
+  }
+  body app-navbar header:not(.header--home) .nav-lang.nav-lang.nav-lang {
+    width: 56px !important;
+    max-width: 56px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  body app-navbar header:not(.header--home) .brand-name.brand-name.brand-name.brand-name {
+    display: block !important;
+    flex: 0 1 auto !important;
+    max-width: 92px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: .85rem !important;
+  }
+}
