@@ -5,7 +5,7 @@ on:
     inputs:
       branch:
         required: true
-        default: overlay-ci-webkit-bdc02a0
+        default: overlay-ci-webkit-bdc02a0-v2
       release_tag:
         required: true
         default: tmp-upload-ci-webkit-bdc02a0
@@ -44,8 +44,6 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/overlay
           unzip -q "/tmp/dl/$ASSET" -d /tmp/overlay
-          echo "--- overlay top level ---"
-          find /tmp/overlay -maxdepth 2 | head -n 120
           SRC=/tmp/overlay
           if [ ! -e "$SRC/package.json" ] && [ ! -e "$SRC/src" ] && [ ! -e "$SRC/.github" ]; then
             COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | wc -l)
@@ -55,17 +53,12 @@ jobs:
             fi
           fi
           echo "SRC=$SRC"
-          echo "--- WORKFLOW DIFFS IN OVERLAY (to apply manually) ---"
-          for wf in "$SRC"/.github/workflows/*; do
-            [ -e "$wf" ] || continue
-            base=$(basename "$wf")
-            echo "=== $base ==="
-            diff -u ".github/workflows/$base" "$wf" || true
-          done
-          echo "--- END WORKFLOW DIFFS ---"
           rm -rf "$SRC/.git" "$SRC/node_modules"
           rm -f "$SRC/package-lock.json" "$SRC/yarn.lock" "$SRC/pnpm-lock.yaml" "$SRC/bun.lock" "$SRC/bun.lockb" "$SRC/npm-shrinkwrap.json"
           rsync -a --exclude='.github/workflows/' "$SRC"/ ./
+          mkdir -p overlay-workflows
+          cp "$SRC"/.github/workflows/* overlay-workflows/ 2>/dev/null || true
+          ls -la overlay-workflows
           if [ -f src/index.html ]; then
             perl -0777 -pi -e 's|<base\s+href="[^"]*"\s*/?>|<base href="/">|i' src/index.html
             grep -n "<base" src/index.html || true
