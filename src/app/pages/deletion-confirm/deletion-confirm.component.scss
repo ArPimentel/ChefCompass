@@ -1,1 +1,7 @@
-.del{max-width:640px;margin:24px auto;padding:16px}.del__card{border:1px solid var(--border,#d8c7b8);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}.del label{display:flex;flex-direction:column;gap:6px;font-weight:600}.del input{min-height:52px;border-radius:12px;padding:0 14px;font-size:16px}.del__btn{min-height:52px;border:0;border-radius:999px;background:#b42318;color:#fff;font-weight:700}.del__btn:disabled{opacity:.45}.del__error{color:#b42318;font-weight:600}
+.del{min-height:100dvh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:20px 16px}
+.del__card{width:100%;max-width:560px;box-sizing:border-box;border:1px solid var(--border,#d8c7b8);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.del h1{margin:0}.del p{margin:0}.del ul{margin:0;padding-left:20px}
+.del label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.del input{min-height:52px;border-radius:12px;padding:0 14px;font-size:16px;box-sizing:border-box;width:100%}
+.del__btn{min-height:52px;border:0;border-radius:999px;background:#b42318;color:#fff;font-weight:700}
+.del__btn:disabled{opacity:.45}.del__error{color:#b42318;font-weight:600}

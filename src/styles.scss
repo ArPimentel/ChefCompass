@@ -61,3 +61,7 @@
 
 /* Fiche recette : pas de recherche catalogue ni étoile superposée. */
 @media (max-width:640px){body app-navbar header .search{max-width:calc(100vw - 84px)!important;margin-left:auto!important}}
+
+/* Écrans dédiés sans nav/footer : retirer les paddings globaux
+   header/nav basse qui créaient page vide + scroll. */
+body.cc-bare-page { padding-top: 0 !important; padding-bottom: 0 !important; }
