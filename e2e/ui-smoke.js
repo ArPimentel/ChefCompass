@@ -52,6 +52,10 @@ check('Admin : aucun champ code d’accès, bouton taille normale',
 check('Communauté mobile : recherche personne dans le flux, marge sous la barre',
   /\.community_filter\.people_search\s*\{[^}]*position:\s*static/.test(styles) &&
   /\.community_filter\.people_search\s*\{[^}]*margin-bottom:\s*12px/.test(styles));
+check('Favoris mobile : swipe horizontal recette à recette',
+  !read('src/app/component/recipes-display/recipes-display.component.ts').includes("closest('.favourites-layout')) return") &&
+  /app-favorites \.favourites-layout \.allrecipes_container > \.infinite-scroll\s*\{[^}]*scroll-snap-type:\s*x mandatory/.test(styles) &&
+  /app-favorites app-card-recipes \.card_link \{ touch-action: pan-y/.test(styles));
 check('Bandeau flash borné (pas plein écran vert)',
   /\.flash-message/.test(styles) && /max-width:\s*min\(520px/.test(styles));
 

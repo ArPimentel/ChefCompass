@@ -205,7 +205,8 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     if (e.pointerType === 'mouse' || window.innerWidth > 900) return;
     const target = e.target as HTMLElement;
     if (target.closest('button')) return; // étoile, partage
-    if (target.closest('.favourites-layout')) return; // grille, pas carrousel
+    // Favoris mobile inclus (Arturo 2026-12-25) : même swipe
+    // gauche/droite, une recette à la fois, que Recettes.
     // Toute la carte est la zone de swipe : on valide le point
     // dans le rectangle complet de la carte carrousel, pas
     // seulement dans .card_img. La cible réelle est a.card_link
