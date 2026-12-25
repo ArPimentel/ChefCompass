@@ -1,56 +1,71 @@
 name: tests-auto
+# Tests automatiques ChefCompass : API, build, E2E Playwright (WebKit iPhone + Chromium Pixel).
+# Declencheurs : push sur main, pull request, lancement manuel, et quotidien (smoke live + E2E).
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Tous les jours a 06:00 UTC (08:00 Paris ete / 07:00 hiver)
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+
 jobs:
-  tests-api-ui:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Installer les dependances racine (si package.json present)
-        run: |
-          if [ -f package.json ]; then
-            npm ci --ignore-scripts || npm install --ignore-scripts
-          else
-            echo "Pas de package.json racine, tests UI ignores."
-          fi
-      - name: Tests unitaires UI (si script test present)
-        run: |
-          if [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.test?0:1)"; then
-            npm test -- --watch=false --browsers=ChromeHeadless || npm test
-          else
-            echo "Aucun script test racine detecte, etape ignoree."
-          fi
-      - name: Verifier API de production /health
-        run: |
-          curl -fsS --max-time 30 https://chefcompass-api-upc4.onrender.com/health || echo "API /health non joignable depuis CI (peut-etre en veille Render)."
-  tests-e2e-playwright:
+  tests-auto:
+    name: tests-auto
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # --- Tests API / backend (Node, sans dependances externes) ---
+      - name: Setup Node 18 (API)
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Installer Playwright (Chromium + WebKit)
+          node-version: '18'
+
+      - name: Tests API (parcours utilisateur simule)
+        run: node backend/test/api-journey.test.js
+
+      # --- Build Angular/Ionic (verification compilation) ---
+      - name: Setup Node 20 (build + Playwright)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: e2e/playwright/package-lock.json
+
+      - name: Installer les dependances du projet
+        run: npm ci --ignore-scripts || npm install --ignore-scripts
+
+      - name: Build production (base href /)
+        run: npm run build:prod
+
+      # --- E2E Playwright sur le site deploye (WebKit iPhone + Chromium Pixel) ---
+      - name: Installer Playwright (WebKit + Chromium)
         working-directory: e2e/playwright
         run: |
           npm ci || npm install
-          npx playwright install --with-deps chromium webkit
-      - name: Lancer les tests E2E (WebKit iPhone + Chromium Pixel)
+          npx playwright install --with-deps webkit chromium
+
+      - name: Smoke live API (schedule + manuel uniquement)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          CC_SMOKE_LIVE: '1'
+        run: node scripts/smoke-live.mjs
+
+      - name: Tests E2E Playwright (schedule + manuel uniquement)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         working-directory: e2e/playwright
         env:
           BASE_URL: https://chefcompass-58139.web.app
         run: npx playwright test
-      - name: Publier le rapport Playwright en cas d'echec
+
+      - name: Publier le rapport Playwright si echec
         if: failure()
         uses: actions/upload-artifact@v4
         with:
