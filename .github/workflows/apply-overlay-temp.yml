@@ -1,0 +1,109 @@
+name: Apply overlay temp
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Draft release tag
+        required: true
+        default: tmp-upload-webkit-title-margin-bdc02a0
+      asset_name:
+        description: Asset zip name
+        required: true
+        default: chefcompass-webkit-title-margin-merged-bdc02a0.zip
+      branch:
+        description: Target branch
+        required: true
+        default: overlay-webkit-title-margin-bdc02a0
+      commit_message:
+        description: Commit message
+        required: true
+        default: 'fix: marge titre WebKit bdc02a0'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download archive from draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/overlay-dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir /tmp/overlay-dl --clobber
+          ls -lh /tmp/overlay-dl
+      - name: Apply overlay excluding root lockfiles and workflows
+        env:
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/overlay-src
+          mkdir -p /tmp/overlay-src
+          unzip -q "/tmp/overlay-dl/$ASSET" -d /tmp/overlay-src
+          SRC=/tmp/overlay-src
+          if [ ! -f "$SRC/package.json" ]; then
+            FOUND=$(find /tmp/overlay-src -maxdepth 3 -name package.json | head -n 1)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC" | head -n 100
+          if [ -d "$SRC/.github/workflows" ]; then
+            rm -rf overlay-workflows
+            mkdir -p overlay-workflows
+            cp -R "$SRC/.github/workflows/." overlay-workflows/
+            ls -la overlay-workflows
+          fi
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/workflows/' \
+            --exclude='node_modules/' \
+            --exclude='/package-lock.json' \
+            --exclude='/yarn.lock' \
+            --exclude='/pnpm-lock.yaml' \
+            --exclude='/bun.lock' \
+            --exclude='/bun.lockb' \
+            --exclude='*.zip' \
+            "$SRC/" ./
+          python3 - <<'PY'
+          import pathlib, re
+          for name in ('src/index.html', 'index.html'):
+              p = pathlib.Path(name)
+              if not p.exists():
+                  continue
+              s = p.read_text(encoding='utf-8')
+              if re.search(r'<base\s+[^>]*href\s*=\s*(["\']).*?\1[^>]*>', s, re.I):
+                  s2 = re.sub(r'<base\s+[^>]*href\s*=\s*(["\']).*?\1[^>]*>', '<base href="/">', s, count=1, flags=re.I)
+              else:
+                  s2 = re.sub(r'(<head[^>]*>)', r'\1\n    <base href="/">', s, count=1, flags=re.I)
+              if s2 != s:
+                  p.write_text(s2, encoding='utf-8')
+              print(name, re.search(r'<base[^>]*>', p.read_text(encoding='utf-8'), re.I).group(0))
+          PY
+          git status --short
+      - name: Commit to branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+          MSG: ${{ inputs.commit_message }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "$MSG"
+          git push -f origin "$BRANCH"
