@@ -1281,7 +1281,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const deletionAnonymize = url.pathname.match(/^\/admin\/deletions\/([^/]+)\/anonymize$/);
     if (deletionAnonymize && req.method === 'POST') {
       if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
-      const entry = deletionHistory().find((x) => x.id === deletionAnonymize[1] || x.requestId === deletionAnonymize[1]);
+      const anonymizeId = decodeURIComponent(deletionAnonymize[1]);
+      const entry = deletionHistory().find((x) => x.id === anonymizeId || x.requestId === anonymizeId);
       if (!entry) return send(res, 404, { error: 'not-found' });
       if (!entry.anonymizedAt) { entry.emailHash = hash(String(entry.email || '')); entry.email = null; entry.name = 'Former member'; entry.anonymizedAt = new Date().toISOString(); (entry.audit = entry.audit || []).push({ action: 'anonymized', by: session.id, at: entry.anonymizedAt }); await persistDeletionHistory(); }
       return send(res, 200, { ok: true, entry });

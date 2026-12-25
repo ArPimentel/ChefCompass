@@ -281,7 +281,7 @@ export const FR: Record<string, string> = {
   'Add your recipe and it will appear here, in this browser, right away.':
     'Ajoute ta recette et elle apparaîtra ici, dans ce navigateur, tout de suite.',
   'Be the first to share one': 'Sois le premier à en partager une',
-  'See their recipes': 'Voir ses recettes', 'Cancel request': 'Annuler la demande', 'Cancel this request': 'Annuler cette demande',
+  'See their recipes': 'Voir ses recettes', 'Cancel request': 'Annuler la demande', 'Anonymize': 'Anonymiser', 'Deletion history anonymized.': 'Historique anonymisé : nom et e-mail retirés.', 'Cancel this request': 'Annuler cette demande',
   'This is you — recipes shared from this browser': 'C’est toi — recettes partagées depuis ce navigateur',
   'This is your own profile. Discussions here are with other community members, from their profile.':
     'C’est ton propre profil. Les discussions se font avec les autres membres de la communauté, depuis leur profil.',

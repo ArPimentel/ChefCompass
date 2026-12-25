@@ -361,6 +361,8 @@ export const ES: Record<string, string> = {
   "Be the first to share one": "Sé el primero en compartir una",
   "See their recipes": "Ver sus recetas",
   "Cancel request": "Cancelar la solicitud",
+  "Anonymize": "Anonimizar",
+  "Deletion history anonymized.": "Historial anonimizado: nombre y correo retirados.",
   "Cancel this request": "Cancelar esta solicitud",
   "This is you — recipes shared from this browser": "Eres tú — recetas compartidas desde este navegador",
   "This is your own profile. Discussions here are with other community members, from their profile.": "Este es tu propio perfil. Las discusiones son con otros miembros de la comunidad, desde su perfil.",
