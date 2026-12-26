@@ -290,6 +290,9 @@ export class ApiService {
     return this.request('/admin/users/' + encodeURIComponent(id) + '/photo', { method: 'DELETE' });
   }
   /* Motif obligatoire : envoyé à la personne et gardé dans l'historique. */
+  adminDeleteTestProfile(id: string) {
+    return this.request('/admin/users/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ testProfile: true }) });
+  }
   adminDeleteUser(id: string, reason: string) {
     return this.request('/admin/users/' + encodeURIComponent(id) + '?force=1', { method: 'DELETE', body: JSON.stringify({ reason }) });
   }

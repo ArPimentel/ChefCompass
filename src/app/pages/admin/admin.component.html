@@ -68,8 +68,9 @@
         <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
         <p class="notice notice--warn" *ngIf="!canApprove(u)">{{ 'Approval is possible now. The profile stays invisible in the community until complete. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
-          <button type="button" class="btn btn--approve btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
-          <button type="button" class="btn btn--neutral btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
+          <ng-container *ngIf="!u.isTestProfile"><button type="button" class="btn btn--approve btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
+          <button type="button" class="btn btn--neutral btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button></ng-container>
+          <button type="button" class="btn btn--danger btn--mobile-allowed" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="deleteTestProfile(u)">{{ 'Delete' | tr }}</button>
         </div>
       </article>
     </section>
@@ -468,7 +469,7 @@
         <label class="field">{{ 'Test email' | tr }}<input [(ngModel)]="testProfileEmail" type="email" placeholder="test@example.com" autocomplete="off" /></label>
         <label class="field">{{ 'Password' | tr }}<input [(ngModel)]="testPassword" type="password" minlength="8" autocomplete="off" /></label>
         <label class="field">{{ 'Specialty (optional)' | tr }}<input [(ngModel)]="testSpecialty" maxlength="80" autocomplete="off" /></label>
-        <label class="field field--check"><span><input type="checkbox" [(ngModel)]="testApprove" /> {{ 'Approve right away (visible in the community, marked TEST)' | tr }}</span></label>
+        <p class="field">{{ 'Approved right away (visible in the community, marked TEST)' | tr }}</p>
         <div class="actions">
           <button type="button" class="btn btn--neutral" (click)="fillTestProfileExample()">{{ 'Fill an example' | tr }}</button>
           <button type="button" class="btn btn--primary" [disabled]="busyId === 'member-test-profile'" (click)="createTestProfile()">{{ 'Create the test profile' | tr }}</button>
@@ -509,6 +510,8 @@
         <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is possible now. The profile stays invisible in the community until complete. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
+          <button type="button" class="btn btn--danger" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="deleteTestProfile(u)">{{ 'Delete' | tr }}</button>
+          <ng-container *ngIf="!u.isTestProfile">
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'pending'" [disabled]="busyId === 'member-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="u.moderationStatus === 'pending' || u.moderationStatus === 'approved'" [disabled]="busyId === 'member-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button>
           <button type="button" class="btn btn--approve" *ngIf="u.moderationStatus === 'rejected'" [disabled]="busyId === 'member-' + u.id" (click)="approveProfile(u.id)">{{ 'Revalidate profile' | tr }}</button>
@@ -518,8 +521,9 @@
           <button type="button" class="btn btn--neutral" *ngIf="u.photo" [disabled]="busyId === 'member-' + u.id" (click)="removePhoto(u)">{{ 'Remove photo' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.moderationStatus !== 'banned' && u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="banFormId = banFormId === u.id ? '' : u.id">{{ 'Ban' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="deleteFormId = deleteFormId === u.id ? '' : u.id">{{ 'Request deletion' | tr }}</button>
+          </ng-container>
         </div>
-        <div class="member_card" *ngIf="banFormId === u.id">
+        <div class="member_card" *ngIf="!u.isTestProfile && banFormId === u.id">
           <label class="field">{{ 'Ban reason (sent by email)' | tr }}
             <textarea [(ngModel)]="banReason" rows="2" maxlength="500" [placeholder]="'Example: rude comments despite a warning' | tr"></textarea>
           </label>
@@ -536,7 +540,7 @@
             <button type="button" class="btn btn--neutral" (click)="banFormId = ''">{{ 'Cancel' | tr }}</button>
           </div>
         </div>
-        <div class="member_card" *ngIf="deleteFormId === u.id">
+        <div class="member_card" *ngIf="!u.isTestProfile && deleteFormId === u.id">
           <label class="field">{{ 'Deletion reason (emailed to the person, kept in the history)' | tr }}
             <textarea [(ngModel)]="deleteReason" rows="2" maxlength="500" [placeholder]="'Example: fake profile, repeated rude comments…' | tr"></textarea>
           </label>
@@ -547,7 +551,7 @@
           </div>
         </div>
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'banned'">{{ 'Banned' | tr }}<ng-container *ngIf="u.banReason"> — {{ u.banReason }}</ng-container><ng-container *ngIf="u.bannedUntil"> · {{ 'until' | tr }} {{ u.bannedUntil | date:'medium' }}</ng-container><ng-container *ngIf="!u.bannedUntil"> · {{ 'permanent' | tr }}</ng-container></p>
-        <div class="member_role">
+        <div class="member_role" *ngIf="!u.isTestProfile">
           <label>{{ 'Role' | tr }}
             <select appOverlayRestore #r [value]="u.role" [attr.aria-label]="'Role' | tr">
               <option value="user">{{ 'User' | tr }}</option>
