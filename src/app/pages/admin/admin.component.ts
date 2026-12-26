@@ -378,14 +378,12 @@ export class AdminComponent implements OnInit, OnDestroy {
   createTestProfile(): Promise<void> | void {
     this.testProfileFeedback = '';
     if (!this.testFirstName.trim()) { this.testProfileFeedback = 'First name required.'; return; }
-    let email = this.testProfileEmail.trim().toLowerCase();
+    const email = this.testProfileEmail.trim().toLowerCase();
     const domain = email.split('@')[1] || '';
     const testDomain = ['example.com', 'example.org', 'example.net'].includes(domain) || /\.(test|invalid|example)$/.test(domain);
-    if (!testDomain) {
-      const slug = this.testFirstName.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') || 'test';
-      email = slug + '-' + Date.now().toString(36) + '@example.com';
-      this.testProfileEmail = email;
-    }
+    // Jamais d'e-mail inventé depuis le nom : l'admin saisit lui-même
+    // l'adresse de test, c'est elle qui servira à se connecter.
+    if (!testDomain) { this.testProfileFeedback = 'Test profile: first name, a test email (example.com, .test…) and a password of 8 characters minimum.'; return; }
     if (this.testPassword.length < 8) this.testPassword = 'Test-' + Date.now().toString(36) + '-chef';
     const data = { firstName: this.testFirstName.trim(), email, password: this.testPassword, specialty: this.testSpecialty.trim(), approve: this.testApprove };
     return this.run('member-test-profile', async () => {
