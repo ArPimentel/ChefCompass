@@ -263,7 +263,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       email: { fr: 'Entre une adresse e-mail plausible, par exemple prenom.nom@exemple.fr.', en: 'Enter a plausible email address, e.g. first.last@example.com.', es: 'Escribe un correo plausible, por ejemplo nombre.apellido@ejemplo.es.' },
       password: { fr: 'Le mot de passe ne respecte pas encore toutes les exigences ci-dessous.', en: 'The password does not yet meet all the requirements below.', es: 'La contraseña aún no cumple todos los requisitos siguientes.' },
       confirm: { fr: 'La confirmation doit être identique au mot de passe.', en: 'The confirmation must match the password.', es: 'La confirmación debe coincidir con la contraseña.' },
-      loginPassword: { fr: 'Entre ton mot de passe (8 caractères minimum).', en: 'Enter your password (at least 8 characters).', es: 'Escribe tu contraseña (mínimo 8 caracteres).' },
+      loginPassword: { fr: 'Entre ton mot de passe.', en: 'Enter your password.', es: 'Escribe tu contraseña.' },
       lastName: { fr: 'Nom', en: 'Last name', es: 'Apellido' },
       confirmLabel: { fr: 'Confirmer le mot de passe', en: 'Confirm password', es: 'Confirmar la contraseña' },
       or: { fr: 'ou', en: 'or', es: 'o' },
@@ -356,13 +356,13 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   ]; }
   get passwordValid(): boolean { return this.rules.every(r => r.ok) && this.password.length <= 72; }
   get passwordError(): string { return !this.touched['password'] || this.mode === 'login' ? '' : (!this.password ? this.t('required') : (!this.passwordValid ? this.t('password') : '')); }
-  get loginPasswordError(): string { return this.mode === 'login' && this.touched['password'] && this.password.length < 8 ? this.t('loginPassword') : ''; }
+  get loginPasswordError(): string { return this.mode === 'login' && this.touched['password'] && !this.password ? this.t('loginPassword') : ''; }
   get confirmError(): string { return !this.touched['confirm'] ? '' : (!this.confirmPassword ? this.t('required') : (this.confirmPassword !== this.password ? this.t('confirm') : '')); }
   get formValid(): boolean {
     if (this.mode === 'forgot') return this.emailValid;
     if (this.mode === 'reset') return !!this.resetToken && this.passwordValid && this.confirmPassword === this.password;
     return this.mode === 'login'
-      ? this.emailValid && this.password.length >= 8
+      ? this.emailValid && !!this.password
       : this.validName(this.firstName) && this.validName(this.lastName) && this.emailValid && this.passwordValid && this.confirmPassword === this.password && !!this.confirmPassword && (!this.recaptchaConfigured || !!this.recaptchaToken);
   }
   get signupMissing(): string[] {
