@@ -114,6 +114,12 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
         easing: 'linear',
       },
       fill: '#eeeeee',
+      // Descente du chapeau 2 s plus rapide (Arturo 2026-12-26) :
+      // durée héritée de la timeline (3000 ms) -> 1000 ms, avec
+      // easeInOutSine pour garder un départ et un atterrissage doux,
+      // sans rebond ni coupure.
+      duration: 1000,
+      easing: 'easeInOutSine',
     });
 
     const svgPath = document.querySelectorAll('.path');
