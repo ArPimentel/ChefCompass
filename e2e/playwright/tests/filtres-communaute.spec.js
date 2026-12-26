@@ -26,6 +26,16 @@ async function touchSwipe(page, locator, dy = -140) {
   const box = await locator.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
+  if (page.context().browser()?.browserType().name() !== 'chromium') {
+    await page.evaluate(([x, y, dy]) => {
+      const el = document.elementFromPoint(x, y) || document.body;
+      const opts = (cy) => ({ bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: cy });
+      el.dispatchEvent(new PointerEvent('pointerdown', opts(y)));
+      for (let i = 1; i <= 6; i++) el.dispatchEvent(new PointerEvent('pointermove', opts(y + (dy * i) / 6)));
+      el.dispatchEvent(new PointerEvent('pointerup', opts(y + dy)));
+    }, [x, y, dy]);
+    await page.waitForTimeout(250); return;
+  }
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
   for (let i = 1; i <= 6; i++) {

@@ -1299,6 +1299,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   trackFilterOption(_index: number, option: { key: string }): string { return option.key; }
   onTouchGestureStart(event: PointerEvent): void {
     if (event.pointerType === 'mouse') return;
+    this.suppressTouchClickUntil = 0; // nouveau geste : un tap franc après un scroll doit sélectionner
     this.touchGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
   onTouchGestureMove(event: PointerEvent): void {
