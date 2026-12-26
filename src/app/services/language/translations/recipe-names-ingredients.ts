@@ -1,9 +1,9 @@
 // Traductions des titres de recettes et des noms d'ingrédients de
 // src/assets/data/recipes.json (clé = libellé anglais source, uniquement des données).
 // Titres : recipe_name formaté comme ConverterRecipesService.getFormattedRecipeName
-// (tirets -> espaces, Title Case, « beef troganoff » -> « Beef Stroganoff »).
+// (tirets -> espaces, phrase normale ; LanguageService retrouve ces clés Title Case).
 // Les 50 recettes donnent 49 titres uniques : « scrambled-eggs » et
-// « Scrambled-Eggs » se formatent tous deux en « Scrambled Eggs ».
+// « Scrambled-Eggs » se formatent tous deux en « Scrambled eggs ».
 // Ingrédients : nom avant le premier « : », casse exacte conservée, quantités exclues.
 
 export const RECIPE_TITLES_FR: Record<string, string> = {

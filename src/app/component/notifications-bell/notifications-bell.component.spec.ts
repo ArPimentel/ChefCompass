@@ -76,7 +76,7 @@ describe('NotificationsBellComponent — page plein écran', () => {
 describe('NotificationsBellComponent — destinations et logo marque', () => {
   function make2(navigate:any) {
     return new NotificationsBellComponent(
-      { currentUser:null, markNotificationRead:async()=>({}) } as unknown as ApiService,
+      { currentUser:null, markNotificationRead:async()=>({}), deleteNotification:async()=>({}), conversations:async()=>[{id:'conv-42',status:'approved',otherName:"Chefs’ Compass",otherDeleted:false}] } as unknown as ApiService,
       { isLoggedIn:()=>true } as unknown as AuthUserService,
       { lang:'fr', t:(s:string)=>s } as unknown as LanguageService,
       { open:()=>undefined } as unknown as LoginModalService,
@@ -104,7 +104,37 @@ describe('NotificationsBellComponent — destinations et logo marque', () => {
       [['/recipes','arepa'],{queryParams:{recipeId:'7'}}],
       [['/conversations'],{queryParams:{view:'invitations'}}],
       [['/mon-profil']],
-      [['/conversations'],{queryParams:{with:'Chefs’ Compass'}}],
+      [['/conversations']],
     ]);
+  });
+});
+
+describe('NotificationsBellComponent — notifications orphelines', () => {
+  function make3(navigate:any, conversations:any) {
+    return new NotificationsBellComponent(
+      { currentUser:null, markNotificationRead:async()=>({}), deleteNotification:async()=>({}), conversations } as unknown as ApiService,
+      { isLoggedIn:()=>true } as unknown as AuthUserService,
+      { lang:'fr', t:(s:string)=>s } as unknown as LanguageService,
+      { open:()=>undefined } as unknown as LoginModalService,
+      { navigate } as unknown as Router,
+      { nativeElement:document.createElement('div') } as ElementRef<HTMLElement>,
+      { getFormattedRecipeName:(s:string)=>s } as unknown as ConverterRecipesService,
+    );
+  }
+  it('chat supprimé : clic retourne à la liste Discussions sans fil verrouillé', async () => {
+    const navigate=jasmine.createSpy('navigate').and.resolveTo(true);
+    const c=make3(navigate, async()=>[]);
+    const n:any={id:'orphan',type:'message-received',actorName:'Chef not found',conversationId:'gone',read:false};
+    c.notifications=[n]; c.unreadCount=1; c.open=true;
+    await c.openNotification(n);
+    expect(c.notifications.length).toBe(0);
+    expect(c.unreadCount).toBe(0);
+    expect(navigate).toHaveBeenCalledWith(['/conversations']);
+  });
+  it('conversation encore autorisée : clic ouvre exactement ce fil', async () => {
+    const navigate=jasmine.createSpy('navigate').and.resolveTo(true);
+    const c=make3(navigate, async()=>[{id:'c9',status:'approved',otherName:'Marie',otherDeleted:false}]);
+    await c.openNotification({id:'ok',type:'message-received',actorName:'Marie',conversationId:'c9',read:true});
+    expect(navigate).toHaveBeenCalledWith(['/conversations'],{queryParams:{conversation:'c9'}});
   });
 });

@@ -78,7 +78,6 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     if (!m) return quantity;
     return fmt(num(m[1])) + (m[2] ? '–' + fmt(num(m[2])) : '') + (m[3] ? ' ' + m[3] : '');
   }
-  confirmAdminDelete = false; adminDeleting = false;
   editingCommentId = ''; editText = ''; editRating = 0; editBusy = false;
   get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
   get displayTitle(): string {
@@ -212,18 +211,6 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     } finally { this.commentsLoading = false; }
   }
   get isAdmin(): boolean { return this.api.isAdmin; }
-  async adminDeleteRecipe(): Promise<void> {
-    if (this.adminDeleting) return;
-    this.adminDeleting = true;
-    try {
-      await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
-      this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
-      this.confirmAdminDelete = false;
-    } catch {
-      this.commentError = 'The recipe was not deleted. Please try again.';
-      this.confirmAdminDelete = false;
-    } finally { this.adminDeleting = false; }
-  }
   startEditComment(comment: any): void {
     this.editingCommentId = String(comment.id);
     this.editText = comment.content || '';

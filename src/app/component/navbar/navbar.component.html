@@ -61,43 +61,27 @@
           </div>
           <div class="filters_body cc-sheet-body">
           <div class="search_burger--selected">
-            <select [attr.aria-label]="'pays' | tr" [(ngModel)]="selectedCountries" (ngModelChange)="countriesSelected(selectedCountries)">
-              <option value="">{{ 'All' | tr }} — {{ 'pays' | tr }}</option>
-              <option *ngFor="let country of countries" [value]="country.countryName">{{ country.countryName | tr }}</option>
-            </select>
-            <select [attr.aria-label]="'allergens' | tr" [(ngModel)]="selectedAllergens" (ngModelChange)="allergensSelected(selectedAllergens)">
-              <option value="">{{ 'All' | tr }} — {{ 'allergens' | tr }}</option>
-              <option *ngFor="let allergen of allergens" [value]="allergen.allergenName">
-                {{ allergen.allergenName | tr }}
-              </option>
-            </select>
-            <select [attr.aria-label]="'diets' | tr" [(ngModel)]="selectedDiets" (ngModelChange)="dietsSelected(selectedDiets)">
-              <option value="">{{ 'All' | tr }} — {{ 'diets' | tr }}</option>
-              <option *ngFor="let diet of diets" [ngValue]="diet.dietName">{{ diet.dietName | tr }}</option>
-            </select>
-            <select [(ngModel)]="selectedMaxTime" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Maximum time' | tr">
-              <option value="">{{ 'All' | tr }} — {{ 'Maximum time' | tr }}</option>
-              <option value="15">{{ 'Up to 15 min' | tr }}</option>
-              <option value="30">{{ 'Up to 30 min' | tr }}</option>
-              <option value="60">{{ 'Up to 1 hour' | tr }}</option>
-              <option value="120">{{ 'Up to 2 hours' | tr }}</option>
-            </select>
-            <select [(ngModel)]="selectedDifficulty" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Difficulty (estimated)' | tr">
-              <option value="">{{ 'All' | tr }} — {{ 'Difficulty (estimated)' | tr }}</option>
-              <option value="easy">{{ 'Easy' | tr }}</option>
-              <option value="medium">{{ 'Medium' | tr }}</option>
-              <option value="hard">{{ 'Hard' | tr }}</option>
-            </select>
-            <select [(ngModel)]="selectedMaxPrice" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Maximum budget' | tr">
-              <option value="">{{ 'All' | tr }} — {{ 'Maximum budget' | tr }}</option>
-              <option value="10">{{ 'Up to €10' | tr }}</option>
-              <option value="20">{{ 'Up to €20' | tr }}</option>
-              <option value="30">{{ 'Up to €30' | tr }}</option>
-            </select>
-            <select [(ngModel)]="selectedMainIngredient" (ngModelChange)="searchRecipes()" [attr.aria-label]="'Main ingredient' | tr">
-              <option value="">{{ 'All' | tr }} — {{ 'Main ingredient' | tr }}</option>
-              <option *ngFor="let ingredient of mainIngredients" [value]="ingredient">{{ ingredient | tr }}</option>
-            </select>
+            <app-filter-select label="Country" [options]="countryOptions"
+              [selectedValues]="countriesList" (valueChange)="selectedCountries = $event; countriesSelected($event)"
+              (openChange)="onFilterSelectOpenChange('country', $event)"></app-filter-select>
+            <app-filter-select label="allergens" [options]="allergenOptions"
+              [selectedValues]="allergensList" (valueChange)="selectedAllergens = $event; allergensSelected($event)"
+              (openChange)="onFilterSelectOpenChange('allergen', $event)"></app-filter-select>
+            <app-filter-select label="diets" [options]="dietOptions"
+              [selectedValues]="dietsList" (valueChange)="selectedDiets = $event; dietsSelected($event)"
+              (openChange)="onFilterSelectOpenChange('diet', $event)"></app-filter-select>
+            <app-filter-select label="Maximum time" [options]="maxTimeOptions"
+              [value]="selectedMaxTime" (valueChange)="selectedMaxTime = $event; searchRecipes()"
+              (openChange)="onFilterSelectOpenChange('maxTime', $event)"></app-filter-select>
+            <app-filter-select label="Difficulty (estimated)" [options]="difficultyOptions"
+              [value]="selectedDifficulty" (valueChange)="selectedDifficulty = $event; searchRecipes()"
+              (openChange)="onFilterSelectOpenChange('difficulty', $event)"></app-filter-select>
+            <app-filter-select label="Maximum budget" [options]="maxPriceOptions"
+              [value]="selectedMaxPrice" (valueChange)="selectedMaxPrice = $event; searchRecipes()"
+              (openChange)="onFilterSelectOpenChange('maxPrice', $event)"></app-filter-select>
+            <app-filter-select label="Main ingredient" [options]="mainIngredientOptions"
+              [value]="selectedMainIngredient" (valueChange)="selectedMainIngredient = $event; searchRecipes()"
+              (openChange)="onFilterSelectOpenChange('mainIngredient', $event)"></app-filter-select>
           </div>
           <div class="search_burger--unselected">
             <button type="button" (click)="countriesSelected(countries)" *ngFor="let countries of countriesList">
@@ -119,7 +103,7 @@
           </div>
           </div>
           <div class="filters_actions cc-sheet-actions">
-            <button type="button" class="filters_clear" (click)="clearFilters()">{{ 'All' | tr }} — {{ 'Clear all' | tr }}</button>
+            <button type="button" class="filters_clear" (click)="clearFilters()">{{ 'Clear all' | tr }}</button>
             <button type="button" class="filters_apply" (click)="applyFilters()">
               {{ 'Apply filters' | tr }}{{ activeFilterCount ? ' (' + activeFilterCount + ')' : '' }}
             </button>

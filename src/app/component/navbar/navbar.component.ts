@@ -14,6 +14,7 @@ import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { Users } from 'src/app/models/recipe/users.model'; // Import the User interface here
 import { Subscription } from 'rxjs';
 import { firstCompletion, matchingSuggestions, uniqueSuggestions } from '../../services/autocomplete';
+import { FilterSelectOption } from '../filter-select/filter-select.component';
 
 @Component({
   selector: 'app-navbar',
@@ -65,6 +66,38 @@ export class NavbarComponent implements OnInit, OnDestroy {
   readonly mainIngredients = ['Chicken', 'Beef', 'Eggs', 'Chocolate', 'Potatoes', 'Spinach', 'Salmon', 'Shrimp', 'Cheese', 'Tomatoes', 'Mussels', 'Corn'];
   showNav = false;
   filtersClosing = false;
+  openFilterSelect = '';
+  private filtersHistoryEntry = false;
+  private consumingFiltersHistory = false;
+
+  get countryOptions(): FilterSelectOption[] {
+    return (this.countries || []).filter((country) => country.countryName).map((country) => ({ value: country.countryName as string, label: country.countryName as string }));
+  }
+  get allergenOptions(): FilterSelectOption[] {
+    return (this.allergens || []).map((allergen) => ({ value: allergen.allergenName, label: allergen.allergenName }));
+  }
+  get dietOptions(): FilterSelectOption[] {
+    return (this.diets || []).map((diet) => ({ value: diet.dietName, label: diet.dietName }));
+  }
+  readonly maxTimeOptions: FilterSelectOption[] = [
+    { value: '15', label: 'Up to 15 min' },
+    { value: '30', label: 'Up to 30 min' },
+    { value: '60', label: 'Up to 1 hour' },
+    { value: '120', label: 'Up to 2 hours' },
+  ];
+  readonly difficultyOptions: FilterSelectOption[] = [
+    { value: 'easy', label: 'Easy' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'hard', label: 'Hard' },
+  ];
+  readonly maxPriceOptions: FilterSelectOption[] = [
+    { value: '10', label: 'Up to €10' },
+    { value: '20', label: 'Up to €20' },
+    { value: '30', label: 'Up to €30' },
+  ];
+  get mainIngredientOptions(): FilterSelectOption[] {
+    return this.mainIngredients.map((ingredient) => ({ value: ingredient, label: ingredient }));
+  }
   private filtersTouchStart: { x: number; y: number } | null = null;
   private filtersOverlay: OverlayScrollHandle | null = null;
   currentPath = '/';
@@ -93,8 +126,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.currentPath = this.pathOf(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.closeFilters(false, false);
-        this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
+        const nextPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
+        // Retour Android sur la même URL (fermeture d'un sélecteur) :
+        // Angular émet NavigationEnd, le panneau doit rester ouvert.
+        if (nextPath !== this.currentPath) this.closeFilters(false, false, false);
+        this.currentPath = nextPath;
       });
     this.isLoggedIn = this.authUserService.isLoggedIn();
     this.updateUserFirstName();
@@ -132,7 +168,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     window.removeEventListener('chefcompass-theme', this.themeListener);
     this.loginSuccessSubscription.unsubscribe();
     this.sessionEndedSubscription.unsubscribe();
-    this.closeFilters(false, false);
+    this.closeFilters(false, false, false);
   }
 
   toggleDark(): void {
@@ -249,13 +285,32 @@ toggleNav() {
         opener: this.host.nativeElement.querySelector('.search_burger--button') as HTMLElement | null,
       });
       this.showNav = true;
+      if (typeof window !== 'undefined' && !this.filtersHistoryEntry) {
+        window.history.pushState(
+          { ...(window.history.state || {}), ccRecipeFilters: true },
+          '',
+          window.location.href,
+        );
+        this.filtersHistoryEntry = true;
+      }
     }
+  }
+
+  onFilterSelectOpenChange(key: string, open: boolean): void {
+    this.openFilterSelect = open ? key : (this.openFilterSelect === key ? '' : this.openFilterSelect);
   }
 
   /** Fermeture latérale douce (gabarit notifications) ; immédiate si
    *  navigation/destruction/appliquer. */
-  closeFilters(restore = true, animate = true): void {
+  closeFilters(restore = true, animate = true, consumeHistory = true): void {
     if (!this.showNav || this.filtersClosing) return;
+    if (consumeHistory && this.filtersHistoryEntry && typeof window !== 'undefined') {
+      const steps = this.openFilterSelect ? 2 : 1;
+      this.filtersHistoryEntry = false;
+      this.openFilterSelect = '';
+      this.consumingFiltersHistory = true;
+      window.history.go(-steps);
+    }
     const finish = () => {
       this.showNav = false;
       this.filtersClosing = false;
@@ -389,12 +444,32 @@ toggleNav() {
     this.searchRecipes();
   }
 
+  @HostListener('window:popstate')
+  onFiltersPopState(): void {
+    if (this.consumingFiltersHistory) {
+      this.consumingFiltersHistory = false;
+      return;
+    }
+    if (this.openFilterSelect) return; // le sélecteur vient de se fermer
+    if (this.showNav && this.filtersHistoryEntry && !(window.history.state as any)?.ccRecipeFilters) {
+      this.filtersHistoryEntry = false;
+      this.closeFilters(true, true, false);
+    } else if (!this.showNav && (window.history.state as any)?.ccRecipeFilters) {
+      window.history.back(); // entrée périmée après navigation
+    }
+  }
+
   @HostListener('document:keydown.escape')
-  onEscapeFilters(): void { this.closeFilters(true); }
+  onEscapeFilters(): void {
+    if (!this.openFilterSelect) this.closeFilters(true);
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
+    // Choix dans un sélecteur : l'option est retirée du DOM avant
+    // la remontée du clic, ne pas confondre avec un clic extérieur.
+    if (!target.isConnected) return;
     if (this.showNav && !target.closest('.search_burger--nav') && !target.closest('.search') && !target.closest('app-language-switcher')) {
       this.closeFilters(false);
     }

@@ -65,3 +65,39 @@
 /* Écrans dédiés sans nav/footer : retirer les paddings globaux
    header/nav basse qui créaient page vide + scroll. */
 body.cc-bare-page { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* Communauté mobile : intro entière, jamais coupée à droite ;
+   filtres modaux sans défilement parasite de la page dessous. */
+body app-community .community_hero.page-banner {
+  width: min(1180px, calc(100% - 32px)) !important;
+  max-width: calc(100% - 32px) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+body app-community .community_hero :is(h1, .community_intro, .community-premium, .community_demo) {
+  width: min(720px, 100%) !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+  padding-inline: 4px !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  transform: none !important;
+}
+body app-community .creation-filters__panel {
+  max-width: calc(100dvw - 24px) !important;
+  box-sizing: border-box !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+body app-community .creation-filters__body {
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
+body app-community .community_card h2 { text-transform: none !important; }
+body app-community :is(.creation-option, .creation-filters__body, .community_card, .community_card-link, .people_item) {
+  touch-action: pan-y !important;
+  -webkit-tap-highlight-color: transparent;
+}
+body app-community .creation-option { user-select: none; -webkit-user-select: none; }

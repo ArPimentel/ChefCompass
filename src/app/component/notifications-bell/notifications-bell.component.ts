@@ -130,7 +130,10 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
     this.refreshing = true;
     try {
       const data = await this.api.notifications();
-      this.notifications = Array.isArray(data?.notifications) ? data.notifications : [];
+      // Défense en profondeur si un ancien backend répond encore :
+      // jamais de notification orpheline ni « Chef not found » affichée.
+      this.notifications = (Array.isArray(data?.notifications) ? data.notifications : [])
+        .filter((n: any) => n?.targetValid !== false && String(n?.actorName || '').trim() !== 'Chef not found');
       this.unreadCount = Number(data?.unreadCount ?? this.notifications.filter((n) => !n.read).length);
       if (Array.isArray(data?.preferences?.mutedCategories)) this.mutedCategories = data.preferences.mutedCategories;
       if (typeof data?.preferences?.soundEnabled === 'boolean') this.soundEnabled = data.preferences.soundEnabled;
@@ -190,7 +193,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   text(n: any): string {
     // Anciennes notifications : « Chefs’ Compass (admin) » / « … admin » → « Chefs’ Compass » seul.
     const rawActor = String(n.actorName || '').trim();
-    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) || isBrandName(rawActor) ? 'Chefs’ Compass' : (normalizeBrandName(rawActor) || this.language.t('A member'));
+    const actor = /\(admin\)\s*$/i.test(rawActor) || /\sadmin\s*$/i.test(rawActor) || isBrandName(rawActor) ? 'Chefs’ Compass' : (rawActor === 'Chef not found' ? this.language.t('A member') : (normalizeBrandName(rawActor) || this.language.t('A member')));
     // Anciennes notifications : recipeName peut être le slug (Grilled-Shrimp-Skewers).
     // On le reformate en titre propre avant traduction dans la langue du destinataire.
     const rawName = String(n.recipeName || '').trim();
@@ -387,6 +390,33 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
 
   async openNotification(n: any): Promise<void> {
     if (this.swipeId === String(n.id) && this.swipeX > 8) { this.swipeId = null; this.swipeX = 0; return; }
+    const type = String(n.type || '');
+    const conversationTypes = ['message-received', 'admin-announcement', 'request-approved', 'message-hidden'];
+    // Clic verrouillé : une notification message n'ouvre que la
+    // conversation exacte encore présente et autorisée côté serveur.
+    // Cible supprimée/inaccessible (ou ancien payload sans id) =
+    // liste Discussions, jamais un fil verrouillé ni une boucle.
+    let validConversationId = '';
+    if (conversationTypes.includes(type)) {
+      if (n.conversationId && String(n.actorName || '').trim() !== 'Chef not found' && n.targetValid !== false) {
+        try {
+          const list = await this.api.conversations();
+          const found = (Array.isArray(list) ? list : []).find((c: any) =>
+            String(c.id) === String(n.conversationId) && c.status === 'approved' &&
+            c.otherDeleted !== true && String(c.otherName || '').trim() !== 'Chef not found');
+          if (found) validConversationId = String(found.id);
+        } catch { validConversationId = ''; }
+      }
+      if (!validConversationId) {
+        this.notifications = this.notifications.filter((x) => String(x.id) !== String(n.id));
+        if (!n.read && !this.isMuted(n)) this.unreadCount = Math.max(0, this.unreadCount - 1);
+        void this.api.deleteNotification(String(n.id)).catch(() => undefined);
+        this.forceClose();
+        await this.router.navigate(['/conversations']);
+        void this.refresh();
+        return;
+      }
+    }
     // Lu d'abord, panneau fermé, puis destination d'origine exacte.
     if (!n.read) {
       n.read = true;
@@ -394,24 +424,17 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       void this.api.markNotificationRead(n.id).catch(() => this.refresh());
     }
     this.forceClose();
-    const type = String(n.type || '');
-    const conversation = n.conversationId
-      ? { conversation: String(n.conversationId) }
-      : (n.actorId ? { withId: String(n.actorId) } : (n.actorName ? { with: normalizeBrandName(n.actorName) } : null));
-    if ((type === 'message-received' || type === 'admin-announcement' || type === 'request-approved' || type === 'message-hidden') && conversation) {
-      await this.router.navigate(['/conversations'], { queryParams: conversation });
+    if (conversationTypes.includes(type)) {
+      await this.router.navigate(['/conversations'], { queryParams: { conversation: validConversationId } });
       return;
     }
     if (type === 'admin-notification') {
-      await this.router.navigate(['/conversations'], { queryParams: conversation || { with: 'Chefs’ Compass' } });
+      // Notification cloche seule : aucun fil fabriqué, retour liste.
+      await this.router.navigate(['/conversations']);
       return;
     }
     if (!this.isAdmin && (type === 'request-received' || type === 'request-rejected' || type === 'request-cancelled')) {
       await this.router.navigate(['/conversations'], { queryParams: { view: 'invitations' } });
-      return;
-    }
-    if (type === 'comment-hidden' && conversation) {
-      await this.router.navigate(['/conversations'], { queryParams: conversation });
       return;
     }
     if ((type.startsWith('recipe-') || type.startsWith('comment-')) && n.recipeSlug) {

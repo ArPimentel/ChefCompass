@@ -837,7 +837,12 @@ const server = require('./server');
       r = await call('/recipes/mine', 'GET', null, otherUser.token); assert.ok(!r.data.some((x) => x.id === delRecipeId));
       // Blocage entre membres : réciproque, amis retirés, déblocage.
       r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
+      const blockedConvId = r.data.id;
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(r.data.notifications.some((n) => n.conversationId === blockedConvId));
       r = await call('/users/' + otherUser.id + '/block', 'POST', {}, delUser.token); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.blocked, true);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === blockedConvId), 'notification orpheline après blocage');
       r = await call('/conversations', 'GET', null, delUser.token); assert.ok(!r.data.some((c) => c.from === otherUser.id || c.to === otherUser.id));
       r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.from === delUser.id || c.to === delUser.id));
       r = await call('/conversations/requests', 'POST', { userId: delUser.id }, otherUser.token); assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'blocked');
@@ -921,7 +926,14 @@ const server = require('./server');
       r = await call('/conversations/' + notifConvId + '/messages', 'POST', { text: 'Message en sourdine' }, delUser.token); assert.strictEqual(r.status, 201);
       r = await call('/notifications', 'GET', null, otherUser.token);
       assert.ok(!r.data.notifications.some((n) => n.conversationId === notifConvId && n.type === 'message-received')); // sourdine: pas de notification
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      const unreadBeforeDeleteForMe = r.data.unreadCount;
+      assert.ok(r.data.notifications.some((n) => n.conversationId === notifConvId));
       r = await call('/conversations/' + notifConvId + '/preferences', 'POST', { deleted: true }, otherUser.token); assert.strictEqual(r.status, 200);
+      assert.ok(r.data.unreadCount < unreadBeforeDeleteForMe, 'cloche non recalculée après suppression du chat');
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === notifConvId), 'notification du chat supprimé encore visible');
+      assert.strictEqual(r.data.unreadCount, r.data.notifications.filter((n) => !n.read && !n.muted).length);
       r = await call('/conversations', 'GET', null, otherUser.token); assert.ok(!r.data.some((c) => c.id === notifConvId)); // supprimée pour soi
       r = await call('/conversations', 'GET', null, delUser.token); assert.ok(r.data.some((c) => c.id === notifConvId)); // l'autre la garde
       r = await call('/conversations/' + notifConvId + '/messages', 'POST', { text: 'Nouveau message' }, delUser.token); assert.strictEqual(r.status, 201);
@@ -930,10 +942,16 @@ const server = require('./server');
       assert.ok(revived && revived.lastMessage.text === 'Nouveau message'); // réapparaît au nouveau message
       r = await call('/conversations/' + notifConvId + '/messages', 'GET', null, otherUser.token);
       assert.ok(!r.data.messages.some((m) => m.text === 'Message en sourdine')); // historique supprimé pour soi
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      const revivedNotifs = r.data.notifications.filter((n) => n.conversationId === notifConvId && n.type === 'message-received');
+      assert.strictEqual(revivedNotifs.length, 1, 'seule la notification du nouveau message doit revenir');
       // Annulation : notification à l'autre, puis nouvelle demande possible
       r = await call('/conversations/' + notifConvId, 'DELETE', null, otherUser.token); assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === notifConvId), 'notification orpheline après suppression conversation');
       r = await call('/notifications', 'GET', null, delUser.token);
-      assert.ok(r.data.notifications.some((n) => n.type === 'request-cancelled'));
+      const cancelledNotif = r.data.notifications.find((n) => n.type === 'request-cancelled');
+      assert.ok(cancelledNotif); assert.ok(!cancelledNotif.conversationId, 'annulation pointe vers une conversation supprimée');
       r = await call('/conversations', 'GET', null, delUser.token); assert.ok(!r.data.some((c) => c.id === notifConvId));
       r = await call('/conversations/requests', 'POST', { userId: otherUser.id }, delUser.token); assert.strictEqual(r.status, 201);
       r = await call('/conversations', 'GET', null, otherUser.token);
@@ -986,6 +1004,15 @@ const server = require('./server');
       r = await call('/conversations/share-recipe', 'POST', { userIds: [otherUser.id, 'not-approved-user'], recipeId: delRecipeId }, delUser.token);
       assert.strictEqual(r.status, 201); assert.strictEqual(r.data.results.length, 2);
       assert.strictEqual(r.data.results[0].ok, true); assert.strictEqual(r.data.results[1].ok, false);
+
+      // Message supprimé par son auteur : sa notification disparaît chez l'autre.
+      r = await call('/conversations/' + enrichedReq.id + '/messages', 'POST', { text: 'Message éphémère' }, delUser.token);
+      assert.strictEqual(r.status, 201); const ephemeralMessageId = r.data.id;
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(r.data.notifications.some((n) => n.messageId === ephemeralMessageId));
+      r = await call('/messages/' + ephemeralMessageId, 'DELETE', null, delUser.token); assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, otherUser.token);
+      assert.ok(!r.data.notifications.some((n) => n.messageId === ephemeralMessageId), 'notification du message supprimé encore visible');
 
       r = await call('/recipes/' + delRecipeId + '/reviews', 'POST', { rating: 4, comment: 'Bien' }, delUser.token); assert.strictEqual(r.status, 201);
 
@@ -1145,8 +1172,9 @@ const server = require('./server');
       r = await call('/conversations/' + keptConv.id + '/messages', 'POST', { text: 'Tu es là ?' }, otherUser.token);
       assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'recipient-unavailable'); assert.strictEqual(r.data.otherDeleted, true);
       r = await call('/notifications', 'GET', null, otherUser.token);
-      assert.ok(!r.data.notifications.some((n) => n.actorId === delUser.id && n.actorName !== 'Chef not found'), 'nom supprimé encore dans les notifications');
-      assert.ok(r.data.notifications.filter((n) => n.actorId === delUser.id).every((n) => n.actorPhoto === null));
+      assert.ok(!r.data.notifications.some((n) => n.actorId === delUser.id), 'notification orpheline après suppression du compte');
+      assert.ok(!r.data.notifications.some((n) => n.actorName === 'Chef not found'), 'Chef not found encore dans les notifications');
+      assert.strictEqual(r.data.unreadCount, r.data.notifications.filter((n) => !n.read && !n.muted).length);
       r = await call('/community/profiles', 'GET', null, otherUser.token);
       assert.ok(!r.data.some((u) => u.id === delUser.id), 'profil supprimé encore en communauté');
       // Supprimer aussi les recettes

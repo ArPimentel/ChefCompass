@@ -11,14 +11,6 @@
       <button type="button" class="recipe_delete-btn" (click)="deleteMine()">{{ 'Yes, delete my recipe' | tr }}</button>
       <button type="button" class="recipe_keep-btn" (click)="cancelDelete()">{{ 'Keep my recipe' | tr }}</button>
     </div>
-    <div class="recipe_own-actions" *ngIf="isAdmin">
-      <button type="button" class="recipe_delete-btn" *ngIf="!confirmAdminDelete" (click)="confirmAdminDelete = true">{{ 'Delete recipe (admin)' | tr }}</button>
-    </div>
-    <div class="recipe_confirm" *ngIf="isAdmin && confirmAdminDelete">
-      <p>{{ 'Request deletion of this recipe? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.' | tr }}</p>
-      <button type="button" class="recipe_delete-btn" [disabled]="adminDeleting" (click)="adminDeleteRecipe()">{{ 'Yes, request deletion' | tr }}</button>
-      <button type="button" class="recipe_keep-btn" (click)="confirmAdminDelete = false">{{ 'Keep this recipe' | tr }}</button>
-    </div>
     <div class="recipe_title-row">
       <span *ngIf="isAdmin && recipe.moderationStatus === 'pending'" style="background:#5b4a8a;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Awaiting approval' | tr }}</span><span *ngIf="isAdmin && recipe.moderationStatus === 'rejected'" style="background:#6b7280;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Refused' | tr }}</span><span *ngIf="isAdmin && recipe.ownerProfilePaused" style="background:#2563eb;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Profile paused' | tr }}</span><span *ngIf="isAdmin && recipe.ownerModerationStatus === 'banned'" style="background:#b91c1c;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px">{{ 'Banned' | tr }}</span><h1 class="title" appFirstWord>{{ displayTitle }}</h1>
     <button type="button"

@@ -149,7 +149,7 @@ export const FR: Record<string, string> = {
   'Dishes, ingredients...': 'Plats, ingrédients…', 'Dishes...': 'Plats…', 'Dish…': 'Plat…', 'Dish,…': 'Plat,…', 'Dish, meat, dessert…': 'Plat, viande, dessert…',
   'Filters': 'Filtres', 'Recipe filters': 'Filtres des recettes', 'Close filters': 'Fermer les filtres',
   'countries': 'Pays', 'allergens': 'Allergènes', 'diets': 'Régimes', 'pays': 'Pays',
-  'Clear all': 'Tout effacer', 'Reset': 'Réinitialiser', 'No member creation matches these filters.': 'Aucune création de membre ne correspond à ces filtres.', 'Top rated':'Mieux notées','Popular':'Populaires','Hidden gem':'Pépite','Hidden gems':'Pépites','ratings':'notes','Apply filters': 'Appliquer les filtres',
+  'Clear all': 'Tout effacer', 'Quickest': 'Plus rapides', 'Reset': 'Réinitialiser', 'No member creation matches these filters.': 'Aucune création de membre ne correspond à ces filtres.', 'Top rated':'Mieux notées','Popular':'Populaires','Hidden gem':'Pépite','Hidden gems':'Pépites','ratings':'notes','Apply filters': 'Appliquer les filtres',
   'Maximum time': 'Temps maximum', 'Up to 15 min': 'Jusqu’à 15 min', 'Up to 30 min': 'Jusqu’à 30 min',
   'Up to 1 hour': 'Jusqu’à 1 heure', 'Up to 2 hours': 'Jusqu’à 2 heures', 'Up to': 'Jusqu’à',
   'Difficulty (estimated)': 'Difficulté (estimée)', 'Easy': 'Facile', 'Hard': 'Difficile',

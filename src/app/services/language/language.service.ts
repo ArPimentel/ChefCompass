@@ -60,7 +60,8 @@ export class LanguageService {
     }
     const dict = this.dictCache[this.lang]!;
     const trimmed = s.trim().replace(/\s+/g, ' ');
-    const result = dict[trimmed] || this.countryName(trimmed)
+    const titleCaseKey = trimmed.toLowerCase().replace(/(^|\s)(\S)/g, (_m, space, letter) => space + letter.toUpperCase());
+    const result = dict[trimmed] || dict[titleCaseKey] || this.countryName(trimmed)
       || (this.lang === 'es' ? this.patternsEs(s) : this.patterns(s));
     if (this.resultCache.size > 4000) this.resultCache.clear();
     this.resultCache.set(cacheKey, result);

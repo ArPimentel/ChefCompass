@@ -33,6 +33,25 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   /* Filtres créations membres : brouillon dans le panneau, appliqués
      seulement via « Appliquer les filtres ». Catégorie + pays combinables. */
   creationFiltersOpen = false;
+  private creationFiltersOverlay: OverlayScrollHandle | null = null;
+  private creationFiltersHistoryEntry = false;
+  private ignoreNextCreationFiltersPop = false;
+  /* Tactile : un défilement ne sélectionne jamais. Seul un tap net
+     (déplacement <= 10 px) produit un clic ; après un geste de scroll,
+     tout clic synthétique est avalé pendant 700 ms. */
+  private touchGesture: { id: number; x: number; y: number; moved: boolean } | null = null;
+  private suppressTouchClickUntil = 0;
+  private readonly onCreationFiltersPopState = (event: PopStateEvent) => {
+    if (this.ignoreNextCreationFiltersPop) { this.ignoreNextCreationFiltersPop = false; return; }
+    if (this.creationFiltersOpen) {
+      // Retour Android/geste : fermer seulement les filtres, rester Communauté.
+      this.creationFiltersHistoryEntry = false;
+      this.finishCloseCreationFilters();
+    } else if ((event.state as any)?.ccCommunityFilters) {
+      // Entrée filtres périmée après navigation : la sauter, aucun piège.
+      window.history.back();
+    }
+  };
   draftCategories = new Set<string>(); draftCountries = new Set<string>();
   appliedCategories = new Set<string>(); appliedCountries = new Set<string>();
   readonly creationCategoryKeys = ['Appetizers','Breakfasts','MainDishes','SideDishes','Desserts'];
@@ -230,6 +249,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (this.routeReady) this.applyRouteParams(params, true);
     });
     void this.loadApiCommunity();
+    window.addEventListener('popstate', this.onCreationFiltersPopState);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.messageTimer = setInterval(() => {
       if (document.hidden) return; // onglet masqué : pas de polling
@@ -270,15 +290,22 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   private resolveRouteConversation(): void {
     const c = this.withConversation;
-    if (c) {
+    if (c && c.status === 'approved' && c.otherDeleted !== true && c.otherName !== 'Chef not found') {
       this.withConversationId = String(c.id);
       this.withName = c.otherName || this.withName || 'Chefs’ Compass';
-    } else if (this.withId && !this.withName) {
+      return;
+    }
+    // Lien/notification périmé : conversation supprimée, compte parti ou
+    // accès perdu = retour à la liste. Jamais de fil Chefs’ Compass
+    // verrouillé fabriqué à partir d'un id mort.
+    if (this.withConversationId) { this.backToConversations(); return; }
+    if (this.withId && !this.withName) {
       const person = this.apiProfiles.find((x: any) => String(x.id) === this.withId);
       if (person) this.withName = [person.firstName, person.lastName].filter(Boolean).join(' ').trim();
-    } else if (this.withConversationId && !this.withName) {
-      this.withName = 'Chefs’ Compass';
+      else this.backToConversations();
+      return;
     }
+    if (isBrandName(this.withName) && !c) this.backToConversations();
   }
 
   /** Pastilles vertes synchronisées sans recharger : lecture légère backend. */
@@ -294,7 +321,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.routeSub?.unsubscribe(); this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; document.removeEventListener('visibilitychange', this.onVisibility); if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { window.removeEventListener('popstate', this.onCreationFiltersPopState); this.creationFiltersOverlay?.release(false); this.creationFiltersOverlay = null; this.routeSub?.unsubscribe(); this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; document.removeEventListener('visibilitychange', this.onVisibility); if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -1111,6 +1138,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** Navigation explicite au clic (démo, réel, admin, soi-même).
    *  Clic modifié (Ctrl/Cmd/milieu) : laisser le navigateur ouvrir l'onglet. */
   openProfile(person: { name: string; isOwn?: boolean }, event: MouseEvent): void {
+    if (this.touchClickSuppressed(event)) return;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     void this.router.navigate(person.isOwn ? ['/mon-profil'] : ['/profile', person.name]);
@@ -1264,16 +1292,97 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   get latestMemberCreations(): Recipe[] {
     const list = this.filterCreations(this.appliedCategories, this.appliedCountries);
-    return list.slice(0, this.activeCreationFilterCount ? 24 : 8);
+    // Filtre actif : liste complète, même nombre que le compteur Appliquer.
+    return this.activeCreationFilterCount ? list : list.slice(0, 8);
   }
-  openCreationFilters(): void { this.draftCategories = new Set(this.appliedCategories); this.draftCountries = new Set(this.appliedCountries); this.creationFiltersOpen = true; }
-  closeCreationFilters(): void { this.creationFiltersOpen = false; }
-  toggleDraftCategory(key: string): void { const next = new Set(this.draftCategories); next.has(key) ? next.delete(key) : next.add(key); this.draftCategories = next; }
-  toggleDraftCountry(key: string): void { const next = new Set(this.draftCountries); next.has(key) ? next.delete(key) : next.add(key); this.draftCountries = next; }
-  applyCreationFilters(): void { this.appliedCategories = new Set(this.draftCategories); this.appliedCountries = new Set(this.draftCountries); this.creationFiltersOpen = false; }
-  resetCreationFilters(): void { this.draftCategories.clear(); this.draftCountries.clear(); this.appliedCategories.clear(); this.appliedCountries.clear(); }
-  removeCreationFilter(kind: 'category' | 'country', key: string): void { (kind === 'category' ? this.appliedCategories : this.appliedCountries).delete(key); }
-  @HostListener('document:keydown.escape') onEscapeFilters(): void { this.creationFiltersOpen = false; }
+  trackCreation(_index: number, recipe: Recipe): string { return String(recipe.apiId || recipe.id); }
+  trackFilterOption(_index: number, option: { key: string }): string { return option.key; }
+  onTouchGestureStart(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') return;
+    this.touchGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  }
+  onTouchGestureMove(event: PointerEvent): void {
+    const g = this.touchGesture;
+    if (!g || g.id !== event.pointerId || g.moved) return;
+    if (Math.hypot(event.clientX - g.x, event.clientY - g.y) > 10) {
+      g.moved = true;
+      this.suppressTouchClickUntil = Date.now() + 700;
+    }
+  }
+  onTouchGestureEnd(event: PointerEvent, cancelled = false): void {
+    const g = this.touchGesture;
+    if (!g || g.id !== event.pointerId) return;
+    if (g.moved || cancelled) this.suppressTouchClickUntil = Date.now() + 700;
+    this.touchGesture = null;
+  }
+  /** true = clic à ignorer (scroll ou clic synthétique après scroll). */
+  private touchClickSuppressed(event?: Event): boolean {
+    if (Date.now() < this.suppressTouchClickUntil) {
+      event?.preventDefault(); event?.stopPropagation();
+      return true;
+    }
+    return false;
+  }
+  guardCardClick(event: Event): boolean { return this.touchClickSuppressed(event); }
+  openCreationRecipe(recipe: Recipe, event: MouseEvent): void {
+    if (this.touchClickSuppressed(event)) return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void this.router.navigate(['/recipes', recipe.recipeSlug]);
+  }
+  openCreationAuthor(recipe: Recipe, event: MouseEvent): void {
+    if (this.touchClickSuppressed(event)) return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void this.router.navigate(['/profile', this.authorOf(recipe)]);
+  }
+  openCreationFilters(event?: Event): void {
+    this.draftCategories = new Set(this.appliedCategories);
+    this.draftCountries = new Set(this.appliedCountries);
+    if (!this.creationFiltersOverlay) {
+      const opener = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+      this.creationFiltersOverlay = this.overlayScroll.acquire({ lockPage: true, opener });
+    }
+    if (!this.creationFiltersHistoryEntry) {
+      window.history.pushState({ ...(window.history.state || {}), ccCommunityFilters: true }, '', window.location.href);
+      this.creationFiltersHistoryEntry = true;
+    }
+    this.creationFiltersOpen = true;
+  }
+  closeCreationFilters(event?: Event): void {
+    if (event && this.touchClickSuppressed(event)) return;
+    if (!this.creationFiltersOpen) return;
+    const consumeHistory = this.creationFiltersHistoryEntry && !!(window.history.state as any)?.ccCommunityFilters;
+    this.creationFiltersHistoryEntry = false;
+    this.finishCloseCreationFilters();
+    if (consumeHistory) {
+      this.ignoreNextCreationFiltersPop = true;
+      window.history.back();
+    }
+  }
+  private finishCloseCreationFilters(): void {
+    this.creationFiltersOpen = false;
+    this.creationFiltersOverlay?.release(true);
+    this.creationFiltersOverlay = null;
+  }
+  toggleDraftCategory(key: string, event?: Event): void { if (this.touchClickSuppressed(event)) return; const next = new Set(this.draftCategories); next.has(key) ? next.delete(key) : next.add(key); this.draftCategories = next; }
+  toggleDraftCountry(key: string, event?: Event): void { if (this.touchClickSuppressed(event)) return; const next = new Set(this.draftCountries); next.has(key) ? next.delete(key) : next.add(key); this.draftCountries = next; }
+  applyCreationFilters(event?: Event): void {
+    if (this.touchClickSuppressed(event)) return;
+    this.appliedCategories = new Set(this.draftCategories);
+    this.appliedCountries = new Set(this.draftCountries);
+    this.closeCreationFilters();
+  }
+  resetCreationFilters(event?: Event): void {
+    if (this.touchClickSuppressed(event)) return;
+    this.draftCategories = new Set<string>(); this.draftCountries = new Set<string>();
+    this.appliedCategories = new Set<string>(); this.appliedCountries = new Set<string>();
+  }
+  removeCreationFilter(kind: 'category' | 'country', key: string): void {
+    if (kind === 'category') { const next = new Set(this.appliedCategories); next.delete(key); this.appliedCategories = next; }
+    else { const next = new Set(this.appliedCountries); next.delete(key); this.appliedCountries = next; }
+  }
+  @HostListener('document:keydown.escape') onEscapeFilters(): void { this.closeCreationFilters(); }
 
   private isMemberCreation(recipe: Recipe): boolean {
     if (recipe.moderationStatus && recipe.moderationStatus !== 'approved') return false;

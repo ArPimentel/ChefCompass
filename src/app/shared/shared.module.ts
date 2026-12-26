@@ -7,6 +7,7 @@ import { CardSwipeDirective } from '../directives/card-swipe.directive';
 import { OverlayRestoreDirective } from '../directives/overlay-restore.directive';
 import { ClearFieldDirective } from '../directives/clear-field.directive';
 import { PhotoPickerComponent } from '../component/photo-picker/photo-picker.component';
+import { FilterSelectComponent } from '../component/filter-select/filter-select.component';
 
 /** Partagé entre le module racine et les routes lazy (Admin, suppression,
  *  communauté/conversations, profil, mon profil) : pipe de traduction,
@@ -19,6 +20,7 @@ const SHARED = [
   OverlayRestoreDirective,
   ClearFieldDirective,
   PhotoPickerComponent,
+  FilterSelectComponent,
 ];
 
 @NgModule({

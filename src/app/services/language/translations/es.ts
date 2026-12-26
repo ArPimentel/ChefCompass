@@ -159,7 +159,7 @@ export const ES: Record<string, string> = {
   "allergens": "Alérgenos",
   "diets": "Dietas",
   "pays": "Países",
-  "Clear all": "Borrar todo",
+  "Clear all": "Borrar todo", "Quickest": "Más rápidas",
   'Reset': 'Restablecer', 'No member creation matches these filters.': 'Ninguna creación de miembro coincide con estos filtros.', 'Top rated':'Mejor valoradas','Popular':'Populares','Hidden gem':'Joya oculta','Hidden gems':'Joyas ocultas','ratings':'valoraciones',"Apply filters": "Aplicar los filtros",
   "Maximum time": "Tiempo máximo", "Up to 15 min": "Hasta 15 min", "Up to 30 min": "Hasta 30 min",
   "Up to 1 hour": "Hasta 1 hora", "Up to 2 hours": "Hasta 2 horas", "Up to": "Hasta",

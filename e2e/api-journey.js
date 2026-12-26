@@ -365,6 +365,48 @@ async function step(name, fn) {
       assert.ok(!r.data.notifications.some((n) => n.id === mine.id));
     });
 
+    await step('Notifications orphelines : chat/message/conversation supprimés', async () => {
+      // Chat supprimé pour Bob : anciennes notifications parties, cloche recalculée.
+      let r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Avant suppression du chat' }, alice.token);
+      assert.strictEqual(r.status, 201);
+      r = await call('/notifications', 'GET', null, bob.token);
+      assert.ok(r.data.notifications.some((n) => n.conversationId === convId && n.type === 'message-received'));
+      const unreadBefore = r.data.unreadCount;
+      r = await call('/conversations/' + convId + '/preferences', 'POST', { deleted: true }, bob.token);
+      assert.strictEqual(r.status, 200); assert.ok(r.data.unreadCount < unreadBefore);
+      r = await call('/notifications', 'GET', null, bob.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === convId));
+      assert.strictEqual(r.data.unreadCount, r.data.notifications.filter((n) => !n.read && !n.muted).length);
+      // Nouveau message : seule sa notification revient.
+      r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Nouveau départ' }, alice.token);
+      assert.strictEqual(r.status, 201); const revivedMessageId = r.data.id;
+      r = await call('/notifications', 'GET', null, bob.token);
+      const revived = r.data.notifications.filter((n) => n.conversationId === convId && n.type === 'message-received');
+      assert.strictEqual(revived.length, 1); assert.strictEqual(revived[0].messageId, revivedMessageId);
+      // Message supprimé par Alice : notification retirée chez Bob.
+      r = await call('/messages/' + revivedMessageId, 'DELETE', null, alice.token);
+      assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, bob.token);
+      assert.ok(!r.data.notifications.some((n) => n.messageId === revivedMessageId));
+      // Conversation supprimée : plus aucune notification liée, annulation sans cible morte.
+      r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Dernier message' }, alice.token);
+      assert.strictEqual(r.status, 201);
+      r = await call('/conversations/' + convId, 'DELETE', null, bob.token);
+      assert.strictEqual(r.status, 200);
+      r = await call('/notifications', 'GET', null, bob.token);
+      assert.ok(!r.data.notifications.some((n) => n.conversationId === convId));
+      r = await call('/notifications', 'GET', null, alice.token);
+      const cancelled = r.data.notifications.find((n) => n.type === 'request-cancelled');
+      assert.ok(cancelled); assert.ok(!cancelled.conversationId);
+      // Recréer un fil propre pour la suite du parcours.
+      r = await call('/conversations/requests', 'POST', { userId: bob.id }, alice.token);
+      assert.strictEqual(r.status, 201); convId = r.data.id;
+      r = await call('/conversations/' + convId + '/approve', 'POST', {}, bob.token);
+      assert.strictEqual(r.status, 200);
+      r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Fil recréé' }, alice.token);
+      assert.strictEqual(r.status, 201);
+    });
+
     await step('Refus profil : invisible, recettes masquées, correction, revalidation', async () => {
       let r = await call('/admin/moderation/profiles/' + alice.id + '/reject', 'POST', {}, adminToken);
       assert.strictEqual(r.status, 200, JSON.stringify(r.data));
@@ -442,6 +484,21 @@ async function step(name, fn) {
       r = await call('/admin/users', 'GET', null, adminToken);
       assert.strictEqual(r.status, 200);
       assert.ok(!JSON.stringify(r.data).includes(temporaryPassword));
+});
+
+    await step('Compte supprimé : aucune notification Chef not found', async () => {
+      let r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Message avant suppression du compte' }, bob.token);
+      assert.strictEqual(r.status, 201);
+      r = await call('/notifications', 'GET', null, alice.token);
+      assert.ok(r.data.notifications.some((n) => n.actorId === bob.id && n.type === 'message-received'));
+      r = await call('/account', 'DELETE', { password: 'motdepasse-e2e-1', confirmation: 'SUPPRIMER', recipes: 'anonymize' }, bob.token);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/notifications', 'GET', null, alice.token);
+      assert.ok(!r.data.notifications.some((n) => n.actorId === bob.id));
+      assert.ok(!r.data.notifications.some((n) => n.actorName === 'Chef not found'));
+      assert.strictEqual(r.data.unreadCount, r.data.notifications.filter((n) => !n.read && !n.muted).length);
+      r = await call('/conversations', 'GET', null, alice.token);
+      assert.ok(!r.data.some((c) => c.id === convId), 'discussion du compte supprimé encore dans la liste');
     });
 
     await step('Sécurité : invité refusé sur les zones membre', async () => {

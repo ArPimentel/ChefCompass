@@ -26,7 +26,7 @@
   <div class="creation-filters__active" *ngIf="activeFilterCount">
     <button type="button" class="creation-chip" *ngFor="let key of appliedCategories" (click)="removeActiveFilter('category', key)">{{ categoryLabel(key) | tr }} <span aria-hidden="true">×</span></button>
     <button type="button" class="creation-chip" *ngFor="let key of appliedCountries" (click)="removeActiveFilter('country', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
-    <button type="button" class="creation-filters__reset" (click)="resetFilters()">{{ 'Reset' | tr }}</button>
+    <button type="button" class="creation-filters__reset" (click)="resetFilters()">{{ 'Clear all' | tr }}</button>
   </div>
   <div class="creation-filters__backdrop" *ngIf="filtersOpen" (click)="closeFilters()"></div>
   <section class="creation-filters__panel" *ngIf="filtersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr">
@@ -41,7 +41,7 @@
       </fieldset>
     </div>
     <footer>
-      <button type="button" class="creation-filters__reset-btn" (click)="resetFilters()">{{ 'Reset' | tr }}</button>
+      <button type="button" class="creation-filters__reset-btn" (click)="resetFilters()">{{ 'Clear all' | tr }}</button>
       <button type="button" class="creation-filters__apply" (click)="applyFilters()">{{ 'Apply filters' | tr }} ({{ draftResultCount }})</button>
     </footer>
   </section>
