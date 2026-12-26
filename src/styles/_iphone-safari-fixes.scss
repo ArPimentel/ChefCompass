@@ -848,3 +848,45 @@ body .carousel-btn, body .scroll-btn, body .arrow-btn {
   }
   body .wrapper app-navbar header .search { flex: 1 1 auto !important; min-width: 0 !important; }
 }
+/* Langues mobile toutes sections (Android + iOS) 2026-12-26.
+   Le patch langues iPhone etait dans _discussions-premium.scss, qui n'est
+   plus le dernier partiel importe, et limite a (pointer: coarse).
+   Ce bloc est dans le dernier partiel importe et couvre toutes les
+   largeurs mobiles/tablettes, accueil et autres sections. */
+@media (max-width: 1024px) {
+  body app-navbar header { overflow: visible !important; }
+  body app-navbar header .nav-lang,
+  body app-navbar header app-language-switcher,
+  body app-navbar header .lang-switch {
+    position: relative !important;
+    z-index: 4000 !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  body app-navbar header .lang-trigger,
+  body app-navbar header .lang-menu button {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer !important;
+  }
+  body app-navbar header .lang-trigger {
+    min-width: 56px !important;
+    min-height: 44px !important;
+  }
+  body app-navbar header .lang-menu {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    z-index: 4001 !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  body app-navbar header .lang-menu button {
+    min-height: 44px !important;
+  }
+}
