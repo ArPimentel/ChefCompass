@@ -1,0 +1,46 @@
+diff --git a/src/styles/_iphone-safari-fixes.scss b/src/styles/_iphone-safari-fixes.scss
+--- a/src/styles/_iphone-safari-fixes.scss
++++ b/src/styles/_iphone-safari-fixes.scss
+@@ -744,3 +744,43 @@
+   body .wrapper app-navbar header .search { flex: 1 1 auto !important; min-width: 0 !important; }
+ }
++/* Filtres : vraie version sombre, même disposition que le clair. */
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel {
++  background: #241a12 !important; color: #fff3e2 !important;
++  border: 1px solid rgba(255,179,122,.28) !important;
++  box-shadow: 0 24px 60px rgba(0,0,0,.55) !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel header,
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel footer {
++  background: transparent !important; color: #fff3e2 !important;
++  border: none !important; box-shadow: none !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel h3,
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__body legend {
++  color: #fff3e2 !important; opacity: 1 !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__close {
++  color: #ffcf9e !important; background: transparent !important;
++  border: 1px solid rgba(255,179,122,.45) !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-option {
++  color: #fff3e2 !important; background: rgba(255,240,220,.06) !important;
++  border: 1px solid rgba(255,179,122,.35) !important; opacity: 1 !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-option small {
++  color: #e8c9a8 !important; opacity: .9 !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-option.is-selected {
++  background: #f59e4c !important; color: #3a1c00 !important; font-weight: 700;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-option.is-selected small {
++  color: #3a1c00 !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__reset-btn {
++  color: #ffcf9e !important; background: rgba(255,240,220,.06) !important;
++  border: 1px solid rgba(255,179,122,.45) !important; opacity: 1 !important;
++}
++body.dark-mode :is(app-community, app-all-recipes) .creation-filters__apply {
++  background: #f59e4c !important; color: #3a1c00 !important; opacity: 1 !important;
++}
+ @media (min-width: 641px) and (pointer: fine) {
