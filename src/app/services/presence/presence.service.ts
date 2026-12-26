@@ -5,8 +5,9 @@ import { environment } from '../../../environments/environment';
 
 /**
  * Présence temps réel : heartbeat backend toutes les 12 s tant qu'un
- * onglet connecté est ouvert (téléphone, ordinateur, tablette : chaque
- * appareil bat séparément, le backend garde ONLINE si au moins une
+ * onglet connecté est visible (suspendu onglet masqué, reprise
+ * immédiate au retour sur l'onglet via visibilitychange).
+ * Téléphone, ordinateur, tablette : chaque appareil bat séparément, le backend garde ONLINE si au moins une
  * session bat < 60 s). Le même battement vérifie la session : si elle
  * a été révoquée depuis un autre appareil (401), l'interface se
  * déconnecte aussitôt. Fermeture d'onglet : signal offline immédiat
@@ -31,6 +32,7 @@ export class PresenceService {
   }
 
   private async beat(): Promise<void> {
+    if (document.hidden) return; // onglet masqué : aucun battement
     const token = this.api.token;
     if (!token) return;
     try {

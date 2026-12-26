@@ -2,7 +2,7 @@
 
   <div class="allrecipes" *ngIf="recipes">
     <section *ngIf="recipes.appetizers.length > 0">
-      <h2 class="allrecipes--title">{{ 'appetizers' | tr }}</h2>
+      <h2 class="allrecipes--title">{{ 'Appetizers' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" (scroll)="onCarouselScroll('appetizers', $event)" [style.transform]="'translateX(' + translateValueAppetizers + 'px)'">
           <div
@@ -36,7 +36,7 @@
     </section>
 
     <section *ngIf="recipes.breakfasts.length > 0">
-      <h2 class="allrecipes--title">{{ 'breakfasts' | tr }}</h2>
+      <h2 class="allrecipes--title">{{ 'Breakfasts' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" (scroll)="onCarouselScroll('breakfasts', $event)" [style.transform]="'translateX(' + translateValueBreakfasts + 'px)'">
           <div
@@ -70,7 +70,7 @@
     </section>
 
     <section *ngIf="recipes.mainDishes.length > 0">
-      <h2 class="allrecipes--title">{{ 'mainDishes' | tr }}</h2>
+      <h2 class="allrecipes--title">{{ 'Main dishes' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" (scroll)="onCarouselScroll('mainDishes', $event)" [style.transform]="'translateX(' + translateValueMainDishes + 'px)'">
           <div
@@ -104,7 +104,7 @@
     </section>
 
     <section *ngIf="recipes.sideDishes.length > 0">
-      <h2 class="allrecipes--title">{{ 'side dishes' | tr }}</h2>
+      <h2 class="allrecipes--title">{{ 'Side dishes' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" (scroll)="onCarouselScroll('sideDishes', $event)" [style.transform]="'translateX(' + translateValueSideDishes + 'px)'">
           <div
@@ -138,7 +138,7 @@
     </section>
 
     <section *ngIf="recipes.desserts.length > 0">
-      <h2 class="allrecipes--title">{{ 'desserts' | tr }}</h2>
+      <h2 class="allrecipes--title">{{ 'Desserts' | tr }}</h2>
       <div class="allrecipes_container">
         <div class="infinite-scroll" (scroll)="onCarouselScroll('desserts', $event)" [style.transform]="'translateX(' + translateValueDesserts + 'px)'">
           <div

@@ -34,7 +34,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Chefs’ Compass","url":"https://chef-compass.fr/","inLanguage":["fr","en","es"],"description":"Recettes en français, anglais et espagnol, favoris et communauté de passionnés de cuisine.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://chef-compass.fr/recipes?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Organization","name":"Chefs’ Compass","url":"https://chef-compass.fr/","logo":"https://chef-compass.fr/assets/icon-512.png","founder":{"@type":"Person","name":"Arturo Pimentel Rojas"}}]}</script>
     <base href="/">
     <meta name="google" content="notranslate" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script>try{var t=localStorage.getItem("chefcompass-dark");if(t==="1"||(t===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark-mode-early")}catch(e){}</script><style>html.dark-mode-early body{background:#241b15}</style>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -43,8 +43,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="image" href="assets/banners/hero-accueil.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="assets/banners/banner-communaute-premium.webp" media="(min-width: 769px)" fetchpriority="low" />
+    <!-- Hero préchargé sur l'accueil seulement : les autres routes ne
+         paient plus ~495 Kio pour une image qu'elles n'affichent pas
+         en premier écran. La bannière Communauté (633 Kio) se charge
+         quand on ouvre la Communauté. -->
+    <script>if(location.pathname==='/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/banners/hero-accueil.webp';l.fetchPriority='high';document.head.appendChild(l)}</script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://www.google.com">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>

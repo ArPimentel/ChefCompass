@@ -30,7 +30,7 @@
       <h3 *ngIf="friends.length">{{ 'Your friends' | tr }}</h3>
       <p class="sheet_note" *ngIf="friends.length">{{ 'Select several approved friends, then send the recipe to each of them.' | tr }}</p>
       <button type="button" class="sheet_ghost sheet_select-all" *ngIf="friends.length > 1" (click)="toggleAllFriends()">{{ 'Select all friends' | tr }}</button>
-      <button type="button" class="sheet_person" [class.selected]="isSelected(p)" [attr.aria-pressed]="isSelected(p)" *ngFor="let p of friends" (click)="toggle(p)">
+      <button type="button" class="sheet_person" [class.selected]="isSelected(p)" [attr.aria-pressed]="isSelected(p)" *ngFor="let p of friends; trackBy: trackPerson" (click)="toggle(p)">
         <span class="sheet_check" aria-hidden="true">{{ isSelected(p) ? '✓' : '' }}</span>
         <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
         <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile' : 'Approved friend') | tr }}</small></span>
@@ -38,9 +38,9 @@
       <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
       <button type="button" class="sheet_send sheet_send-selected" *ngIf="friends.length" [disabled]="!selectedFriends.length || busy" (click)="sendSelected()">{{ busy ? ('Sending…' | tr) : ('Send to selected friends' | tr) }} ({{ selectedFriends.length }})</button>
       <h3 *ngIf="others.length">{{ 'Community' | tr }}</h3>
-      <button type="button" class="sheet_person" *ngFor="let p of others" (click)="choose(p)">
+      <button type="button" class="sheet_person" [class.sheet_person--demo]="p.isDemo" [disabled]="p.isDemo" [attr.aria-disabled]="p.isDemo" *ngFor="let p of others; trackBy: trackPerson" (click)="choose(p)">
         <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
-        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile' : 'Member profile') | tr }}</small></span>
+        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile: nothing will be sent.' : 'Member profile') | tr }}</small></span>
         <span *ngIf="p.isDemo" class="sheet_dot" [class.on]="p.online"></span>
       </button>
       <p class="sheet_empty" *ngIf="!people.length">{{ 'No person found.' | tr }}</p>

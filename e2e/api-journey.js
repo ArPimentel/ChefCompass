@@ -275,6 +275,8 @@ async function step(name, fn) {
       r = await call('/recipes/' + recipeId + '/reviews', 'POST',
         { rating: 5, comment: 'Excellent, test automatique.' }, bob.token);
       assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      // La note séparée revient avec le commentaire : étoiles pleines.
+      assert.strictEqual(r.data.rating, 5); assert.strictEqual(r.data.score, 5);
       const commentId = r.data.id;
       // Modifier son commentaire sans toucher sa note, date de modification.
       r = await call('/comments/' + commentId, 'PATCH', { content: 'Excellent, modifié.' }, alice.token);
@@ -286,10 +288,31 @@ async function step(name, fn) {
       r = await call('/recipes/' + recipeId + '/rating', 'PUT', { rating: 3 }, bob.token);
       assert.strictEqual(r.data.ratingSummary.average, 3);
       assert.strictEqual(r.data.ratingSummary.count, 1);
-      r = await call('/recipes/' + recipeId + '/rating', 'DELETE', null, bob.token);
-      assert.strictEqual(r.data.ratingSummary.count, 0);
       r = await call('/recipes/' + recipeId + '/comments', 'GET', null, bob.token);
-      assert.ok(r.data.some((c) => c.id === commentId), 'commentaire gardé sans note');
+      assert.strictEqual(r.data.find((c) => c.id === commentId).rating, 3);
+      r = await call('/recipes/' + recipeId + '/rating', 'DELETE', null, bob.token);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deletedRating, true);
+      assert.strictEqual(r.data.ratingSummary.count, 0); assert.strictEqual(r.data.ratingSummary.average, 0); assert.strictEqual(r.data.ratingSummary.myRating, 0);
+      r = await call('/recipes/' + recipeId + '/comments', 'GET', null, bob.token);
+      assert.ok(r.data.some((c) => c.id === commentId && Number(c.rating || c.score || 0) === 0), 'commentaire gardé sans note');
+      // Validateur qualité : gibberish et spam refusés en création
+      // comme en modification, avis courts légitimes acceptés.
+      r = await call('/recipes/' + recipeId + '/comments', 'POST',
+        { content: 'rerererereerersgdfggddfgdfgdfgdgdfg' }, alice.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'comment-invalid-content');
+      r = await call('/recipes/' + recipeId + '/comments', 'POST',
+        { content: 'Visite www.spam-example.com vite' }, alice.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.reason, 'link');
+      r = await call('/comments/' + commentId, 'PATCH', { content: 'asdfghjkl' }, bob.token);
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'comment-invalid-content');
+      r = await call('/recipes/' + recipeId + '/comments', 'GET', null, bob.token);
+      assert.ok(r.data.some((c) => c.id === commentId && c.content.includes('modifié')),
+        'commentaire inchangé après modification refusée');
+      r = await call('/recipes/' + recipeId + '/comments', 'POST', { content: 'Très bon !' }, alice.token);
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      const shortCommentId = r.data.id;
+      r = await call('/comments/' + shortCommentId, 'DELETE', null, alice.token);
+      assert.strictEqual(r.status, 200);
       // Supprimer son commentaire directement, sans e-mail admin.
       r = await call('/comments/' + commentId, 'DELETE', null, bob.token);
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.deleted, commentId);
@@ -312,6 +335,16 @@ async function step(name, fn) {
       r = await call('/conversations/' + convId + '/messages', 'POST',
         { text: 'Bien reçu !' }, bob.token);
       assert.strictEqual(r.status, 201);
+    });
+
+    await step('Partage recette : ami approuvé seulement, message en discussion', async () => {
+      let r = await call('/conversations/share-recipe', 'POST',
+        { userIds: [bob.id, 'profil-exemple'], recipeId, preset: 'look', lang: 'fr' }, alice.token);
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      assert.strictEqual(r.data.results.find((x) => x.userId === bob.id)?.ok, true);
+      assert.strictEqual(r.data.results.find((x) => x.userId === 'profil-exemple')?.ok, false);
+      r = await call('/conversations/' + convId + '/messages', 'GET', null, bob.token);
+      assert.ok(r.data.messages.some((m) => String(m.recipeId) === String(recipeId)), 'recette reçue dans la discussion');
     });
 
     await step('Notifications : demande et message reçus, marquage lu', async () => {
@@ -370,6 +403,45 @@ async function step(name, fn) {
       r = await call('/recipes');
       assert.ok(r.data.some((x) => String(x.id) === String(recipeId)), 'recette revalidée invisible');
       alice.token = rejectedToken;
+    });
+
+    await step('Profil TEST : mot de passe temporaire admin seulement', async () => {
+      let r = await call('/admin/test-profile', 'POST',
+        { firstName: 'Oubli', email: 'oubli-test@example.com', password: 'ancien-mot-de-passe-test', specialty: 'Cuisine de test' }, adminToken);
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      assert.strictEqual(r.data.isTestProfile, true);
+      const testId = r.data.id;
+      r = await call('/auth/login', 'POST', { email: 'oubli-test@example.com', password: 'ancien-mot-de-passe-test' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      const oldTestToken = r.data.token;
+      // Jamais un vrai profil, même pour l'admin.
+      r = await call('/admin/users/' + alice.id + '/test-password-reset', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'test-profile-required');
+      // Le modérateur ne crée pas de profil test : il ne peut pas reset non plus.
+      r = await call('/admin/users/' + bob.id + '/role', 'PATCH', { role: 'moderator' }, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/admin/users/' + testId + '/test-password-reset', 'POST', {}, bob.token);
+      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-required');
+      r = await call('/admin/users/' + bob.id + '/role', 'PATCH', { role: 'user' }, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/admin/users/' + testId + '/test-password-reset', 'POST', {});
+      assert.strictEqual(r.status, 401);
+      // Admin : temporaire fort, une seule réponse, anciennes sessions coupées.
+      r = await call('/admin/users/' + testId + '/test-password-reset', 'POST', {}, adminToken);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.ok(r.data.temporaryPassword.length >= 20);
+      assert.strictEqual(r.data.sessionsInvalidated, 1);
+      const temporaryPassword = r.data.temporaryPassword;
+      r = await call('/auth/session', 'GET', null, oldTestToken);
+      assert.strictEqual(r.status, 401);
+      r = await call('/auth/login', 'POST', { email: 'oubli-test@example.com', password: 'ancien-mot-de-passe-test' });
+      assert.strictEqual(r.status, 401);
+      r = await call('/auth/login', 'POST', { email: 'oubli-test@example.com', password: temporaryPassword });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      // Le temporaire ne réapparaît pas dans la liste admin.
+      r = await call('/admin/users', 'GET', null, adminToken);
+      assert.strictEqual(r.status, 200);
+      assert.ok(!JSON.stringify(r.data).includes(temporaryPassword));
     });
 
     await step('Sécurité : invité refusé sur les zones membre', async () => {

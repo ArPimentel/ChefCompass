@@ -149,12 +149,14 @@
           <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]; let i = index" role="radio" [attr.aria-checked]="rating === i + 1" [attr.aria-label]="((i + 1) + ' / 5')" (mousemove)="setTempRating(i + 1, $event)" (mouseleave)="resetTempRating()" (click)="setRating(i + 1, $event)" class="recipe_comments--star-btn"><fa-icon [icon]="getStarType(i + 1)" class="recipe_comments--star" aria-hidden="true"></fa-icon></button>
         </div>
         <div class="comment_actions" *ngIf="rating > 0">
-          <span>{{ 'Your rating' | tr }} : {{ rating }} / 5</span>
+          <span class="comment_actions__rating">{{ 'Your rating' | tr }} : {{ rating }} / 5</span>
           <small *ngIf="recipe.ratingSummary?.myRatingUpdatedAt">{{ 'Modified on' | tr }} {{ language.formatDate(recipe.ratingSummary!.myRatingUpdatedAt) }}</small>
-          <button type="button" *ngIf="!confirmDeleteRating" (click)="deleteRating()">{{ 'Delete my rating' | tr }}</button>
-          <span *ngIf="confirmDeleteRating">{{ 'Delete my rating?' | tr }}
+          <button type="button" class="comment_actions__delete" *ngIf="!confirmDeleteRating" (click)="deleteRating()">{{ 'Delete my rating' | tr }}</button>
+          <div class="comment_actions__confirm" *ngIf="confirmDeleteRating" role="group" [attr.aria-label]="'Delete my rating?' | tr">
+            <span>{{ 'Delete my rating?' | tr }}</span>
             <button type="button" (click)="deleteRating()">{{ 'Yes, delete' | tr }}</button>
-            <button type="button" (click)="confirmDeleteRating = false">{{ 'Cancel' | tr }}</button></span>
+            <button type="button" (click)="confirmDeleteRating = false">{{ 'Cancel' | tr }}</button>
+          </div>
         </div>
 
         <div class="recipe_comments--send--flex">
@@ -180,12 +182,13 @@
               <span class="comment_avatar" [style.background]="userService.commentColor(comment)" aria-hidden="true">{{ userService.commentInitials(comment) }}</span>
               <span class="comment_name">{{ userService.commentAuthor(comment) | tr }}</span>
             </a>
-            <span class="recipe_comments--ratings" [attr.aria-label]="'Rating' | tr">
+            <span class="recipe_comments--ratings" *ngIf="comment.score > 0" [attr.aria-label]="('Rating' | tr) + ' : ' + comment.score + ' / 5'">
               <fa-icon
                 *ngFor="let star of [1, 2, 3, 4, 5]; let i = index"
                 [icon]="getStarTypeForComment(i + 1, comment.score)"
                 class="recipe_comments--score"
               ></fa-icon>
+              <small>{{ comment.score }} / 5</small>
             </span>
           </div>
           <p>{{ comment.server ? comment.content : (comment.content | tr) }}</p>

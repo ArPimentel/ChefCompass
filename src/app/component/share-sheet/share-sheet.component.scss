@@ -1,10 +1,12 @@
 @use '../../style/variables' as *;
 .sheet-backdrop {
-  position: fixed; inset: 0; z-index: 3000; background: rgba(24,14,8,.55);
+  position: fixed; inset: 0; left: 0; width: 100dvw; max-width: 100dvw; overflow-x: hidden;
+  z-index: 10002; background: rgba(24,14,8,.55);
   backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center;
 }
 .sheet {
-  width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; box-sizing: border-box;
+  width: min(560px, 100dvw); max-width: 100dvw; max-height: 92dvh;
+  overflow-y: auto; overflow-x: hidden; box-sizing: border-box; margin-inline: auto;
   background: $cc-cream; color: #3a2a20; border-radius: 24px 24px 0 0;
   padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
   box-shadow: 0 -18px 50px rgba(0,0,0,.35);
@@ -12,7 +14,7 @@
 }
 @keyframes sheetUp { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
-.sheet_head { display: flex; align-items: center; gap: 10px; h2 { flex: 1; margin: 0; font-size: 1.25rem; } }
+.sheet_head { display: flex; align-items: center; gap: 10px; min-width: 0; h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: clamp(1.05rem, 5vw, 1.25rem); line-height: 1.15; overflow-wrap: break-word; } }
 .sheet_icon {
   width: 44px; height: 44px; flex: 0 0 44px; border: none; border-radius: 50%;
   background: rgba(249,107,17,.14); color: $cc-orange-600; font-size: 1.2rem; cursor: pointer;
@@ -82,3 +84,30 @@
 /* Carte personne : aucune ligne orange parasite, sélection nette. */
 .sheet_person { border: 0 !important; box-shadow: none !important; }
 .sheet_person.selected { outline: none !important; box-shadow: inset 0 0 0 2px $cc-orange !important; }
+
+/* Régression Arturo 2026-12-26 : modale décalée/coupée, ligne nav basse
+   traversant l'envoi, case trop petite, profils démo faussement amis. */
+.sheet, .sheet * { box-sizing: border-box; }
+.sheet_person { max-width: 100%; min-height: 72px; overflow: hidden; }
+.sheet_person-text { min-width: 0; overflow-wrap: break-word; }
+.sheet_person-text strong, .sheet_person-text small { overflow-wrap: break-word; }
+.sheet_check { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
+.sheet_person--demo { cursor: not-allowed; opacity: .72; }
+.sheet_person:focus-visible { outline: 3px solid $cc-orange-dark; outline-offset: -3px; }
+.sheet_send, .sheet_ghost { border: 0 !important; box-shadow: none !important; }
+.sheet_preset-chips button { max-width: 100%; overflow-wrap: break-word; }
+@media (max-width: 1023px) {
+  .sheet-backdrop { padding: 0 0 calc(68px + env(safe-area-inset-bottom, 0px)) !important; }
+  .sheet {
+    width: 100dvw !important; max-width: 100dvw !important; margin: 0 !important;
+    height: 100%; max-height: 100%; overflow-x: hidden !important;
+    animation: none !important; transform: none !important;
+    padding-bottom: 16px;
+  }
+  .sheet_send-selected {
+    position: sticky; bottom: 12px; z-index: 3;
+    width: min(100%, 340px); min-height: 52px;
+  }
+  .sheet_send-selected:disabled { opacity: 1; background: #e7ded4; color: #5f4632; }
+  :host-context(body.dark-mode) .sheet_send-selected:disabled { background: #3a2a1e; color: #f3c98f; }
+}

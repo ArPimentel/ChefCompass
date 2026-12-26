@@ -15,10 +15,11 @@ export class SeoService {
   constructor(private title: Title, private meta: Meta) {}
 
   /** Page générique (accueil, recettes, communauté…). */
-  setPage(opts: { title: string; description: string; path: string; image?: string; type?: string }): void {
+  setPage(opts: { title: string; description: string; path: string; image?: string; type?: string; noindex?: boolean }): void {
     const url = SITE_URL + opts.path;
     const image = opts.image || `${SITE_URL}/assets/banners/hero-accueil.webp`;
     this.title.setTitle(opts.title);
+    this.setRobots(opts.noindex === true);
     this.meta.updateTag({ name: 'description', content: opts.description });
     this.meta.updateTag({ property: 'og:title', content: opts.title });
     this.meta.updateTag({ property: 'og:description', content: opts.description });
@@ -31,6 +32,11 @@ export class SeoService {
     this.setCanonical(url);
     this.setHreflang(url);
     this.setJsonLd('chefcompass-page-jsonld', null);
+  }
+
+  /** Page privée (discussions) : noindex. Page publique : index, follow. */
+  setRobots(noindex: boolean): void {
+    this.meta.updateTag({ name: 'robots', content: noindex ? 'noindex, nofollow' : 'index, follow' });
   }
 
   /** Fiche recette : schema.org/Recipe complet depuis les vraies données. */
