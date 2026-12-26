@@ -1,0 +1,17 @@
+diff --git a/src/styles/pages/_cascade-ordre.scss b/src/styles/pages/_cascade-ordre.scss
+index 70a55d5..2e39417 100644
+--- a/src/styles/pages/_cascade-ordre.scss
++++ b/src/styles/pages/_cascade-ordre.scss
+@@ -959,3 +959,12 @@ body app-navbar header .links_menu a div, body app-navbar header .links_menu li>
+     font-size:clamp(9px,2.75vw,11px)!important;letter-spacing:-.02em!important;
+     white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+ }
++
++/* Nav active : bouton plein seulement, pas de trait en doublon (desktop/PWA) */
++body app-navbar header .links_menu a.active::after,
++body app-navbar header .links_menu a.nav-tab--active::after,
++body app-navbar header .links_menu .nav-tab.active::after{
++  display:none!important;content:none!important;background:none!important}
++body app-navbar header .links_menu a.active,
++body app-navbar header .links_menu a.nav-tab--active{
++  box-shadow:none!important;text-decoration:none!important}
