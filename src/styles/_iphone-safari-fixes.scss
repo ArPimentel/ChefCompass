@@ -713,3 +713,94 @@ body .carousel-btn, body .scroll-btn, body .arrow-btn {
   body :is(app-community, app-all-recipes) .creation-option { width: auto; height: 48px; margin: 0; color: #3a1c00; }
   body :is(app-community, app-all-recipes) .creation-option small { color: #7a2e00; opacity: .8; }
 }
+/* Largeur intermédiaire PWA/ordi 641-900 (captures Arturo
+   2026-12-25, ~760px) : la grille une ligne écrasait la
+   recherche en petit cercle avant l'étoile et tassait les
+   icônes nav à gauche. Ici : ligne 1 = logo | nav répartie
+   sur toute la place | actions ; recherche Recettes en
+   ligne 2 pleine largeur. Bord foncé à droite accueil :
+   100vw dépassait la fenêtre (scrollbar PWA), fond sombre
+   visible — tout repasse en 100%. Mobile <=640 inchangé. */
+@media (min-width: 641px) and (max-width: 900px) and (pointer: fine) {
+  html, body { overflow-x: clip !important; }
+  body .wrapper--home, body .wrapper--home .pages,
+  body .wrapper--home main, body .wrapper--home app-homepage,
+  body .wrapper--home app-navbar {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+  body .wrapper--home app-homepage .home-hero-img {
+    left: 0 !important; right: 0 !important;
+    width: 100% !important; max-width: 100% !important;
+  }
+
+  body .wrapper app-navbar header,
+  body .wrapper--home app-navbar header[class*="header--home"] {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) 44px 44px 44px 44px 64px !important;
+    grid-template-rows: 60px auto !important;
+    column-gap: 6px !important; row-gap: 0 !important;
+    align-items: center !important;
+    width: 100% !important; max-width: 100% !important;
+    height: auto !important; min-height: 60px !important; max-height: none !important;
+    padding-inline: 12px !important; box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  body .wrapper app-navbar header .chefs-compass { grid-column: 1 !important; grid-row: 1 !important; }
+  body .wrapper app-navbar header .brand-name { display: none !important; }
+
+  /* Nav répartie : chaque onglet prend une part égale. */
+  body .wrapper app-navbar header .links_menu.links_menu.links_menu.links_menu {
+    grid-column: 2 !important; grid-row: 1 !important;
+    width: 100% !important; min-width: 0 !important; justify-self: stretch !important;
+  }
+  body .wrapper app-navbar header .links_menu.links_menu.links_menu.links_menu ul {
+    width: 100% !important; justify-content: space-evenly !important; gap: 2px !important;
+  }
+  body .wrapper app-navbar header .links_menu.links_menu.links_menu.links_menu ul > li,
+  body .wrapper app-navbar header .links_menu.links_menu.links_menu.links_menu ul > button {
+    flex: 1 1 0 !important; min-width: 0 !important;
+  }
+  body .wrapper app-navbar header .links_menu.links_menu.links_menu.links_menu .nav-tab.nav-tab {
+    width: 100% !important; justify-content: center !important; padding-inline: 4px !important;
+  }
+
+  /* Recherche : deuxième ligne, pleine largeur, jamais écrasée. */
+  body .wrapper app-navbar header .search.search.search {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    padding-bottom: 10px !important; overflow: visible !important;
+  }
+  body .wrapper app-navbar header .search .search-bar {
+    width: 100% !important; max-width: 100% !important; margin: 0 !important;
+  }
+  body .wrapper app-navbar header .search-slot.search-slot.search-slot { display: none !important; }
+
+  body .wrapper app-navbar header .nav-fav { grid-column: 3 !important; grid-row: 1 !important; }
+  body .wrapper app-navbar header .nav-admin-gear { grid-column: 4 !important; grid-row: 1 !important; }
+  body .wrapper app-navbar header .nav-theme { grid-column: 5 !important; grid-row: 1 !important; }
+  body .wrapper app-navbar header .nav-bell { grid-column: 6 !important; grid-row: 1 !important; }
+  body .wrapper app-navbar header .nav-lang { grid-column: 7 !important; grid-row: 1 !important; }
+  /* Sans admin, l'écrou absent laisse sa case vide : actions
+     regroupées à droite sans trou. */
+  body .wrapper app-navbar header:not(:has(.nav-admin-gear)) {
+    grid-template-columns: 44px minmax(0, 1fr) 44px 44px 44px 64px !important;
+  }
+  body .wrapper app-navbar header:not(:has(.nav-admin-gear)) .nav-theme { grid-column: 4 !important; }
+  body .wrapper app-navbar header:not(:has(.nav-admin-gear)) .nav-bell { grid-column: 5 !important; }
+  body .wrapper app-navbar header:not(:has(.nav-admin-gear)) .nav-lang { grid-column: 6 !important; }
+}
+@media (min-width: 641px) and (max-width: 900px) and (pointer: fine) {
+  /* Accueil : Cook now garde sa pilule entière en case 1. */
+  body .wrapper--home app-navbar header[class*="header--home"] {
+    grid-template-columns: 128px minmax(0, 1fr) 44px 44px 44px 44px 64px !important;
+  }
+  body .wrapper--home app-navbar header[class*="header--home"]:not(:has(.nav-admin-gear)) {
+    grid-template-columns: 128px minmax(0, 1fr) 44px 44px 44px 64px !important;
+  }
+  body .wrapper--home app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    grid-column: 1 !important; grid-row: 1 !important;
+    width: 128px !important; min-width: 128px !important; max-width: 128px !important;
+    justify-self: start !important; box-sizing: border-box !important;
+  }
+}
