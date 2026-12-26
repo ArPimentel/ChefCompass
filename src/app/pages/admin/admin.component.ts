@@ -876,6 +876,10 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
     const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
   }
+  deleteTestProfile(u: any): Promise<void> | void {
+    if (!this.confirmAction('Delete this test profile directly?')) return;
+    return this.run('member-' + u.id, async () => { const r = await this.api.adminDeleteTestProfile(u.id); this.users = this.users.filter((x) => String(x.id) !== String(u.id)); if (this.queue?.profiles) this.queue.profiles = this.queue.profiles.filter((x: any) => String(x.id) !== String(u.id)); this.selectedUserIds.delete(String(u.id)); return r; }, 'Test profile deleted.');
+  }
   deleteUser(u: any): Promise<void> | void {
     if (this.deleteReason.trim().length < 3) { this.error = 'Write the deletion reason: it will be emailed to the person and kept in the history.'; return; }
     if (!this.confirmAction('Request deletion of this profile, with its recipes and comments? Nothing will be deleted yet. An email will be sent to the admin: deletion only happens after opening that email, entering the admin password and typing exactly SUPPRIMER.')) return;
