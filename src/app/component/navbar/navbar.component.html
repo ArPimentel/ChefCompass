@@ -1,10 +1,10 @@
 <header [class.header--no-search]="!showRecipeSearch" [class.header--home]="currentPath === '/'" [class.header--profile]="isProfilePath || isAdminPath" [class.header--admin]="isAdminPath" [class.header--filters-open]="showNav" [class.header--recipes]="currentPath === '/recipes'">
   <div class="chefs-compass">
     <a routerLink="/" class="compass-link" aria-label="Chefs’ Compass">
-      <!-- Petit chapeau + nom en petit, une seule ligne : le haut
-           n'est plus vide, sans redevenir un gros bloc.
+      <!-- Header : chapeau/C orange transparent, sans fond carré
+           (le fond brun variante 2 reste pour PWA/favicon).
            Accueil inchangé : « Cook now » remplace le logo. -->
-      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo.svg" alt="" width="40" height="40" decoding="async" />
+      <img id="nav-logo" class="nav-logo" src="assets/chefcompass-logo-transparent.svg" alt="" width="40" height="40" decoding="async" />
       <strong class="brand-name">Chefs’ Compass</strong>
     </a>
   </div>

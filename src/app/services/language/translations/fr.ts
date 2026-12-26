@@ -417,7 +417,7 @@ export const FR: Record<string, string> = {
   "Nothing has been sent. Please try again.": "Rien n’a été envoyé. Réessaie, s’il te plaît.",
   "Nothing was changed. Please try again.": "Rien n’a été modifié. Réessaie, s’il te plaît.",
   "The request was not cancelled. Please try again.": "La demande n’a pas été annulée. Réessaie, s’il te plaît.",
-  "Sign in to send your request. Nothing has been sent.": "Connecte-toi pour envoyer ta demande. Rien n’a été envoyé.",
+  "Sign in to send your request. Nothing has been sent.": "Connecte-toi pour envoyer ta demande. Rien n’a été envoyé.", "Sign-in required": "Connexion requise", "Sign in to send this recipe to a friend. Nothing has been sent.": "Connecte-toi pour envoyer cette recette à un ami. Rien n’a été envoyé.", "No connected friend yet": "Aucun ami connecté pour l’instant", "Connect with a member in the Community first, then you can send them recipes.": "Connecte-toi d’abord avec un membre dans la Communauté, ensuite tu pourras lui envoyer des recettes.",
   "Your recipe was not published. Check the photo and try again.": "Ta recette n’a pas été publiée. Vérifie la photo et réessaie.",
   "There is not enough space on this device. Remove the photo or choose a smaller one.": "Il n’y a plus assez de place sur cet appareil. Retire la photo ou choisis-en une plus petite.",
   "Connection problem: nothing was changed. Please try again.": "Problème de connexion : rien n’a été modifié. Réessaie.",
@@ -816,4 +816,6 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   "Review requested. Your profile stays hidden until the administrator approves it.": "Validation redemandée. Ton profil reste masqué jusqu’à l’approbation de l’administrateur.",
   'Delete my rating?': 'Supprimer ma note ?', 'Yes, delete': 'Oui, supprimer', 'The rating was not deleted. Please try again.': 'La note n’a pas été supprimée. Réessaie.', 'Delete my rating': 'Supprimer ma note', 'Modified on': 'Modifié le', 'Your rating': 'Ta note',
   'Share shopping list': 'Partager la liste de courses', 'Shopping list': 'Liste de courses', 'Copied! Paste it wherever you like.': 'Copié ! Colle-le où tu veux.', 'Sharing is not available on this device.': 'Le partage n’est pas disponible sur cet appareil.',
+  'Follow Chefs’ Compass': 'Suivre Chefs’ Compass', 'Chefs’ Compass on social media': 'Chefs’ Compass sur les réseaux sociaux', 'Follow Chefs’ Compass on Instagram': 'Suivre Chefs’ Compass sur Instagram', 'Follow Chefs’ Compass on Facebook': 'Suivre Chefs’ Compass sur Facebook',
+  'Shared! Thank you.': 'Partagé ! Merci.', 'Sharing cancelled.': 'Partage annulé.', 'Copy failed. Here is the link:': 'Copie impossible. Voici le lien :',
 };

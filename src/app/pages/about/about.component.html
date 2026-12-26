@@ -17,16 +17,32 @@
       <div class="team_member--info">
         <h2>{{ team.getName() }}</h2>
         <h3>{{ 'Founder' | tr }}</h3>
-        <a [href]="team.getGithub()">
+        <a [href]="team.getGithub()" target="_blank" rel="noopener noreferrer">
           <p>{{ 'Github' | tr }}</p>
           <fa-icon [icon]="faGithub"></fa-icon>
         </a>
 
-        <a [href]="team.getLinkedin()">
+        <a [href]="team.getLinkedin()" target="_blank" rel="noopener noreferrer">
           <p>{{ 'Linkedin' | tr }}</p>
           <fa-icon [icon]="faLinkedin"></fa-icon>
         </a>
       </div>
     </li>
   </ul>
+
+  <section class="about-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
+    <h2>{{ 'Follow Chefs’ Compass' | tr }}</h2>
+    <div class="about-social__links">
+      <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr">
+        <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
+        <span>Instagram <small>@chefscompass.lille</small></span>
+      </a>
+      <a href="https://www.facebook.com/profile.php?id=61598260462452" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Facebook' | tr">
+        <fa-icon [icon]="faFacebook" aria-hidden="true"></fa-icon>
+        <span>Facebook <small>Chefs’ Compass</small></span>
+      </a>
+    </div>
+  </section>
 </section>

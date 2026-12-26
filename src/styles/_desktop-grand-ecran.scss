@@ -1,0 +1,276 @@
+/* Arturo 2026-12-26 — ordinateur grand écran (captures 2560×1080).
+   Une seule colonne de contenu, 1680 px max, alignée header /
+   bannières / cartes / footer. Clair et sombre : même géométrie.
+   Mobile et < 1440 px intacts. Importé en dernier : ces règles
+   gagnent sur les anciennes couches ultrawide (2040/1320 px). */
+@media (min-width: 1440px) {
+  :root {
+    --cc-desk-content: 1680px;
+    --cc-desk-side: max(48px, calc((100vw - var(--cc-desk-content)) / 2));
+  }
+
+  /* ---------- Header aligné sur la colonne, logo + nom ---------- */
+  body app-navbar header.header:not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home {
+    padding-inline: var(--cc-desk-side) !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass {
+    overflow: visible !important;
+  }
+  body app-navbar header .compass-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    white-space: nowrap !important;
+  }
+  body app-navbar header .nav-logo {
+    width: 42px !important; height: 42px !important;
+    background: transparent !important; border-radius: 0 !important;
+  }
+  body app-navbar header .brand-name.brand-name {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    font-size: 1.3rem !important;
+  }
+  /* Cook now décollé du logo + nom, jamais collé. */
+  body .wrapper--home app-navbar header.header--home .home-cook-now.home-cook-now.home-cook-now {
+    margin-left: 18px !important;
+  }
+
+  /* ---------- Colonne unique 1680 : Recettes / Communauté /
+     fiche recette / À propos ---------- */
+  body app-all-recipes, body app-community, body app-single-recipe, body app-about {
+    display: block !important;
+    width: min(var(--cc-desk-content), calc(100vw - 96px)) !important;
+    max-width: var(--cc-desk-content) !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  body app-all-recipes .page-title,
+  body app-community .community,
+  body app-single-recipe .container,
+  body app-single-recipe .recipe,
+  body app-about .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---------- Recettes : bannière pleine colonne, titre entier,
+     un seul accès filtres (près de la recherche, dans le header) ---------- */
+  body app-all-recipes section.taste-banner.taste-banner {
+    display: grid !important;
+    grid-template-columns: minmax(380px, 0.9fr) minmax(560px, 1.4fr) !important;
+    align-items: center !important;
+    column-gap: 56px !important;
+    row-gap: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 22px 0 18px !important;
+    padding: 34px 48px !important;
+    box-sizing: border-box !important;
+  }
+  body app-all-recipes section.taste-banner .taste-question {
+    margin: 0 !important;
+    max-width: 24ch !important;
+    text-wrap: balance;
+    line-height: 1.15 !important;
+  }
+  body app-all-recipes section.taste-banner .taste-chips,
+  body app-all-recipes section.taste-banner .rating-sort {
+    justify-content: flex-end !important;
+  }
+  body app-all-recipes section.taste-banner .rating-sort {
+    grid-column: 2 !important;
+    margin-top: 0 !important;
+  }
+  /* Le bouton « Filtrer » isolé à gauche disparaît sur grand écran :
+     l'accès filtres unique est l'icône près de la recherche.
+     Les chips de filtres actifs restent visibles, alignées à droite. */
+  body app-all-recipes .creation-filters {
+    justify-content: flex-end !important;
+    margin: 0 0 14px !important;
+    min-height: 0 !important;
+  }
+  body app-all-recipes .creation-filters__open { display: none !important; }
+  body app-all-recipes .allrecipes_container.allrecipes_container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---------- Communauté : bannière pleine colonne, stats
+     simplifiées, carte invité centrée lisible ---------- */
+  body app-community .community_hero.page-banner.page-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 320px !important;
+    max-height: none !important;
+    margin: 0 0 28px !important;
+    padding: 44px 56px !important;
+    border-radius: 28px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  body app-community .community_hero h1,
+  body app-community .community_hero .community_intro {
+    width: min(1040px, 100%) !important;
+    max-width: 1040px !important;
+    margin-inline: auto !important;
+    text-align: center !important;
+  }
+  /* Encombrement démo/technique retiré du hero grand écran :
+     slogan secondaire, mention démo finale et 4e stat « exemple ».
+     L'état réel (aucun membre / exemples étiquetés) reste affiché. */
+  body app-community .community_hero .community-premium,
+  body app-community .community_hero p.community_demo:last-of-type,
+  body app-community .community_stats li:last-child {
+    display: none !important;
+  }
+  body app-community .community_hero .community_demo,
+  body app-community .community_hero .community_stats {
+    width: min(920px, 100%) !important;
+    max-width: 920px !important;
+    margin-inline: auto !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  body app-community .guest-gate.guest-gate {
+    width: min(920px, 100%) !important;
+    max-width: 920px !important;
+    margin: 24px auto !important;
+    padding: 28px 40px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+  }
+  body app-community .guest-gate p {
+    max-width: 68ch !important;
+    margin-inline: auto !important;
+  }
+  body app-community .guest-gate__btn {
+    min-width: 240px !important;
+    min-height: 52px !important;
+  }
+  body app-community .community_tabs.community_tabs {
+    width: min(720px, 100%) !important;
+    max-width: 720px !important;
+    margin: 24px auto !important;
+    box-sizing: border-box !important;
+  }
+  body app-community .community_tabs--single .active {
+    width: 100% !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+  body app-community .community_filter,
+  body app-community .community_grid,
+  body app-community .community_share {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---------- Fiche recette : image + titre de la recette,
+     contenu pleine colonne, carte invité centrée ---------- */
+  body app-single-recipe .page-banner--detail.page-banner--detail {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 340px !important;
+    margin: 0 0 28px !important;
+    padding: 40px 56px !important;
+    border-radius: 28px !important;
+    box-sizing: border-box !important;
+    background-size: cover !important;
+    background-position: center 42% !important;
+    box-shadow: inset 0 0 0 999px rgba(24, 19, 16, 0.38) !important;
+  }
+  body app-single-recipe .page-banner--detail .page-banner__veil {
+    max-width: 860px !important;
+  }
+  body app-single-recipe .comment_guest-gate.comment_guest-gate {
+    width: min(920px, 100%) !important;
+    max-width: 920px !important;
+    margin: 24px auto !important;
+    padding: 28px 40px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+  }
+  body app-single-recipe .comment_guest-gate p {
+    max-width: 68ch !important;
+    margin-inline: auto !important;
+  }
+  body app-single-recipe .comment_guest-actions {
+    justify-content: center !important;
+  }
+
+  /* ---------- Footer aligné colonne, réseaux visibles ---------- */
+  body app-footer footer {
+    padding-inline: var(--cc-desk-side) !important;
+    box-sizing: border-box !important;
+  }
+  body app-footer footer .content.content {
+    width: min(var(--cc-desk-content), 100%) !important;
+    max-width: var(--cc-desk-content) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  /* Marque entière sans toucher Accueil : zone élargie, Cook now
+     resserré mais toujours espacé du nom. */
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass {
+    width: 224px !important; min-width: 224px !important; max-width: 224px !important;
+  }
+  body app-navbar header .nav-logo { width: 38px !important; height: 38px !important; }
+  body app-navbar header .brand-name.brand-name { font-size: 1.18rem !important; }
+  body .wrapper--home app-navbar header.header--home .home-cook-now.home-cook-now.home-cook-now {
+    width: 112px !important; min-width: 112px !important; max-width: 112px !important;
+    padding-inline: 8px !important;
+  }
+  /* Titres de sections Recettes alignés sur les cartes. */
+  body app-all-recipes .allrecipes--title.allrecipes--title {
+    margin-left: 0 !important; padding-inline: 0 !important; text-align: left !important;
+  }
+  /* Commentaires fiche : pleine colonne, carte invité 920 centrée. */
+  body app-single-recipe .recipe_comments,
+  body app-single-recipe .recipe_comments--send {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  /* Accueil : piste marque élargie, logo + nom entiers, Cook now
+     après le nom avec un vrai espace, jamais par-dessus. */
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns: 404px minmax(0, 1fr) 0 44px 72px !important;
+  }
+  body .wrapper--home app-navbar header.header--home .home-cook-now.home-cook-now.home-cook-now {
+    justify-self: start !important;
+    margin-left: 242px !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  /* Nav décollée du nom de marque, bannière À propos pleine colonne. */
+  body app-navbar header .links_menu.links_menu.links_menu { margin-left: 36px !important; }
+  body app-about .page-banner.page-banner {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; border-radius: 28px !important;
+    box-sizing: border-box !important;
+  }
+}

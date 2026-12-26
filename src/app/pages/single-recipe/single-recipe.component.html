@@ -1,5 +1,5 @@
 <app-back-button></app-back-button>
-<section class="page-banner page-banner--detail"><div class="page-banner__veil"><p class="page-banner__eyebrow">Chefs’ Compass</p><h2>{{ 'A plate worth remembering' | tr }}</h2><p>{{ 'Technique, balance and flavour in every detail.' | tr }}</p></div></section>
+<section class="page-banner page-banner--detail" *ngIf="recipe" [style.background-image]="'url(' + imageSrc(recipe) + ')'"><div class="page-banner__veil"><p class="page-banner__eyebrow">{{ recipe.category.categoryName | tr }} · {{ recipe.country.countryName | tr }}</p><h2>{{ displayTitle }}</h2></div></section>
 <div class="container">
   <div class="recipe">
     <div class="recipe_own-actions" *ngIf="isUserCreateRecipe">
@@ -90,7 +90,7 @@
     </article>
 
     <article class="recipe_details">
-      <section class="recipe_details--ingredients">
+      <section class="recipe_details--ingredients" id="ingredients">
         <h2>{{ 'Ingredients' | tr }}</h2>
         <div class="servings-control">
           <span id="servings-label">{{ 'Servings' | tr }}</span>
@@ -101,6 +101,7 @@
         <p class="ingredients-progress" aria-live="polite">{{ checkedCount }} / {{ recipe.ingredientRecipes.length }} {{ 'ingredients ready' | tr }}
           <button type="button" *ngIf="checkedCount" (click)="resetIngredientChecks()">{{ 'Reset checks' | tr }}</button></p>
         <p class="ingredients-share" *ngIf="auth.isLoggedIn()"><button type="button" class="recipe_share-btn recipe_share-btn--external" (click)="shareShoppingList()">{{ 'Share shopping list' | tr }}</button></p>
+        <p class="ingredients-share-feedback" *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage | tr }}</p>
         <ul class="ingredients-checklist">
           <li *ngFor="let ingredient of recipe.ingredientRecipes; let i = index" [appCardBounce]="i">
             <label [class.is-checked]="checkedIngredients.has(i)">

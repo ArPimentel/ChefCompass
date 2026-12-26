@@ -134,3 +134,21 @@ span {
 /* Arturo fondateur seul, centré. */
 .team { width:100%; justify-content:center; }
 .team_member { margin-inline:auto; }
+
+/* Réseaux sociaux Chefs' Compass sous la carte fondateur. */
+.about-social { margin-top: 36px; text-align: center; }
+.about-social h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.about-social__links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.about-social__links a {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 10px 22px; border-radius: 999px;
+  border: 1.5px solid #c6530a; background: #fff8f1; color: #33261d;
+  text-decoration: none; font-size: 1.1rem; font-weight: 700;
+}
+.about-social__links a fa-icon { font-size: 1.5rem; color: #c6530a; }
+.about-social__links a small { font-weight: 600; opacity: .75; }
+.about-social__links a:hover, .about-social__links a:focus-visible { background: #ffe9d6; }
+:host-context(body.dark-mode) .about-social__links a { background: #2b2018; color: #f3e9df; border-color: #ffab73; }
+:host-context(body.dark-mode) .about-social__links a fa-icon { color: #ffab73; }
+:host-context(body.dark-mode) .about-social__links a:hover,
+:host-context(body.dark-mode) .about-social__links a:focus-visible { background: #3a2a1e; }

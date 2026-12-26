@@ -186,7 +186,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   /** Tap section nav : ferme la connexion ouverte, puis navigation. */
-  closeLogin(): void { this.loginModal.close(); }
+  closeLogin(): void { this.loginModal.closeForNavigation(); }
 
   onLoginSuccess(users: Users): void {
     this.userFirstName = users.firstname;

@@ -14,6 +14,8 @@ import { Router } from '@angular/router';
 })
 export class LoginModalComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
+  /** Vraie session ouverte pendant cette modale (reprise d'intention). */
+  authenticated = false;
   mode: 'login' | 'signup' | 'forgot' | 'reset' = 'login';
   resetToken = '';
   firstName = '';
@@ -411,6 +413,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     const user = await this.authUserService.onLoginSuccess(response);
     this.isLoggedIn = this.authUserService.isLoggedIn();
     if (!user) { this.errorMessage = this.t('invalidLogin'); return; }
+    this.authenticated = true;
     // Aucun stockage d'identifiants par le site : autocomplete natif seulement.
     this.users.mergeGuestFavoritesIntoAccount(user.id || '');
     await this.users.syncFavoritesFromApi();

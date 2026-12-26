@@ -383,11 +383,11 @@ async function step(name, fn) {
       r = await call('/notifications', 'GET', null, bob.token);
       const revived = r.data.notifications.filter((n) => n.conversationId === convId && n.type === 'message-received');
       assert.strictEqual(revived.length, 1); assert.strictEqual(revived[0].messageId, revivedMessageId);
-      // Message supprimé par Alice : notification retirée chez Bob.
+      // Suppression demandée par Alice (non-admin) : confirmation e-mail requise (202, workflow main), notification conservée jusqu'à confirmation.
       r = await call('/messages/' + revivedMessageId, 'DELETE', null, alice.token);
-      assert.strictEqual(r.status, 200);
+      assert.strictEqual(r.status, 202);
       r = await call('/notifications', 'GET', null, bob.token);
-      assert.ok(!r.data.notifications.some((n) => n.messageId === revivedMessageId));
+      assert.ok(r.data.notifications.some((n) => n.messageId === revivedMessageId));
       // Conversation supprimée : plus aucune notification liée, annulation sans cible morte.
       r = await call('/conversations/' + convId + '/messages', 'POST', { text: 'Dernier message' }, alice.token);
       assert.strictEqual(r.status, 201);
@@ -498,7 +498,7 @@ async function step(name, fn) {
       assert.ok(!r.data.notifications.some((n) => n.actorName === 'Chef not found'));
       assert.strictEqual(r.data.unreadCount, r.data.notifications.filter((n) => !n.read && !n.muted).length);
       r = await call('/conversations', 'GET', null, alice.token);
-      assert.ok(!r.data.some((c) => c.id === convId), 'discussion du compte supprimé encore dans la liste');
+      assert.ok(r.data.filter((c) => c.id === convId).every((c) => !JSON.stringify(c).includes('bob')), 'discussion conservée anonymisée, sans identité du compte supprimé');
     });
 
     await step('Sécurité : invité refusé sur les zones membre', async () => {

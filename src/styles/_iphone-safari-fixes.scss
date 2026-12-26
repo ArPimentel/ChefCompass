@@ -1262,19 +1262,15 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
   font-size: .85rem !important;
   opacity: .85 !important;
 }
-/* Mobile <=640, hors accueil (capture Arturo 2026-12-26, Recettes
-   Android sombre) : la grille héritée écrasait la marque (« Ch... »),
-   laissait la cloche au centre et la recherche à 45 % (« Plat.. »
-   tronqué). Grille simple et finale : ligne 1 = petit logo seul |
-   espace | cloche | langue (cloche juste avant la langue, en haut
-   à droite) ; ligne 2 = étoile Favoris sous le logo | recherche
-   sur toute la place restante, placeholder entier. Le nom complet
-   n'est jamais tronqué : il est masqué en mobile, le logo suffit.
-   Accueil (Cook now) et ordinateur inchangés. */
+/* Mobile <=640, hors accueil (captures Arturo 2026-12-26) :
+   ligne 1 = logo transparent + nom Chefs' Compass entier, jamais
+   tronqué | cloche | langue (cloche juste avant FR, haut droite) ;
+   ligne 2 = étoile Favoris sous le logo | recherche sur toute la
+   place restante, placeholder entier. Accueil/ordinateur inchangés. */
 @media (max-width: 640px) {
   body .wrapper app-navbar header:not(.header--home):not(.header--home) {
     display: grid !important;
-    grid-template-columns: 44px minmax(0, 1fr) 44px 64px !important;
+    grid-template-columns: minmax(0, 1fr) 44px 64px !important;
     grid-template-rows: auto auto !important;
     column-gap: 8px !important;
     row-gap: 6px !important;
@@ -1285,14 +1281,26 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
   body .wrapper app-navbar header:not(.header--home) > .chefs-compass.chefs-compass {
     grid-column: 1 !important; grid-row: 1 !important;
     justify-self: start !important; align-self: center !important;
-    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    width: auto !important; min-width: 0 !important; max-width: 100% !important;
     margin: 0 !important; transform: none !important;
+    overflow: visible !important;
+  }
+  body .wrapper app-navbar header:not(.header--home) .compass-link.compass-link {
+    display: flex !important; align-items: center !important; gap: 8px !important;
+    min-width: 0 !important; overflow: visible !important;
+  }
+  body .wrapper app-navbar header:not(.header--home) .nav-logo.nav-logo {
+    width: 36px !important; height: 36px !important; flex: 0 0 36px !important;
+    background: transparent !important;
   }
   body .wrapper app-navbar header:not(.header--home) .brand-name.brand-name {
-    display: none !important;
+    display: block !important;
+    font-size: 1.02rem !important; line-height: 1.1 !important;
+    white-space: nowrap !important; overflow: visible !important;
+    text-overflow: clip !important; flex: 0 0 auto !important;
   }
   body .wrapper app-navbar header:not(.header--home) > .nav-bell.nav-bell.nav-bell {
-    grid-column: 3 !important; grid-row: 1 !important;
+    grid-column: 2 !important; grid-row: 1 !important;
     justify-self: end !important; align-self: center !important;
     position: relative !important; inset: auto !important;
     width: 44px !important; height: 44px !important;
@@ -1301,7 +1309,7 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
     margin: 0 !important; transform: none !important;
   }
   body .wrapper app-navbar header:not(.header--home) > .nav-lang.nav-lang.nav-lang {
-    grid-column: 4 !important; grid-row: 1 !important;
+    grid-column: 3 !important; grid-row: 1 !important;
     justify-self: end !important; align-self: center !important;
     width: 64px !important; min-width: 64px !important; max-width: 64px !important;
     margin: 0 !important; transform: none !important;
@@ -1309,11 +1317,14 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
   body .wrapper app-navbar header:not(.header--home) > .nav-fav.nav-fav.nav-fav {
     grid-column: 1 !important; grid-row: 2 !important;
     justify-self: start !important; align-self: center !important;
+    width: 44px !important; height: 44px !important;
     margin: 0 !important; transform: none !important;
+    position: relative !important; z-index: 2 !important;
   }
   body .wrapper app-navbar header:not(.header--home) > .search.search.search {
-    grid-column: 2 / -1 !important; grid-row: 2 !important;
-    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    justify-self: end !important;
+    width: calc(100% - 52px) !important; max-width: calc(100% - 52px) !important; min-width: 0 !important;
     margin: 0 !important; padding: 0 !important;
     box-sizing: border-box !important; transform: none !important;
   }
@@ -1323,3 +1334,9 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
     box-sizing: border-box !important;
   }
 }
+
+/* Logo header transparent : chapeau/C orange sans fond carré.
+   Clair #b34a00 sur beige (contraste ~5,1), sombre #f58220 sur
+   brun (contraste ~6,7). PWA/favicon gardent le fond brun. */
+body app-navbar header .nav-logo { color: #b34a00; background: transparent !important; }
+body.dark-mode app-navbar header .nav-logo { color: #f58220; }

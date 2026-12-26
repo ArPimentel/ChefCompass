@@ -186,3 +186,9 @@
 .recipe_share-community{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .recipe_share-feedback{text-align:center;margin:0 0 14px;font-weight:700;color:$cc-orange-dark}
 .ingredients-share{text-align:center;margin:0 0 10px}
+
+/* Ancre #ingredients : tombe pile sur le carré ingrédients,
+   sous le header fixe, desktop comme mobile. */
+#ingredients { scroll-margin-top: 96px; }
+.ingredients-share-feedback { font-weight: 700; color: #b84a06; }
+:host-context(body.dark-mode) .ingredients-share-feedback { color: #ffab73; }
