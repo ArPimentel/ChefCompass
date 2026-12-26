@@ -2,10 +2,22 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { AppModule } from './app/app.module';
 
+function signalAppReady(): void {
+  // Deux frames : le premier écran Angular est peint sous l'écran de
+  // lancement avant son fondu de sortie.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.dispatchEvent(new Event('chefcompass-ready'));
+  }));
+}
+
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
-  // eslint-disable-next-line no-console
-  .catch((err) => console.error(err));
+  .then(signalAppReady)
+  .catch((err) => {
+    signalAppReady();
+    // eslint-disable-next-line no-console
+    console.error(err);
+  });
 
 // PWA : service worker (installable, hors-ligne léger). Jamais en localhost dev.
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
