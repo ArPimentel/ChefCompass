@@ -39,8 +39,10 @@
       <p *ngIf="translationMessage" role="alert">{{ translationMessage | tr }}</p>
     </div>
     <p class="recipe_share-community">
-      <button type="button" class="recipe_share-btn" (click)="share.open(recipe)">{{ 'Send this recipe to someone →' | tr }}</button>
+      <button type="button" *ngIf="auth.isLoggedIn()" class="recipe_share-btn" (click)="share.open(recipe)">{{ 'Send this recipe to someone →' | tr }}</button>
+      <button type="button" *ngIf="auth.isLoggedIn()" class="recipe_share-btn recipe_share-btn--external" (click)="shareExternally()">{{ 'Share recipe' | tr }}</button>
     </p>
+    <p class="recipe_share-feedback" *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage | tr }}</p>
     <section class="recipe_origin">
       <h4 class="recipe_origin--back">{{ recipe.category.categoryName | tr }}</h4>
       <h4 class="recipe_origin--back">{{ 'Country:' | tr }} {{ recipe.country.countryName | tr }}</h4>
@@ -106,6 +108,7 @@
         </div>
         <p class="ingredients-progress" aria-live="polite">{{ checkedCount }} / {{ recipe.ingredientRecipes.length }} {{ 'ingredients ready' | tr }}
           <button type="button" *ngIf="checkedCount" (click)="resetIngredientChecks()">{{ 'Reset checks' | tr }}</button></p>
+        <p class="ingredients-share" *ngIf="auth.isLoggedIn()"><button type="button" class="recipe_share-btn recipe_share-btn--external" (click)="shareShoppingList()">{{ 'Share shopping list' | tr }}</button></p>
         <ul class="ingredients-checklist">
           <li *ngFor="let ingredient of recipe.ingredientRecipes; let i = index" [appCardBounce]="i">
             <label [class.is-checked]="checkedIngredients.has(i)">

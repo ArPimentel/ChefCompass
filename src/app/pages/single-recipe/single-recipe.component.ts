@@ -22,13 +22,51 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
   serverComments: any[] = []; commentsLoading = false; commentBusy = false; commentError = '';
   reportedComments = new Set<string>();
-  servingsChoice = 0; checkedIngredients = new Set<number>();
+  servingsChoice = 0; checkedIngredients = new Set<number>(); shareMessage = '';
   get baseServings(): number { return Math.max(1, Number(this.recipe?.servings) || 4); }
   get servings(): number { return this.servingsChoice || this.baseServings; }
   get checkedCount(): number { return this.checkedIngredients.size; }
   changeServings(delta: number): void { this.servingsChoice = Math.min(48, Math.max(1, this.servings + delta)); }
   toggleIngredient(i: number, checked: boolean): void { checked ? this.checkedIngredients.add(i) : this.checkedIngredients.delete(i); }
   resetIngredientChecks(): void { this.checkedIngredients.clear(); }
+  /** Partage externe (WhatsApp, Instagram, SMS…) : Web Share du téléphone,
+      sinon copie du texte + lien dans le presse-papiers. */
+  private recipeUrl(): string {
+    const slug = this.recipe?.recipeSlug || '';
+    return 'https://chef-compass.fr/recipes/' + encodeURIComponent(slug);
+  }
+  private ingredientsText(): string {
+    return this.recipe.ingredientRecipes.map((_, i) => '- ' + this.displayIngredient(i)).join('\n');
+  }
+  private async shareText(title: string, text: string): Promise<void> {
+    const url = this.recipeUrl();
+    try {
+      if ((navigator as any).share) { await (navigator as any).share({ title, text, url }); return; }
+      throw new Error('no-web-share');
+    } catch (e: any) {
+      if (e?.name === 'AbortError') return; // annulé par l'utilisateur
+      try {
+        await navigator.clipboard.writeText(text + '\n' + url);
+        this.shareMessage = 'Copied! Paste it wherever you like.';
+      } catch { this.shareMessage = 'Sharing is not available on this device.'; }
+    }
+  }
+  async shareExternally(): Promise<void> {
+    if (!this.auth.isLoggedIn()) return;
+    this.shareMessage = '';
+    const steps = this.recipe.steps.map((_, i) => (i + 1) + '. ' + this.displayStep(i)).join('\n');
+    const text = this.displayTitle + ' — Chefs’ Compass\n\n'
+      + this.language.t('Ingredients') + ' (' + this.servings + ' ' + this.language.t('servings') + ')\n'
+      + this.ingredientsText() + '\n\n' + this.language.t('Steps') + '\n' + steps;
+    await this.shareText(this.displayTitle, text);
+  }
+  async shareShoppingList(): Promise<void> {
+    if (!this.auth.isLoggedIn()) return;
+    this.shareMessage = '';
+    const text = this.language.t('Shopping list') + ' — ' + this.displayTitle
+      + ' (' + this.servings + ' ' + this.language.t('servings') + ')\n' + this.ingredientsText();
+    await this.shareText(this.language.t('Shopping list'), text);
+  }
   /** Quantités libres : seuls les nombres reconnus sont mis à l'échelle,
       « au goût » / garniture restent tels quels. */
   scaleQuantity(quantity: string): string {
@@ -102,7 +140,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           || all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
-          this.recipe = recipe; this.rating = recipe.ratingSummary?.myRating || 0; this.tempRating = this.rating; this.servingsChoice = 0; this.checkedIngredients.clear(); this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
+          this.recipe = recipe; this.rating = recipe.ratingSummary?.myRating || 0; this.tempRating = this.rating; this.servingsChoice = 0; this.checkedIngredients.clear(); this.shareMessage = ''; this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);

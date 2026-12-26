@@ -175,3 +175,7 @@
 .ingredients-checklist label.is-checked span{opacity:.55;text-decoration:line-through}
 .ingredients-checklist input:focus-visible{outline:3px solid rgba(249,107,17,.45);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.servings-control button,.ingredients-checklist label{transition:none}}
+
+.recipe_share-community{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.recipe_share-feedback{text-align:center;margin:0 0 14px;font-weight:700;color:$cc-orange-dark}
+.ingredients-share{text-align:center;margin:0 0 10px}
