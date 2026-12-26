@@ -189,6 +189,6 @@
 
 /* Ancre #ingredients : tombe pile sur le carré ingrédients,
    sous le header fixe, desktop comme mobile. */
-#ingredients { scroll-margin-top: 0; }
+#ingredients { scroll-margin-top: 64px; }
 .ingredients-share-feedback { font-weight: 700; color: #b84a06; }
 :host-context(body.dark-mode) .ingredients-share-feedback { color: #ffab73; }

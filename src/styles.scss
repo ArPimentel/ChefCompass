@@ -103,8 +103,10 @@ body app-community :is(.creation-option, .creation-filters__body, .community_car
 }
 body app-community .creation-option { user-select: none; -webkit-user-select: none; }
 
-@media (max-width:1023px){app-navbar header .brand-name{font-size:1.2rem !important;white-space:nowrap}}
+@media (max-width:1023px){body .wrapper.wrapper.wrapper.wrapper app-navbar header .brand-name{font-size:1.2rem !important;white-space:nowrap}}
 .favorites-tools{align-items:stretch !important}.favorites-search{display:flex !important}.favorites-search input{flex:1 1 auto;height:52px !important}
 .favorites-tools{height:52px}
 .favorites-filters__open{align-self:flex-start !important}
 .favorites-search{align-self:flex-start !important}
+body .wrapper.wrapper.wrapper .favorites-search{margin-top:0 !important}
+.recipe_share-btn{scroll-margin:140px 0}
