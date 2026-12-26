@@ -25,7 +25,7 @@ for (const kind of ['verify','welcome','reset','passwordChanged','deleted','newD
 const { DEFAULTS: EMAIL_TEMPLATE_DEFAULTS } = require('./email-templates');
 for (const lang of ['fr','en','es']) {
   const mail = buildEmail('announcement', lang, { name: 'Arturo', announcement: 'Annonce <test> à tous', link: 'https://chef-compass.fr/community?lang=' + lang, template: EMAIL_TEMPLATE_DEFAULTS.announcement[lang] });
-  assert.ok(mail.html.includes('https://chef-compass.fr/assets/email-logo.png'), lang + ' logo en-tête');
+  assert.ok(mail.html.includes('https://chef-compass.fr/assets/icon-192.png'), lang + ' logo en-tête');
   assert.ok(mail.html.includes('mailto:contact@chef-compass.fr'), lang + ' signature contact');
   assert.ok(mail.html.includes('href="https://chef-compass.fr/community?lang=' + lang + '"'), lang + ' bouton annonce');
   assert.ok(mail.html.includes('href="https://chef-compass.fr"'), lang + ' lien site pied');

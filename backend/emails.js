@@ -340,7 +340,7 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffaf4;border-radius:28px;overflow:hidden;box-shadow:0 18px 48px rgba(74,44,20,.18);">
         <tr><td style="background:#241812;background:linear-gradient(135deg,#241812 0%,#4a2412 58%,#9a3412 100%);padding:34px 36px 30px;text-align:center;">
-          <a href="https://chef-compass.fr" style="text-decoration:none;"><img src="https://chef-compass.fr/assets/email-logo.png" width="76" height="76" alt="" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#fff7ed;color:#fff7ed;font-size:0;line-height:0;"></a>
+          <a href="https://chef-compass.fr" style="text-decoration:none;"><img src="https://chef-compass.fr/assets/icon-192.png" width="76" height="76" alt="Chefs’ Compass" style="display:block;margin:0 auto;width:76px;height:76px;border:0;border-radius:20px;background:#241812;color:#fb923c;font-size:15px;font-weight:800;line-height:76px;text-align:center;"></a>
           <div style="margin-top:10px;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.5px;color:#fff7ed;">Chefs’ <span style="color:#fb923c;">Compass</span></div>
           <div style="margin-top:8px;font-size:15px;line-height:1.45;color:#fed7aa;">${escapeHtml(copy.tagline)}</div>
         </td></tr>
