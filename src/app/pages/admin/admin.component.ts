@@ -126,6 +126,7 @@ export class AdminComponent implements OnInit, OnDestroy {
      Petit écran d'ordinateur (pointer fin + hover) = desktop, pas smartphone. */
   deviceKind: 'desktop' | 'tablet' | 'phone' = 'desktop';
   private deviceListener = (): void => this.updateDevice();
+  private loginListener = (): void => { void this.load(); };
   private mediaQueries: MediaQueryList[] = [];
 
   get readOnlyAdmin(): boolean {
@@ -309,9 +310,11 @@ export class AdminComponent implements OnInit, OnDestroy {
       mq.addEventListener?.('change', this.deviceListener);
       this.mediaQueries.push(mq);
     }
+    window.addEventListener('chefcompass-admin-login', this.loginListener);
     if (this.api.hasToken) void this.load();
   }
   ngOnDestroy(): void {
+    window.removeEventListener('chefcompass-admin-login', this.loginListener);
     window.removeEventListener('resize', this.deviceListener);
     window.removeEventListener('orientationchange', this.deviceListener);
     for (const mq of this.mediaQueries) mq.removeEventListener?.('change', this.deviceListener);

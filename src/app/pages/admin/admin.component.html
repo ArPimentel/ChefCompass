@@ -10,7 +10,10 @@
   <button type="button" class="btn btn--neutral admin_reload" (click)="load()" [disabled]="loading">
     {{ (loading ? 'Loading…' : 'Refresh moderation') | tr }}
   </button>
-  <p class="notice notice--error" *ngIf="error" role="alert">{{ error | tr }}</p>
+  <p class="notice" *ngIf="loading" role="status">{{ 'Loading…' | tr }}</p>
+  <p class="notice notice--error" *ngIf="error" role="alert">{{ error | tr }}
+    <button type="button" class="btn btn--neutral" (click)="load()" [disabled]="loading">{{ 'Try again' | tr }}</button>
+  </p>
   <p class="notice notice--success" *ngIf="message" role="status">{{ message | tr }}</p>
 
   <article class="member_card" *ngIf="resetTestPassword" role="alert">
