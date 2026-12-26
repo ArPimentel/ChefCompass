@@ -463,7 +463,7 @@
       <h2>{{ 'Members' | tr }} <span class="count">{{ memberUsers.length }}</span></h2>
       <article class="member_card">
         <h3>{{ 'Create a test profile' | tr }}</h3>
-        <p class="member_spec">{{ 'For troubleshooting and debugging only. Simple form, admin only. Use a test email (example.com, .test…): no email is sent and real users still confirm their email as usual.' | tr }}</p>
+        <p class="member_spec">{{ 'For troubleshooting and debugging only. Simple form, admin only. Type the test email yourself (example.com, .test…), it is never generated from the name and it is the login email: no email is sent and real users still confirm their email as usual.' | tr }}</p>
         <label class="field">{{ 'First name' | tr }}<input [(ngModel)]="testFirstName" maxlength="60" autocomplete="off" /></label>
         <label class="field">{{ 'Test email' | tr }}<input [(ngModel)]="testProfileEmail" type="email" placeholder="test@example.com" autocomplete="off" /></label>
         <label class="field">{{ 'Password' | tr }}<input [(ngModel)]="testPassword" type="password" minlength="8" autocomplete="off" /></label>
