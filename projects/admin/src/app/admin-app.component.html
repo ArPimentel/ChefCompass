@@ -1,5 +1,5 @@
 <header class="admin-shell-header">
-  <strong>Chefs' Compass — Admin</strong>
+  <strong translate="no" class="notranslate">Chefs' Compass — Admin</strong>
   <span *ngIf="state === 'panel' && userEmail">{{ userEmail }}</span>
   <button *ngIf="state === 'panel' || state === 'refused'" type="button" (click)="logout()">Se déconnecter</button>
 </header>
@@ -25,5 +25,10 @@
     <p>{{ error || 'Ce compte n\'est ni admin ni modérateur.' }}</p>
   </section>
 
-  <router-outlet *ngIf="state === 'panel'"></router-outlet>
+  <!-- Outlet toujours présent : ajouté après la navigation initiale,
+       Angular ne rendait rien (page vide sous l'en-tête). Masqué
+       tant que la session admin n'est pas confirmée. -->
+  <div [hidden]="state !== 'panel'">
+    <router-outlet></router-outlet>
+  </div>
 </main>

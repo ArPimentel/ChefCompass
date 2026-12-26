@@ -53,6 +53,9 @@ export class AdminAppComponent implements OnInit {
       this.api.saveSession(token, response.user);
       this.password = '';
       this.showPanelOrRefuse();
+      // Le panneau (déjà monté, masqué) recharge ses données avec
+      // la nouvelle session, sans rechargement de page.
+      if (this.state === 'panel') window.dispatchEvent(new CustomEvent('chefcompass-admin-login'));
       if (this.state === 'refused') this.error = 'Ce compte n\'est ni admin ni modérateur.';
     } catch (e: any) {
       this.error = e?.status === 0
