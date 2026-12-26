@@ -890,3 +890,31 @@ body .carousel-btn, body .scroll-btn, body .arrow-btn {
     min-height: 44px !important;
   }
 }
+
+/* Filtres en theme sombre, partout et a toutes les tailles : les regles
+   existantes venaient avec des media queries et des specificites differentes
+   selon la page ; ce bloc unique et cible les couvre toutes. */
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel,
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel * {
+  background-color: transparent !important;
+}
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel {
+  background: #17171c !important;
+  color: #f5efe6 !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+}
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel :is(label, span, p, small, h1, h2, h3, h4, legend, .creation-filters__label) {
+  color: #f5efe6 !important;
+}
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel :is(input, select, textarea) {
+  background: #232329 !important;
+  color: #f5efe6 !important;
+  border-color: rgba(255, 255, 255, .2) !important;
+}
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel :is(button, .creation-filters__option) {
+  color: #f5efe6 !important;
+}
+html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__panel :is(button.active, .creation-filters__option.active, [aria-pressed="true"]) {
+  background: #f26a1b !important;
+  color: #fff !important;
+}
