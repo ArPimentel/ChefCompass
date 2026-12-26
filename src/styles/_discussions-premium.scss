@@ -1083,3 +1083,29 @@ body app-community .chat_bubble {
   }
 }
 
+/* Arturo 2026-12-25 : langues iPhone Safari. Les anciennes règles hover
+   (.lang-switch button:not(.active) opacity/pointer-events) ne doivent
+   jamais neutraliser le menu tactile. Dernier partiel importé = prime. */
+@media (pointer: coarse) {
+  body app-navbar header { overflow: visible !important; }
+  body app-navbar header .nav-lang,
+  body app-navbar header .lang-switch {
+    overflow: visible !important; pointer-events: auto !important;
+    position: relative !important; z-index: 3001 !important;
+  }
+  body app-navbar header .lang-switch .lang-trigger {
+    opacity: 1 !important; visibility: visible !important;
+    pointer-events: auto !important; touch-action: manipulation !important;
+    position: static !important; transform: none !important;
+  }
+  body app-navbar header .lang-switch .lang-menu {
+    display: flex !important; opacity: 1 !important; visibility: visible !important;
+    pointer-events: auto !important; z-index: 3002 !important;
+    position: absolute !important; top: calc(100% + 8px) !important; right: 0 !important;
+  }
+  body app-navbar header .lang-switch .lang-menu button {
+    display: flex !important; opacity: 1 !important; visibility: visible !important;
+    pointer-events: auto !important; touch-action: manipulation !important;
+    position: static !important; transform: none !important; min-height: 48px !important;
+  }
+}

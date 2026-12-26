@@ -10,7 +10,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
   selector: 'app-language-switcher',
   template: `
     <div class="lang-switch notranslate" translate="no">
-      <button type="button" class="lang-trigger" (click)="toggle()"
+      <button type="button" class="lang-trigger" (click)="toggle($event)"
               [attr.aria-expanded]="open" aria-haspopup="listbox"
               [attr.aria-label]="language.lang === 'fr' ? 'Langue' : language.lang === 'es' ? 'Idioma' : 'Language'">
         {{ language.lang.toUpperCase() }}<span class="lang-caret" aria-hidden="true">▾</span>
@@ -19,7 +19,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
         <button type="button" *ngFor="let l of langs" role="option"
                 [class.active]="language.lang === l"
                 [attr.aria-selected]="language.lang === l"
-                (click)="choose(l)">
+                (click)="choose(l, $event)">
           <span>{{ l.toUpperCase() }}</span>
           <span class="lang-check" *ngIf="language.lang === l" aria-hidden="true">✓</span>
         </button>
@@ -27,7 +27,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
     </div>
   `,
   styles: [`
-    :host { display: inline-flex; flex: 0 0 auto; }
+    :host { display: inline-flex; flex: 0 0 auto; position: relative; z-index: 3001; pointer-events: auto; }
     .lang-switch { position: relative; width: 64px; height: 40px; flex: 0 0 64px; }
     .lang-trigger {
       width: 64px; height: 40px; min-height: 40px; box-sizing: border-box;
@@ -35,11 +35,11 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
       border-radius: 999px; border: 1.5px solid rgba(249,107,17,.65);
       background: rgba(255,248,238,.88); color: #5b3416;
       font-weight: 800; font-size: 13px; line-height: 1; cursor: pointer;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     }
     .lang-caret { font-size: 10px; color: #b3540a; }
     .lang-menu {
-      position: absolute; top: calc(100% + 8px); right: 0; z-index: 1200;
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 3002; pointer-events: auto;
       width: 140px; padding: 6px; box-sizing: border-box;
       display: flex; flex-direction: column; gap: 4px;
       border-radius: 16px; border: 1px solid rgba(249,107,17,.35);
@@ -49,7 +49,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
       height: 40px; min-height: 40px; box-sizing: border-box;
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 14px; border: none; border-radius: 11px; cursor: pointer;
-      background: transparent; color: #5b3416;
+      background: transparent; color: #5b3416; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       font-weight: 800; font-size: 14px; line-height: 1;
     }
     .lang-menu button:hover { background: #ffe8d2; color: #5b3416; }
@@ -70,7 +70,8 @@ export class LanguageSwitcherComponent implements OnDestroy {
   private overlayHandle: OverlayScrollHandle | null = null;
   langs: Lang[] = ['fr', 'en', 'es'];
   constructor(public language: LanguageService, private host: ElementRef<HTMLElement>, private overlayScroll: OverlayScrollService) {}
-  toggle(): void {
+  toggle(event?: Event): void {
+    event?.stopPropagation();
     if (this.open) this.close(true);
     else {
       this.overlayHandle = this.overlayScroll.acquire({
@@ -79,7 +80,8 @@ export class LanguageSwitcherComponent implements OnDestroy {
       this.open = true;
     }
   }
-  choose(lang: Lang): void {
+  choose(lang: Lang, event?: Event): void {
+    event?.stopPropagation();
     this.language.set(lang);
     this.close(true);
   }
@@ -91,7 +93,11 @@ export class LanguageSwitcherComponent implements OnDestroy {
   ngOnDestroy(): void { this.close(false); }
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
-    if (this.open && !(event.target as HTMLElement).closest('app-language-switcher')) this.close(false);
+    // Safari iOS : composedPath fiable même si la cible est un span/icône.
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    const inside = path.includes(this.host.nativeElement)
+      || !!(event.target as HTMLElement)?.closest?.('app-language-switcher');
+    if (this.open && !inside) this.close(false);
   }
   @HostListener('document:keydown.escape')
   onEscape(): void { this.close(true); }
