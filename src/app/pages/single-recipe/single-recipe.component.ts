@@ -191,7 +191,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           this.servingsChoice = portions >= 1 && portions <= 48 ? Math.round(portions) : 0;
           this.restoreCheckedIngredients(); this.shareMessage = '';
           if (this.route.snapshot.fragment === 'ingredients' || portions) {
-            const goIngredients = () => document.getElementById('ingredients')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }); setTimeout(goIngredients, 350); setTimeout(goIngredients, 1000);
+            const goIngredients = () => document.getElementById('ingredients')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }); setTimeout(goIngredients, 120); setTimeout(goIngredients, 450);
           } this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
