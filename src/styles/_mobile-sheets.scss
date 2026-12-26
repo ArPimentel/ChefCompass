@@ -99,21 +99,25 @@
   /* --- Partage recette : page entière, en-tête notifications --- */
   .sheet-backdrop {
     align-items: stretch !important; justify-content: stretch !important;
-    padding: 0 0 calc(var(--cc-sheet-bottom) - 16px) !important; box-sizing: border-box !important;
+    left: 0 !important; width: 100dvw !important; max-width: 100dvw !important; overflow-x: hidden !important;
+    /* Exactement au-dessus de la nav basse : son trait supérieur ne
+       traverse plus le bouton d'envoi sticky. */
+    padding: 0 0 var(--cc-sheet-bottom) !important; box-sizing: border-box !important;
     background: rgba(24,14,8,.42) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important;
   }
   .sheet {
-    width: 100% !important; max-width: none !important;
-    height: 100% !important; max-height: none !important;
+    width: 100dvw !important; max-width: 100dvw !important; margin: 0 !important;
+    height: 100% !important; max-height: none !important; overflow-x: hidden !important;
     border-radius: 0 !important; box-shadow: none !important;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 16px !important;
-    animation: cc-sheet-slide-in .32s cubic-bezier(.32,.72,.24,1) !important;
+    /* Aucun décalage horizontal d'entrée : titre/cartes jamais coupés. */
+    animation: none !important; transform: none !important;
   }
-  .sheet_head { min-height: 52px; }
-  .sheet_head h2 { font-size: 21px !important; font-weight: 800; letter-spacing: -.01em; }
+  .sheet_head { min-height: 52px; min-width: 0; }
+  .sheet_head h2 { font-size: clamp(17px, 5vw, 21px) !important; font-weight: 800; letter-spacing: -.01em; min-width: 0; overflow-wrap: break-word; }
   .sheet_icon { background: transparent !important; color: inherit !important; font-size: 22px !important; }
   .sheet_send-selected, .sheet_confirm .sheet_send {
-    position: sticky; bottom: 0;
+    position: sticky; bottom: 12px; z-index: 3;
   }
 
   /* --- Connexion : page entière ras nav, onglets en chips --- */

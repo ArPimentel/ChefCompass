@@ -23,7 +23,7 @@ console.log('Smoke UI Chefs’ Compass (statique + lecture seule)');
 const routing = read('src/app/app-routing.module.ts');
 for (const route of ["path: ''", "path: 'recipes'", "path: 'community'",
   "path: 'conversations'", "path: 'favourites'", "path: 'add-recipe'",
-  "path: 'mon-profil'", "path: 'admin'"])
+  "path: 'mon-profil'"])
   check('Route ' + route, routing.includes(route));
 
 const navbar = fs.readdirSync(path.join(root, 'src/app/component/navbar'))
@@ -90,7 +90,7 @@ check('Catalogue : version membre approuvée représentante, refresh à l’entr
   read('src/app/pages/all-recipes/all-recipes.component.ts').includes('refreshAll()') &&
   read('src/app/pages/admin/admin.component.ts').includes('upsertApiRecipe(r.recipe)'));
 check('Header mobile : sélecteur réel sans classe .header fantôme',
-  !read('src/styles/_iphone-safari-fixes.scss').includes('header.header') &&
+  !/header\.header(?![-\w])/.test(read('src/styles/_iphone-safari-fixes.scss')) &&
   read('src/styles/_iphone-safari-fixes.scss').includes('header:not(.header--home) .nav-bell'));
 check('Bandeau flash borné (pas plein écran vert)',
   /\.flash-message/.test(styles) && /max-width:\s*min\(520px/.test(styles));

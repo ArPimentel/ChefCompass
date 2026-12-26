@@ -170,7 +170,7 @@
         </a>
       </li>
       <li class="nav-item--secondary nav-item--admin-main" *ngIf="authUserService.currentUser?.role === 'admin'">
-        <a routerLink="/admin" (click)="closeLogin()" class="nav-tab" [class.nav-tab--active]="currentPath === '/admin'">
+        <a href="https://chefcompass.fr/" class="nav-tab">
           <lucide-icon class="links_menu-icon" name="shield"></lucide-icon>
           <div>Admin</div>
         </a>
@@ -184,7 +184,7 @@
     </ul>
   </nav>
   <a routerLink="/favourites" (click)="closeLogin()" class="nav-fav" [class.nav-fav--active]="isActiveTab('favourites')" [attr.aria-label]="'Favourites' | tr" [attr.title]="'Favourites' | tr"><lucide-icon name="star"></lucide-icon></a>
-  <a *ngIf="authUserService.currentUser?.role === 'admin'" routerLink="/admin" class="nav-admin-gear" [class.nav-admin-gear--active]="currentPath === '/admin'" aria-label="Admin" title="Admin"><lucide-icon name="settings"></lucide-icon></a>
+  <a *ngIf="authUserService.currentUser?.role === 'admin'" href="https://chefcompass.fr/" class="nav-admin-gear" aria-label="Admin" title="Admin"><lucide-icon name="settings"></lucide-icon></a>
   <button type="button" class="nav-theme" (click)="toggleDark()" [attr.aria-label]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.title]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.aria-pressed]="dark"><lucide-icon [name]="dark ? 'sun' : 'moon'"></lucide-icon></button>
   <app-notifications-bell class="nav-bell"></app-notifications-bell>
   <!-- Accueil immersif : action principale en haut à gauche, à la place du logo, texte exact

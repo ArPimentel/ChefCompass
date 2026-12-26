@@ -172,9 +172,9 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     if (!this.recipe?.apiId || !this.rating) return;
     if (!this.confirmDeleteRating) { this.confirmDeleteRating = true; return; }
     try { const r = await this.api.deleteOwnRating(String(this.recipe.apiId));
-      this.rating = 0; this.tempRating = 0; this.confirmDeleteRating = false;
+      this.rating = 0; this.tempRating = 0; this.confirmDeleteRating = false; this.commentError = ''; this.serverComments = this.serverComments.map((c) => this.isOwnServerComment(c) ? { ...c, rating: 0, score: 0 } : c);
       if (r?.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: r.ratingSummary };
-    } catch { this.commentError = 'The rating was not deleted. Please try again.'; }
+    } catch { this.commentError = 'The rating was not deleted. Please try again.'; this.confirmDeleteRating = false; }
   }
   async saveRating(): Promise<void> { if (!this.recipe?.apiId || !this.rating) return; try { const r = await this.api.rateRecipe(String(this.recipe.apiId), this.rating); if (r?.ratingSummary) this.recipe = { ...this.recipe, ratingSummary: r.ratingSummary }; } catch { /* note gardée pour le commentaire */ } }
   getStarType(i: number): any { return this.tempRating >= i ? this.faStarSolid : this.tempRating >= i - 0.5 ? this.faStarHalf : this.faStar; }
@@ -242,7 +242,11 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
         ? { ...c, content: updated.content || this.editText.trim(), score: this.isAdmin ? (Number(updated.rating ?? this.editRating) || 0) : c.score, updatedAt: updated.updatedAt || updated.editedAt || new Date().toISOString() } : c);
       if (this.isAdmin && this.recipe.apiId) void this.loadServerComments();
       this.editingCommentId = '';
-    } catch { this.commentError = 'The comment was not changed. Please try again.'; }
+    } catch (e: any) {
+      this.commentError = e?.code === 'comment-invalid-content'
+        ? 'Your comment was not published: it looks like spam or off-topic text. Please write a real comment about this recipe.'
+        : 'The comment was not changed. Please try again.';
+    }
     finally { this.editBusy = false; }
   }
   isOwnServerComment(comment: any): boolean {
@@ -292,7 +296,9 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           author: created.authorName || this.commenterName, server: true,
         }];
       } catch (e: any) {
-        this.commentError = e?.code === 'comment-language-blocked'
+        this.commentError = e?.code === 'comment-invalid-content'
+          ? 'Your comment was not published: it looks like spam or off-topic text. Please write a real comment about this recipe.'
+          : e?.code === 'comment-language-blocked'
           ? (e.body?.sanction === 'banned' ? 'Your comment was not published: rude language. Your account is suspended for 7 days.'
             : e.body?.sanction === 'muted' ? 'Your comment was not published: rude language. Your comments are now blocked for 24 hours.'
             : 'Your comment was not published: rude language. This is a warning: next time, comments will be blocked for 24 hours.')

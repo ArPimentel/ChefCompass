@@ -15,6 +15,8 @@ const { exportRecipe, prepareBulk, prepareImport } = require('./admin-recipe-bul
 const { DEFAULTS: CONTENT_DEFAULTS, mergedContent, validateContent } = require('./site-content');
 const { translateTexts } = require('./translation');
 const { checkCommentLanguage } = require('./profanity');
+const { validateCommentContent } = require('./comment-quality');
+const { anonymizeDeletionRequest, anonymizeHistoryEntry, cleanupRetention } = require('./retention');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [];
@@ -511,11 +513,15 @@ function contentRateLimited(key, limit = 30) {
 }
 function publicComment(comment) {
   const author = userById(comment.userId);
+  // La note vit dans un enregistrement séparé (kind: 'rating') pour
+  // éviter les doublons de moyenne ; le commentaire la relit ici,
+  // sinon ses étoiles restent vides alors que l'avis existe.
+  const ownRating = Number(comment.rating) || Number(reviews.find((r) => r.kind === 'rating' && String(r.recipeId) === String(comment.recipeId) && r.userId === comment.userId)?.rating) || 0;
   return {
     id: comment.id, recipeId: String(comment.recipeId), userId: comment.userId,
     authorName: author ? senderDisplayName(author) : normalizeAdminName(comment.authorName, null) || 'Former member',
     authorPhoto: visiblePhoto(author),
-    rating: Number(comment.rating) || 0, score: Number(comment.rating) || 0,
+    rating: ownRating, score: ownRating,
     comment: comment.comment || comment.content || '', content: comment.content || comment.comment || '',
     moderationStatus: comment.moderationStatus || 'approved', authorModerationStatus: author?.moderationStatus || '', authorProfilePaused: isPaused(author),
     createdAt: comment.createdAt || null, date: comment.createdAt || null, updatedAt: comment.updatedAt || comment.editedAt || null, editedAt: comment.editedAt || comment.updatedAt || null,
@@ -594,6 +600,34 @@ async function reportContent(reporter, contentType, content, reason) {
   return { item, duplicate: false };
 }
 
+// Liste blanche des champs recette modifiables par le client (POST/PUT).
+// Tout le reste est ignoré : id, ownerId, author, authorPhoto,
+// moderationStatus/Reason, reference, dates... ne viennent jamais du
+// client. Les alias (recipe_name/recipeName, imgUrl/picture...) sont
+// ramenés à une seule valeur : celle affichée est celle modérée.
+const RECIPE_CLIENT_FIELDS = ['recipe_name', 'recipeName', 'title', 'recipeSlug', 'recipe_type', 'country_of_origin', 'difficulty', 'prep_time', 'prepTime', 'cook_time', 'cookTime', 'price', 'budget', 'servings', 'description', 'imgUrl', 'imageUrl', 'picture', 'image', 'allergens', 'diet', 'diets', 'tags', 'ingredients', 'ingredientRecipes', 'steps'];
+function cleanRecipePatch(body) {
+  const patch = {};
+  for (const key of RECIPE_CLIENT_FIELDS) if (body[key] !== undefined) patch[key] = body[key];
+  const pick = (...keys) => keys.map((key) => body[key]).find((value) => value !== undefined);
+  const name = pick('recipe_name', 'recipeName', 'title');
+  if (name !== undefined) { patch.recipe_name = name; patch.recipeName = name; patch.title = name; patch.recipeSlug = name; }
+  else delete patch.recipeSlug; // slug jamais indépendant du nom
+  const image = pick('imgUrl', 'imageUrl', 'picture', 'image');
+  if (image !== undefined) { patch.imgUrl = image; patch.imageUrl = image; patch.picture = image; patch.image = image; }
+  const prep = pick('prep_time', 'prepTime');
+  if (prep !== undefined) { patch.prep_time = prep; patch.prepTime = prep; }
+  const cook = pick('cook_time', 'cookTime');
+  if (cook !== undefined) { patch.cook_time = cook; patch.cookTime = cook; }
+  const price = pick('price', 'budget');
+  if (price !== undefined) { patch.price = price; patch.budget = price; }
+  const diet = pick('diet', 'diets');
+  if (diet !== undefined) { patch.diet = diet; patch.diets = diet; }
+  if (patch.difficulty !== undefined && !['', 'easy', 'medium', 'hard'].includes(patch.difficulty)) delete patch.difficulty;
+  return patch;
+}
+const recipeImageOf = (r) => (r && (r.imgUrl || r.imageUrl || r.picture || r.image)) || '';
+
 async function moderateRecipeImage(recipe, image) {
   if (!image || typeof image !== 'string' || !image.startsWith('data:')) { recipe.moderationStatus = 'pending'; recipe.moderationReason = 'image-missing-or-external'; }
   else {
@@ -603,7 +637,7 @@ async function moderateRecipeImage(recipe, image) {
     recipe.moderationStatus = c.status; recipe.moderationReason = c.reason;
   }
   if (recipe.moderationStatus === 'pending') {
-    const item = { id: token().slice(0, 12), kind: 'image', recipeId: recipe.id, ownerId: recipe.ownerId, status: 'pending', reason: recipe.moderationReason, createdAt: new Date().toISOString() };
+    const item = { id: token().slice(0, 12), kind: 'image', source: 'recipe', recipeId: recipe.id, ownerId: recipe.ownerId, image: typeof image === 'string' && image.startsWith('data:') ? image : null, status: 'pending', reason: recipe.moderationReason, createdAt: new Date().toISOString() };
     moderationQueue.push(item);
     await store.saveModerationItem(item);
     await notifyAdmin({ type: 'image-pending', queueId: item.id, recipeId: recipe.id, recipeName: recipe.name || recipe.title || '', ownerId: recipe.ownerId, ownerName: recipe.ownerId && userById(recipe.ownerId) ? displayName(userById(recipe.ownerId)) : (recipe.author || ''), reason: item.reason, createdAt: item.createdAt });
@@ -787,11 +821,21 @@ async function purgeAccount(user, recipesChoice) {
 // -> page confirmation : mot de passe admin vérifié backend + SUPPRIMER.
 const deletionRequests = () => { if (!Array.isArray(state.deletionRequests)) state.deletionRequests = []; return state.deletionRequests; };
 async function persistDeletionRequests() { const ok = await store.saveSetting('deletion-requests', deletionRequests()); return store.mode !== 'postgres' || ok; }
-/* Historique permanent des suppressions de profil par l'admin :
-   motif obligatoire, trace gardée même après purge du compte,
-   visible dans Admin > Membres. Jamais effacé par la purge. */
+/* Historique des suppressions de profil par l'admin : motif
+   obligatoire, visible Admin > Membres seulement. Rétention validée :
+   anonymisation des données personnelles après 30 jours, purge après
+   6 mois. Le bouton Anonymiser applique la même logique tout de suite. */
 const deletionHistory = () => { if (!Array.isArray(state.deletionHistory)) state.deletionHistory = []; return state.deletionHistory; };
 async function persistDeletionHistory() { const ok = await store.saveSetting('deletion-history', deletionHistory()); return store.mode !== 'postgres' || ok; }
+async function runRetentionCleanup(now = Date.now()) {
+  const result = cleanupRetention(state, now);
+  if (result.changed) {
+    const ok = await persistDeletionRequests() && await persistDeletionHistory();
+    if (!ok) console.warn('[retention] persistance échouée, nouvel essai au prochain nettoyage');
+    else console.info('[retention] nettoyage', result);
+  }
+  return result;
+}
 function deletionTarget(item) {
   if (!item || !item.id) return null;
   if (item.type === 'recipe') return recipes.find((r) => String(r.id) === String(item.id)) || null;
@@ -828,7 +872,7 @@ async function createDeletionRequest(requester, rawItems, rawReason, idempotency
   }
   /* Suppression d'un profil : motif obligatoire AVANT le niveau 2.
      Il part dans l'e-mail de confirmation admin, dans l'e-mail à la
-     personne après suppression, et dans l'historique permanent. */
+     personne après suppression, et dans l'historique (anonymisé après 30 jours, purgé après 6 mois). */
   const reason = cleanText(rawReason, 500);
   if (items.some((x) => x.type === 'user') && reason.length < 3) {
     return { status: 400, body: { error: 'deletion-reason-required', fields: ['reason'], message: 'Écris le motif de la suppression : il sera envoyé à la personne et gardé dans l’historique.' } };
@@ -840,12 +884,12 @@ async function createDeletionRequest(requester, rawItems, rawReason, idempotency
     return x.type === 'user'
       ? { ...x, label: deletionLabel(x), reason, targetEmail: t.email, targetFirstName: t.firstName || '', targetName: [t.firstName, t.lastName].filter(Boolean).join(' '), targetLang: normalizeLang(t.lang) }
       : { ...x, label: deletionLabel(x) };
-  }), requestedBy: requester.id, createdAt: new Date().toISOString(), expiresAt: Date.now() + 3600000, usedAt: null, status: 'requested', idempotencyKey: idempotencyKey || null, audit: [{ action: 'requested', by: requester.id, at: new Date().toISOString() }] };
+  }), requestedBy: requester.id, createdAt: new Date().toISOString(), expiresAt: Date.now() + 3600000, usedAt: null, status: 'requested', idempotencyKey: idempotencyKey || null, audit: [{ action: 'requested', by: requester.id, byRole: requester.role, at: new Date().toISOString() }] };
   const historyEntries = request.items.filter((x) => x.type === 'user').map((x) => ({
     id: request.id + ':' + x.id, requestId: request.id, type: 'user', userId: x.id,
     name: x.targetName, email: x.targetEmail, reason,
-    requestedBy: requester.id, requestedAt: request.createdAt,
-    status: 'requested', deletedAt: null, personEmailSent: null, audit: [{ action: 'requested', by: requester.id, at: request.createdAt }],
+    requestedBy: requester.id, requestedByRole: requester.role, actorRole: requester.role, requestedAt: request.createdAt,
+    status: 'requested', deletedAt: null, personEmailSent: null, audit: [{ action: 'requested', by: requester.id, byRole: requester.role, at: request.createdAt }],
   }));
   deletionRequests().push(request);
   deletionHistory().push(...historyEntries);
@@ -902,12 +946,12 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (String(b.confirmation || '') !== 'SUPPRIMER') return send(res, 400, { error: 'confirmation-required', fields: ['confirmation'] });
     const admin = [...users.values()].find((u) => u.role === 'admin' && isAdminEmail(u.email)) || [...users.values()].find((u) => u.role === 'admin');
     if (!admin || !admin.passwordHash || !verifyPassword(b.password || '', admin.passwordHash)) return send(res, 401, { error: 'invalid-password', fields: ['password'] });
-    request.usedAt = new Date().toISOString(); request.tokenHash = null; request.status = 'confirmed'; (request.audit = request.audit || []).push({ action: 'confirmed', by: admin.id, at: request.usedAt });
+    request.usedAt = new Date().toISOString(); request.tokenHash = null; request.status = 'confirmed'; (request.audit = request.audit || []).push({ action: 'confirmed', by: admin.id, byRole: admin.role, at: request.usedAt });
     if (!(await persistDeletionRequests())) return send(res, 503, { error: 'persistence-failed' });
     const itemsSnapshot = [...request.items]; // la purge peut vider la demande en cours
     const results = [];
     for (const item of itemsSnapshot) results.push(await executeDeletionItem(item));
-    /* Profil supprimé : trace permanente à jour + e-mail à la
+    /* Profil supprimé : trace à jour + e-mail à la
        personne avec le motif, dans sa langue, même design. */
     let historyChanged = false;
     for (let i = 0; i < itemsSnapshot.length; i++) {
@@ -918,7 +962,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const personEmailSent = person.email
         ? await sendTemplateEmail(person, 'deleted', emailTemplate('profileDeleted', person.lang), { reason: item.reason || request.reason || '', link: frontendUrl() + '/?lang=' + normalizeLang(person.lang) })
         : false;
-      if (entry) { entry.status = 'deleted'; entry.deletedAt = new Date().toISOString(); entry.personEmailSent = personEmailSent; (entry.audit = entry.audit || []).push({ action: 'deleted', by: admin.id, at: entry.deletedAt }); historyChanged = true; }
+      if (entry) { entry.status = 'deleted'; entry.deletedAt = new Date().toISOString(); entry.personEmailSent = personEmailSent; (entry.audit = entry.audit || []).push({ action: 'deleted', by: admin.id, byRole: admin.role, at: entry.deletedAt }); entry.actorRole = admin.role; historyChanged = true; }
     }
     if (historyChanged) await persistDeletionHistory();
     console.info('[deletion] confirmed', { id: request.id, count: results.filter((x) => x.ok).length });
@@ -967,12 +1011,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       user = { id: token().slice(0, 12), email: profile.email, firstName: profile.firstName, lastName: profile.lastName, role: bootstrapAdmin ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: null, verified: true, emailVerificationRequired: false, accountStatus: 'pending_admin_moderation', verifyTokenHash: null, verifyTokenHashes: [], verifyExpires: 0, verifyLastSentAt: 0, googleSub: profile.sub, lang: normalizeLang(b.lang) };
       users.set(profile.email, user);
     } else {
-      user.googleSub = profile.sub; if (b.lang) user.lang = normalizeLang(b.lang);
+      user.googleSub = profile.sub; if (b.lang) user.lang = normalizeLang(b.lang); { user.verified = true; user.emailVerificationRequired = false; user.verifyTokenHash = null; user.verifyTokenHashes = []; user.verifyExpires = 0; }
       // verifyGoogleIdToken exige déjà email_verified=true côté Google :
       // cette preuve remplace le clic sur notre lien, sans contourner la
       // modération du profil (pending reste pending).
-      user.verified = true; user.emailVerificationRequired = false;
-      user.verifyTokenHash = null; user.verifyTokenHashes = []; user.verifyExpires = 0;
+      
     }
     ensureBootstrapAdmin(user);
     user.accountStatus = accountStatusOf(user);
@@ -1172,6 +1215,48 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       console.info('[admin] test profile created', { id: user.id, email, moderationStatus: user.moderationStatus });
       return send(res, 201, { ok: true, id: user.id, email, isTestProfile: true, moderationStatus: user.moderationStatus, verificationEmailSent: false });
     }
+    // Mot de passe oublié d'un profil TEST : admin seulement, comme sa
+    // création (le modérateur ne peut pas créer de profil test, donc
+    // aucun droit nouveau). Jamais un vrai profil, jamais un rôle
+    // modérateur/admin. Le mot de passe temporaire n'est renvoyé qu'une
+    // fois dans cette réponse ; seul son hash est stocké.
+    const testPasswordResetMatch = url.pathname.match(/^\/admin\/users\/([^/]+)\/test-password-reset$/);
+    if (testPasswordResetMatch && req.method === 'POST') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      if (rateLimited('test-password-reset:' + session.id)) return send(res, 429, { error: 'rate-limited' });
+      const target = [...users.values()].find((x) => x.id === testPasswordResetMatch[1]);
+      if (!target) return send(res, 404, { error: 'not-found' });
+      if (target.isTestProfile !== true || target.role !== 'user') return send(res, 403, { error: 'test-profile-required' });
+      const temporaryPassword = 'Test-' + crypto.randomBytes(12).toString('base64url') + '!7';
+      const before = {
+        passwordHash: target.passwordHash,
+        sessions: target.sessions,
+        sessionTokenHash: target.sessionTokenHash,
+        resetTokenHash: target.resetTokenHash,
+        resetExpires: target.resetExpires,
+        testPasswordResets: target.testPasswordResets,
+        lastTestPasswordResetAt: target.lastTestPasswordResetAt,
+        lastTestPasswordResetBy: target.lastTestPasswordResetBy,
+      };
+      const sessionsInvalidated = sessionsOf(target).length;
+      const at = new Date().toISOString();
+      target.passwordHash = hashPassword(temporaryPassword);
+      target.sessions = [];
+      target.sessionTokenHash = null;
+      target.resetTokenHash = null;
+      target.resetExpires = 0;
+      // Journal sans secret : qui, quand, quel profil test. Jamais le
+      // mot de passe temporaire, ni en clair ni dans les logs.
+      target.testPasswordResets = [...(Array.isArray(target.testPasswordResets) ? target.testPasswordResets : []),
+        { action: 'test-password-reset', by: session.id, at }].slice(-20);
+      target.lastTestPasswordResetAt = at;
+      target.lastTestPasswordResetBy = session.id;
+      const persisted = await store.saveUser(target);
+      if (store.mode === 'postgres' && !persisted) { Object.assign(target, before); return send(res, 503, { error: 'persistence-failed' }); }
+      presenceTabs.delete(target.id);
+      console.info('[admin] test profile password reset', { id: target.id, by: session.id, sessionsInvalidated });
+      return send(res, 200, { ok: true, id: target.id, email: target.email, temporaryPassword, sessionsInvalidated });
+    }
     if (url.pathname === '/admin/users' && req.method === 'POST') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const email = normalizeEmail(b.email); if (!validEmail(email) || !b.password || String(b.password).length < 8) return send(res, 400, { error: 'invalid-fields' }); if (users.has(email)) return send(res, 409, { error: 'email-already-used' }); const user = { id: token().slice(0, 12), email, firstName: String(b.firstName || '').slice(0, 60), lastName: String(b.lastName || '').slice(0, 60), role: isAdminEmail(email) ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: hashPassword(b.password), verified: false, emailVerificationRequired: true, accountStatus: 'pending_email_verification', verifyTokenHash: null, verifyExpires: 0, verifyLastSentAt: 0, lang: normalizeLang(b.lang) }; users.set(email, user); const verification = await issueVerification(user); return send(res, 201, { ok: true, id: user.id, email, role: user.role, verificationEmailSent: verification.sent }); }
     if (url.pathname === '/admin/users' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); for (const u of users.values()) if (u.isTestProfile === true && ['pending','rejected'].includes(u.moderationStatus)) { u.moderationStatus = 'approved'; u.accountStatus = 'approved'; await store.saveUser(u); } return send(res, 200, [...users.values()].map((u) => { expireBan(u); return { ...publicProfile(u), ...communityVisibility(u), email: u.email, role: u.role, createdAt: u.createdAt, verified: u.verified === true, accountStatus: accountStatusOf(u), banReason: u.banReason || '', bannedUntil: u.bannedUntil || null, commentOffenses: Number(u.commentOffenses) || 0, commentMutedUntil: commentMutedUntil(u) }; })); }
     // Message admin direct : sans demande d'amitié préalable.
@@ -1250,17 +1335,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 201, { ok: true, recipients: recipients.length, mode, channel, replyable: mode === 'chat' && b.replyable === true, notificationsSent, emailsSent, emailsFailed });
     }
-    // Historique permanent des suppressions de profil (motif inclus).
+    // Historique des suppressions de profil (motif inclus, rétention 30 jours / 6 mois).
     if ((url.pathname === '/admin/deletion-history' || url.pathname === '/admin/deletions') && req.method === 'GET') {
       if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
-      let changed = false;
-      for (const e of deletionHistory()) if (e.status === 'requested' && Date.parse(e.requestedAt || 0) + 3600000 <= Date.now()) { e.status = 'expired'; (e.audit = e.audit || []).push({ action: 'expired', by: 'system', at: new Date().toISOString() }); changed = true; }
-      if (changed) await persistDeletionHistory();
+      await runRetentionCleanup();
       const status = url.searchParams.get('status') || '';
       const q = (url.searchParams.get('q') || '').toLowerCase();
       let list = [...deletionHistory()].reverse();
       if (status) list = list.filter((e) => e.status === status);
-      if (q) list = list.filter((e) => [e.name, e.email, e.reason, e.userId].join(' ').toLowerCase().includes(q));
+      if (q) list = list.filter((e) => [e.name, e.email, e.reason].join(' ').toLowerCase().includes(q));
       const total = list.length;
       const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '20', 10) || 20));
       const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
@@ -1273,8 +1356,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!request) return send(res, 404, { error: 'not-found' });
       if (request.usedAt || request.status === 'cancelled') return send(res, 200, { ok: true, alreadyCancelled: request.status === 'cancelled', status: request.status || 'confirmed' });
       request.status = 'cancelled'; request.tokenHash = null; request.cancelledAt = new Date().toISOString();
-      (request.audit = request.audit || []).push({ action: 'cancelled', by: session.id, at: request.cancelledAt });
-      for (const e of deletionHistory().filter((x) => x.requestId === request.id && x.status === 'requested')) { e.status = 'cancelled'; (e.audit = e.audit || []).push({ action: 'cancelled', by: session.id, at: request.cancelledAt }); }
+      (request.audit = request.audit || []).push({ action: 'cancelled', by: session.id, byRole: session.role, at: request.cancelledAt });
+      for (const e of deletionHistory().filter((x) => x.requestId === request.id && x.status === 'requested')) { e.status = 'cancelled'; (e.audit = e.audit || []).push({ action: 'cancelled', by: session.id, byRole: session.role, at: request.cancelledAt }); e.actorRole = session.role; }
       await persistDeletionRequests(); await persistDeletionHistory();
       return send(res, 200, { ok: true, status: 'cancelled' });
     }
@@ -1284,7 +1367,17 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const anonymizeId = decodeURIComponent(deletionAnonymize[1]);
       const entry = deletionHistory().find((x) => x.id === anonymizeId || x.requestId === anonymizeId);
       if (!entry) return send(res, 404, { error: 'not-found' });
-      if (!entry.anonymizedAt) { entry.emailHash = hash(String(entry.email || '')); entry.email = null; entry.name = 'Former member'; entry.anonymizedAt = new Date().toISOString(); (entry.audit = entry.audit || []).push({ action: 'anonymized', by: session.id, at: entry.anonymizedAt }); await persistDeletionHistory(); }
+      if (entry.status === 'requested') return send(res, 409, { error: 'deletion-pending', message: 'Attends la suppression, l’annulation ou l’expiration avant d’anonymiser.' });
+      const linkedRequest = entry.requestId ? deletionRequests().find((x) => x.id === entry.requestId) : null;
+      const changed = anonymizeHistoryEntry(entry, Date.now(), session.role);
+      let requestChanged = false;
+      if (linkedRequest) {
+        requestChanged = anonymizeDeletionRequest(linkedRequest);
+      }
+      if (changed || requestChanged) {
+        const ok = await persistDeletionHistory() && await persistDeletionRequests();
+        if (!ok) return send(res, 503, { error: 'persistence-failed' });
+      }
       return send(res, 200, { ok: true, entry });
     }
     // Purge admin d'un compte (fantôme non vérifié à recréer, par ex.).
@@ -1299,8 +1392,16 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       if (!target) return send(res, 404, { error: 'not-found' });
       if (target.role === 'admin' && (!session || target.id !== session.id)) return send(res, 403, { error: 'cannot-delete-admin' }); if (session && target.id === session.id) return send(res, 400, { error: 'cannot-delete-self' });
       if (target.isTestProfile === true) {
+        const snapshot = { name: [target.firstName, target.lastName].filter(Boolean).join(' ') || 'Profil test', email: target.email };
         const purged = await purgeAccount(target, 'delete');
-        for (const h of deletionHistory()) if (h.userId === target.id && h.status !== 'executed') { h.status = 'executed'; h.deletedAt = new Date().toISOString(); h.audit = [...(h.audit || []), { action: 'executed-direct-test-profile', by: session.id, at: h.deletedAt }]; }
+        const deletedAt = new Date().toISOString();
+        let entry = deletionHistory().find((h) => h.userId === target.id && h.status !== 'deleted');
+        if (!entry) {
+          entry = { id: 'test-' + target.id, requestId: null, type: 'user', userId: target.id, ...snapshot, reason: 'Profil test supprimé directement', requestedBy: session.id, requestedByRole: session.role, actorRole: session.role, requestedAt: deletedAt, status: 'deleted', deletedAt, personEmailSent: false, isTestProfile: true, audit: [] };
+          deletionHistory().push(entry);
+        }
+        entry.status = 'deleted'; entry.deletedAt = deletedAt; entry.actorRole = session.role; entry.isTestProfile = true;
+        entry.audit = [...(entry.audit || []), { action: 'executed-direct-test-profile', by: session.id, byRole: session.role, at: deletedAt }];
         await persistDeletionHistory();
         console.info('[admin] test profile deleted directly', { id: target.id, by: session.id });
         return send(res, 200, { ok: true, deleted: true, testProfile: true, ...purged });
@@ -1488,17 +1589,31 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (imgMatch && req.method === 'POST') {
       const item = moderationQueue.find((x) => x.id === imgMatch[1]); if (!item) return send(res, 404, { error: 'not-found' });
       if (item.status !== 'pending') return send(res, 409, { error: 'already-decided', status: item.status });
+      // Seules les images se décident ici : un signalement ou un autre
+      // kind ne bascule jamais une recette via cet endpoint.
+      if (!['image', 'profile-photo'].includes(item.kind)) return send(res, 409, { error: 'invalid-kind', kind: item.kind });
       const rejectionReason = cleanText(b.reason || '', 500);
       if (item.kind === 'profile-photo' && imgMatch[2] === 'reject' && rejectionReason.length < 3) return send(res, 400, { error: 'reason-required', fields: ['reason'] });
+      if (item.kind === 'profile-photo' && imgMatch[2] === 'approve' && !item.image) return send(res, 409, { error: 'image-not-stored' });
+      // Recette basculée seulement si l'image modérée est bien celle de
+      // la recette et du même propriétaire. Item interne créé par le
+      // serveur depuis la recette (source 'recipe') ou image stockée
+      // identique à l'image actuelle ; sinon refus, rien ne change.
+      let r = null;
+      if (item.kind === 'image' && item.recipeId) {
+        r = recipes.find((x) => String(x.id) === String(item.recipeId)) || null;
+        if (!r || !item.ownerId || r.ownerId !== item.ownerId) return send(res, 409, { error: 'recipe-owner-mismatch' });
+        if (item.source !== 'recipe' && (!item.image || item.image !== recipeImageOf(r))) return send(res, 409, { error: 'image-mismatch' });
+      }
       item.status = imgMatch[2] === 'approve' ? 'approved' : 'rejected';
       if (item.kind === 'profile-photo' && item.status === 'rejected') item.rejectionReason = rejectionReason;
-      const r = recipes.find((x) => x.id === item.recipeId); if (r) { r.moderationStatus = item.status; r.moderationReason = 'admin-' + item.status; }
+      if (r) { r.moderationStatus = item.status; r.moderationReason = 'admin-' + item.status; }
       let owner = item.ownerId ? userById(item.ownerId) : null;
       if (item.kind === 'profile-photo' && item.status === 'approved' && owner) owner.photo = item.image;
       await store.saveModerationItem(item); if (r) await store.saveRecipe(r); if (owner && item.status === 'approved') await store.saveUser(owner);
       const notifyOwnerId = item.ownerId || (r && r.ownerId);
       let emailSent = null;
-      if (notifyOwnerId && item.kind === 'image') await notify(notifyOwnerId, item.status === 'approved' ? 'recipe-approved' : 'recipe-rejected', { recipeId: r ? String(r.id) : (item.recipeId || null), recipeName: r ? (r.name || r.title || r.recipe_name || '') : '' });
+      if (notifyOwnerId && item.kind === 'image' && r) await notify(notifyOwnerId, item.status === 'approved' ? 'recipe-approved' : 'recipe-rejected', { recipeId: r ? String(r.id) : (item.recipeId || null), recipeName: r ? (r.name || r.title || r.recipe_name || '') : '' });
       if (owner && item.kind === 'profile-photo' && item.status === 'rejected') {
         await notify(owner.id, 'profile-photo-rejected', { reason: rejectionReason, actorName: 'Chefs’ Compass' });
         emailSent = await sendTemplateEmail(owner, 'profilePhotoRejected', emailTemplate('profilePhotoRejected', owner.lang), { reason: rejectionReason, link: frontendUrl() + '/mon-profil?lang=' + normalizeLang(owner.lang) });
@@ -1560,24 +1675,63 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const notifDelete = url.pathname.match(/^\/notifications\/([^/]+)$/);
   if (notifDelete && req.method === 'DELETE') { const i = notifications.findIndex((x) => x.id === notifDelete[1] && x.userId === user.id); if (i < 0) return send(res, 404, { error: 'not-found' }); const [removed] = notifications.splice(i, 1); const persisted = await store.deleteNotification(removed.id); if (store.mode === 'postgres' && !persisted) { notifications.splice(i, 0, removed); return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { ok: true, unreadCount: unreadNotifCount(user) }); }
   if (notifRead && req.method === 'POST') { const n = notifications.find((x) => x.id === notifRead[1] && x.userId === user.id); if (!n) return send(res, 404, { error: 'not-found' }); n.read = true; await store.saveNotification(n); return send(res, 200, { ok: true, notification: n, unreadCount: unreadNotifCount(user) }); }
-  if (url.pathname === '/moderation/image' && req.method === 'POST') { const v = validateImageDataUrl(b.image); if (!v.ok) return send(res, 400, v); const c = await classifyFoodImage(b.image); if (c.status === 'pending') { const item = { id: token().slice(0, 12), kind: 'image', recipeId: b.recipeId || null, ownerId: user.id, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() }; moderationQueue.push(item); await store.saveModerationItem(item); await notifyAdmin({ type: 'image-pending', queueId: item.id, ownerId: user.id, ownerName: displayName(user), email: user.email, reason: c.reason, createdAt: item.createdAt }); return send(res, 202, { ...c, queueId: item.id, image: v }); } return send(res, c.status === 'approved' ? 200 : 422, { ...c, image: v }); }
-  if (url.pathname === '/recipes' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const validation = validateRecipePayload(b); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); const nowIso = new Date().toISOString(); const r = { id: token().slice(0, 12), ...b, ownerId: user.id, createdAt: nowIso, updatedAt: nowIso }; const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
+  if (url.pathname === '/moderation/image' && req.method === 'POST') {
+    // Approuvé + e-mail vérifié seulement (vérifié déjà exigé plus haut).
+    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
+    if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
+    if (rateLimited('moderation-image:' + user.id)) return send(res, 429, { error: 'rate-limited' });
+    // recipeId facultatif, mais seulement sa propre recette.
+    let ownRecipe = null;
+    if (b.recipeId !== undefined && b.recipeId !== null && b.recipeId !== '') {
+      ownRecipe = recipes.find((x) => String(x.id) === String(b.recipeId)) || null;
+      if (!ownRecipe || ownRecipe.ownerId !== user.id) return send(res, 403, { error: 'recipe-not-owned' });
+    }
+    const v = validateImageDataUrl(b.image); if (!v.ok) return send(res, 400, v);
+    const c = await classifyFoodImage(b.image);
+    if (c.status === 'pending') {
+      // Image stockée : l'admin voit et décide sur cette image précise.
+      const item = { id: token().slice(0, 12), kind: 'image', source: 'upload', recipeId: ownRecipe ? String(ownRecipe.id) : null, ownerId: user.id, image: b.image, status: 'pending', reason: c.reason, createdAt: new Date().toISOString() };
+      moderationQueue.push(item); await store.saveModerationItem(item);
+      await notifyAdmin({ type: 'image-pending', queueId: item.id, recipeId: item.recipeId, ownerId: user.id, ownerName: displayName(user), email: user.email, reason: c.reason, createdAt: item.createdAt });
+      return send(res, 202, { ...c, queueId: item.id, image: v });
+    }
+    return send(res, c.status === 'approved' ? 200 : 422, { ...c, image: v });
+  }
+  if (url.pathname === '/recipes' && req.method === 'POST') { if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus }); const validation = validateRecipePayload(b); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); const nowIso = new Date().toISOString(); const clean = cleanRecipePatch(b); const r = { id: token().slice(0, 12), ...clean, ownerId: user.id, author: displayName(user), authorPhoto: visiblePhoto(user), createdAt: nowIso, updatedAt: nowIso }; const m = await moderateRecipeImage(r, recipeImageOf(clean)); if (!m.ok) return send(res, 400, m); recipes.push(r); await store.saveRecipe(r); return send(res, 201, r); }
   if (url.pathname === '/favorites' && req.method === 'GET') return send(res, 200, favorites.get(user.id) || []);
   if (url.pathname === '/favorites' && req.method === 'POST') { const list = new Set(favorites.get(user.id) || []); list.add(String(b.recipeId)); favorites.set(user.id, [...list]); await store.saveFavorites(user.id, [...list]); return send(res, 200, [...list]); }
   if (url.pathname.startsWith('/favorites/') && req.method === 'DELETE') { const id = url.pathname.split('/')[2]; favorites.set(user.id, (favorites.get(user.id) || []).filter((x) => x !== id)); await store.saveFavorites(user.id, favorites.get(user.id)); return send(res, 200, favorites.get(user.id)); }
   const ratingMatch = url.pathname.match(/^\/recipes\/([^/]+)\/rating$/);
   if (ratingMatch && (req.method === 'PUT' || req.method === 'POST' || req.method === 'DELETE')) {
+    const recipeKey = decodeURIComponent(ratingMatch[1]);
+    const recipe = recipes.find((r) => String(r.id) === recipeKey || String(r.slug || '') === recipeKey || String(r.recipeSlug || '') === recipeKey);
+    if (req.method === 'DELETE') {
+      // Supprimer sa propre note reste toujours possible, même si la
+      // recette ou le profil n'est plus public/approuvé. Seul le
+      // propriétaire connecté peut le faire, côté serveur.
+      if (!recipe) return send(res, 404, { error: 'not-found' });
+      const mine = reviews.filter((x) => String(x.recipeId) === String(recipe.id) && x.userId === user.id && Number(x.rating) > 0);
+      const removed = [];
+      const changed = [];
+      for (const item of mine) {
+        if (item.kind === 'rating') { removed.push(item); reviews.splice(reviews.indexOf(item), 1); }
+        else { changed.push({ item, rating: item.rating, score: item.score }); item.rating = 0; item.score = 0; item.updatedAt = new Date().toISOString(); }
+      }
+      let persisted = true;
+      for (const item of removed) persisted = (await store.deleteReview(item)) && persisted;
+      for (const entry of changed) persisted = (await store.saveReview(entry.item)) && persisted;
+      if (store.mode === 'postgres' && !persisted) {
+        for (const item of removed) { reviews.push(item); await store.saveReview(item); }
+        for (const entry of changed) { entry.item.rating = entry.rating; entry.item.score = entry.score; await store.saveReview(entry.item); }
+        return send(res, 503, { error: 'persistence-failed' });
+      }
+      return send(res, 200, { ok: true, deletedRating: mine.length > 0, ratingSummary: ratingSummary(recipe.id, user) });
+    }
     // Admin invisible : il modère, il ne note jamais (front masqué aussi).
     if (user.role === 'admin') return send(res, 403, { error: 'admin-cannot-rate' });
     if (isPaused(user)) return send(res, 403, { error: 'profile-paused' });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval' });
-    const recipe = recipes.find((r) => String(r.id) === ratingMatch[1]);
     if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
-    if (req.method === 'DELETE') {
-      const i = reviews.findIndex((x) => String(x.recipeId) === String(recipe.id) && x.userId === user.id && x.kind === 'rating');
-      if (i >= 0) { const [gone] = reviews.splice(i, 1); await store.deleteReview(gone); }
-      return send(res, 200, { ok: true, ratingSummary: ratingSummary(recipe.id, user) });
-    }
     const rating = Number(b.rating);
     if (!(rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
     await upsertRating(user, recipe, rating);
@@ -1601,6 +1755,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const result = await applyCommentSanction(user, languageCheck.severe);
       return send(res, 403, { error: 'comment-language-blocked', ...result });
     }
+    const qualityCheck = validateCommentContent(content);
+    if (!qualityCheck.ok) return send(res, 400, { error: 'comment-invalid-content', reason: qualityCheck.reason, fields: ['comment'] });
     const rating = b.rating === undefined || b.rating === null || b.rating === '' ? 0 : Number(b.rating);
     if (!(rating === 0 || (rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2)))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
     if (rating > 0) await upsertRating(user, recipe, rating);
@@ -1661,7 +1817,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   if (url.pathname === '/conversations' && req.method === 'GET') {
     const byId = new Map([...users.values()].map((u) => [u.id, u]));
-    const enriched = conversations.filter((c) => (c.from === user.id || c.to === user.id) && !(c.status === 'pending' && conversationInvolvesAdmin(c)) && (c.adminDirect || (user.moderationStatus === 'approved' && userById(c.from === user.id ? c.to : c.from)?.moderationStatus === 'approved' && !eitherBlocked(user, userById(c.from === user.id ? c.to : c.from))))).map((c) => {
+    const enriched = conversations.filter((c) => (c.from === user.id || c.to === user.id) && !(c.status === 'pending' && conversationInvolvesAdmin(c)) && (c.adminDirect || (user.moderationStatus === 'approved' && (!userById(c.from === user.id ? c.to : c.from) || userById(c.from === user.id ? c.to : c.from).moderationStatus === 'approved') && !eitherBlocked(user, userById(c.from === user.id ? c.to : c.from))))).map((c) => {
       const other = byId.get(c.from === user.id ? c.to : c.from);
       const shared = c.recipeId ? recipes.find((r) => String(r.id) === String(c.recipeId)) : null;
       const prefs = convPrefs(c, user.id);
@@ -1683,7 +1839,28 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (existingReq) return send(res, 200, existingReq);
     const c = { id: token().slice(0, 12), from: user.id, to: b.userId, status: 'pending', createdAt: new Date().toISOString() }; conversations.push(c); await store.saveConversation(c); if (c.to !== user.id) await notify(c.to, 'request-received', { actorId: user.id, actorName: senderDisplayName(user), conversationId: c.id }); return send(res, 201, c); }
   const recipeMatch = url.pathname.match(/^\/recipes\/([^/]+)$/);
-  if (recipeMatch && req.method === 'PUT') { const r = recipes.find((x) => String(x.id) === recipeMatch[1]); if (!r) return send(res, 404, { error: 'not-found' }); if (r.ownerId !== user.id && user.role !== 'admin') return send(res, 403, { error: 'forbidden' }); const validation = validateRecipePayload(b, { partial: true }); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields }); Object.assign(r, b, { id: r.id, ownerId: r.ownerId, createdAt: r.createdAt, updatedAt: new Date().toISOString() }); if (b.picture || b.imageUrl || b.image) { const m = await moderateRecipeImage(r, b.picture || b.imageUrl || b.image); if (!m.ok) return send(res, 400, m); } await store.saveRecipe(r); return send(res, 200, r); }
+  if (recipeMatch && req.method === 'PUT') {
+    const r = recipes.find((x) => String(x.id) === recipeMatch[1]); if (!r) return send(res, 404, { error: 'not-found' });
+    if (r.ownerId !== user.id && user.role !== 'admin') return send(res, 403, { error: 'forbidden' });
+    const validation = validateRecipePayload(b, { partial: true }); if (!validation.ok) return send(res, 400, { error: 'invalid-recipe', fields: validation.fields });
+    const clean = cleanRecipePatch(b);
+    const owner = r.ownerId ? userById(r.ownerId) : null;
+    // Candidat séparé : si la photo est invalide, la recette stockée
+    // n'est pas touchée. Auteur toujours forcé depuis le compte
+    // propriétaire, statut de modération jamais pris du client.
+    const candidate = { ...r, ...clean, id: r.id, ownerId: r.ownerId, createdAt: r.createdAt, updatedAt: new Date().toISOString(),
+      ...(owner ? { author: displayName(owner), authorPhoto: visiblePhoto(owner) } : {}) };
+    const changed = Object.entries(clean).some(([key, value]) => JSON.stringify(r[key]) !== JSON.stringify(value));
+    // Tout changement de contenu/photo par le membre repasse en
+    // modération (logique existante) ; l'admin qui modère garde le
+    // statut en place, il le change via la file ou le lot admin.
+    if (changed && user.role !== 'admin') {
+      const m = await moderateRecipeImage(candidate, recipeImageOf(candidate));
+      if (!m.ok) return send(res, 400, m);
+    }
+    Object.assign(r, candidate);
+    await store.saveRecipe(r); return send(res, 200, r);
+  }
   const friendDel = url.pathname.match(/^\/friends\/([^/]+)$/);
   if (friendDel && req.method === 'DELETE') { const removedIds = []; for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === friendDel[1]) || (c.to === user.id && c.from === friendDel[1])) { removedIds.push(c.id); conversations.splice(i, 1); } } for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1); for (const id of removedIds) await store.deleteMessagesForConversation(id); await store.deleteConversationsBetween(user.id, friendDel[1]); return send(res, 200, { ok: true }); }
   if (url.pathname === '/conversations/share-recipe' && req.method === 'POST') {
@@ -1736,6 +1913,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
     const languageCheck = checkCommentLanguage(content);
     if (languageCheck.blocked) { const result = await applyCommentSanction(user, languageCheck.severe); return send(res, 403, { error: 'comment-language-blocked', ...result }); }
+    const qualityCheck = validateCommentContent(content);
+    if (!qualityCheck.ok) return send(res, 400, { error: 'comment-invalid-content', reason: qualityCheck.reason, fields: ['comment'] });
     review.comment = content; review.content = content;
     review.editedAt = new Date().toISOString(); review.updatedAt = review.editedAt;
     await store.saveReview(review);
@@ -1744,7 +1923,10 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (reviewDel && req.method === 'DELETE') {
     const review = reviews.find((x) => x.id === reviewDel[1] && x.kind !== 'rating');
     if (review && review.userId === user.id && user.role !== 'admin') {
-      reviews.splice(reviews.indexOf(review), 1); await store.deleteReview(review);
+      const index = reviews.indexOf(review);
+      reviews.splice(index, 1);
+      const persisted = await store.deleteReview(review);
+      if (store.mode === 'postgres' && !persisted) { reviews.splice(index, 0, review); return send(res, 503, { error: 'persistence-failed' }); }
       return send(res, 200, { ok: true, deleted: review.id, ratingSummary: ratingSummary(review.recipeId, user) });
     }
     const out = await createDeletionRequest(user, [{ type: 'review', id: reviewDel[1] }]); return send(res, out.status, out.body);
@@ -1860,7 +2042,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (!message) return send(res, 404, { error: 'not-found' });
     if (message.senderId !== user.id && !['admin', 'moderator'].includes(user.role)) return send(res, 403, { error: 'forbidden' });
     // Admin connecté supprimant son propre message : direct après confirmation simple côté interface, sans e-mail niveau 2.
-    if (message.senderId === user.id) {
+    if (message.senderId === user.id && user.role === 'admin') {
       message.text = ''; message.recipeId = null; message.recipeName = ''; message.recipeSlug = '';
       message.moderationStatus = 'deleted'; message.deletedAt = new Date().toISOString();
       await store.saveMessage(message);
@@ -1886,8 +2068,15 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   return send(res, 404, { error: 'not-found' });
   } catch (e) { return send(res, 500, { error: 'server-error' }); }
 });
-if (require.main === module) ready.then(() => server.listen(port, () => console.log('Chefs’ Compass API', port, 'persistence:', store.mode)));
+if (require.main === module) ready.then(async () => {
+  try { await runRetentionCleanup(); } catch (e) { console.warn('[retention] nettoyage initial échoué', e.message); }
+  const retentionTimer = setInterval(() => { runRetentionCleanup().catch((e) => console.warn('[retention] nettoyage quotidien échoué', e.message)); }, 24 * 60 * 60 * 1000);
+  retentionTimer.unref();
+  server.listen(port, () => console.log('Chefs’ Compass API', port, 'persistence:', store.mode));
+});
 server.ready = ready;
 server.store = store;
 server.users = users; // accès tests uniquement, jamais exposé en HTTP
+server.runRetentionCleanup = runRetentionCleanup;
+server.deletionState = state; // accès tests uniquement, jamais exposé en HTTP
 module.exports = server;

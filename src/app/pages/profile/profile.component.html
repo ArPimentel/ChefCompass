@@ -22,7 +22,7 @@
       <p class="profile_count">{{ recipeCount }} {{ 'recipe' | tr }}{{ recipeCount === 1 ? '' : 's' }}</p>
     </div>
   </section>
-  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" routerLink="/admin" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
+  <nav class="account-dashboard" *ngIf="isOwnProfile" [attr.aria-label]="'My account' | tr"><a routerLink="/mon-profil" fragment="mes-recettes">{{ 'My recipes' | tr }}</a><a routerLink="/mon-profil" fragment="confidentialite">{{ 'Privacy' | tr }}</a><a routerLink="/conversations">{{ 'Discussions' | tr }}</a><a routerLink="/mon-profil">{{ 'Edit profile' | tr }}</a><a *ngIf="api.currentUser?.role === 'admin'" href="https://chefcompass.fr/" style="background:#f96b11;color:#fff;font-weight:700">Admin · {{ 'Open moderation' | tr }}</a><button type="button" class="account-dashboard__logout" (click)="logout()">{{ 'Logout' | tr }}</button></nav>
 
   <!-- Menu admin sur le profil membre : visible seulement connecté
        admin, jamais sur soi-même ni un autre admin. -->

@@ -87,7 +87,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   /** Approuvés réels d'abord (amis = conversation approuvée), puis démo étiquetés. */
   get people(): Person[] {
     if (!this.auth.isLoggedIn()) return [];
-    const req = this.requests(); const mine = this.myNames();
+    const mine = this.myNames();
     const myId = this.api.currentUser?.id || '';
     const real: Person[] = this.apiProfiles
       .filter((profile) => String(profile.id) !== myId && !mine.has(this.normalizeName([profile.firstName, profile.lastName].filter(Boolean).join(' '))))
@@ -110,7 +110,10 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       .map((profile) => ({
         id: '', name: profile.name, specialty: profile.specialty,
         color: profile.color || authorColor(profile.name), online: false,
-        isFriend: !!req[profile.name], initials: authorInitials(profile.name),
+        // Une ancienne demande locale ne transforme jamais un profil
+        // d'exemple en ami envoyable : seuls les comptes réels approuvés
+        // avec conversation approuvée sont sélectionnables.
+        isFriend: false, initials: authorInitials(profile.name),
         isDemo: true, photo: '',
       }));
     return [...real, ...demo]
@@ -129,6 +132,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   get friends(): Person[] { return this.people.filter(p => p.isFriend); }
   get others(): Person[] { return this.isAdmin ? [] : this.people.filter(p => !p.isFriend); }
   get selectedFriends(): Person[] { return this.friends.filter((p) => p.id && this.selectedIds.has(p.id)); }
+  trackPerson(_index: number, p: Person): string { return p.id || `demo-${p.name}`; }
   isSelected(p: Person): boolean { return !!p.id && this.selectedIds.has(p.id); }
   toggle(p: Person): void {
     if (!p.id || p.isDemo || !p.isFriend) return;

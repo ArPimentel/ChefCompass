@@ -148,7 +148,8 @@ export class AppComponent implements OnInit {
         '/about': ['À propos | Chefs’ Compass', 'Chefs’ Compass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
       };
       const page = pages[path];
-      if (page) this.seo.setPage({ title: page[0], description: page[1], path });
+      if (page) this.seo.setPage({ title: page[0], description: page[1], path, noindex: path === '/conversations' });
+      else this.seo.setRobots(false); // retour sur une page publique : réindexable
     });
   }
   @HostListener('window:resize') onWindowResize(): void { this.updateNavbarPosition(); }
@@ -210,9 +211,8 @@ export class AppComponent implements OnInit {
       .querySelectorAll("app-card-recipes, .community_share, .taste-banner")
       .forEach((el) => { if (!el.classList.contains("reveal")) el.classList.add("reveal"); if (!el.classList.contains("is-revealed")) io.observe(el); });
     scan();
-    // Bannière Communauté préchargée/décodée une fois : arrivée depuis
-    // Favoris sans flash d'image ni replay d'animation.
-    try { const img = new Image(); img.src = 'assets/banners/banner-communaute-premium.webp'; void img.decode?.().catch(() => {}); } catch { /* cache navigateur */ }
+    // Bannière Communauté NON préchargée : 633 Kio sur toutes les routes
+    // desktop pour une image vue seulement dans la Communauté.
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       // La parallaxe de la page précédente ne doit jamais décaler la
       // bannière de la nouvelle route (clignotement Favoris→Communauté).
@@ -228,7 +228,7 @@ export class AppComponent implements OnInit {
     this.flashMessage = lang==='es' ? 'Has sido desconectado desde otro dispositivo. Vuelve a iniciar sesión para continuar.' : lang==='en' ? 'You were signed out from another device. Sign in again to continue.' : 'Tu as été déconnecté depuis un autre appareil. Reconnecte-toi pour continuer.';
     setTimeout(() => (this.flashMessage = ''), 7000);
     const path = (this.router.url || '/').split(/[?#]/)[0];
-    if (['/mon-profil', '/admin', '/conversations', '/add-recipe'].includes(path)) void this.router.navigateByUrl('/');
+    if (['/mon-profil', '/conversations', '/add-recipe'].includes(path)) void this.router.navigateByUrl('/');
   }
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.loginModal.open(); }

@@ -1,15 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Chefs’ Compass">
-  <defs>
-    <linearGradient id="cc" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E8A15C"/>
-      <stop offset=".55" stop-color="#D07A4A"/>
-      <stop offset="1" stop-color="#F96B11"/>
-    </linearGradient>
-  </defs>
-  <!-- Toque stylisée traits fins, dégradé cuivre/orange. Aiguille boussole. -->
-  <path d="M18 38c-6.6 0-11-4.6-11-10.4C7 22.4 10.2 18 15 16.6 16.2 10.7 21.4 7 27 7c2.4 0 4.7.7 6.6 2C35.5 7.7 37.7 7 40 7c5.7 0 10.4 3.9 11.7 9.3C56.4 17.6 59 21.8 59 27c0 6.1-4.9 11-11 11H18z"
-        fill="none" stroke="url(#cc)" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="17" y="41" width="34" height="13" rx="4" fill="none" stroke="url(#cc)" stroke-width="3"/>
-  <polygon points="34,42.5 38,47.5 34,52.5 30,47.5" fill="url(#cc)"/>
-  <polygon points="34,42.5 38,47.5 34,47.5" fill="#3A2A20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Chefs’ Compass">
+  <!-- Logo variante 2 (choisi par Arturo le 2026-12-25) : fond brun,
+       C boussole fin orange, grand chapeau orange plein.
+       Même dessin que favicon.svg / icônes PWA, coins arrondis
+       pour l'affichage dans le header et les avatars de marque. -->
+  <rect width="512" height="512" rx="96" fill="#2b130d"/>
+  <g fill="none" stroke="#f58220" stroke-width="7">
+    <path d="M407 374 A192 192 0 1 1 407 138"/>
+    <path d="M256 64v24M120 120l17 17M64 256h24M120 392l17-17M256 448v-24M392 392l-17-17M392 120l-17 17"/>
+  </g>
+  <path fill="#f58220" d="M188 368V302c-40-6-68-38-68-76 0-38 30-68 68-68 10-32 38-52 68-52s58 20 68 52c38 0 68 30 68 68 0 38-28 70-68 76v66Z"/>
 </svg>

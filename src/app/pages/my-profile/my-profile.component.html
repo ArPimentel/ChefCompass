@@ -8,7 +8,7 @@
 
   <nav class="profile-quick" *ngIf="(!loading || firstName) && !needsLogin" [attr.aria-label]="'My profile' | tr">
     <a class="btn btn--neutral" routerLink="/conversations" [queryParams]="{from:'profile'}">💬 {{ 'My discussions' | tr }}</a>
-    <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" routerLink="/admin">🛡️ Admin</a>
+    <a class="btn btn--primary" *ngIf="role === 'admin' || role === 'moderator'" href="https://chefcompass.fr/">🛡️ Admin</a>
   </nav>
   <ng-container *ngIf="(!loading || firstName) && !needsLogin">
     <p class="status" *ngIf="role !== 'admin' && status === 'pending'">
@@ -61,7 +61,7 @@
       </div>
       <p *ngIf="role !== 'admin' && photoPending && !currentPhoto">{{ 'Your new photo is waiting for moderation. Only you can see it here for now.' | tr }}</p>
       <p *ngIf="role !== 'admin' && photoPending && currentPhoto">{{ 'Photo pending moderation, current photo stays visible' | tr }}</p>
-      <p *ngIf="role === 'admin' || role === 'moderator'"><a class="btn btn--primary" routerLink="/admin">{{ 'Open moderation' | tr }}</a></p>
+      <p *ngIf="role === 'admin' || role === 'moderator'"><a class="btn btn--primary" href="https://chefcompass.fr/">{{ 'Open moderation' | tr }}</a></p>
 
       <div class="fields-grid">
         <label [class.field--error]="fieldInvalid('firstName')">{{ 'First name' | tr }}

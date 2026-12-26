@@ -2,7 +2,7 @@
    Stratégie : réseau d'abord pour les pages (contenu toujours frais),
    cache d'abord pour les assets statiques, repli hors-ligne sur l'accueil.
    L'API (autre origine) n'est jamais mise en cache : données toujours réelles. */
-const CACHE = 'chefcompass-v3';
+const CACHE = 'chefcompass-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -36,16 +36,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Assets non hashés (logo, favicon, icônes : même URL à chaque version) :
+  // réseau d'abord, sinon l'ancien logo reste affiché indéfiniment.
+  // Bundles hashés (main.<hash>.js) : cache d'abord, l'URL change à chaque build.
+  const hashed = /\.[0-9a-f]{8,}\.(js|css)$/.test(url.pathname);
+  const network = fetch(request).then((res) => {
+    if (res.ok && /\.(js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/.test(url.pathname)) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(request, copy));
+    }
+    return res;
+  });
   event.respondWith(
-    caches.match(request).then((cached) =>
-      cached ||
-      fetch(request).then((res) => {
-        if (res.ok && /\.(js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/.test(url.pathname)) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-        }
-        return res;
-      })
-    )
+    hashed
+      ? caches.match(request).then((cached) => cached || network)
+      : network.catch(() => caches.match(request))
   );
 });

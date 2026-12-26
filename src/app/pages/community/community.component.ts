@@ -80,6 +80,12 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   commentBusy: Record<number, boolean> = {};
   reportedComments = new Set<string>();
   private messageTimer: any = null;
+  private readonly onVisibility = () => {
+    if (document.hidden) return;
+    void this.refreshPresence();
+    if (this.tab === 'chat' && this.withName && this.withConversation) void this.loadMessages(false);
+    else if (this.api.hasToken) void this.loadConversations();
+  };
   menuConversation: any | null = null;
   confirmDeleteConversation: any | null = null;
   private longPressTimer: any = null;
@@ -224,7 +230,9 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (this.routeReady) this.applyRouteParams(params, true);
     });
     void this.loadApiCommunity();
+    document.addEventListener('visibilitychange', this.onVisibility);
     this.messageTimer = setInterval(() => {
+      if (document.hidden) return; // onglet masqué : pas de polling
       this.pollTick++;
       if (this.pollTick % 4 === 0) void this.refreshPresence();
       if (this.tab === 'chat' && this.withName && this.withConversation) void this.loadMessages(false);
@@ -286,7 +294,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     } catch { /* prochain cycle */ }
   }
 
-  ngOnDestroy(): void { this.routeSub?.unsubscribe(); this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
+  ngOnDestroy(): void { this.routeSub?.unsubscribe(); this.withName = ''; this.syncChatBodyClass(); this.menuOverlay?.release(false); this.menuOverlay = null; document.removeEventListener('visibilitychange', this.onVisibility); if (this.messageTimer) clearInterval(this.messageTimer); clearTimeout(this.menuCloseTimer); clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); clearTimeout(this.menuGuardTimer); clearTimeout(this.peopleTimer); this.peopleObserver?.disconnect(); }
 
   async loadApiCommunity(): Promise<void> {
     if (!this.api.hasToken) { try { localStorage.removeItem('chefcompass-local-profile'); } catch {} }
@@ -1424,7 +1432,9 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         }];
       } catch (e) {
         const err = e as ApiError;
-        this.commentErrors[recipe.id] = err?.code === 'comment-language-blocked'
+        this.commentErrors[recipe.id] = err?.code === 'comment-invalid-content'
+          ? 'Your comment was not published: it looks like spam or off-topic text. Please write a real comment about this recipe.'
+          : err?.code === 'comment-language-blocked'
           ? (err.body?.sanction === 'banned' ? 'Your comment was not published: rude language. Your account is suspended for 7 days.'
             : err.body?.sanction === 'muted' ? 'Your comment was not published: rude language. Your comments are now blocked for 24 hours.'
             : 'Your comment was not published: rude language. This is a warning: next time, comments will be blocked for 24 hours.')

@@ -69,6 +69,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   testSpecialty = '';
   testApprove = true;
   testProfileFeedback = '';
+  /* Mot de passe temporaire TEST : affiché une seule fois, jamais stocké côté front. */
+  resetTestPassword: { userId: string; email: string; password: string } | null = null;
+  resetTestPasswordCopied = false;
   directUserId = '';
   directText = '';
   /* Envoi admin : destinataire (une personne / tous) × mode
@@ -113,7 +116,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
     { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre nav barre-nav header entete en-tete encabezado barra navegacion top menu menu-haut menu haut footer haut bas pied onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
-    { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test depannage debogage prueba crear perfil' },
+    { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test mot de passe oublie reinitialiser depannage debogage prueba crear perfil contrasena restablecer' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
   adminSearchSuggestions = ['Header', 'Navigation bar', 'Top menu', 'Buttons', 'Banner', 'Banner image', 'Home banner', 'Community banner', 'Favorites banner', 'Home', 'Community', 'Recipes and favorites', 'Possible duplicates', 'User profile', 'Notifications', 'Members', 'Emails'];
@@ -396,7 +399,10 @@ export class AdminComponent implements OnInit, OnDestroy {
   async reloadDeletions(): Promise<void> { this.deletionOffset = 0; await this.load(); }
   async deletionPage(delta: number): Promise<void> { this.deletionOffset = Math.max(0, this.deletionOffset + delta * 20); await this.load(); }
   cancelDeletion(h: any): Promise<void> { return this.run('member-deletion-cancel', () => this.api.adminCancelDeletion(h.requestId), 'Deletion request cancelled.'); }
-  anonymizeDeletion(h: any): Promise<void> { return this.run('member-deletion-anonymize', () => this.api.adminAnonymizeDeletion(h.id), 'Deletion history anonymized.'); }
+  anonymizeDeletion(h: any): Promise<void> | void {
+    if (!this.confirmAction('Anonymize this history entry now? Name, email, photo, bio and direct identifiers will be removed immediately. This cannot be undone.')) return;
+    return this.run('member-deletion-anonymize', () => this.api.adminAnonymizeDeletion(h.id), 'Deletion history anonymized.');
+  }
   approveProfile(id: string): Promise<void> {
     return this.run('profile-' + id, () => this.api.adminProfileAction(id, 'approve'), 'Profile approved.');
   }
@@ -875,6 +881,30 @@ export class AdminComponent implements OnInit, OnDestroy {
   removePhoto(u: any): Promise<void> | void {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
     const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
+  }
+  resetTestProfilePassword(u: any): Promise<void> | void {
+    if (!u?.isTestProfile) return;
+    if (!this.confirmAction('Reset this test profile password? A new temporary password will be shown once and all its sessions will be signed out.')) return;
+    this.resetTestPassword = null;
+    this.resetTestPasswordCopied = false;
+    return this.run('member-' + u.id, async () => {
+      const r = await this.api.adminResetTestProfilePassword(u.id);
+      this.resetTestPassword = { userId: String(u.id), email: r.email || u.email, password: r.temporaryPassword };
+      return r;
+    }, 'Test profile password reset. Copy the temporary password now.');
+  }
+  async copyResetTestPassword(): Promise<void> {
+    if (!this.resetTestPassword) return;
+    try {
+      await navigator.clipboard.writeText(this.resetTestPassword.password);
+      this.resetTestPasswordCopied = true;
+    } catch {
+      this.error = 'Copy failed. Select the password and copy it manually.';
+    }
+  }
+  hideResetTestPassword(): void {
+    this.resetTestPassword = null;
+    this.resetTestPasswordCopied = false;
   }
   deleteTestProfile(u: any): Promise<void> | void {
     if (!this.confirmAction('Delete this test profile directly?')) return;

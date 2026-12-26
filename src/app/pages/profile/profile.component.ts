@@ -52,6 +52,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private confirmOverlay: OverlayScrollHandle | null = null;
   private editOverlay: OverlayScrollHandle | null = null;
   private presenceTimer: any = null;
+  private readonly onVisibility = () => { if (!document.hidden) void this.refreshPresence(); };
 
   constructor(
     private route: ActivatedRoute,
@@ -76,7 +77,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
     void this.loadApiProfile();
-    this.presenceTimer = setInterval(() => void this.refreshPresence(), 15000);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.presenceTimer = setInterval(() => { if (!document.hidden) void this.refreshPresence(); }, 15000);
   }
   async refreshPresence(): Promise<void> { if (!this.apiProfile?.id) return; try { const r: any = await this.api.presence(); const me = (Array.isArray(r?.presence) ? r.presence : []).find((x: any) => String(x.id) === String(this.apiProfile.id)); if (me) this.apiProfile = { ...this.apiProfile, online: me.online === true }; } catch {} }
 
@@ -477,7 +479,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.editOverlay?.release(true);
     this.editOverlay = null;
   }
-  ngOnDestroy(): void { if (this.presenceTimer) clearInterval(this.presenceTimer);
+  ngOnDestroy(): void { document.removeEventListener('visibilitychange', this.onVisibility); if (this.presenceTimer) clearInterval(this.presenceTimer);
     this.guestGateOverlay?.release(false);
     this.confirmOverlay?.release(false);
     this.editOverlay?.release(false);

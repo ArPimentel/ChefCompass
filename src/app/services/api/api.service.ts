@@ -260,6 +260,7 @@ export class ApiService {
   adminQueue() { return this.request('/admin/moderation/queue'); }
   adminUsers() { return this.request('/admin/users'); }
   adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
+  adminResetTestProfilePassword(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/test-password-reset', {}); }
   rateRecipe(id: string, rating: number) { return this.request('/recipes/' + encodeURIComponent(id) + '/rating', { method: 'PUT', body: JSON.stringify({ rating }) }); }
   adminProfileAction(id: string, action: 'approve' | 'reject') {
     return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {});
