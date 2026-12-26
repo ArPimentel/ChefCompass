@@ -917,3 +917,30 @@ html.theme-dark body :is(app-community, app-all-recipes) .creation-filters__pane
   background: #f26a1b !important;
   color: #fff !important;
 }
+/* Correction filtres sombre 2026-12-26 : l'app pose body.dark-mode
+   (theme.service.ts), pas html.theme-dark ; le bloc precedent ne
+   s'appliquait donc jamais. Meme bloc avec le bon selecteur. */
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel,
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel * {
+  background-color: transparent !important;
+}
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel {
+  background: #17171c !important;
+  color: #f5efe6 !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+}
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel :is(label, span, p, small, h1, h2, h3, h4, legend, .creation-filters__label) {
+  color: #f5efe6 !important;
+}
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel :is(input, select, textarea) {
+  background: #232329 !important;
+  color: #f5efe6 !important;
+  border-color: rgba(255, 255, 255, .2) !important;
+}
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel :is(button, .creation-filters__option) {
+  color: #f5efe6 !important;
+}
+body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel :is(button.active, .creation-filters__option.active, [aria-pressed="true"]) {
+  background: #f26a1b !important;
+  color: #fff !important;
+}
