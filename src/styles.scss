@@ -542,7 +542,7 @@ body app-navbar header .nav-social { display: none !important; }
   body:not(.dark-mode) app-navbar header .nav-bell .bell-btn,
   body:not(.dark-mode) app-navbar header .nav-lang .lang-trigger,
   body:not(.dark-mode) app-navbar header .nav-social a {
-    background: #fff8f1 !important; color: #7c2d12 !important; border: 1.5px solid rgba(198, 83, 10, .5) !important;
+    background: #f3e9df !important; color: #7c2d12 !important; border: 1.5px solid rgba(198, 83, 10, .5) !important;
   }
   body.dark-mode app-navbar header > :is(.nav-fav, .nav-admin-gear, .nav-theme),
   body.dark-mode app-navbar header .nav-bell .bell-btn,
@@ -604,7 +604,7 @@ body app-navbar header .nav-social { display: none !important; }
 body app-footer { position: relative !important; z-index: 2 !important; }
 body app-footer footer { box-sizing: border-box !important; }
 body:not(.dark-mode) app-footer footer .content.content {
-  background: #fff8f1 !important; color: #3b2a20 !important;
+  background: #f3e9df !important; color: #3b2a20 !important;
   border: 1px solid #e8c39a !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
 body.dark-mode app-footer footer .content.content {
@@ -656,7 +656,7 @@ body.dark-mode app-footer footer .content :is(.footer-contact, .footer-link) {
 }
 @media (max-width: 900px) {
   body:not(.chat-open-mobile) .wrapper.wrapper app-footer .content {
-    background: #fff8f1 !important; color: #3b2a20 !important;
+    background: #f3e9df !important; color: #3b2a20 !important;
     border: 1px solid #e8c39a !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   }
   body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer .content {
@@ -809,3 +809,38 @@ body.dark-mode app-footer footer .content.content .about_logo :is(fa-icon, svg, 
 @media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar,body .wrapper.wrapper.wrapper app-navbar header[class][class][class]{overflow:visible!important}}
 
 @media (min-width:1025px) and (pointer:fine){body.cc-overlay-open .search_burger--nav.search_burger--nav.search_burger--nav{position:fixed!important;top:72px!important;right:16px!important;z-index:4000!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}}
+
+/* Footer lisible partout : lettres foncées sur fond clair,
+   lettres claires sur fond sombre, accueil compris. */
+body:not(.chat-open-mobile) .wrapper.wrapper app-footer .content {
+  background: rgb(255, 248, 241) !important;
+  color: #3b2a20 !important;
+}
+body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer .content {
+  background: rgb(36, 26, 20) !important;
+  color: #f3e9df !important;
+}
+body:not(.chat-open-mobile) .wrapper.wrapper app-footer :is(.footer-social a, .footer p, .footer-link, .footer-contact, .about_logo, .about_logo span, .footer-social small) {
+  color: #3b2a20 !important;
+  -webkit-text-fill-color: #3b2a20 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+body:not(.chat-open-mobile) .wrapper.wrapper app-footer :is(.footer-link, .footer-contact) {
+  background: rgba(246, 107, 17, .18) !important;
+}
+body:not(.chat-open-mobile) .wrapper.wrapper app-footer fa-icon {
+  color: #9a3d00 !important;
+  opacity: 1 !important;
+}
+body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer :is(.footer-social a, .footer p, .footer-link, .footer-contact, .about_logo, .about_logo span, .footer-social small) {
+  color: #f3e9df !important;
+  -webkit-text-fill-color: #f3e9df !important;
+}
+body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer :is(.footer-link, .footer-contact) {
+  background: rgba(246, 107, 17, .28) !important;
+}
+body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer fa-icon {
+  color: #ffab73 !important;
+}
+body:not(.chat-open-mobile) .wrapper.wrapper app-footer * { text-shadow: none !important; }
