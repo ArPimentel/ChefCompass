@@ -3,6 +3,7 @@ import { FilterSelectOption } from '../../component/filter-select/filter-select.
 import { UsersService } from 'src/app/services/users/users.service';
 import { Subscription } from 'rxjs';
 import { Recipes } from 'src/app/models/recipe/recipes.model';
+import { ApiService } from 'src/app/services/api/api.service';
 
 @Component({
   selector: 'app-favorites',
@@ -12,6 +13,9 @@ import { Recipes } from 'src/app/models/recipe/recipes.model';
 export class FavoritesComponent implements OnInit, OnDestroy {
   favoriteRecipes!: Recipes;
   searchQuery = '';
+  recipeScope: 'real' | 'test' = 'real';
+  get canSeeTestRecipes(): boolean { const u:any=this.api.currentUser; return u?.role==='admin' || u?.isTestProfile===true; }
+  private inScope(r:any): boolean { return this.canSeeTestRecipes && this.recipeScope==='test' ? r?.isTestRecipe===true : r?.isTestRecipe!==true; }
   filtersOpen = false;
   openFilterSelect = '';
   selectedCategory = '';
@@ -46,7 +50,7 @@ export class FavoritesComponent implements OnInit, OnDestroy {
   private get allFavorites(): any[] {
     const r: any = this.favoriteRecipes;
     if (!r) return [];
-    return this.groups.flatMap((key) => (r[key] || []).map((recipe: any) => ({ ...recipe, __group: key })));
+    return this.groups.flatMap((key) => (r[key] || []).filter((recipe:any)=>this.inScope(recipe)).map((recipe: any) => ({ ...recipe, __group: key })));
   }
 
   get countryOptions(): FilterSelectOption[] {
@@ -84,7 +88,7 @@ export class FavoritesComponent implements OnInit, OnDestroy {
         out[key] = [];
         continue;
       }
-      out[key] = (r[key] || []).filter((recipe: any) => this.matches(recipe, q));
+      out[key] = (r[key] || []).filter((recipe: any) => this.inScope(recipe) && this.matches(recipe, q));
       out[key] = this.sortRecipes(out[key]);
     }
     out.drinks = [];
@@ -198,11 +202,11 @@ export class FavoritesComponent implements OnInit, OnDestroy {
   get hasFavorites(): boolean {
     const r: any = this.favoriteRecipes;
     if (!r) return false;
-    return this.groups.some((k) => Array.isArray(r[k]) && r[k].length > 0);
+    return this.groups.some((k) => Array.isArray(r[k]) && r[k].some((recipe:any)=>this.inScope(recipe)));
   }
   private favoriteUpdateSubscription!: Subscription;
 
-  constructor(private userService: UsersService) {}
+  constructor(private userService: UsersService, public api: ApiService) {}
 
   ngOnInit(): void {
     this.userService.favoriteSync$.subscribe((state) => { this.syncState = state; });

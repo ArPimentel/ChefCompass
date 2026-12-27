@@ -4,7 +4,7 @@ describe('AllRecipesComponent taste filters', () => {
   let component: AllRecipesComponent;
 
   beforeEach(() => {
-    component = new AllRecipesComponent({} as any);
+    component = new AllRecipesComponent({} as any, { currentUser: null } as any);
   });
 
   it('starts on Everything', () => {

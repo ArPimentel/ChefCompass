@@ -1,4 +1,8 @@
 <h1 class="page-title">{{ 'All Recipes' | tr }}</h1>
+<nav class="taste-chips" *ngIf="canSeeTestRecipes" [attr.aria-label]="'Recipe scope' | tr">
+  <button type="button" class="taste-chip" [class.taste-chip--active]="recipeScope==='real'" [attr.aria-pressed]="recipeScope==='real'" (click)="recipeScope='real'">{{ 'Real recipes' | tr }}</button>
+  <button type="button" class="taste-chip" [class.taste-chip--active]="recipeScope==='test'" [attr.aria-pressed]="recipeScope==='test'" (click)="recipeScope='test'">{{ 'Test recipes' | tr }}</button>
+</nav>
 <!-- Arturo 2026-12-22 : l'utilisateur participe dès l'entrée —
      « Aujourd'hui, tu as envie de quoi ? » filtre les recettes en vrai. -->
 <section class="taste-banner" aria-label="Taste choice">

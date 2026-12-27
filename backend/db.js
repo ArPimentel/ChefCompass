@@ -392,6 +392,22 @@ function createStore(state, env = process.env) {
         [event.id, event.type, event.actorId || null, event.subjectId || null,
          event.partnerId || null, JSON.stringify(event.data || {}), event.createdAt]);
     },
+    excludeAudienceEvents(actorId, subjectIds = []) {
+      if (store.mode !== 'postgres' || !store.pool) return Promise.resolve(true);
+      return run('audience-exclude',
+        `UPDATE cc_audience_events
+            SET data = COALESCE(data, '{}'::jsonb) || '{"excluded":true}'::jsonb
+          WHERE actor_id = $1 OR subject_id = ANY($2::text[])`,
+        [String(actorId), (subjectIds || []).map(String)]);
+    },
+    deleteAllAudienceEvents() {
+      if (store.mode !== 'postgres' || !store.pool) return Promise.resolve(true);
+      return run('audience-reset-all', 'DELETE FROM cc_audience_events');
+    },
+    deleteAudienceEventsForSubject(subjectId) {
+      if (store.mode !== 'postgres' || !store.pool) return Promise.resolve(true);
+      return run('audience-subject-delete', 'DELETE FROM cc_audience_events WHERE subject_id = $1', [String(subjectId)]);
+    },
     saveModerationItem(item) {
       return run('moderation-item',
         `INSERT INTO cc_moderation_queue (id, kind, owner_id, status, data, updated_at)

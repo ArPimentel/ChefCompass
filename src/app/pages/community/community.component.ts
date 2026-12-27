@@ -81,7 +81,11 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   apiProfiles: any[] = [];
   apiProfilesState: 'loading' | 'api' | 'demo' = 'loading';
   /** Pagination serveur Communauté : lots de 20, recherche, compteur. */
-  peopleSearch = ''; peopleTotal = 0; peopleHasMore = false; peopleLoading = false;
+  peopleSearch = ''; peopleTotal = 0;
+  profileScope: 'real' | 'test' = 'real';
+  get canSeeTestProfiles(): boolean { const u:any=this.api.currentUser; return u?.role==='admin' || u?.isTestProfile===true; }
+  private profileInScope(x:any): boolean { return this.canSeeTestProfiles && this.profileScope==='test' ? x?.isTestProfile===true : x?.isTestProfile!==true; }
+  private recipeInScope(r:any): boolean { return this.canSeeTestProfiles && this.profileScope==='test' ? r?.isTestRecipe===true : r?.isTestRecipe!==true; } peopleHasMore = false; peopleLoading = false;
   private peopleOffset = 0; private peopleHidden = 0;
   private peopleTimer: any = null; private peopleObserver: IntersectionObserver | null = null;
   conversationsList: any[] = [];
@@ -330,7 +334,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         try {
           await this.api.session();
           const me = await this.api.profile();
-          this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
+          this.api.updateSessionUser({ id: me.id, email: me.email, firstName: me.firstName, lastName: me.lastName, role: me.role, moderationStatus: me.moderationStatus, isTestProfile: me.isTestProfile === true, photo: me.photo ?? null, bio: me.bio || '', specialties: me.specialties || [] });
           if (this.isAdmin) this.view = 'conversations';
           try { localStorage.removeItem('chefcompass-local-profile'); } catch {}
         } catch (e) { if ((e as ApiError)?.status === 401) this.api.clearSession(); }
@@ -462,12 +466,12 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
    * Présence online/offline d'exemple, stable par profil, étiquetée démo :
    * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
    */
-  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string; moderationStatus?: string; profilePaused?: boolean }[] {
+  get profiles(): { id: string; name: string; initials: string; count: number; isOwn: boolean; requested: boolean; requestStatus: string; attachedRecipe: string; unreadCount: number; color: string; isDemo: boolean; specialty: string; online: boolean; photo: string; bio: string; moderationStatus?: string; profilePaused?: boolean; isTestProfile?: boolean }[] {
     const byName = new Map<string, number>();
     for (const r of this.recipes) byName.set(this.authorOf(r), (byName.get(this.authorOf(r)) || 0) + 1);
     // 1) Profils publics réels de l'API (approuvés + complets), en premier.
     // Un profil en attente/incomplet, même le sien, n'apparaît jamais ici.
-    const real = this.apiProfiles.filter((profile) => this.isPublicProfile(profile)).map((profile) => {
+    const real = this.apiProfiles.filter((profile) => this.isPublicProfile(profile) && this.profileInScope(profile)).map((profile) => {
       const name = normalizeBrandName([profile.firstName, profile.lastName].filter(Boolean).join(' ').trim()) || 'Approved member';
       const id = String(profile.id || '');
       const conversation = this.conversationWith(id);
@@ -476,7 +480,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
         count: (id && id === this.myId && this.ownRecipeCount !== null ? this.ownRecipeCount : this.recipes.filter((r) => String(r.ownerId || '') === id).length || byName.get(name) || 0),
         color: authorColor(name), isDemo: false, isOwn: !!id && id === this.myId,
         specialty: (profile.specialties || []).join(', ') || 'Member profile',
-        online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '', profilePaused: profile.profilePaused === true,
+        online: !!profile.online, photo: profile.photo || '', bio: profile.bio || '', moderationStatus: profile.moderationStatus || '', profilePaused: profile.profilePaused === true, isTestProfile: profile.isTestProfile === true,
         requested: !this.isAdmin && !!conversation && !conversation.adminDirect && conversation.status !== 'rejected',
         requestStatus: conversation?.adminDirect ? conversation.status : (conversation && !(this.isAdmin && conversation.status === 'pending') ? conversation.status : ''),
         attachedRecipe: conversation?.recipeId
@@ -492,7 +496,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     // fantôme, auteur d'une recette locale) n'est jamais un membre.
     const names = new Set<string>(DEMO_PROFILES.map((profile) => profile.name));
     const pq = this.peopleSearch.trim().toLowerCase();
-    const demo = [...names]
+    const demo = (this.canSeeTestProfiles && this.profileScope==='test' ? [] : [...names])
       .filter((name) => !realNames.has(name.toLowerCase()) && (!pq || name.toLowerCase().includes(pq)))
       .map((name) => {
         const demoProfileEntry = demoProfile(name);
@@ -1274,7 +1278,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       const key = String(r.apiId || r.id);
       if (seen.has(key)) return false;
       seen.add(key);
-      return this.isMemberCreation(r);
+      return this.isMemberCreation(r) && this.recipeInScope(r);
     }).sort((a, b) => this.creationTime(b) - this.creationTime(a));
   }
   get creationCategoryOptions() { return this.creationCategoryKeys.map((key) => ({ key, count: this.memberCreationsPool.filter((r) => r.category?.categoryName === key).length })); }
@@ -1407,7 +1411,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   backToTop(): void { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-  get realMemberCount(): number { return this.apiProfiles.filter((p) => p.role !== 'admin').length; }
+  get realMemberCount(): number { return this.apiProfiles.filter((p) => p.role !== 'admin' && p.isTestProfile !== true).length; }
   get exampleProfileCount(): number { return this.profiles.filter((p) => p.isDemo).length; }
   get memberCreationCount(): number {
     const seen = new Set<string>();
@@ -1415,7 +1419,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       const key = String(r.apiId || r.id);
       if (seen.has(key)) return false;
       seen.add(key);
-      return this.isMemberCreation(r) && !this.isDemoAuthor(r);
+      return this.isMemberCreation(r) && r.isTestRecipe !== true && !this.isDemoAuthor(r);
     }).length;
   }
   get localCount(): number {
@@ -1423,7 +1427,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   get countryCount(): number {
-    return new Set(this.recipes.filter((r) => this.isMemberCreation(r) && !this.isDemoAuthor(r)).map((r) => r.country?.countryName).filter(Boolean)).size;
+    return new Set(this.recipes.filter((r) => this.isMemberCreation(r) && r.isTestRecipe !== true && !this.isDemoAuthor(r)).map((r) => r.country?.countryName).filter(Boolean)).size;
   }
 
   get commentCount(): number {
