@@ -23,6 +23,7 @@ export interface SessionUser {
   photo?: string | null;
   bio?: string;
   specialties?: string[];
+  isTestProfile?: boolean;
 }
 
 export interface AuthConfig {
@@ -259,6 +260,8 @@ export class ApiService {
   // ---- Admin / modération --------------------------------------------
   adminQueue() { return this.request('/admin/moderation/queue'); }
   adminAudience() { return this.request('/admin/audience'); }
+  adminResetAudience(confirmation: string) { return this.post('/admin/audience/reset', { confirmation }); }
+ 
   trackAudience(type: string, data: any = {}) {
     // Les tests navigateur et le développement local ne comptent pas
     // comme de vraies visites, même s'ils ouvrent une fiche recette.
@@ -270,6 +273,8 @@ export class ApiService {
   adminUsers() { return this.request('/admin/users'); }
   adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
   adminResetTestProfilePassword(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/test-password-reset', {}); }
+  adminSetTestProfile(id: string, isTestProfile: boolean) { return this.post('/admin/users/' + encodeURIComponent(id) + '/test-profile', { isTestProfile }); }
+  adminDeleteTestRecipe(id: string) { return this.post('/admin/recipes/' + encodeURIComponent(id) + '/test-delete', {}); }
   rateRecipe(id: string, rating: number) { return this.request('/recipes/' + encodeURIComponent(id) + '/rating', { method: 'PUT', body: JSON.stringify({ rating }) }); }
   adminProfileAction(id: string, action: 'approve' | 'reject') {
     return this.post('/admin/moderation/profiles/' + encodeURIComponent(id) + '/' + action, {});

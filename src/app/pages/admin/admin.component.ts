@@ -21,6 +21,7 @@ import { RecipesService } from 'src/app/services/recipes/recipes.service';
 export class AdminComponent implements OnInit, OnDestroy {
   queue: any = null;
   audience: any = null;
+  audienceResetConfirmation = '';
   users: any[] = [];
   /* Suppression de profil : motif obligatoire avant le niveau 2,
      historique permanent des motifs (Admin > Membres). */
@@ -887,6 +888,37 @@ export class AdminComponent implements OnInit, OnDestroy {
   removePhoto(u: any): Promise<void> | void {
     if (!this.confirmAction('Remove this member’s profile photo?')) return;
     const photo = u.photo; u.photo = null; return this.run('member-' + u.id, async () => { try { return await this.api.adminRemovePhoto(u.id); } catch (e) { u.photo = photo; throw e; } }, 'Photo hidden immediately. Deletion requested: check the admin email to confirm.');
+  }
+  toggleTestProfile(u: any): Promise<void> | void {
+    if (!u || u.role === 'admin') return;
+    const next = u.isTestProfile !== true;
+    const question = next
+      ? 'Mark this account as TEST? Its past and future actions will be excluded from audience figures, and its recipes will stay out of the real public catalogue.'
+      : 'Mark this account as real? Future actions will count again; past TEST actions and TEST recipes will stay excluded.';
+    if (!this.confirmAction(question)) return;
+    return this.run('member-' + u.id, () => this.api.adminSetTestProfile(u.id, next),
+      next ? 'Account marked as TEST. Its past and future actions are excluded from audience figures.'
+        : 'Account marked as real. Future actions count again; past TEST actions stay excluded.');
+  }
+  resetAudience(): Promise<void> | void {
+    if (this.audienceResetConfirmation !== 'RESET AUDIENCE') { this.error = 'Type RESET AUDIENCE exactly. Nothing was changed.'; return; }
+    if (!this.confirmAction('Reset all Audience counters to zero? Current audience events will be deleted. Future actions will count again from zero.')) return;
+    return this.run('member-audience-reset', async () => {
+      const out = await this.api.adminResetAudience(this.audienceResetConfirmation);
+      this.audience = out.audience || this.audience;
+      this.audienceResetConfirmation = '';
+      return out;
+    }, 'Audience counters reset to zero.');
+  }
+  deleteTestRecipe(r: any): Promise<void> | void {
+    if (!r?.isTestRecipe) return;
+    if (!this.confirmAction('Delete this TEST recipe directly?')) return;
+    return this.run('bulk-delete', async () => {
+      const out = await this.api.adminDeleteTestRecipe(String(r.id));
+      this.allRecipes = this.allRecipes.filter((x) => String(x.id) !== String(r.id));
+      this.selectedRecipeIds.delete(String(r.id));
+      return out;
+    }, 'TEST recipe deleted.');
   }
   resetTestProfilePassword(u: any): Promise<void> | void {
     if (!u?.isTestProfile) return;

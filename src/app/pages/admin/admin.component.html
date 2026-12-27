@@ -85,6 +85,7 @@
         <div class="actions">
           <ng-container *ngIf="!u.isTestProfile"><button type="button" class="btn btn--approve btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id || !canApprove(u)" (click)="approveProfile(u.id)">{{ 'Approve' | tr }}</button>
           <button type="button" class="btn btn--neutral btn--mobile-allowed" [disabled]="busyId === 'profile-' + u.id" (click)="rejectProfile(u.id)">{{ 'Refuse' | tr }}</button></ng-container>
+          <button type="button" class="btn btn--neutral btn--mobile-allowed" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="toggleTestProfile(u)">{{ (u.isTestProfile ? 'Mark as real account' : 'Mark as TEST') | tr }}</button>
           <button type="button" class="btn btn--neutral btn--mobile-allowed" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="resetTestProfilePassword(u)">{{ 'Reset password' | tr }}</button>
           <button type="button" class="btn btn--danger btn--mobile-allowed" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="deleteTestProfile(u)">{{ 'Delete' | tr }}</button>
         </div>
@@ -142,7 +143,7 @@
         <strong>{{ group.reasons.join(' · ') | tr }}</strong>
         <ul>
           <li *ngFor="let r of group.recipes">
-            <strong>{{ recipeTitle(r) | tr }}</strong> <small>#{{ r.id }}</small>
+            <strong>{{ recipeTitle(r) | tr }}</strong> <span class="badge badge--pending" *ngIf="r.isTestRecipe">TEST</span> <small>#{{ r.id }}</small>
             — {{ recipeOwnerLabel(r) | tr }}<ng-container *ngIf="r.moderationStatus"> · {{ r.moderationStatus | tr }}</ng-container>
             <ng-container *ngIf="recipeCategory(r)"> · {{ recipeCategory(r) | tr }}</ng-container>
             <ng-container *ngIf="recipeCountry(r)"> · {{ recipeCountry(r) | tr }}</ng-container>
@@ -249,7 +250,8 @@
           <span class="actions recipe-actions">
             <button type="button" class="btn btn--neutral" [attr.aria-expanded]="recipeDetailId === '' + r.id" (click)="toggleRecipeDetail(r)">{{ (recipeDetailId === '' + r.id ? 'Hide details' : 'Details') | tr }}</button>
             <button type="button" class="btn btn--neutral" (click)="startEditRecipe(r)">{{ 'Edit this recipe' | tr }}</button>
-            <button type="button" class="btn btn--danger" [disabled]="busyId === 'bulk-delete'" (click)="deleteOneRecipe(r)">{{ 'Request deletion' | tr }}</button>
+            <button type="button" class="btn btn--danger" *ngIf="r.isTestRecipe" [disabled]="busyId === 'bulk-delete'" (click)="deleteTestRecipe(r)">{{ 'Delete TEST recipe' | tr }}</button>
+            <button type="button" class="btn btn--danger" *ngIf="!r.isTestRecipe" [disabled]="busyId === 'bulk-delete'" (click)="deleteOneRecipe(r)">{{ 'Request deletion' | tr }}</button>
           </span>
           <div class="bulk-panel recipe-edit" *ngIf="editingRecipeId === '' + r.id">
             <h3>{{ 'Edit this recipe' | tr }}</h3>
@@ -478,7 +480,13 @@
 
     <section class="admin_section" *ngIf="isAdmin && activeTab === 'audience'">
       <h2>{{ 'Audience measurement' | tr }}</h2>
-      <p class="member_bio">{{ 'Grouped figures, visible to the administrator only. Partners stay hidden until their agreement.' | tr }}</p>
+      <p class="member_bio">{{ 'Grouped figures, visible to the administrator only. TEST and admin accounts are excluded. Partners stay hidden until their agreement.' | tr }}</p>
+      <article class="member_card">
+        <h3>{{ 'Reset Audience counters to zero' | tr }}</h3>
+        <p class="member_bio">{{ 'Deletes current Audience events, including test recipe opens and shares. Future actions count again from zero. Type RESET AUDIENCE to confirm.' | tr }}</p>
+        <label class="field">{{ 'Type RESET AUDIENCE to confirm' | tr }}<input [(ngModel)]="audienceResetConfirmation" autocomplete="off" placeholder="RESET AUDIENCE" /></label>
+        <div class="actions"><button type="button" class="btn btn--danger" [disabled]="busyId === 'member-audience-reset' || audienceResetConfirmation !== 'RESET AUDIENCE'" (click)="resetAudience()">{{ 'Reset Audience counters to zero' | tr }}</button></div>
+      </article>
       <p class="empty" *ngIf="!audience">{{ 'No audience figures yet.' | tr }}</p>
       <ng-container *ngIf="audience">
         <h3>{{ 'Members' | tr }} — 30 / 60 / 90 {{ 'days' | tr }}</h3>
@@ -557,6 +565,7 @@
         <p class="member_spec">{{ 'Bio' | tr }} {{ bioLength(u) }}/{{ u.bioMinLength || 30 }} · {{ 'Specialty' | tr }}: {{ (hasSpecialty(u) ? 'present' : 'missing') | tr }} · {{ 'Photo' | tr }}: {{ (hasPhoto(u) ? 'present' : 'missing, initials are shown') | tr }} · {{ 'Pause' | tr }}: {{ (u.profilePaused ? 'yes' : 'no') | tr }}</p>
         <p class="notice notice--warn" *ngIf="u.moderationStatus === 'pending' && !canApprove(u)">{{ 'Approval is possible now. The profile stays invisible in the community until complete. Still missing:' | tr }} <ng-container *ngFor="let f of missingFields(u); let last = last">{{ f | tr }}<ng-container *ngIf="!last">, </ng-container></ng-container>.</p>
         <div class="actions">
+          <button type="button" class="btn btn--neutral" *ngIf="u.role !== 'admin'" [disabled]="busyId === 'member-' + u.id" (click)="toggleTestProfile(u)">{{ (u.isTestProfile ? 'Mark as real account' : 'Mark as TEST') | tr }}</button>
           <button type="button" class="btn btn--neutral" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="resetTestProfilePassword(u)">{{ 'Reset password' | tr }}</button>
           <button type="button" class="btn btn--danger" *ngIf="u.isTestProfile" [disabled]="busyId === 'member-' + u.id" (click)="deleteTestProfile(u)">{{ 'Delete' | tr }}</button>
           <ng-container *ngIf="!u.isTestProfile">

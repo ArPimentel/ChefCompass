@@ -53,8 +53,26 @@ function countTypes(events) {
   for (const event of events) if (counts[event.type] !== undefined) counts[event.type]++;
   return counts;
 }
-function summarize(events, now = Date.now()) {
-  const clean = (Array.isArray(events) ? events : []).filter((e) => EVENT_TYPES.includes(e?.type));
+function isExcludedUser(user) {
+  return Boolean(user) && (user.role === 'admin' || user.isTestProfile === true);
+}
+function markExcluded(events, actorId, subjectIds = []) {
+  const subjects = new Set((subjectIds || []).map(String));
+  let changed = 0;
+  for (const event of Array.isArray(events) ? events : []) {
+    if (String(event.actorId || '') !== String(actorId || '') && !subjects.has(String(event.subjectId || ''))) continue;
+    event.data = { ...(event.data || {}), excluded: true };
+    changed++;
+  }
+  return changed;
+}
+function summarize(events, now = Date.now(), excludedActorIds = [], excludedSubjectIds = []) {
+  const actors = new Set((excludedActorIds || []).map(String));
+  const subjects = new Set((excludedSubjectIds || []).map(String));
+  const clean = (Array.isArray(events) ? events : []).filter((e) => EVENT_TYPES.includes(e?.type)
+    && e.data?.excluded !== true
+    && !actors.has(String(e.actorId || ''))
+    && !subjects.has(String(e.subjectId || '')));
   const periods = {};
   for (const days of [30, 60, 90]) {
     periods[days] = countTypes(clean.filter((e) => now - Date.parse(e.createdAt) <= days * 86400000));
@@ -80,4 +98,6 @@ function summarize(events, now = Date.now()) {
     partnerVisibility: 'hidden-until-agreement',
   };
 }
-module.exports = { EVENT_TYPES, CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, cleanManualCity, isAutomatedUserAgent, isLocalOrigin, makeEvent, summarize };
+module.exports = { EVENT_TYPES, CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, cleanManualCity, makeEvent, summarize, isExcludedUser, markExcluded };
+module.exports = { EVENT_TYPES, CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, cleanManualCity, isAutomatedUserAgent, isLocalOrigin, makeEvent, summarize 
+, isExcludedUser, markExcluded };

@@ -374,6 +374,8 @@ export class RecipesService {
       moderationStatus: raw.moderationStatus,
       ownerModerationStatus: raw.ownerModerationStatus,
       ownerProfilePaused: raw.ownerProfilePaused === true,
+      isTestRecipe: raw.isTestRecipe === true,
+      ownerIsTestProfile: raw.ownerIsTestProfile === true,
       source,
       createdAt: raw.createdAt || raw.created_at || undefined,
       updatedAt: raw.updatedAt || raw.updated_at || undefined,
