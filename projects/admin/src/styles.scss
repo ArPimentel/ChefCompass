@@ -1,3 +1,31 @@
 /* Mêmes styles globaux que le site public : le panneau admin existant
    (src/app/pages/admin) garde exactement son aspect. */
 @import '../../../src/styles.scss';
+
+/* En-tête admin lisible : les styles globaux du site public peignent
+   tout <header> en blanc sur ordinateur, ce qui rendait les lettres
+   crème de l'admin illisibles (blanc sur blanc) et décalait le
+   contenu de 68px (bannière blanche sous l'en-tête). */
+body header.admin-shell-header {
+  height: auto !important; min-height: 0 !important;
+  padding: 12px 20px !important;
+  background: #fff7ec !important; color: #3a1c00 !important;
+  border-bottom: 1px solid #ecdcc6 !important;
+  box-shadow: none !important; backdrop-filter: none !important;
+}
+body header.admin-shell-header::after { content: none !important; display: none !important; }
+body header.admin-shell-header strong,
+body header.admin-shell-header span { color: #3a1c00 !important; }
+body header.admin-shell-header button {
+  background: #3a1c00 !important; color: #fff7ec !important;
+}
+body.dark-mode header.admin-shell-header {
+  background: #2b130d !important; color: #fff7ec !important;
+  border-bottom-color: #543d28 !important;
+}
+body.dark-mode header.admin-shell-header strong,
+body.dark-mode header.admin-shell-header span { color: #fff7ec !important; }
+body.dark-mode header.admin-shell-header button {
+  background: #fff7ec !important; color: #2b130d !important;
+}
+body app-admin-root main { padding-top: 0 !important; }
