@@ -1,7 +1,7 @@
 .admin-shell-header {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  padding: 12px 20px; background: #3a1c00; color: #fff7ec;
-  button { margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; cursor: pointer; }
+  padding: 12px 20px; background: #fff7ec; color: #3a1c00;
+  button { margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #3a1c00; color: #fff7ec; cursor: pointer; }
 }
 .admin-shell-note { padding: 24px 20px; }
 .admin-login {
@@ -13,3 +13,8 @@
   button[disabled] { opacity: .55; cursor: default; }
 }
 .admin-login-error { color: #b3261e; }
+
+:host-context(body.dark-mode) .admin-shell-header {
+  background: #2b130d; color: #fff7ec;
+  button { background: #fff7ec; color: #2b130d; }
+}
