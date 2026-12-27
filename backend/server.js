@@ -996,6 +996,70 @@ async function executeDeletionItem(item) {
   } else if (item.type === 'user') { await purgeAccount(t, item.contentChoice === 'delete' ? 'delete' : 'anonymize'); }
   return { ...item, ok: true };
 }
+// Double clic / double retour Google : le même jeton, rejoué pendant
+// 30 s, partage le même résultat. Aucun second compte, aucune seconde
+// session, aucune notification/e-mail en double. Seul le hash du jeton
+// est gardé en mémoire, jamais le jeton brut.
+const googleAuthAttempts = new Map();
+async function executeGoogleAuth(b, req) {
+    const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
+    if (!result.configured) return { status: 501, body: { error: 'google-not-configured', googleConfigured: false } };
+    if (!result.ok) return { status: 401, body: { error: result.error, googleConfigured: true } };
+    const profile = result.profile;
+    let user = users.get(profile.email);
+    const isNewUser = !user;
+    if (!isNewUser) {
+      expireBan(user);
+      if (isBanned(user)) return { status: 403, body: { error: 'profile-banned', moderationStatus: 'banned' } };
+      if (user.googleSub && profile.sub && user.googleSub !== profile.sub) return { status: 409, body: { error: 'google-account-mismatch', googleConfigured: true } };
+    }
+    const wasUnverified = isNewUser || emailBlocked(user);
+    const before = isNewUser ? null : { ...user };
+    if (isNewUser) {
+      const bootstrapAdmin = isAdminEmail(profile.email);
+      user = { id: token().slice(0, 12), email: profile.email, firstName: profile.firstName, lastName: profile.lastName, role: bootstrapAdmin ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: null, verified: true, emailVerificationRequired: false, accountStatus: 'pending_admin_moderation', verifyTokenHash: null, verifyTokenHashes: [], verifyExpires: 0, verifyLastSentAt: 0, googleSub: profile.sub, lang: normalizeLang(b.lang) };
+      users.set(profile.email, user);
+    } else {
+      user.googleSub = profile.sub; if (b.lang) user.lang = normalizeLang(b.lang); { user.verified = true; user.emailVerificationRequired = false; user.verifyTokenHash = null; user.verifyTokenHashes = []; user.verifyExpires = 0; }
+      // verifyGoogleIdToken exige déjà email_verified=true côté Google :
+      // cette preuve remplace le clic sur notre lien, sans contourner la
+      // modération du profil (pending reste pending).
+      
+    }
+    ensureBootstrapAdmin(user);
+    user.accountStatus = accountStatusOf(user);
+    const persisted = await store.saveUser(user);
+    if (store.mode === 'postgres' && !persisted) {
+      if (isNewUser) users.delete(profile.email); else Object.assign(user, before);
+      return { status: 503, body: { error: 'persistence-failed', googleConfigured: true } };
+    }
+    if (wasUnverified) {
+      await notify(user.id, 'account-verified', {});
+      if (getAuthConfig().emailConfigured) await sendWelcomeEmail(user, process.env, fetch, emailTemplate('welcome', user.lang));
+      if (user.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, createdAt: user.createdAt });
+    }
+    return { status: 200, body: { ...sessionPayload(await startSession(user, req, b.deviceHints, { alertOnNewDevice: !isNewUser, lang: b.lang }), user), isNewUser, googleConfigured: true, emailVerifiedByGoogle: wasUnverified } };
+}
+async function googleAuthOnce(b, req) {
+  const rawToken = String(b.idToken || b.credential || b.token || '');
+  if (!rawToken) return executeGoogleAuth(b, req);
+  const key = hash(rawToken);
+  const now = Date.now();
+  for (const [k, attempt] of googleAuthAttempts) {
+    if (attempt.expiresAt <= now) googleAuthAttempts.delete(k);
+  }
+  const existing = googleAuthAttempts.get(key);
+  if (existing) return existing.promise;
+  if (rateLimited('google:' + req.socket.remoteAddress)) {
+    return { status: 429, body: { error: 'rate-limited' } };
+  }
+  const promise = executeGoogleAuth(b, req).catch(() => ({
+    status: 503,
+    body: { error: 'persistence-failed', googleConfigured: true },
+  }));
+  googleAuthAttempts.set(key, { promise, expiresAt: now + 30000 });
+  return promise;
+}
 const server = http.createServer(async (req, res) => { currentReq = req; try { await ready;
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
@@ -1060,44 +1124,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   if (url.pathname === '/auth/login' && req.method === 'POST') { const u = users.get(normalizeEmail(b.email)); if (rateLimited('login:' + req.socket.remoteAddress + ':' + normalizeEmail(b.email))) return send(res, 429, { error: 'rate-limited' }); if (u && !u.passwordHash && u.googleSub) return send(res, 409, { error: 'google-account-no-password', googleAccount: true, canSetPassword: true });
     if (!u || !verifyPassword(b.password || '', u.passwordHash)) return send(res, 401, { error: 'invalid-login' }); expireBan(u); if (isBanned(u)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned', bannedUntil: u.bannedUntil || null, banReason: u.banReason || '' }); if (emailBlocked(u)) return send(res, 403, emailVerificationRefusal()); ensureBootstrapAdmin(u); return send(res, 200, sessionPayload(await startSession(u, req, b.deviceHints, { alertOnNewDevice: true, lang: b.lang }), u)); }
   if (url.pathname === '/auth/google' && req.method === 'POST') {
-    if (rateLimited('google:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
-    const result = await verifyGoogleIdToken(b.idToken || b.credential || b.token);
-    if (!result.configured) return send(res, 501, { error: 'google-not-configured', googleConfigured: false });
-    if (!result.ok) return send(res, 401, { error: result.error, googleConfigured: true });
-    const profile = result.profile;
-    let user = users.get(profile.email);
-    const isNewUser = !user;
-    if (!isNewUser) {
-      expireBan(user);
-      if (isBanned(user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' });
-      if (user.googleSub && profile.sub && user.googleSub !== profile.sub) return send(res, 409, { error: 'google-account-mismatch', googleConfigured: true });
-    }
-    const wasUnverified = isNewUser || emailBlocked(user);
-    const before = isNewUser ? null : { ...user };
-    if (isNewUser) {
-      const bootstrapAdmin = isAdminEmail(profile.email);
-      user = { id: token().slice(0, 12), email: profile.email, firstName: profile.firstName, lastName: profile.lastName, role: bootstrapAdmin ? 'admin' : 'user', moderationStatus: 'pending', createdAt: new Date().toISOString(), passwordHash: null, verified: true, emailVerificationRequired: false, accountStatus: 'pending_admin_moderation', verifyTokenHash: null, verifyTokenHashes: [], verifyExpires: 0, verifyLastSentAt: 0, googleSub: profile.sub, lang: normalizeLang(b.lang) };
-      users.set(profile.email, user);
-    } else {
-      user.googleSub = profile.sub; if (b.lang) user.lang = normalizeLang(b.lang); { user.verified = true; user.emailVerificationRequired = false; user.verifyTokenHash = null; user.verifyTokenHashes = []; user.verifyExpires = 0; }
-      // verifyGoogleIdToken exige déjà email_verified=true côté Google :
-      // cette preuve remplace le clic sur notre lien, sans contourner la
-      // modération du profil (pending reste pending).
-      
-    }
-    ensureBootstrapAdmin(user);
-    user.accountStatus = accountStatusOf(user);
-    const persisted = await store.saveUser(user);
-    if (store.mode === 'postgres' && !persisted) {
-      if (isNewUser) users.delete(profile.email); else Object.assign(user, before);
-      return send(res, 503, { error: 'persistence-failed', googleConfigured: true });
-    }
-    if (wasUnverified) {
-      await notify(user.id, 'account-verified', {});
-      if (getAuthConfig().emailConfigured) await sendWelcomeEmail(user, process.env, fetch, emailTemplate('welcome', user.lang));
-      if (user.moderationStatus === 'pending') await notifyAdmin({ type: 'profile-pending-approval', userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, createdAt: user.createdAt });
-    }
-    return send(res, 200, { ...sessionPayload(await startSession(user, req, b.deviceHints, { alertOnNewDevice: !isNewUser, lang: b.lang }), user), isNewUser, googleConfigured: true, emailVerifiedByGoogle: wasUnverified });
+    const outcome = await googleAuthOnce(b, req);
+    return send(res, outcome.status, outcome.body);
   }
   if (url.pathname === '/auth/session' && req.method === 'GET') { const state = authState(req); if (!state.user) return send(res, 401, { error: state.expired ? 'session-expired' : 'auth-required' }); if (isBanned(state.user)) return send(res, 403, { error: 'profile-banned', moderationStatus: 'banned' }); if (emailBlocked(state.user)) return send(res, 403, emailVerificationRefusal()); return send(res, 200, { ok: true, expiresAt: new Date(state.session.expiresAt).toISOString(), sessionTtlHours: state.user.role === 'admin' ? null : 4, sessionNeverExpires: state.user.role === 'admin', user: { id: state.user.id, email: state.user.email, role: state.user.role, moderationStatus: state.user.moderationStatus, profilePaused: isPaused(state.user), accountStatus: accountStatusOf(state.user), verified: state.user.verified === true } }); }
   if (url.pathname === '/auth/logout' && req.method === 'POST') { const state = authState(req); if (state.user) { const h = hash((req.headers.authorization || '').replace('Bearer ', '')); clearPresenceForSession(state.user, state.session?.id); state.user.sessions = sessionsOf(state.user).filter((x) => x.tokenHash !== h); if (state.user.sessionTokenHash === h) state.user.sessionTokenHash = null; await store.saveUser(state.user); } return send(res, 200, { ok: true }); }

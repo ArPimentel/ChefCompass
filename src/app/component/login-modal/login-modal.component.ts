@@ -44,6 +44,12 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   signupAttempted = false;
   emailNotVerified = false;
   googleNoPassword = false;
+  googleState: 'idle' | 'choosing' | 'authenticating' | 'done' = 'idle';
+  private googleRenderStarted = false;
+  private googleFocusTimer: ReturnType<typeof setTimeout> | null = null;
+  googleLockArmed = false;
+  private googlePopupPending = false;
+  private googleLockTimer: ReturnType<typeof setTimeout> | null = null;
   /** État visible du mot de passe oublié : jamais un clic sans retour. */
   forgotState: 'idle' | 'sending' | 'success' | 'error' = 'idle';
   forgotMessage = '';
@@ -66,6 +72,8 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     if (this.forgotCooldownTimer) clearInterval(this.forgotCooldownTimer);
+    if (this.googleFocusTimer) clearTimeout(this.googleFocusTimer);
+    if (this.googleLockTimer) clearTimeout(this.googleLockTimer);
   }
 
   /**
@@ -165,30 +173,134 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   }
 
   private async renderGoogleButton(): Promise<void> {
+    if (this.googleRenderStarted) return;
+    this.googleRenderStarted = true;
     try {
       await this.loadScript('https://accounts.google.com/gsi/client');
       const google = (window as any).google;
-      if (!google?.accounts?.id || !this.googleButton) return;
+      if (this.destroyed || this.closing) return;
+      if (!google?.accounts?.id || !this.googleButton) throw new Error('google-unavailable');
       google.accounts.id.initialize({
         client_id: this.googleClientId,
         callback: (response: any) => void this.onGoogleCredential(response?.credential),
+        ux_mode: 'popup',
+        auto_select: false,
+        cancel_on_tap_outside: true,
       });
+      this.googleButton.nativeElement.innerHTML = '';
       google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', width: 320 });
     } catch {
-      this.demoMessage = this.t('googleUnavailable');
+      this.googleRenderStarted = false;
+      if (!this.destroyed && !this.closing) this.demoMessage = this.t('googleUnavailable');
     }
   }
 
+  get googleBusy(): boolean { return this.googleState !== 'idle'; }
+  get googleStatusLabel(): string {
+    return this.googleState === 'choosing' ? this.t('googleChoosing') : this.t('googleLoading');
+  }
+
+  private clearGoogleFocusTimer(): void {
+    if (this.googleFocusTimer) clearTimeout(this.googleFocusTimer);
+    this.googleFocusTimer = null;
+  }
+
+  private beginGoogleChoice(immediate = false): void {
+    if (this.googleState !== 'idle' || this.googlePopupPending || this.destroyed || this.closing) return;
+    this.clearGoogleFocusTimer();
+    const showLock = () => {
+      this.googlePopupPending = false;
+      this.googleState = 'choosing';
+      this.googleLockArmed = true;
+      this.errorMessage = '';
+      this.demoMessage = this.t('googleChoosing');
+    };
+    if (immediate) { showLock(); return; }
+    // Le blur peut arriver pendant le tap dans l'iframe Google : laisser
+    // le clic se terminer avant d'afficher le verrou qui le couvrirait.
+    this.googlePopupPending = true;
+    if (this.googleLockTimer) clearTimeout(this.googleLockTimer);
+    this.googleLockTimer = setTimeout(showLock, 900);
+  }
+
+  private cancelGoogleChoice(): void {
+    if (this.googleState !== 'choosing' && !this.googlePopupPending) return;
+    this.clearGoogleFocusTimer();
+    if (this.googleLockTimer) clearTimeout(this.googleLockTimer);
+    this.googlePopupPending = false;
+    this.googleLockArmed = false;
+    this.googleState = 'idle';
+    this.busy = false;
+    this.demoMessage = this.t('googleCancelled');
+  }
+
+  // Le bouton Google vit dans une iframe : son clic ne remonte pas ici.
+  // L'ouverture du popup fait perdre le focus à la fenêtre avec l'iframe
+  // active ; on verrouille alors la zone pour empêcher un second popup.
+  @HostListener('window:blur')
+  onWindowBlur(): void {
+    const active = document.activeElement;
+    // Focus de l'iframe seule (tap mobile) : document.hasFocus() reste
+    // vrai et le clic Google doit pouvoir se terminer. Popup ouvert :
+    // la fenêtre perd vraiment le focus, on verrouille.
+    if (!document.hasFocus() && active && this.googleButton?.nativeElement.contains(active)) {
+      this.beginGoogleChoice();
+    }
+  }
+
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    if (this.googleState !== 'choosing' && !this.googlePopupPending) return;
+    this.clearGoogleFocusTimer();
+    // Le credential arrive juste après la fermeture du popup en cas de
+    // succès. Sans credential, c'est une annulation : retour propre.
+    this.googleFocusTimer = setTimeout(() => this.cancelGoogleChoice(), 900);
+  }
+
+  private googleErrorLabel(err: ApiError): string {
+    if (err?.code === 'email-not-verified') return this.t('emailNotVerified');
+    if (err?.status === 501 || err?.code === 'google-not-configured') return this.t('googleNotVerified');
+    if (err?.code === 'google-account-mismatch') return this.t('googleMismatch');
+    if (err?.code === 'profile-banned') return this.t('bannedLogin');
+    if (err?.status === 429 || err?.code === 'rate-limited') return this.t('googleRateLimited');
+    if (err?.code?.startsWith('google-token') || err?.status === 401) return this.t('googleInvalid');
+    if (err?.code === 'google-unreachable') return this.t('googleUnavailable');
+    return this.t('apiUnreachableLogin');
+  }
+
   private async onGoogleCredential(idToken: string): Promise<void> {
-    if (!idToken || this.busy) return;
-    this.busy = true; this.errorMessage = ''; this.demoMessage = '';
+    if (this.destroyed || this.closing) return;
+    if (!idToken) { this.cancelGoogleChoice(); return; }
+    // Un double retour Google ne relance ni l'API ni la session, même
+    // après la fin du premier appel pendant le délai de fermeture.
+    if (this.googleState === 'authenticating' || this.googleState === 'done' || this.busy) return;
+    this.clearGoogleFocusTimer();
+    if (this.googleLockTimer) clearTimeout(this.googleLockTimer);
+    this.googlePopupPending = false;
+    this.googleLockArmed = true;
+    this.googleState = 'authenticating';
+    this.busy = true; this.errorMessage = ''; this.demoMessage = this.t('googleLoading');
     try {
       const response = await this.api.google(idToken, this.language.lang);
+      if (this.destroyed || this.closing) return;
       await this.afterLogin(response);
+      if (!this.authenticated) {
+        this.googleState = 'idle';
+        this.busy = false;
+        return;
+      }
+      this.googleState = 'done';
+      // Profil en pause : les boutons de choix doivent redevenir actifs.
+      if (this.pausedPrompt) this.busy = false;
     } catch (e) {
+      if (this.destroyed || this.closing) return;
       const err = e as ApiError;
-      this.emailNotVerified = err?.code === 'email-not-verified'; this.demoMessage = err?.code === 'email-not-verified' ? this.t('emailNotVerified') : err?.status === 501 ? this.t('googleNotVerified') : this.t('apiUnreachableLogin');
-    } finally { this.busy = false; }
+      this.googleState = 'idle';
+      this.googleLockArmed = false;
+      this.busy = false;
+      this.emailNotVerified = err?.code === 'email-not-verified';
+      this.demoMessage = this.googleErrorLabel(err);
+    }
   }
 
   /** reCAPTCHA différé : le formulaire s'affiche et se remplit d'abord,
@@ -272,6 +384,12 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       google: { fr: 'Continuer avec Google', en: 'Continue with Google', es: 'Continuar con Google' },
       googleUnavailable: { fr: 'La connexion Google n’est pas disponible pour le moment. Tu n’es pas connecté.', en: 'Google sign-in is not available right now. You are not signed in.', es: 'El acceso con Google no está disponible por ahora. No has iniciado sesión.' },
       googleNotVerified: { fr: 'La connexion Google n’est pas encore disponible. Utilise ton e-mail et ton mot de passe. Tu n’es pas connecté.', en: 'Google sign-in is not available yet. Use your email and password. You are not signed in.', es: 'El acceso con Google aún no está disponible. Usa tu correo y tu contraseña. No has iniciado sesión.' },
+      googleChoosing: { fr: 'Choisis ton compte Google…', en: 'Choose your Google account…', es: 'Elige tu cuenta de Google…' },
+      googleLoading: { fr: 'Connexion avec Google…', en: 'Signing in with Google…', es: 'Iniciando sesión con Google…' },
+      googleCancelled: { fr: 'Connexion Google annulée. Tu n’es pas connecté, tu peux réessayer.', en: 'Google sign-in cancelled. You are not signed in, you can try again.', es: 'Acceso con Google cancelado. No has iniciado sesión, puedes intentarlo de nuevo.' },
+      googleInvalid: { fr: 'Google n’a pas pu confirmer ce compte. Tu n’es pas connecté, réessaie.', en: 'Google could not confirm this account. You are not signed in, please try again.', es: 'Google no pudo confirmar esta cuenta. No has iniciado sesión, inténtalo de nuevo.' },
+      googleMismatch: { fr: 'Ce compte Google ne correspond pas au compte Chefs’ Compass existant. Tu n’es pas connecté.', en: 'This Google account does not match the existing Chefs’ Compass account. You are not signed in.', es: 'Esta cuenta de Google no coincide con la cuenta existente de Chefs’ Compass. No has iniciado sesión.' },
+      googleRateLimited: { fr: 'Trop de tentatives Google. Attends un moment, puis réessaie. Tu n’es pas connecté.', en: 'Too many Google attempts. Wait a moment, then try again. You are not signed in.', es: 'Demasiados intentos con Google. Espera un momento e inténtalo de nuevo. No has iniciado sesión.' },
       apiUnreachableSignup: { fr: 'Problème de connexion : aucun compte n’a été créé et aucun e-mail n’a été envoyé. Réessaie dans un moment.', en: 'Connection problem: no account was created and no email was sent. Please try again in a moment.', es: 'Problema de conexión: no se creó ninguna cuenta ni se envió ningún correo. Inténtalo de nuevo en un momento.' },
       signupExists: { fr: 'Cet e-mail a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ? ». Aucun nouveau compte n’a été créé.', en: 'This email already has an account. Sign in, or use “Forgot your password?”. No new account was created.', es: 'Este correo ya tiene una cuenta. Inicia sesión o usa «¿Olvidaste tu contraseña?». No se creó ninguna cuenta nueva.' },
       signupInvalid: { fr: 'Corrige les champs surlignés, puis réessaie. Aucun compte n’a été créé.', en: 'Fix the highlighted fields, then try again. No account was created.', es: 'Corrige los campos marcados e inténtalo de nuevo. No se creó ninguna cuenta.' },
@@ -390,6 +508,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   blockPaste(event: Event): void { event.preventDefault(); event.stopPropagation(); this.pasteMessage = this.t('pasteBlocked'); }
   blockPasteInput(event: Event): void { const t = (event as InputEvent).inputType || ''; if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event); }
   switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
+    if (this.googleState !== 'idle' || this.googlePopupPending) return;
     this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {}; this.showPassword = false; this.showConfirm = false; this.signupAttempted = false;
     if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
     if (mode === 'signup' && this.recaptchaConfigured) this.scheduleRecaptcha();
@@ -436,9 +555,24 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   }
   /** Compte Google : relancer le choix de compte Google. */
   continueWithGoogle(): void {
+    if (this.googleState !== 'idle' || this.busy) return;
     const google = (window as any).google;
-    if (google?.accounts?.id?.prompt) google.accounts.id.prompt();
-    else this.googleButton?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!google?.accounts?.id?.prompt) {
+      this.googleButton?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    this.beginGoogleChoice(true);
+    try {
+      google.accounts.id.prompt((notification: any) => {
+        const closed = notification?.isNotDisplayed?.()
+          || notification?.isSkippedMoment?.()
+          || notification?.isDismissedMoment?.();
+        if (closed) this.cancelGoogleChoice();
+      });
+    } catch {
+      this.googleState = 'idle';
+      this.demoMessage = this.t('googleUnavailable');
+    }
   }
   async reactivateProfile(): Promise<void> { this.busy = true; try { await this.api.resumeProfile(); this.pausedPrompt = false; this.demoMessage = this.t('approvedLogin'); this.finishLogin(); } catch { this.errorMessage = this.t('apiUnreachableLogin'); } finally { this.busy = false; } }
   stayPaused(): void { this.pausedPrompt = false; this.finishLogin(0); }

@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-// Empiler le footer mobile sans superposition, en clair et en sombre.
+// Centrer les lettres du footer, placer les icônes réseaux à droite.
 async function open(page, path, width, dark) {
   await page.setViewportSize({ width, height: 844 });
   await page.addInitScript((d) => {
@@ -28,7 +28,7 @@ function overlaps(a, b) {
     a.y < b.y + b.height - 1 && a.y + a.height > b.y + 1;
 }
 
-test('footer mobile empilé sans chevauchement', async ({ page }, testInfo) => {
+test('footer mobile lettres centrées icônes à droite sans chevauchement', async ({ page }, testInfo) => {
   test.setTimeout(240_000);
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   const selectors = {
@@ -61,6 +61,27 @@ test('footer mobile empilé sans chevauchement', async ({ page }, testInfo) => {
               `${names[i]} / ${names[j]} ${path} ${width} sombre=${dark}`).toBe(false);
           }
         }
+
+        for (const name of ['instagram', 'facebook']) {
+          const link = page.locator(selectors[name]).first();
+          const icon = await link.locator('fa-icon').boundingBox();
+          const label = await link.locator('span').boundingBox();
+          expect(icon.x, `${name} icône à droite des lettres`).toBeGreaterThan(label.x + label.width - 1);
+          const style = await link.evaluate((el) => {
+            const css = getComputedStyle(el);
+            return { background: css.backgroundColor, border: css.borderTopWidth, align: css.textAlign };
+          });
+          expect(style.background).toBe('rgba(0, 0, 0, 0)');
+          expect(style.border).toBe('0px');
+          expect(style.align).toBe('center');
+        }
+        const socialCenter = (Math.min(boxes.instagram.x, boxes.facebook.x) +
+          Math.max(boxes.instagram.x + boxes.instagram.width,
+            boxes.facebook.x + boxes.facebook.width)) / 2;
+        const footerBox = await page.locator('app-footer footer').boundingBox();
+        const footerCenter = footerBox.x + footerBox.width / 2;
+        expect(Math.abs(socialCenter - footerCenter)).toBeLessThanOrEqual(2);
+        expect(Math.abs(boxes.copyright.x + boxes.copyright.width / 2 - footerCenter)).toBeLessThanOrEqual(2);
         expect(boxes.copyright.y).toBeGreaterThanOrEqual(
           Math.max(boxes.instagram.y + boxes.instagram.height,
             boxes.facebook.y + boxes.facebook.height) - 1);

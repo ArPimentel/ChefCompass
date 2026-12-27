@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { faMagnifyingGlass, faSliders, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faFacebook, faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { RecipesService } from '../../services/recipes/recipes.service';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -33,6 +34,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   faMagnifyingGlass = faMagnifyingGlass;
   faSliders = faSliders;
   faUser = faUser;
+  faInstagram = faInstagram;
+  faFacebook = faFacebook;
   searchQuery = '';
   /* Autocomplétion Recettes/Favoris : titres, pays, ingrédients. */
   searchSuggestions: string[] = [];
@@ -325,6 +328,11 @@ toggleNav() {
   }
 
   onFiltersTouchStart(event: TouchEvent): void {
+    // Faire défiler une liste d'options ne doit jamais fermer le panneau.
+    if ((event.target as HTMLElement).closest('.cc-select__list')) {
+      this.filtersTouchStart = null;
+      return;
+    }
     const t = event.changedTouches[0];
     this.filtersTouchStart = t ? { x: t.clientX, y: t.clientY } : null;
   }
