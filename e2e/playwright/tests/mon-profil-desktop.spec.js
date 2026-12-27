@@ -32,7 +32,7 @@ test('Mon profil desktop : clic pendant vérification session, aucun overlay', a
   const hit = await profile.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !!top && (top === el || el.contains(top));
+    console.log('TOP_ELEMENT', top ? top.outerHTML.slice(0, 300) : 'none'); return !!top && (top === el || el.contains(top));
   });
   expect(hit).toBe(true);
   await profile.click();
