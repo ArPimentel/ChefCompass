@@ -805,3 +805,5 @@ body.dark-mode app-footer footer .content.content .about_logo :is(fa-icon, svg, 
 @media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar header.header--filters-open.header--filters-open.header--filters-open{pointer-events:none!important}body .wrapper.wrapper.wrapper app-navbar header.header--filters-open.header--filters-open.header--filters-open :is(a,button,input,select){pointer-events:auto!important}}
 
 @media (min-width:1025px) and (pointer:fine){body .search_burger--nav.search_burger--nav.search_burger--nav,body .search_burger--nav.search_burger--nav.search_burger--nav *{pointer-events:auto!important}}
+
+@media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar,body .wrapper.wrapper.wrapper app-navbar header[class][class][class]{overflow:visible!important}}
