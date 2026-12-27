@@ -1,5 +1,6 @@
 const assert = require('assert');
 const { makeEvent, summarize, isExcludedUser, markExcluded } = require('./audience');
+const { isAutomatedUserAgent, isLocalOrigin } = require('./audience');
 const now = Date.parse('2026-12-27T12:00:00Z');
 const events = [
   makeEvent('registration', { id: '1', actorId: 'u1', manualCity: 'Lille' }, new Date(now)),
@@ -31,4 +32,9 @@ assert.strictEqual(filtered.total.registration, 1);
 assert.strictEqual(filtered.total.recipe_opened, 0);
 assert.strictEqual(filtered.total.message_sent, 1);
 assert.strictEqual(summarize(mixed, now, ['real']).total.message_sent, 0);
+assert.strictEqual(isAutomatedUserAgent('Mozilla/5.0 HeadlessChrome/120'), true);
+assert.strictEqual(isAutomatedUserAgent('Googlebot/2.1'), true);
+assert.strictEqual(isAutomatedUserAgent('Mozilla/5.0 (Linux; Android 14; CUBOT NOTE 50) Chrome/120 Mobile'), false);
+assert.strictEqual(isLocalOrigin('http://127.0.0.1:8899'), true);
+assert.strictEqual(isLocalOrigin('https://chef-compass.fr'), false);
 console.log('audience.test.js OK');

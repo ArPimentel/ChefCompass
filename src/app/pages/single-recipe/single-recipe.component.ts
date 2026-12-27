@@ -16,7 +16,7 @@ import { SeoService } from '../../services/seo/seo.service';
 import { ApiService } from '../../services/api/api.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
-  recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; commentText = ''; isLoading = true;
+  recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; private recipesSubscription: Subscription | null = null; private countedRecipeOpenKey = ''; commentText = ''; isLoading = true;
   isUserCreateRecipe = false; confirmDelete = false;
   // Traduction recette membre : original affiché par défaut, jamais écrasé.
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
@@ -181,7 +181,8 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     this.routeSubscription = this.route.paramMap.subscribe((params: ParamMap) => {
       const name = params.get('name');
       if (!name) { this.router.navigate(['/recipes']); return; }
-      this.recipesService.getAllRecipes().subscribe((all) => {
+      this.recipesSubscription?.unsubscribe();
+      this.recipesSubscription = this.recipesService.getAllRecipes().subscribe((all) => {
         const wanted = name.toLowerCase();
         const recipeId = this.route.snapshot.queryParamMap.get('recipeId');
         const recipe = (recipeId ? all.find((r) => String(r.id) === recipeId) : undefined)
@@ -198,14 +199,20 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
-          void this.api.trackAudience('recipe_opened', { subjectId: String(recipe.apiId || recipe.id) });
+          // Le cache recettes peut réémettre pendant l'affichage :
+          // une seule ouverture comptée pour cette fiche affichée.
+          const openKey = name.toLowerCase() + ':' + String(recipe.apiId || recipe.id);
+          if (this.countedRecipeOpenKey !== openKey) {
+            this.countedRecipeOpenKey = openKey;
+            void this.api.trackAudience('recipe_opened', { subjectId: String(recipe.apiId || recipe.id) });
+          }
           this.seo.setRecipe(recipe, this.language.t(this.converter.getFormattedRecipeName(recipe.recipeName)), this.language.t(recipe.description), this.language.lang);
           void this.loadServerComments();
         } else this.router.navigate(['/recipes']);
       });
     });
   }
-  ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); this.confirmOverlay?.release(false); }
+  ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); this.recipesSubscription?.unsubscribe(); this.confirmOverlay?.release(false); }
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
   onImageError(event: Event): void { recipeImageFallback(event); }
   get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
