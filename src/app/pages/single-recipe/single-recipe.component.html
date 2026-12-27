@@ -133,7 +133,10 @@
             <button type="button" class="comment_signup-btn" (click)="openLogin('signup', $event)">{{ 'Create my account' | tr }}</button>
           </div>
         </div>
-        <ng-container *ngIf="auth.isLoggedIn() && !isAdmin">
+        <div class="comment_guest-gate" *ngIf="auth.isLoggedIn() && !isAdmin && !auth.canUseMemberRights">
+          <strong>🔒 {{ 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.' | tr }}</strong>
+        </div>
+        <ng-container *ngIf="auth.canUseMemberRights">
         <div class="comment_identity">
           <span class="comment_avatar" [style.background]="commenterColor" aria-hidden="true">{{ commenterInitials }}</span>
           <span><strong>{{ commenterName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>

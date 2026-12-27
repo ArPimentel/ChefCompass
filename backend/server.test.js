@@ -714,7 +714,7 @@ const server = require('./server');
         if (req.url === '/recaptcha') { const params = new URLSearchParams(d); return res.end(JSON.stringify({ success: params.get('response') === 'good-captcha' })); }
         if (req.url.startsWith('/tokeninfo')) {
           const idToken = new URL(req.url, 'http://stub').searchParams.get('id_token');
-          if (idToken === 'good-google') return res.end(JSON.stringify({ aud: 'test-client-id', iss: 'https://accounts.google.com', exp: String(Math.floor(Date.now() / 1000) + 3600), email: 'GoogleUser@Example.com', email_verified: 'true', given_name: 'Goo', family_name: 'User', sub: 'google-sub-1' }));
+          if (idToken === 'good-google' || idToken === 'good-google-2') return res.end(JSON.stringify({ aud: 'test-client-id', iss: 'https://accounts.google.com', exp: String(Math.floor(Date.now() / 1000) + 3600), email: 'GoogleUser@Example.com', email_verified: 'true', given_name: 'Goo', family_name: 'User', sub: 'google-sub-1' }));
           return res.end(JSON.stringify({ aud: 'someone-else', iss: 'https://accounts.google.com', exp: '9999999999', email: 'x@example.com', email_verified: 'true' }));
         }
         res.statusCode = 404; return res.end('{}');
@@ -778,15 +778,40 @@ const server = require('./server');
       // Google : audience invalide refusée, token valide crée un profil pending
       r = await call('/auth/google', 'POST', { idToken: 'bad-google' }); assert.strictEqual(r.status, 401);
       // Google email_verified : session immédiate (cas Arturo), profil pending admin
-      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      const [googleFirst, googleDouble] = await Promise.all([
+        call('/auth/google', 'POST', { idToken: 'good-google' }),
+        call('/auth/google', 'POST', { idToken: 'good-google' }),
+      ]);
+      r = googleFirst;
       assert.strictEqual(r.status, 200); assert.ok(r.data.token); assert.strictEqual(r.data.isNewUser, true);
+      assert.strictEqual(r.data.user.role, 'user'); // rôle membre inchangé
       assert.strictEqual(r.data.user.verified, true); assert.strictEqual(r.data.user.moderationStatus, 'pending');
+      // Double clic / double retour : même session, aucun doublon.
+      assert.strictEqual(googleDouble.status, 200);
+      assert.strictEqual(googleDouble.data.token, r.data.token);
+      assert.strictEqual(googleDouble.data.user.id, r.data.user.id);
+      assert.strictEqual(server.users.get('googleuser@example.com').sessions.length, 1);
       r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.data.token, googleFirst.data.token);
+      assert.strictEqual(server.users.get('googleuser@example.com').sessions.length, 1);
+      // Nouveau jeton Google, même compte : pas de second compte.
+      r = await call('/auth/google', 'POST', { idToken: 'good-google-2' });
       assert.strictEqual(r.status, 200); assert.strictEqual(r.data.isNewUser, false);
+      assert.strictEqual(r.data.user.id, googleFirst.data.user.id);
       assert.strictEqual(r.data.user.email, 'googleuser@example.com');
       assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.verified, true);
       r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 409); // compte Google sans mot de passe
+      // Suppression puis même jeton Google : ne jamais rejouer la
+      // session morte en cache, rouvrir une session immédiate vérifiée.
+      r = await call('/account', 'DELETE', { confirmation: 'SUPPRIMER', recipes: 'anonymize' }, googleFirst.data.token);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      assert.notStrictEqual(r.data.token, googleFirst.data.token);
+      assert.strictEqual(r.data.isNewUser, true);
+      assert.strictEqual(r.data.emailVerifiedByGoogle, true);
+      assert.strictEqual(r.data.user.verified, true);
 
       // Renvoi : l'ancien lien reste valable, le clic écrit verified durablement
       r = await call('/auth/register', 'POST', { email: 'oldlink@example.com', password: 'motdepasse1', firstName: 'Old', recaptchaToken: 'good-captcha' });

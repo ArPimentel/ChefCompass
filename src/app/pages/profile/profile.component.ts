@@ -273,8 +273,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
       'Deletion requested: check the admin email to confirm. Nothing is deleted yet.',
       () => { this.adminDeleteReason = ''; });
   }
-  get canUseInvitations(): boolean { return !this.isAdmin && this.apiProfile?.contactable !== false; }
+  get isOfficialProfile(): boolean {
+    return isBrandName(this.name) || this.apiProfile?.role === 'admin' || this.apiProfile?.contactable === false;
+  }
+  get canUseInvitations(): boolean {
+    return this.auth.canUseMemberRights && !this.isOfficialProfile;
+  }
   get isRealProfile(): boolean { return !!this.apiProfile; }
+  get memberRightsLocked(): boolean { return this.isLoggedIn && !this.isAdmin && !this.auth.canUseMemberRights; }
   get realSpecialty(): string { return (this.apiProfile?.specialties || []).join(', '); }
   get realBio(): string { return this.apiProfile?.bio || ''; }
   get ownBioValid(): boolean { return String(this.api.currentUser?.bio || '').trim().length >= 30; }

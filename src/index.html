@@ -54,46 +54,50 @@
     <style>
       html.cc-launching, html.cc-launching body { background:#2b130d; }
       .cc-launch {
+        --cc-logo-size:clamp(112px,28vw,168px);
+        --cc-logo-visual:calc(var(--cc-logo-size) * .75);
         position:fixed; inset:0; width:100vw; height:100dvh; z-index:2147483000;
-        display:grid; place-items:center; overflow:hidden;
+        overflow:hidden;
         padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));
         box-sizing:border-box; color:#fff8f1; text-align:center;
-        background-color:#2b130d;
-        background-image:
-          radial-gradient(circle at 50% 40%, rgba(245,130,32,.24), rgba(245,130,32,.07) 30%, transparent 58%),
-          radial-gradient(circle at 50% 115%, rgba(198,83,10,.20), transparent 55%),
-          linear-gradient(160deg,#35180e 0%,#2b130d 48%,#1d0c07 100%);
+        background:#2b130d;
         font-family:Roboto,Arial,sans-serif;
         transition:opacity 240ms ease, visibility 240ms ease;
       }
       .cc-launch::after {
-        content:""; position:absolute; inset:0; pointer-events:none;
-        background:radial-gradient(circle at center, transparent 42%, rgba(0,0,0,.34) 100%);
+        content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+        background:radial-gradient(circle at 50% 44%, rgba(245,130,32,.16), transparent 42%);
+        animation:cc-launch-halo 1400ms ease 250ms both;
       }
       .cc-launch--leaving { opacity:0; visibility:hidden; pointer-events:none; }
-      .cc-launch__inner { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; max-width:92vw; }
+      .cc-launch__inner { position:relative; z-index:1; width:100%; height:100%; }
       .cc-launch__logo {
-        width:clamp(112px,28vw,168px); height:auto; display:block;
-        animation:cc-launch-logo 780ms cubic-bezier(.22,1,.36,1) both;
+        position:absolute; left:50%; top:44%; width:var(--cc-logo-size); height:auto; display:block;
+        transform:translate(-50%,-50%);
+        animation:cc-launch-logo 1400ms ease 250ms both;
       }
       .cc-launch__name {
-        margin:26px 0 0; font-size:clamp(1.65rem,6vw,2.75rem); line-height:1.08;
+        position:absolute; left:0; right:0; top:calc(44% + var(--cc-logo-visual) / 2 + 26px);
+        margin:0; font-size:clamp(1.65rem,6vw,2.75rem); line-height:1.08;
         font-weight:500; letter-spacing:.16em; text-transform:uppercase;
-        text-wrap:balance; animation:cc-launch-rise 650ms 170ms cubic-bezier(.22,1,.36,1) both;
+        text-wrap:balance; animation:cc-launch-rise 700ms 250ms cubic-bezier(.22,1,.36,1) both;
       }
       .cc-launch__tagline {
-        margin:16px 0 0; color:#f7c489; font-size:clamp(.68rem,2.8vw,.82rem);
+        position:absolute; left:0; right:0; top:calc(44% + var(--cc-logo-visual) / 2 + 86px);
+        margin:0; color:#f7c489; font-size:clamp(.68rem,2.8vw,.82rem);
         font-weight:500; letter-spacing:.32em; text-transform:uppercase;
-        animation:cc-launch-rise 650ms 290ms cubic-bezier(.22,1,.36,1) both;
+        animation:cc-launch-rise 700ms 450ms cubic-bezier(.22,1,.36,1) both;
       }
       .cc-launch__loading {
-        margin:34px 0 0; color:rgba(255,248,241,.72); font-size:.92rem;
-        letter-spacing:.08em; animation:cc-launch-rise 650ms 390ms cubic-bezier(.22,1,.36,1) both;
+        position:absolute; left:0; right:0; top:calc(44% + var(--cc-logo-visual) / 2 + 126px);
+        margin:0; color:rgba(255,248,241,.72); font-size:.92rem;
+        letter-spacing:.08em; animation:cc-launch-rise 700ms 600ms cubic-bezier(.22,1,.36,1) both;
       }
       .cc-launch__bar {
-        width:112px; height:2px; margin-top:14px; overflow:hidden; border-radius:999px;
+        position:absolute; left:calc(50% - 56px); top:calc(44% + var(--cc-logo-visual) / 2 + 158px);
+        width:112px; height:2px; overflow:hidden; border-radius:999px;
         background:rgba(255,248,241,.16);
-        animation:cc-launch-rise 650ms 430ms cubic-bezier(.22,1,.36,1) both;
+        animation:cc-launch-rise 700ms 650ms cubic-bezier(.22,1,.36,1) both;
       }
       .cc-launch__bar::before {
         content:""; display:block; width:42%; height:100%; border-radius:inherit;
@@ -101,10 +105,10 @@
         animation:cc-launch-bar 900ms ease-in-out infinite alternate;
       }
       @keyframes cc-launch-logo {
-        from { opacity:0; transform:translateY(12px) scale(.92); filter:blur(7px) drop-shadow(0 0 0 rgba(245,130,32,0)); }
-        58% { opacity:1; filter:blur(0) drop-shadow(0 0 28px rgba(245,130,32,.48)); }
-        to { opacity:1; transform:translateY(0) scale(1); filter:blur(0) drop-shadow(0 0 18px rgba(245,130,32,.34)); }
+        from { filter:drop-shadow(0 0 0 rgba(245,130,32,0)); }
+        to { filter:drop-shadow(0 0 18px rgba(245,130,32,.34)); }
       }
+      @keyframes cc-launch-halo { to { opacity:1; } }
       @keyframes cc-launch-rise {
         from { opacity:0; transform:translateY(10px); }
         to { opacity:1; transform:translateY(0); }
@@ -115,7 +119,9 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .cc-launch { transition:none; }
-        .cc-launch__logo,.cc-launch__name,.cc-launch__tagline,
+        .cc-launch::after { animation:none !important; opacity:0; }
+        .cc-launch__logo { animation:none !important; opacity:1; filter:none; }
+        .cc-launch__name,.cc-launch__tagline,
         .cc-launch__loading,.cc-launch__bar,.cc-launch__bar::before {
           animation:none !important; opacity:1; transform:none; filter:none;
         }
@@ -171,21 +177,26 @@
           es: ['Explora · Cocina · Comparte', 'Cargando...', 'Cargando Chefs’ Compass']
         }[lang];
         var overlay = document.getElementById('cc-launch');
-        var app = document.querySelector('app-root');
+        var app = null;
+        var dismissed = false;
         document.documentElement.lang = lang;
         document.documentElement.classList.add('cc-launching');
         document.getElementById('cc-launch-tagline').textContent = copy[0];
         document.getElementById('cc-launch-loading').textContent = copy[1];
         overlay.setAttribute('aria-label', copy[2]);
-        if (app) { app.setAttribute('aria-hidden', 'true'); app.inert = true; }
+        function hideApp() {
+          app = document.querySelector('app-root');
+          if (app && !dismissed) { app.setAttribute('aria-hidden', 'true'); app.inert = true; }
+        }
+        hideApp();
+        document.addEventListener('DOMContentLoaded', hideApp, { once: true });
 
-        var dismissed = false;
         function dismiss() {
           if (dismissed) return;
           dismissed = true;
-          // L'app charge sous l'écran : 700 ms minimum laissent l'animation
-          // se poser sans retarder le bootstrap Angular.
-          var wait = reduced ? 0 : Math.max(0, 700 - (performance.now() - started));
+          // L'app charge sous l'écran : 1 800 ms minimum laissent lire
+          // le nom et le slogan sans retarder le bootstrap Angular.
+          var wait = reduced ? 0 : Math.max(0, 1800 - (performance.now() - started));
           setTimeout(function () {
             overlay.classList.add('cc-launch--leaving');
             overlay.setAttribute('aria-hidden', 'true');

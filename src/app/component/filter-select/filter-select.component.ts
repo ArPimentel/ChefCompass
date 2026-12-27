@@ -21,7 +21,7 @@ export interface FilterSelectOption {
         </span>
         <span class="cc-select__chevron" aria-hidden="true">⌄</span>
       </button>
-      <div class="cc-select__list" *ngIf="open" role="listbox" [attr.aria-label]="label | tr">
+      <div class="cc-select__list" *ngIf="open" role="listbox" [attr.aria-label]="label | tr" [attr.aria-multiselectable]="multiple">
         <button type="button" class="cc-select__option" role="option"
           [class.is-selected]="!selectedValues.length"
           [attr.aria-selected]="!selectedValues.length"
@@ -30,7 +30,7 @@ export interface FilterSelectOption {
           <span class="cc-select__check" *ngIf="!selectedValues.length" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="cc-select__option" role="option"
-          *ngFor="let option of options; let i = index"
+          *ngFor="let option of options; let i = index; trackBy: trackOption"
           [class.is-selected]="isSelected(option.value)"
           [class.is-active]="activeIndex === i"
           [attr.aria-selected]="isSelected(option.value)"
@@ -66,7 +66,7 @@ export interface FilterSelectOption {
       max-height:min(264px, 42dvh); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
       padding:6px; box-sizing:border-box;
       border:1.5px solid #c6530a; border-top:0; border-radius:0 0 14px 14px;
-      background:#fff6ea; box-shadow:0 14px 28px rgba(58,42,32,.16);
+      background:#fff6ea; box-shadow:0 14px 28px rgba(58,42,32,.16); touch-action:pan-y;
     }
     .cc-select__option {
       width:100%; min-height:48px; box-sizing:border-box;
@@ -74,7 +74,7 @@ export interface FilterSelectOption {
       padding:10px 12px; text-align:left; cursor:pointer;
       border:0; border-radius:10px; background:transparent; color:#3a2415;
       font:inherit; font-size:16px; line-height:1.25; overflow-wrap:anywhere;
-      touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      touch-action:pan-y; -webkit-tap-highlight-color:transparent;
     }
     .cc-select__option:hover, .cc-select__option.is-active { background:#ffe8d2; }
     .cc-select__option.is-selected { background:#b84a06; color:#fff; font-weight:800; }
@@ -98,6 +98,7 @@ export class FilterSelectComponent implements OnDestroy {
   @Input() label = '';
   @Input() value = '';
   @Input() selectedValues: string[] = [];
+  @Input() multiple = false;
   @Input() options: FilterSelectOption[] = [];
   @Output() valueChange = new EventEmitter<string>();
   @Output() openChange = new EventEmitter<boolean>();
@@ -127,7 +128,16 @@ export class FilterSelectComponent implements OnDestroy {
 
   choose(value: string): void {
     this.valueChange.emit(value);
-    this.close(true);
+    // Multi-choix : garder la liste ouverte pour enchaîner les taps.
+    // Le retour, le déclencheur ou un tap extérieur la ferment.
+    if (!this.multiple) this.close(true);
+  }
+
+  // Les options dynamiques sont recréées à chaque détection de
+  // changement : sans trackBy, le bouton touché disparaît entre
+  // pointerup et click, donc certains taps ne sélectionnent rien.
+  trackOption(_index: number, option: FilterSelectOption): string {
+    return option.value;
   }
 
   private openList(): void {

@@ -164,7 +164,7 @@ export const FR: Record<string, string> = {
   'Everything': 'Tout', 'Savoury': 'Salé', 'Sweet': 'Doux', 'Spicy': 'Épicé', 'Fresh': 'Frais',
   'Welcome to Chefs’ Compass': 'Bienvenue sur Chefs’ Compass',
   'Here We Go!': 'C\'est parti !',
-  'About': 'À propos', 'About The': 'À propos de', 'Team': 'Équipe', 'Our': 'Notre',
+  'Contact us': 'Contactez-nous', 'Official profile': 'Profil officiel', 'About': 'À propos', 'About The': 'À propos de', 'Team': 'Équipe', 'Our': 'Notre',
   'Web Developer': 'Développeur web', 'Founder': 'Fondateur', 'Web application': 'Application web',
   'Chefs’ Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chefs’ Compass show you the way.':
     'Chefs’ Compass t’aide à trouver une recette selon tes envies et les ingrédients que tu as dans ta cuisine. Tu ne sais pas comment les utiliser au mieux ? Laisse Chefs’ Compass te montrer le chemin.',

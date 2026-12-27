@@ -61,13 +61,13 @@
           </div>
           <div class="filters_body cc-sheet-body">
           <div class="search_burger--selected">
-            <app-filter-select label="Country" [options]="countryOptions"
+            <app-filter-select label="Country" [multiple]="true" [options]="countryOptions"
               [selectedValues]="countriesList" (valueChange)="selectedCountries = $event; countriesSelected($event)"
               (openChange)="onFilterSelectOpenChange('country', $event)"></app-filter-select>
-            <app-filter-select label="allergens" [options]="allergenOptions"
+            <app-filter-select label="allergens" [multiple]="true" [options]="allergenOptions"
               [selectedValues]="allergensList" (valueChange)="selectedAllergens = $event; allergensSelected($event)"
               (openChange)="onFilterSelectOpenChange('allergen', $event)"></app-filter-select>
-            <app-filter-select label="diets" [options]="dietOptions"
+            <app-filter-select label="diets" [multiple]="true" [options]="dietOptions"
               [selectedValues]="dietsList" (valueChange)="selectedDiets = $event; dietsSelected($event)"
               (openChange)="onFilterSelectOpenChange('diet', $event)"></app-filter-select>
             <app-filter-select label="Maximum time" [options]="maxTimeOptions"
@@ -170,6 +170,16 @@
   <a routerLink="/favourites" (click)="closeLogin()" class="nav-fav" [class.nav-fav--active]="isActiveTab('favourites')" [attr.aria-label]="'Favourites' | tr" [attr.title]="'Favourites' | tr"><lucide-icon name="star"></lucide-icon></a>
   <a *ngIf="authUserService.currentUser?.role === 'admin'" href="https://chefcompass.fr/" class="nav-admin-gear" aria-label="Admin" title="Admin"><lucide-icon name="settings"></lucide-icon></a>
   <button type="button" class="nav-theme" (click)="toggleDark()" [attr.aria-label]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.title]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.aria-pressed]="dark"><lucide-icon [name]="dark ? 'sun' : 'moon'"></lucide-icon></button>
+  <nav class="nav-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
+    <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+       [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr" [attr.title]="'Follow Chefs’ Compass on Instagram' | tr">
+      <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
+    </a>
+    <a href="https://www.facebook.com/profile.php?id=61598260462452" target="_blank" rel="noopener noreferrer"
+       [attr.aria-label]="'Follow Chefs’ Compass on Facebook' | tr" [attr.title]="'Follow Chefs’ Compass on Facebook' | tr">
+      <fa-icon [icon]="faFacebook" aria-hidden="true"></fa-icon>
+    </a>
+  </nav>
   <app-notifications-bell class="nav-bell"></app-notifications-bell>
   <!-- Accueil immersif : action principale en haut à gauche, à la place du logo, texte exact
        « Cook now » exact en anglais, jamais traduit. -->

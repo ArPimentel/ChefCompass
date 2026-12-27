@@ -66,6 +66,17 @@ for (const route of routes) {
         await tapCenter(page, trigger);
         const menu = page.locator('.lang-menu');
         await expect(menu).toBeVisible();
+        // Aligner le menu mobile sur le bouton : bord droit, 8 px dessous.
+        if (!desktop) {
+          const triggerBox = await trigger.boundingBox();
+          const menuBox = await menu.boundingBox();
+          expect(triggerBox, 'boîte du bouton langues').not.toBeNull();
+          expect(menuBox, 'boîte du menu langues').not.toBeNull();
+          expect(Math.abs((menuBox.x + menuBox.width) - (triggerBox.x + triggerBox.width)),
+            `bord droit menu/bouton ${route}`).toBeLessThanOrEqual(1);
+          expect(Math.abs(menuBox.y - (triggerBox.y + triggerBox.height) - 8),
+            `écart vertical menu/bouton ${route}`).toBeLessThanOrEqual(1);
+        }
         for (const option of await menu.locator('button').all()) {
           await expectCenterHit(page, option);
         }

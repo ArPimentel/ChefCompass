@@ -181,7 +181,7 @@ export const ES: Record<string, string> = {
   "What are you craving today?": "¿Qué te apetece hoy?", "Everything": "Todo", "Savoury": "Salado", "Sweet": "Dulce", "Spicy": "Picante", "Fresh": "Fresco",
   "Welcome to Chefs’ Compass": "Bienvenido a Chefs’ Compass",
   "Here We Go!": "¡Vamos!",
-  "About": "Acerca de",
+  "Contact us": "Contáctanos", "Official profile": "Perfil oficial", "About": "Acerca de",
   "About The": "Acerca del",
   "Team": "Equipo",
   "Our": "Nuestro",

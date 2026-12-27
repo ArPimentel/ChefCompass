@@ -11,7 +11,13 @@
 
     <!-- Bouton Google seulement si un client ID est configuré (API /auth/config ou environment). -->
     <ng-container *ngIf="googleConfigured">
-      <div #googleButton class="google-button" [attr.aria-label]="t('google')"></div>
+      <div class="google-button-wrap" [attr.aria-busy]="googleBusy">
+        <div #googleButton class="google-button" [attr.aria-label]="t('google')"></div>
+        <div *ngIf="googleBusy" class="google-button-lock" [class.google-button-lock--armed]="googleLockArmed" role="status" aria-live="polite">
+          <span class="google-spinner" aria-hidden="true"></span>
+          <span>{{ googleStatusLabel }}</span>
+        </div>
+      </div>
       <div class="auth-divider"><span>{{ t('or') }}</span></div>
     </ng-container>
 
@@ -30,7 +36,7 @@
         <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
         <button *ngIf="emailNotVerified" type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
         <ng-container *ngIf="googleNoPassword">
-          <button type="button" class="modal-action" [disabled]="busy" (click)="continueWithGoogle()">{{ t('google') }}</button>
+          <button type="button" class="modal-action" [disabled]="busy || googleBusy" (click)="continueWithGoogle()">{{ t('google') }}</button>
           <button type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="definePassword()">{{ t('definePassword') }}</button>
         </ng-container>
         <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
