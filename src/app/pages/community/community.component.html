@@ -356,7 +356,7 @@
         (mousedown)="$event.preventDefault(); pickPeopleSuggestion(word)">{{ word }}</button>
     </div>
   </div>
-  <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
+  <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ profiles.length }} / {{ peopleTotal > profiles.length ? peopleTotal : profiles.length }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
     <a class="people_item" appCardSwipe *ngFor="let person of profiles; trackBy: trackPerson" [routerLink]="person.isOwn ? ['/mon-profil'] : ['/profile', person.name]" (pointerdown)="onTouchGestureStart($event)" (pointermove)="onTouchGestureMove($event)" (pointerup)="onTouchGestureEnd($event)" (pointercancel)="onTouchGestureEnd($event, true)" (click)="openProfile(person, $event)" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">

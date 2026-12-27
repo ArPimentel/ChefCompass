@@ -149,7 +149,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     const unit = scaled.replace(/^[\d.,\s/–-]+/, '').trim();
     const qty = scaled === ing.quantity ? this.language.t(ing.quantity)
       : scaled.slice(0, scaled.length - unit.length).trim() + (unit ? ' ' + this.language.t(unit) : '');
-    return this.language.t(ing.ingredient.ingredientName) + ' : ' + qty;
+    const name = this.language.t(ing.ingredient.ingredientName).replace(/ounces/gi, this.language.t('ounces')).replace(/cooled/gi, this.language.t('cooled')); return name + ' : ' + qty.replace(/ounces/gi, this.language.t('ounces')).replace(/cups/gi, this.language.t('cups'));
   }
   displayStep(i: number): string {
     if (this.translated?.steps?.[i]) return this.translated.steps[i];

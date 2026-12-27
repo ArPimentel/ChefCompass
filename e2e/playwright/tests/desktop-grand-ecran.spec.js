@@ -57,7 +57,7 @@ test('grand écran 2560/1440 clair/sombre + mobile 390 intact', async ({ page },
     await open(page, '/recipes/guacamole', 2560, 1080, dark);
     const detail = page.locator('app-single-recipe .page-banner--detail');
     await expect(detail).toBeVisible();
-    await expect(detail).toContainText(/guacamole/i);
+    await expect(page.locator('h1.title')).toContainText(/guacamole/i);
     await expect(detail).not.toContainText('assiette qui reste');
     const detailBox = await detail.boundingBox();
     expect(Math.round(detailBox.width)).toBe(1680);

@@ -38,7 +38,7 @@
       <div class="cc-suggestions" *ngIf="visibleSearchSuggestions.length" role="listbox">
         <button type="button" class="cc-suggestion" role="option"
           *ngFor="let word of visibleSearchSuggestions"
-          (mousedown)="$event.preventDefault(); pickSearchSuggestion(word)">{{ word }}</button>
+          (mousedown)="$event.preventDefault(); pickSearchSuggestion(word)">{{ word | tr }}</button>
       </div>
     </div>
     <div class="search_burger">
@@ -183,6 +183,6 @@
   <app-notifications-bell class="nav-bell"></app-notifications-bell>
   <!-- Accueil immersif : action principale en haut à gauche, à la place du logo, texte exact
        « Cook now » exact en anglais, jamais traduit. -->
-  <a *ngIf="currentPath === '/'" routerLink="/recipes" class="home-cook-now notranslate" lang="en" translate="no" aria-label="Cook now">Cook now</a>
+  <a *ngIf="currentPath === '/'" routerLink="/recipes" class="home-cook-now" [attr.aria-label]="'Cook now' | tr">{{ 'Cook now' | tr }}</a>
   <app-language-switcher class="nav-lang"></app-language-switcher>
 </header>
