@@ -259,7 +259,14 @@ export class ApiService {
   // ---- Admin / modération --------------------------------------------
   adminQueue() { return this.request('/admin/moderation/queue'); }
   adminAudience() { return this.request('/admin/audience'); }
-  trackAudience(type: string, data: any = {}) { return this.post('/audience/events', { type, ...data }).catch(() => null); }
+  trackAudience(type: string, data: any = {}) {
+    // Les tests navigateur et le développement local ne comptent pas
+    // comme de vraies visites, même s'ils ouvrent une fiche recette.
+    const host = typeof location !== 'undefined' ? location.hostname : '';
+    const automated = typeof navigator !== 'undefined' && !!(navigator as any).webdriver;
+    if (automated || host === 'localhost' || host === '127.0.0.1' || host === '::1') return Promise.resolve(null);
+    return this.post('/audience/events', { type, ...data }).catch(() => null);
+  }
   adminUsers() { return this.request('/admin/users'); }
   adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
   adminResetTestProfilePassword(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/test-password-reset', {}); }
