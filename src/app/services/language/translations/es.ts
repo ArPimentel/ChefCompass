@@ -569,6 +569,7 @@ export const ES: Record<string, string> = {
   'Promo codes': 'Códigos promocionales',
   'Manual cities': 'Ciudades manuales',
   'No manual city yet.': 'Aún no hay ciudad manual.',
+  'A question, an idea or a problem? Write to us here.': '¿Una pregunta, una idea o un problema? Escríbenos aquí.', 'Your name': 'Tu nombre', 'Your email': 'Tu correo electrónico', 'Your message': 'Tu mensaje', 'How can we help?': '¿Cómo podemos ayudarte?', 'Message sent. Thank you!': 'Mensaje enviado. ¡Gracias!', 'We will reply to the email address you gave us.': 'Responderemos al correo electrónico que nos diste.', 'Send another message': 'Enviar otro mensaje', 'You can also write to us at': 'También puedes escribirnos a', 'Check your name, email and message (10 characters minimum). Nothing was sent.': 'Revisa tu nombre, tu correo y tu mensaje (10 caracteres mínimo). No se ha enviado nada.', 'Too many messages. Please wait a few minutes. Nothing was sent.': 'Demasiados mensajes. Espera unos minutos. No se ha enviado nada.', 'Your message could not be sent. Please try again or write to contact@chef-compass.fr.': 'Tu mensaje no pudo enviarse. Inténtalo de nuevo o escribe a contact@chef-compass.fr.',
 };
 
 export const ES_API: Record<string, string> = {

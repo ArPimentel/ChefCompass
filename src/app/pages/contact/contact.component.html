@@ -1,0 +1,42 @@
+<section class="contact-page">
+  <div class="contact-card">
+    <p class="contact-eyebrow">Chefs’ Compass</p>
+    <h1>{{ 'Contact us' | tr }}</h1>
+    <p class="contact-intro">{{ 'A question, an idea or a problem? Write to us here.' | tr }}</p>
+
+    <div class="contact-success" *ngIf="sent" role="status">
+      <h2>{{ 'Message sent. Thank you!' | tr }}</h2>
+      <p>{{ 'We will reply to the email address you gave us.' | tr }}</p>
+      <button type="button" class="contact-secondary" (click)="sendAnother()">{{ 'Send another message' | tr }}</button>
+    </div>
+
+    <form *ngIf="!sent" (ngSubmit)="submit()" novalidate>
+      <label for="contact-name">{{ 'Your name' | tr }}</label>
+      <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="80"
+             [(ngModel)]="name" [placeholder]="'Your name' | tr" required>
+
+      <label for="contact-email">{{ 'Your email' | tr }}</label>
+      <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254"
+             [(ngModel)]="email" placeholder="name@example.com" required>
+
+      <label for="contact-message">{{ 'Your message' | tr }}</label>
+      <textarea id="contact-message" name="message" rows="7" maxlength="3000"
+                [(ngModel)]="message" [placeholder]="'How can we help?' | tr" required></textarea>
+
+      <div class="contact-honeypot" aria-hidden="true">
+        <label for="contact-website">Website</label>
+        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" [(ngModel)]="website">
+      </div>
+
+      <p class="contact-error" *ngIf="error" role="alert">{{ error | tr }}</p>
+      <button type="submit" class="contact-submit" [disabled]="busy">
+        {{ (busy ? 'Sending…' : 'Send message') | tr }}
+      </button>
+    </form>
+
+    <p class="contact-direct">
+      {{ 'You can also write to us at' | tr }}
+      <a href="mailto:contact@chef-compass.fr">contact@chef-compass.fr</a>
+    </p>
+  </div>
+</section>

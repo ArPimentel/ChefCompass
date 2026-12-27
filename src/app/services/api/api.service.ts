@@ -277,6 +277,7 @@ export class ApiService {
   adminBlankEmail(payload: { subject: string; title: string; eyebrow: string; body: string; channel: string }) { return this.post('/admin/blank-email', payload); }
   adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat', replyable: boolean = false) { return this.post('/admin/announcement', { text, channel, mode, replyable }); }
   setConversationReplyable(id: string, replyable: boolean) { return this.request('/conversations/' + encodeURIComponent(id) + '/replyable', { method: 'PATCH', body: JSON.stringify({ replyable }) }); }
+  contact(body: { name: string; email: string; message: string; website?: string; lang?: string }) { return this.post('/contact', body); }
   siteContent() { return this.request('/site-content', {}, 8000); }
   adminSiteContent() { return this.request('/admin/site-content'); }
   adminSaveSiteContent(content: any) { return this.request('/admin/site-content', { method: 'PUT', body: JSON.stringify({ content }) }); }

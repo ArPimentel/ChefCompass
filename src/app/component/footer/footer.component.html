@@ -18,7 +18,7 @@
       <h3>Chefs’ Compass</h3>
       <p>{{ '© 2023–2026 Chefs’ Compass. All rights reserved' | tr }}</p>
       <a class="footer-link" [routerLink]="['/confidentialite']"><span>{{ 'Privacy' | tr }}</span></a>
-      <a class="footer-contact" href="mailto:contact@chef-compass.fr">
+      <a class="footer-contact" [routerLink]="['/contact']">
         <fa-icon [icon]="faEnvelope" aria-hidden="true"></fa-icon>
         <span>{{ 'Contact us' | tr }}</span>
       </a>

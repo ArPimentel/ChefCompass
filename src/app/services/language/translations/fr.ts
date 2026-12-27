@@ -476,6 +476,7 @@ export const FR: Record<string, string> = {
   'Promo codes': 'Codes promo',
   'Manual cities': 'Villes manuelles',
   'No manual city yet.': 'Aucune ville manuelle pour l’instant.',
+  'A question, an idea or a problem? Write to us here.': 'Une question, une idée ou un problème ? Écris-nous ici.', 'Your name': 'Ton nom', 'Your email': 'Ton e-mail', 'Your message': 'Ton message', 'How can we help?': 'Comment pouvons-nous t’aider ?', 'Message sent. Thank you!': 'Message envoyé. Merci !', 'We will reply to the email address you gave us.': 'Nous répondrons à l’adresse e-mail que tu nous as donnée.', 'Send another message': 'Envoyer un autre message', 'You can also write to us at': 'Tu peux aussi nous écrire à', 'Check your name, email and message (10 characters minimum). Nothing was sent.': 'Vérifie ton nom, ton e-mail et ton message (10 caractères minimum). Rien n’a été envoyé.', 'Too many messages. Please wait a few minutes. Nothing was sent.': 'Trop de messages. Attends quelques minutes. Rien n’a été envoyé.', 'Your message could not be sent. Please try again or write to contact@chef-compass.fr.': 'Ton message n’a pas pu être envoyé. Réessaie ou écris à contact@chef-compass.fr.',
 };
 
 // Messages du branchement API (compte, communauté, admin, favoris) FR/ES.
