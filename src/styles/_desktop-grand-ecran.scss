@@ -274,3 +274,25 @@
     box-sizing: border-box !important;
   }
 }
+
+/* Navigation ordinateur : un seul fond sur le bouton entier.
+   Icône et libellé restent transparents au survol comme en actif,
+   sans rectangle interne, en clair et en sombre. */
+@media (min-width: 761px) {
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab:hover,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab--active,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab--active:hover {
+    filter: none !important;
+    box-shadow: none !important;
+  }
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab *,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab:hover *,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab--active *,
+  body app-navbar header .links_menu.links_menu.links_menu .nav-tab.nav-tab.nav-tab--active:hover * {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+}
