@@ -8,7 +8,7 @@
 //   sinon aucun contrôle et recaptchaConfigured=false (réponse honnête).
 // Les URLs *_URL ci-dessous ne servent qu'aux tests (stub local) ; en
 // production, laisser les valeurs par défaut Google/Resend.
-const { buildEmail, normalizeLang, newDeviceLabels } = require('./emails');
+const { buildEmail, normalizeLang, newDeviceLabels, escapeHtml } = require('./emails');
 
 function getAuthConfig(env = process.env) {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
@@ -208,4 +208,31 @@ async function sendNewDeviceLoginEmail(user, info = {}, env = process.env, fetch
     ],
   }, env, fetchImpl);
 }
-module.exports = { getAuthConfig, sendNewDeviceLoginEmail, sendTemplateEmail, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, frontendUrl };
+
+// Message du formulaire Contactez-nous : envoi Resend existant vers
+// contact@chef-compass.fr, réponse directe à l'adresse du visiteur.
+async function sendContactEmail(contact, env = process.env, fetchImpl = fetch) {
+  if (!env.RESEND_API_KEY || !contact) return false;
+  const name = String(contact.name || '').trim().slice(0, 80);
+  const email = String(contact.email || '').trim().slice(0, 254);
+  const message = String(contact.message || '').trim().slice(0, 3000);
+  if (!name || !email || !message) return false;
+  try {
+    const res = await fetchWithTimeout(env.RESEND_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY },
+      body: JSON.stringify({
+        from: String(env.MAIL_FROM || env.ADMIN_EMAIL_FROM || 'Chefs’ Compass <onboarding@resend.dev>').replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass').replace(/\bChef Compass\b/g, 'Chefs’ Compass'),
+        to: ['contact@chef-compass.fr'],
+        reply_to: email,
+        subject: 'Contact Chefs’ Compass — ' + name,
+        text: 'Nom : ' + name + '\nE-mail : ' + email + '\n\n' + message,
+        html: '<p><strong>Nom :</strong> ' + escapeHtml(name) + '<br><strong>E-mail :</strong> ' + escapeHtml(email) + '</p><p>' + escapeHtml(message).replace(/\n/g, '<br>') + '</p>',
+      }),
+    }, fetchImpl);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+module.exports = { getAuthConfig, sendNewDeviceLoginEmail, sendTemplateEmail, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, verificationLink, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendContactEmail, frontendUrl };

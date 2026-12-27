@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { validateImageDataUrl, classifyFoodImage, notifyAdmin } = require('./moderation');
 const { createStore } = require('./db');
-const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendTemplateEmail, sendNewDeviceLoginEmail, frontendUrl } = require('./auth');
+const { getAuthConfig, verifyRecaptcha, verifyGoogleIdToken, sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAccountDeletedEmail, sendContactEmail, sendTemplateEmail, sendNewDeviceLoginEmail, frontendUrl } = require('./auth');
 const { KINDS: EMAIL_KINDS, DEFAULTS: EMAIL_DEFAULTS, mergedTemplates, validateTemplates } = require('./email-templates');
 const { normalizeLang } = require('./emails');
 const { validateRecipePayload } = require('./recipe-validation');
@@ -22,7 +22,7 @@ const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [], audienceEvents = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, audienceEvents, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [] };
+const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, audienceEvents, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [], contactMessages: [] };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
 // Mesure invisible : chiffres groupés pour l'admin seulement.
@@ -1135,6 +1135,27 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 202, { ok: true });
   }
   if (url.pathname === '/health') return send(res, 200, { ok: true, recipes: recipes.length, persistence: store.mode, databaseConfigured: Boolean(process.env.DATABASE_URL), persistenceError: Boolean(store.lastError) });
+  if (url.pathname === '/contact' && req.method === 'POST') {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const name = String(b.name || '').trim().slice(0, 80);
+    const email = normalizeEmail(b.email);
+    const message = String(b.message || '').trim().slice(0, 3000);
+    const fields = [...(name.length < 2 ? ['name'] : []), ...(!validEmail(email) ? ['email'] : []), ...(message.length < 10 ? ['message'] : [])];
+    if (fields.length) return send(res, 400, { error: 'invalid-fields', fields });
+    if (String(b.website || '').trim()) return send(res, 200, { ok: true });
+    if ((message.match(/https?:\/\//gi) || []).length > 3) return send(res, 400, { error: 'too-many-links', fields: ['message'] });
+    const recent = (state.contactMessages || []).filter((x) => Date.now() - Date.parse(x.createdAt || 0) < 600000 && (x.ip === ip || x.email === email));
+    if (recent.length >= 3 || rateLimited('contact:' + ip + ':' + email)) return send(res, 429, { error: 'rate-limited' });
+    const entry = { id: token().slice(0, 16), name, email, message, lang: normalizeLang(b.lang), ip, createdAt: new Date().toISOString(), emailSent: false };
+    entry.emailSent = await sendContactEmail(entry);
+    state.contactMessages = [entry, ...(state.contactMessages || [])].slice(0, 200);
+    const persisted = await store.saveSetting('contact-messages', state.contactMessages);
+    if (!entry.emailSent && store.mode === 'postgres' && !persisted) {
+      state.contactMessages = state.contactMessages.filter((x) => x.id !== entry.id);
+      return send(res, 503, { error: 'contact-unavailable' });
+    }
+    return send(res, 201, { ok: true, emailSent: entry.emailSent, stored: persisted || store.mode !== 'postgres' });
+  }
   if (url.pathname === '/site-content' && req.method === 'GET') return send(res, 200, { content: siteContent(), customized: Boolean(state.siteContent) });
   if (url.pathname === '/auth/config' && req.method === 'GET') return send(res, 200, { ...getAuthConfig(), persistence: store.mode });
   if (url.pathname === '/auth/register' && req.method === 'POST') {
@@ -1294,6 +1315,10 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const isModerator = !emailBlocked(session) && (isAdminUser || !!(session && session.role === 'moderator' && session.moderationStatus === 'approved'));
     if (url.pathname === '/admin/audience' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); return send(res, 200, summarizeAudience(audienceEvents)); }
     if (!isModerator) return send(res, session ? 403 : 401, { error: 'moderator-or-admin-required' });
+    if (url.pathname === '/admin/contact-messages' && req.method === 'GET') {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      return send(res, 200, { messages: (state.contactMessages || []).map(({ ip, ...message }) => message) });
+    }
     // Recettes admin : modification en lot + export/import JSON.
     // Admin seulement, aperçu sans écriture, application transactionnelle.
     if (url.pathname.startsWith('/admin/recipes/') && req.method === 'POST') {

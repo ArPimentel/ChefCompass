@@ -50,7 +50,7 @@ test('membre approuvé : commenter et noter, profil officiel sans connexion, con
   const contact = page.locator('app-footer .footer-contact');
   await contact.scrollIntoViewIfNeeded();
   await expect(contact).toBeVisible();
-  await expect(contact).toHaveAttribute('href', 'mailto:contact@chef-compass.fr');
+  await expect(contact).toHaveAttribute('href', '/contact');
   await expect(contact).toContainText('Contactez-nous');
   const box = await contact.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);

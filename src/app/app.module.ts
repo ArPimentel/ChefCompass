@@ -17,6 +17,7 @@ import { HomepageComponent } from './pages/homepage/homepage.component';
 import { SingleRecipeComponent } from './pages/single-recipe/single-recipe.component';
 import { AboutComponent } from './pages/about/about.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
+import { ContactComponent } from './pages/contact/contact.component';
 import { FooterComponent } from './component/footer/footer.component';
 import { CardRecipesComponent } from './component/card-recipes/card-recipes.component';
 import { AllRecipesComponent } from './pages/all-recipes/all-recipes.component';
@@ -42,6 +43,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     SingleRecipeComponent,
     AboutComponent,
     PrivacyComponent,
+    ContactComponent,
     FooterComponent,
     CardRecipesComponent,
     AllRecipesComponent,
