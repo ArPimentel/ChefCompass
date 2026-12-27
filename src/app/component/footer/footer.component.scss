@@ -132,7 +132,7 @@
 }
 
 /* Contactez-nous : lien e-mail du footer, comme les applications. */
-.footer-contact {
+.footer-contact,.footer-link{
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 6px 14px; margin-top: 4px;
   border-radius: 999px; font-weight: 800; text-decoration: none;
@@ -144,3 +144,5 @@
 :host-context(body.dark-mode) .footer-contact:hover,
 :host-context(body.dark-mode) .footer-contact:focus-visible { color: #ffd2ae; background: rgba(246, 107, 17, .28); }
 .content { height: auto; min-height: 65px; }
+.footer-link:hover{color:#7c2d12}
+:host-context(body.dark-mode) .footer-link{color:#ffab73}

@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { SingleRecipeComponent } from './pages/single-recipe/single-recipe.component';
 import { AboutComponent } from './pages/about/about.component';
+import { PrivacyComponent } from './pages/privacy/privacy.component';
 import { HomepageComponent } from './pages/homepage/homepage.component';
 import { AllRecipesComponent } from './pages/all-recipes/all-recipes.component';
 import { FavoritesComponent } from './pages/favorites/favorites.component';
@@ -14,6 +15,8 @@ export const routes: Routes = [
   { path: 'recipes/:name', component: SingleRecipeComponent },
   { path: 'favourites/:name', component: SingleRecipeComponent },
   { path: 'about', component: AboutComponent },
+  { path: 'confidentialite', component: PrivacyComponent },
+  { path: 'privacy', component: PrivacyComponent },
   { path: 'community', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule) },
   { path: 'conversations', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule), data: { conversationsPage: true } },
   { path: 'profile/:name', loadChildren: () => import('./pages/profile/profile.module').then((m) => m.ProfileModule) },

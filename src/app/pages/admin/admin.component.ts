@@ -20,6 +20,7 @@ import { RecipesService } from 'src/app/services/recipes/recipes.service';
 })
 export class AdminComponent implements OnInit, OnDestroy {
   queue: any = null;
+  audience: any = null;
   users: any[] = [];
   /* Suppression de profil : motif obligatoire avant le niveau 2,
      historique permanent des motifs (Admin > Membres). */
@@ -116,6 +117,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'notifications', label: 'Notifications', keywords: 'notifications notification annonce message messages chat envoyer avisos cloche son vibration' },
     { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre nav barre-nav header entete en-tete encabezado barra navegacion top menu menu-haut menu haut footer haut bas pied onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
+    { id: 'audience', label: 'Audience', keywords: 'audience mesure compteurs statistiques partenaires qr promo inscriptions recettes favoris partages discussions' },
     { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test mot de passe oublie reinitialiser depannage debogage prueba crear perfil contrasena restablecer' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */
@@ -336,6 +338,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.users = this.isAdmin ? await this.api.adminUsers() : [];
       if (this.isAdmin) { const d = await this.api.adminDeletionHistory({ limit: 20, offset: this.deletionOffset, ...(this.deletionStatus ? { status: this.deletionStatus } : {}), ...(this.deletionQuery ? { q: this.deletionQuery } : {}) }).catch(() => ({ history: [], total: 0 })); this.deletionHistory = d.history || []; this.deletionTotal = d.total ?? this.deletionHistory.length; }
       this.allRecipes = this.isAdmin ? await this.api.recipes() : [];
+      this.audience = this.isAdmin ? await this.api.adminAudience().catch(() => null) : null;
       this.selectedRecipeIds = new Set([...this.selectedRecipeIds].filter((id) => this.allRecipes.some((r) => String(r.id) === id)));
       if (this.signedInAdmin) { try { const r = await this.api.adminEmailTemplates(); this.emailTemplates = r.templates; } catch { this.emailTemplates = null; } try { const c = await this.api.adminSiteContent(); this.siteContent = c.content; } catch { this.siteContent = null; } }
     } catch (e) {

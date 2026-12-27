@@ -72,6 +72,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
       try {
         await nav.share({ title, text, url });
         this.shareMessage = 'Shared! Thank you.';
+        void this.api.trackAudience('recipe_shared', { subjectId: String(this.recipe.apiId || this.recipe.id), source: 'external' });
         return;
       } catch (e: any) {
         if (e?.name === 'AbortError') { this.shareMessage = 'Sharing cancelled.'; return; }
@@ -81,6 +82,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     try {
       await navigator.clipboard.writeText(full);
       this.shareMessage = 'Copied! Paste it wherever you like.';
+      void this.api.trackAudience('recipe_shared', { subjectId: String(this.recipe.apiId || this.recipe.id), source: 'copy' });
       return;
     } catch { /* repli textarea ci-dessous */ }
     try {
@@ -196,6 +198,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
+          void this.api.trackAudience('recipe_opened', { subjectId: String(recipe.apiId || recipe.id) });
           this.seo.setRecipe(recipe, this.language.t(this.converter.getFormattedRecipeName(recipe.recipeName)), this.language.t(recipe.description), this.language.lang);
           void this.loadServerComments();
         } else this.router.navigate(['/recipes']);

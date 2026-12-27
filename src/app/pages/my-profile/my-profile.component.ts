@@ -47,6 +47,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   bioSaveAttempted = false;
   saveAttempted = false;
   specialties = '';
+  manualCity = '';
   photo = '';
   currentPhoto = '';
   pendingPhoto = '';
@@ -208,6 +209,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     this.bio = (profile.bio || '').trim() ? profile.bio : (draft?.bio || this.bio || '');
     const serverSpecs = (profile.specialties || []).join(', ');
     this.specialties = serverSpecs || draft?.specialties || this.specialties || '';
+    this.manualCity = profile.manualCity || '';
     this.currentPhoto = profile.photo || this.currentPhoto || '';
     this.pendingPhoto = profile.pendingPhoto || '';
     this.photoPending = !!profile.photoPending;
@@ -444,6 +446,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
             lastName: this.lastName.trim(),
             bio: this.bio.trim(),
             specialties: this.specialties.split(',').map((x) => x.trim()).filter(Boolean),
+            manualCity: this.manualCity.trim(),
             ...(this.photo ? { photo: this.photo } : {}),
           });
       const sentBio = this.bio.trim();

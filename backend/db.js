@@ -102,6 +102,17 @@ CREATE TABLE IF NOT EXISTS cc_deleted_seed_recipes (
   id TEXT PRIMARY KEY,
   deleted_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS cc_audience_events (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  actor_id TEXT,
+  subject_id TEXT,
+  partner_id TEXT,
+  data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cc_audience_events_created_idx ON cc_audience_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS cc_audience_events_partner_idx ON cc_audience_events (partner_id, created_at DESC);
 `;
 
 // Ne jamais laisser fuiter l'URL de connexion (elle contient le mot de passe)
@@ -317,6 +328,7 @@ function createStore(state, env = process.env) {
            OR data->>'contentId' IN (SELECT id FROM cc_reviews WHERE user_id = $1)`, [userId]],
         ['DELETE FROM cc_favorites WHERE user_id = $1', [userId]],
         ['DELETE FROM cc_reviews WHERE user_id = $1', [userId]],
+        ['DELETE FROM cc_audience_events WHERE actor_id = $1', [userId]],
       ];
       if (ids.length) {
         queries.push(['DELETE FROM cc_favorites WHERE recipe_id = ANY($1::text[])', [ids]]);
@@ -373,6 +385,13 @@ function createStore(state, env = process.env) {
         [key, JSON.stringify(data)]);
     },
     deleteSetting(key) { return run('setting-delete', 'DELETE FROM cc_settings WHERE key = $1', [key]); },
+    saveAudienceEvent(event) {
+      return run('audience-event',
+        `INSERT INTO cc_audience_events (id, type, actor_id, subject_id, partner_id, data, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7) ON CONFLICT (id) DO NOTHING`,
+        [event.id, event.type, event.actorId || null, event.subjectId || null,
+         event.partnerId || null, JSON.stringify(event.data || {}), event.createdAt]);
+    },
     saveModerationItem(item) {
       return run('moderation-item',
         `INSERT INTO cc_moderation_queue (id, kind, owner_id, status, data, updated_at)
@@ -434,6 +453,8 @@ function createStore(state, env = process.env) {
     try { const settings = await store.pool.query("SELECT key, data FROM cc_settings WHERE key IN ('email-templates', 'site-content', 'deletion-requests', 'deletion-history')"); for (const row of settings.rows) { if (row.key === 'email-templates') state.emailTemplates = row.data; if (row.key === 'site-content') state.siteContent = row.data; if (row.key === 'deletion-requests') state.deletionRequests = Array.isArray(row.data) ? row.data : []; if (row.key === 'deletion-history') state.deletionHistory = Array.isArray(row.data) ? row.data : []; } } catch { /* table créée par le schéma */ }
     const notifications = await store.pool.query('SELECT data FROM cc_notifications ORDER BY created_at');
     for (const row of notifications.rows) if (row.data && Array.isArray(state.notifications)) state.notifications.push(row.data);
+    const audience = await store.pool.query('SELECT id, type, actor_id, subject_id, partner_id, data, created_at FROM cc_audience_events ORDER BY created_at');
+    for (const row of audience.rows) if (Array.isArray(state.audienceEvents)) state.audienceEvents.push({ id: row.id, type: row.type, actorId: row.actor_id, subjectId: row.subject_id, partnerId: row.partner_id, data: row.data || {}, createdAt: new Date(row.created_at).toISOString() });
   }
 
   return store;

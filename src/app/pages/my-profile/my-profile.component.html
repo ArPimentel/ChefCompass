@@ -90,6 +90,11 @@
         <input id="profile-specialties" [(ngModel)]="specialties" (ngModelChange)="onProfileDraftChange()" [attr.placeholder]="'Example: Venezuelan home cooking' | tr"
           [attr.aria-invalid]="fieldInvalid('specialties') ? 'true' : null" />
       </label>
+      <label *ngIf="role !== 'admin'">{{ 'City chosen manually (optional)' | tr }}
+        <input id="profile-manual-city" [(ngModel)]="manualCity" maxlength="60" autocomplete="address-level2"
+          [attr.placeholder]="'Example: Lille' | tr" />
+        <small>{{ 'Used only for grouped audience figures. No geolocation.' | tr }}</small>
+      </label>
       <div class="missing-fields" *ngIf="shownMissingFields.length" role="alert">
         <p>{{ 'Complete your profile before saving. Still missing:' | tr }}</p>
         <ul><li *ngFor="let field of shownMissingFields">{{ missingLabel(field) | tr }}</li></ul>
