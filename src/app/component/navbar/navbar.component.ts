@@ -20,7 +20,7 @@ import { FilterSelectOption } from '../filter-select/filter-select.component';
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.scss'],
+  styleUrls: ['./navbar.component.scss', './navbar-desktop.scss'],
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
@@ -278,6 +278,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
     event.preventDefault();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  /** Espace active Mon profil comme un bouton ; Entrée reste native. */
+  onProfileKeydown(event: KeyboardEvent): void {
+    if (event.key !== ' ' && event.key !== 'Spacebar') return;
+    event.preventDefault();
+    if (this.currentPath === '/mon-profil') {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+      return;
+    }
+    this.closeLogin();
+    void this.router.navigateByUrl('/mon-profil');
   }
 
 toggleNav() {
