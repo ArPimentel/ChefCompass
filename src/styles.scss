@@ -104,11 +104,12 @@ body app-community :is(.creation-option, .creation-filters__body, .community_car
 body app-community .creation-option { user-select: none; -webkit-user-select: none; }
 
 @media (max-width:1023px){body .wrapper.wrapper.wrapper.wrapper app-navbar header .brand-name{font-size:1.2rem !important;white-space:nowrap}}
-.favorites-tools{align-items:stretch !important}.favorites-search{display:flex !important}.favorites-search input{flex:1 1 auto;height:52px !important}
-.favorites-tools{height:52px}
-.favorites-filters__open{align-self:flex-start !important}
-.favorites-search{align-self:flex-start !important}
-body .wrapper.wrapper.wrapper .favorites-search{margin-top:0 !important}
+/* Favoris : aligner recherche et bouton Filtres sur la même ligne,
+   même hauteur, sans marge héritée qui décale l'un des deux. */
+body app-favorites .favorites-tools{align-items:flex-start !important;height:52px !important}
+body app-favorites .favorites-tools .favorites-search{display:flex !important;align-self:flex-start !important;height:52px !important;margin:0 !important}
+body app-favorites .favorites-search input{flex:1 1 auto;height:52px !important;box-sizing:border-box !important}
+body app-favorites .favorites-tools .favorites-filters__open{align-self:flex-start !important;height:52px !important;min-height:52px !important;margin:0 !important;box-sizing:border-box !important}
 .recipe_share-btn{scroll-margin:140px 0}
 .card_share{scroll-margin:140px 0}
 html{scroll-padding-bottom:160px}

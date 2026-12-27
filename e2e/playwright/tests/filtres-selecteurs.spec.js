@@ -142,19 +142,29 @@ for (const width of [390, 412]) for (const dark of [false, true]) test(`filtres 
 
       // Favoris : bouton visible à côté de la recherche + vrais filtres.
       await page.goto('/favourites');
+      // Attendre la fin de l'écran de lancement : mesurer pendant son
+      // fondu laisse la page bouger entre deux boundingBox() séparés.
+      await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 10000 });
       const search = page.locator('.favorites-search');
       const open = page.locator('.favorites-filters__open');
       await expect(search).toBeVisible();
       await expect(open).toBeVisible();
-      const searchBox = await search.boundingBox();
-      const openBox = await open.boundingBox();
-      expect(Math.abs(searchBox.y - openBox.y)).toBeLessThan(4);
-      expect(openBox.height).toBeGreaterThanOrEqual(44);
+      // Mesurer les deux boîtes dans le même instant du navigateur :
+      // aucun décalage de mise en page ne peut fausser l'écart.
+      const measureTools = () => page.evaluate(() => {
+        const s = document.querySelector('.favorites-search').getBoundingClientRect();
+        const o = document.querySelector('.favorites-filters__open').getBoundingClientRect();
+        return { gap: Math.abs(s.y - o.y), openHeight: o.height };
+      });
+      await expect.poll(async () => (await measureTools()).gap).toBeLessThan(4);
+      expect((await measureTools()).openHeight).toBeGreaterThanOrEqual(44);
       await expect(page.locator('.allrecipes--title', { hasText: 'Entrées' })).toBeVisible();
 
       await open.click();
       const favPanel = page.locator('.favorites-filters__panel');
       await expect(favPanel).toBeVisible();
+      // L'ouverture du panneau ne doit pas désaligner la ligne d'outils.
+      await expect.poll(async () => (await measureTools()).gap).toBeLessThan(4);
       await expect(favPanel.locator('select')).toHaveCount(0);
       await expect(favPanel.locator('app-filter-select')).toHaveCount(5);
       await expect(favPanel.locator('.favorites-filters__clear')).toHaveText('Tout effacer');
