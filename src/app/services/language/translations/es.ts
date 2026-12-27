@@ -3,7 +3,7 @@
 // ici uniquement des données, aucune logique.
 
 export const ES: Record<string, string> = {
-  'Cook now': 'A cocinar', 'ounces': 'onzas', 'ounce': 'onza', 'cooled': 'enfriado', 'cups': 'tazas', 'cup': 'taza',
+  'Cook now': 'Cocina ahora', 'ounces': 'onzas', 'ounce': 'onza', 'cooled': 'enfriado', 'cups': 'tazas', 'cup': 'taza',
   'Select all': 'Seleccionar todo', 'selected': 'seleccionadas', 'All recipes': 'Todas las recetas', 'No recipe yet.': 'Todavía no hay recetas.', 'Maximum 50 recipes at a time.': 'Máximo 50 recetas a la vez.', 'Request deletion of the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.': '¿Solicitar la eliminación de las recetas seleccionadas? Se requerirá confirmación por correo del administrador. Todavía no se eliminó nada.', 'Delete the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.': '¿Eliminar las recetas seleccionadas? Se requerirá confirmación por correo del administrador. Todavía no se eliminó nada.', 'Keep my recipes': 'Conservar mis recetas',
   'Next': 'Siguiente','Your account was suspended by the administrator.': 'Tu cuenta fue suspendida por el administrador.', 'Your account is active again.': 'Tu cuenta está activa de nuevo.', 'Your profile is active again.': 'Tu perfil está activo de nuevo.', 'Your profile photo was removed by the administrator.': 'Tu foto de perfil fue retirada por el administrador.',
 'Profile': 'Perfil', 'Connected devices': 'Dispositivos conectados', 'Online visibility': 'Visibilidad en línea',
