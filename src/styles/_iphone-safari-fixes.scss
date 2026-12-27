@@ -208,7 +208,9 @@ body .wrapper--home app-homepage .page-container { position: relative !important
   }
   body app-navbar header:not(.header--home) .nav-lang.nav-lang {
     width: 64px !important; max-width: 64px !important; min-width: 0 !important;
-    box-sizing: border-box !important; overflow: hidden !important;
+    /* Visible : hidden rognait le menu déroulant à la boîte 64x44,
+       donc FR semblait ne rien ouvrir hors accueil. */
+    box-sizing: border-box !important; overflow: visible !important;
   }
   body app-navbar header:not(.header--home) .chefs-compass.chefs-compass.chefs-compass {
     max-width: calc(100% - 16px) !important; padding-right: 16px !important;
@@ -1340,3 +1342,44 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
    brun (contraste ~6,7). PWA/favicon gardent le fond brun. */
 body app-navbar header .nav-logo { color: #b34a00; background: transparent !important; }
 body.dark-mode app-navbar header .nav-logo { color: #f58220; }
+
+
+/* Langues mobile 2026-12-27 : menu jamais rogné ni recouvert.
+   Cause mesurée : l'hôte .nav-lang hors accueil avait
+   overflow:hidden ; le menu ouvert existait mais restait coupé
+   à 64x44 et elementFromPoint tombait sur le contenu dessous.
+   Le bouton et chaque option gardent une cible tactile de 44px. */
+@media (max-width: 1024px) {
+  body .wrapper app-navbar header .nav-lang.nav-lang.nav-lang,
+  body .wrapper app-navbar header .nav-lang .lang-switch.lang-switch {
+    width: 64px !important; min-width: 64px !important; max-width: 64px !important;
+    height: 44px !important; min-height: 44px !important;
+    overflow: visible !important; pointer-events: auto !important;
+    position: relative !important; z-index: 10004 !important;
+  }
+  body .wrapper app-navbar header .nav-lang .lang-trigger.lang-trigger {
+    width: 64px !important; min-width: 64px !important; max-width: 64px !important;
+    height: 44px !important; min-height: 44px !important;
+    box-sizing: border-box !important; pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  body .wrapper app-navbar header .nav-lang .lang-menu.lang-menu {
+    z-index: 10005 !important; overflow: visible !important;
+    pointer-events: auto !important; opacity: 1 !important; visibility: visible !important;
+  }
+  body .wrapper app-navbar header .nav-lang .lang-menu button {
+    min-height: 44px !important; pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+}
+/* Menu ouvert : tout l'ancêtre navbar passe au-dessus des couches
+   fixes sœurs (partage, toasts, nav basse), comme les notifications. */
+body.cc-language-open app-navbar {
+  position: relative !important; z-index: 10003 !important;
+}
+body.cc-language-open app-navbar header {
+  z-index: 10003 !important; overflow: visible !important;
+}
+body.cc-language-open app-language-switcher .lang-menu {
+  z-index: 10005 !important; pointer-events: auto !important;
+}
