@@ -144,7 +144,7 @@ export class FilterSelectComponent implements OnDestroy {
     this.open = true;
     this.activeIndex = this.options.findIndex((option) => this.isSelected(option.value));
     if (typeof window !== 'undefined' && !this.historyEntry) {
-      window.history.pushState(
+      window.history[(window.history.state as any)?.ccFilterSelect ? 'replaceState' : 'pushState'](
         { ...(window.history.state || {}), ccFilterSelect: this.label },
         '',
         window.location.href,
