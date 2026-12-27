@@ -45,6 +45,11 @@ for (const lang of ['fr', 'en', 'es']) {
 
       await page.setViewportSize({ width: lang === 'en' ? 412 : 390, height: 844 });
       await page.goto('/recipes');
+      // Écran de lancement premium (1,8 s) : attendre sa fin comme un
+      // vrai utilisateur avant de défiler/toucher. Sinon le tap de test
+      // fait défiler la page sous l'écran de lancement et la position
+      // capturée à l'ouverture du partage n'est plus celle d'avant.
+      await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 15000 });
       await page.evaluate(() => window.scrollTo(0, 240));
       const shareButton = page.locator('.card_share').first();
       await shareButton.scrollIntoViewIfNeeded();
@@ -161,6 +166,11 @@ for (const dark of [false, true]) {
 
     await page.setViewportSize({ width: dark ? 412 : 390, height: 844 });
     await page.goto('/recipes');
+    // Écran de lancement premium (1,8 s) : attendre sa fin comme un
+    // vrai utilisateur avant de défiler/toucher. Sinon le tap de test
+    // fait défiler la page sous l'écran de lancement et la position
+    // capturée à l'ouverture du partage n'est plus celle d'avant.
+    await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 15000 });
 
     // Header mobile : logo transparent sans carré, nom entier, cloche
     // avant FR, étoile sous le logo, recherche après l'étoile.
@@ -268,6 +278,11 @@ test('partage aucun ami connecté état clair', async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/recipes');
+    // Écran de lancement premium (1,8 s) : attendre sa fin comme un
+    // vrai utilisateur avant de défiler/toucher. Sinon le tap de test
+    // fait défiler la page sous l'écran de lancement et la position
+    // capturée à l'ouverture du partage n'est plus celle d'avant.
+    await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 15000 });
   await page.locator('.card_share').first().tap();
   const sheet = page.locator('app-share-sheet .sheet');
   await expect(sheet).toContainText('Aucun ami connecté pour l’instant');
