@@ -1,5 +1,5 @@
 <app-back-button></app-back-button>
-<section class="page-banner page-banner--detail" *ngIf="recipe" [style.background-image]="'url(' + imageSrc(recipe) + ')'"><div class="page-banner__veil"><p class="page-banner__eyebrow">{{ recipe.category.categoryName | tr }} · {{ recipe.country.countryName | tr }}</p><h2>{{ displayTitle }}</h2></div></section>
+<section class="page-banner page-banner--detail" *ngIf="recipe" [style.background-image]="'url(' + imageSrc(recipe) + ')'"><div class="page-banner__veil"><p class="page-banner__eyebrow">{{ recipe.category.categoryName | tr }} · {{ recipe.country.countryName | tr }}</p></div></section>
 <div class="container">
   <div class="recipe">
     <div class="recipe_own-actions" *ngIf="isUserCreateRecipe">
@@ -79,7 +79,7 @@
           </p>
           <p>
             <fa-icon [icon]="faPlusMinus" size="sm"></fa-icon>
-            : ≈ {{ recipe.price }}€ · {{ recipe.pricePerServing }}€/{{ 'serving' | tr }} ({{ recipe.servings || 4 }} {{ 'servings' | tr }})
+            : ≈ {{ recipe.price }}€ · {{ ((recipe.pricePerServing || 0) * servings).toFixed(2) }}€ ({{ servings }} {{ 'servings' | tr }})
           </p>
         </section>
         <section class="recipe_information--card--description">

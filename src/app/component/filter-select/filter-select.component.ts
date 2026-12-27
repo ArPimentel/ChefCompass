@@ -159,11 +159,11 @@ export class FilterSelectComponent implements OnDestroy {
     });
   }
 
-  private close(restoreFocus: boolean): void {
+  private close(restoreFocus: boolean, consumeHistory = true): void {
     if (!this.open) return;
     this.open = false;
     this.openChange.emit(false);
-    if (this.historyEntry && typeof window !== 'undefined') {
+    if (this.historyEntry && consumeHistory && typeof window !== 'undefined') {
       this.historyEntry = false;
       this.consumingHistory = true;
       window.history.back();
@@ -193,7 +193,7 @@ export class FilterSelectComponent implements OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
-    if (this.open && !this.host.nativeElement.contains(event.target as Node)) this.close(false);
+    const t = event.target as HTMLElement; if (this.open && !this.host.nativeElement.contains(t)) this.close(false, !t.closest?.('app-filter-select')); if (t.closest?.('app-filter-select')) this.historyEntry = false;
   }
 
   @HostListener('keydown', ['$event'])

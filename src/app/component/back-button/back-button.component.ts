@@ -29,6 +29,6 @@ export class BackButtonComponent {
   goBack(): void {
     const previous = this.history.consumePrevious();
     if (previous) void this.router.navigateByUrl(previous);
-    else void this.router.navigate(['/']);
+    else void this.router.navigate([window.location.pathname.startsWith('/profile/') ? '/community' : '/']);
   }
 }

@@ -47,7 +47,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   // Navigation libre (Arturo 2026-12-24) : clic, swipe et Suivant
   // changent d'étape sans blocage silencieux, même champs vides.
   // Validation complète seulement à l'envoi final (focus + message).
-  goToStep(step:number):void{ if(step<1||step>4) return; this.currentStep=step; this.flushDraft(); this.host.nativeElement.querySelector('.recipe-progress')?.scrollIntoView({behavior:'smooth',block:'start'}); }
+  goToStep(step:number):void{ if(step<1||step>4) return; if(step>this.currentStep){ for(let s=this.currentStep;s<step;s++){ if(!this.canLeaveStep(s)){ this.currentStep=s; return; } } } this.currentStep=step; this.flushDraft(); this.host.nativeElement.querySelector('.recipe-progress')?.scrollIntoView({behavior:'smooth',block:'start'}); }
   nextStep():void{ this.goToStep(this.currentStep+1); }
   previousStep():void{ this.goToStep(this.currentStep-1); }
   canLeaveStep(step:number):boolean{ if(step===1) return true; const fields=step===2?['names','author','categories','country','description','prepTime','cookTime','servings']:[]; fields.forEach(k=>this.recipeForm.get(k)?.markAsTouched()); if(step===2) return fields.every(k=>!this.recipeForm.get(k)?.invalid); if(step===3){ // Lignes entièrement vides ajoutées par erreur : retirées, elles ne bloquent plus l'étape 3.

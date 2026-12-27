@@ -6,14 +6,14 @@
   <div class="taste-chips" role="group">
     <button type="button" class="taste-chip" *ngFor="let t of tastes"
       [class.taste-chip--active]="taste === t.key"
-      [attr.aria-pressed]="taste === t.key"
+      [attr.aria-pressed]="taste === t.key && (!!t.key || (!sortMode && !minRating))"
       (click)="chooseTaste(t.key)"><span aria-hidden="true">{{ t.icon }}</span> {{ t.label | tr }}<span class="taste-chip__state" *ngIf="taste === t.key" aria-hidden="true">{{ t.key ? '×' : '✓' }}</span></button>
   </div>
 <div class="rating-sort" role="group">
-    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='top'" (click)="sortMode = sortMode==='top' ? '' : 'top'">★ {{ 'Top rated' | tr }}</button>
-    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='popular'" (click)="sortMode = sortMode==='popular' ? '' : 'popular'">{{ 'Popular' | tr }}</button>
-    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='gems'" (click)="sortMode = sortMode==='gems' ? '' : 'gems'">{{ 'Hidden gems' | tr }}</button>
-    <button type="button" class="taste-chip" [class.taste-chip--active]="minRating===4" (click)="minRating = minRating===4 ? 0 : 4">★ 4+</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='top'" [attr.aria-pressed]="sortMode==='top'" (click)="sortMode = sortMode==='top' ? '' : 'top'">★ {{ 'Top rated' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='popular'" [attr.aria-pressed]="sortMode==='popular'" (click)="sortMode = sortMode==='popular' ? '' : 'popular'">{{ 'Popular' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="sortMode==='gems'" [attr.aria-pressed]="sortMode==='gems'" (click)="sortMode = sortMode==='gems' ? '' : 'gems'">{{ 'Hidden gems' | tr }}</button>
+    <button type="button" class="taste-chip" [class.taste-chip--active]="minRating===4" [attr.aria-pressed]="minRating===4" (click)="minRating = minRating===4 ? 0 : 4">★ 4+</button>
   </div>
 </section>
 <!-- Filtres personnalisés : même logique que Communauté.

@@ -29,11 +29,11 @@
     class="card_fav"
     (click)="$event.stopPropagation(); $event.preventDefault(); userService.addFavorite(recipe.id)"
     [attr.aria-pressed]="userService.isActive(recipe.id)"
-    [attr.aria-label]="(((userService.isActive(recipe.id) ? 'Remove from favourites: ' : 'Add to favourites: ') + converter.getFormattedRecipeName(recipe.recipeName)) | tr)"
+    [attr.aria-label]="((userService.isActive(recipe.id) ? 'Remove from favourites' : 'Add to favourites') | tr) + ': ' + (converter.getFormattedRecipeName(recipe.recipeName) | tr)"
   >
     <fa-icon [icon]="faStarSolid" *ngIf="userService.isActive(recipe.id)"></fa-icon>
     <fa-icon [icon]="faStar" *ngIf="!userService.isActive(recipe.id)"></fa-icon>
   </button>
-<button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="(('Send this recipe to someone: ' + converter.getFormattedRecipeName(recipe.recipeName)) | tr)">↗</button>
+<button type="button" class="card_share" (click)="share.open(recipe)" [attr.aria-label]="(('Send this recipe to someone') | tr) + ': ' + (converter.getFormattedRecipeName(recipe.recipeName) | tr)">↗</button>
 </article>
 
