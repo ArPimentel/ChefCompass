@@ -258,6 +258,8 @@ export class ApiService {
 
   // ---- Admin / modération --------------------------------------------
   adminQueue() { return this.request('/admin/moderation/queue'); }
+  adminAudience() { return this.request('/admin/audience'); }
+  trackAudience(type: string, data: any = {}) { return this.post('/audience/events', { type, ...data }).catch(() => null); }
   adminUsers() { return this.request('/admin/users'); }
   adminCreateTestProfile(data: any) { return this.post('/admin/test-profile', data); }
   adminResetTestProfilePassword(id: string) { return this.post('/admin/users/' + encodeURIComponent(id) + '/test-password-reset', {}); }

@@ -476,6 +476,37 @@
       </div>
     </section>
 
+    <section class="admin_section" *ngIf="isAdmin && activeTab === 'audience'">
+      <h2>{{ 'Audience measurement' | tr }}</h2>
+      <p class="member_bio">{{ 'Grouped figures, visible to the administrator only. Partners stay hidden until their agreement.' | tr }}</p>
+      <p class="empty" *ngIf="!audience">{{ 'No audience figures yet.' | tr }}</p>
+      <ng-container *ngIf="audience">
+        <h3>{{ 'Members' | tr }} — 30 / 60 / 90 {{ 'days' | tr }}</h3>
+        <ul>
+          <li>{{ 'Registrations' | tr }} : {{ audience.periods[30].registration }} / {{ audience.periods[60].registration }} / {{ audience.periods[90].registration }}</li>
+          <li>{{ 'Approved profiles' | tr }} : {{ audience.periods[30].profile_approved }} / {{ audience.periods[60].profile_approved }} / {{ audience.periods[90].profile_approved }}</li>
+          <li>{{ 'Published recipes' | tr }} : {{ audience.periods[30].recipe_published }} / {{ audience.periods[60].recipe_published }} / {{ audience.periods[90].recipe_published }}</li>
+          <li>{{ 'Opened recipes' | tr }} : {{ audience.periods[30].recipe_opened }} / {{ audience.periods[60].recipe_opened }} / {{ audience.periods[90].recipe_opened }}</li>
+          <li>{{ 'Favourites' | tr }} : {{ audience.periods[30].favorite_added }} / {{ audience.periods[60].favorite_added }} / {{ audience.periods[90].favorite_added }}</li>
+          <li>{{ 'Shares' | tr }} : {{ audience.periods[30].recipe_shared }} / {{ audience.periods[60].recipe_shared }} / {{ audience.periods[90].recipe_shared }}</li>
+          <li>{{ 'Discussions' | tr }} : {{ audience.periods[30].discussion_opened }} / {{ audience.periods[60].discussion_opened }} / {{ audience.periods[90].discussion_opened }}</li>
+        </ul>
+        <h3>{{ 'Hidden partners' | tr }}</h3>
+        <p class="empty" *ngIf="!audience.partners?.length">{{ 'No partner measured yet. No partner is published or contacted.' | tr }}</p>
+        <article *ngFor="let partner of audience.partners" class="member_card">
+          <strong>{{ partner.partnerId }}</strong>
+          <p>{{ 'Partner page views' | tr }} : {{ partner.periods[30].partner_profile_viewed }} / {{ partner.periods[60].partner_profile_viewed }} / {{ partner.periods[90].partner_profile_viewed }}</p>
+          <p>{{ 'Where to find it views' | tr }} : {{ partner.periods[30].where_to_find_viewed }} / {{ partner.periods[60].where_to_find_viewed }} / {{ partner.periods[90].where_to_find_viewed }}</p>
+          <p>{{ 'Partner clicks' | tr }} : {{ partner.periods[30].partner_click }} / {{ partner.periods[60].partner_click }} / {{ partner.periods[90].partner_click }}</p>
+          <p>QR : {{ partner.periods[30].partner_qr_scan }} / {{ partner.periods[60].partner_qr_scan }} / {{ partner.periods[90].partner_qr_scan }}</p>
+          <p>{{ 'Promo codes' | tr }} : {{ partner.periods[30].partner_promo_used }} / {{ partner.periods[60].partner_promo_used }} / {{ partner.periods[90].partner_promo_used }}</p>
+        </article>
+        <h3>{{ 'Manual cities' | tr }}</h3>
+        <p class="empty" *ngIf="!audience.manualCities?.length">{{ 'No manual city yet.' | tr }}</p>
+        <ul><li *ngFor="let city of audience.manualCities">{{ city.city }} : {{ city.events }}</li></ul>
+      </ng-container>
+    </section>
+
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
       <h2>{{ 'Members' | tr }} <span class="count">{{ memberUsers.length }}</span></h2>
       <article class="member_card">
