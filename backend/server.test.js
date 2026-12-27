@@ -802,6 +802,16 @@ const server = require('./server');
       assert.strictEqual(r.data.user.moderationStatus, 'pending'); assert.strictEqual(r.data.user.verified, true);
       r = await call('/auth/login', 'POST', { email: 'googleuser@example.com', password: 'motdepasse1' });
       assert.strictEqual(r.status, 409); // compte Google sans mot de passe
+      // Suppression puis même jeton Google : ne jamais rejouer la
+      // session morte en cache, rouvrir une session immédiate vérifiée.
+      r = await call('/account', 'DELETE', { confirmation: 'SUPPRIMER', recipes: 'anonymize' }, googleFirst.data.token);
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      r = await call('/auth/google', 'POST', { idToken: 'good-google' });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data)); assert.ok(r.data.token);
+      assert.notStrictEqual(r.data.token, googleFirst.data.token);
+      assert.strictEqual(r.data.isNewUser, true);
+      assert.strictEqual(r.data.emailVerifiedByGoogle, true);
+      assert.strictEqual(r.data.user.verified, true);
 
       // Renvoi : l'ancien lien reste valable, le clic écrit verified durablement
       r = await call('/auth/register', 'POST', { email: 'oldlink@example.com', password: 'motdepasse1', firstName: 'Old', recaptchaToken: 'good-captcha' });

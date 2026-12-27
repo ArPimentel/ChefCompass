@@ -1049,7 +1049,18 @@ async function googleAuthOnce(b, req) {
     if (attempt.expiresAt <= now) googleAuthAttempts.delete(k);
   }
   const existing = googleAuthAttempts.get(key);
-  if (existing) return existing.promise;
+  if (existing) {
+    const outcome = await existing.promise;
+    // Rejouer seulement une session encore vivante : après suppression
+    // du compte ou déconnexion, le même jeton Google doit rouvrir une
+    // vraie session immédiate, jamais l'ancienne réponse en cache.
+    if (outcome.status !== 200) return outcome;
+    const cachedUser = users.get(outcome.body?.user?.email);
+    const cachedSessionAlive = cachedUser && outcome.body.token
+      && sessionsOf(cachedUser).some((s) => s.tokenHash === hash(outcome.body.token) && s.expiresAt > Date.now());
+    if (cachedSessionAlive) return outcome;
+    googleAuthAttempts.delete(key);
+  }
   if (rateLimited('google:' + req.socket.remoteAddress)) {
     return { status: 429, body: { error: 'rate-limited' } };
   }
