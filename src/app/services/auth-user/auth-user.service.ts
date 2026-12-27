@@ -32,6 +32,12 @@ export class AuthUserService {
   get moderationStatus(): string { return this.api.currentUser?.moderationStatus || ''; }
   get isPending(): boolean { return this.isLoggedIn() && this.moderationStatus === 'pending'; }
   get isApproved(): boolean { return this.isLoggedIn() && this.moderationStatus === 'approved'; }
+  /** Droits membre (commenter, noter, discuter) : compte approuvé,
+   *  non pausé, jamais l'admin invisible. Favoris : libres pour tous. */
+  get canUseMemberRights(): boolean {
+    const u = this.api.currentUser;
+    return this.isApproved && u?.role !== 'admin' && u?.profilePaused !== true;
+  }
 
   /** Connexion API. Émet la réponse brute { token, user }. */
   login(email: string, password: string): Observable<any> {

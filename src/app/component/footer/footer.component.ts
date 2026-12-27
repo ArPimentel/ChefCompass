@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { faMoon, faPeopleGroup, faSun} from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faMoon, faPeopleGroup, faSun} from "@fortawesome/free-solid-svg-icons";
 import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
 
 @Component({
@@ -11,6 +11,7 @@ export class FooterComponent implements OnInit, OnDestroy {
     faMoon = faMoon;
     faSun = faSun;
     faPeopleGroup = faPeopleGroup;
+    faEnvelope = faEnvelope;
     faFacebook = faFacebook;
     faInstagram = faInstagram;
     dark = false;
