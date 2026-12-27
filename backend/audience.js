@@ -11,6 +11,18 @@ const CLIENT_EVENT_TYPES = [
   'where_to_find_viewed', 'partner_click', 'partner_qr_scan', 'partner_promo_used',
 ];
 const PARTNER_ACTIONS = ['directions', 'call', 'website', 'booking'];
+// Robots et navigateurs de test : leur visite ne doit pas gonfler
+// les chiffres. Le User-Agent est seulement lu, jamais enregistré.
+const AUTOMATED_UA = /(googlebot|bingbot|duckduckbot|applebot|yandexbot|baiduspider|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|whatsapp|semrushbot|ahrefsbot|mj12bot|dotbot|petalbot|headlesschrome|playwright|puppeteer|selenium|webdriver|lighthouse|pagespeed|crawler|spider)/i;
+function isAutomatedUserAgent(value) {
+  return AUTOMATED_UA.test(String(value || ''));
+}
+function isLocalOrigin(value) {
+  try {
+    const host = new URL(String(value || '')).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  } catch { return false; }
+}
 
 function cleanId(value) {
   const text = String(value || '').trim().slice(0, 80);
@@ -68,4 +80,4 @@ function summarize(events, now = Date.now()) {
     partnerVisibility: 'hidden-until-agreement',
   };
 }
-module.exports = { EVENT_TYPES, CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, cleanManualCity, makeEvent, summarize };
+module.exports = { EVENT_TYPES, CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, cleanManualCity, isAutomatedUserAgent, isLocalOrigin, makeEvent, summarize };

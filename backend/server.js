@@ -17,7 +17,7 @@ const { translateTexts } = require('./translation');
 const { checkCommentLanguage } = require('./profanity');
 const { validateCommentContent } = require('./comment-quality');
 const { anonymizeDeletionRequest, anonymizeHistoryEntry, cleanupRetention } = require('./retention');
-const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, makeEvent, summarize: summarizeAudience } = require('./audience');
+const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, isAutomatedUserAgent, isLocalOrigin, makeEvent, summarize: summarizeAudience } = require('./audience');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [], audienceEvents = [];
@@ -1130,6 +1130,8 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (b.type === 'partner_click' && !PARTNER_ACTIONS.includes(b.action)) return send(res, 400, { error: 'invalid-action' });
     const partnerEvent = String(b.type).startsWith('partner_') || b.type === 'where_to_find_viewed';
     if (partnerEvent && !cleanId(b.partnerId)) return send(res, 400, { error: 'partner-required' });
+    // Tests locaux/automatisés et robots : réponse normale, aucun compteur.
+    if (isLocalOrigin(req.headers.origin) || isAutomatedUserAgent(req.headers['user-agent'])) return send(res, 202, { ok: true, ignored: true });
     const viewer = auth(req);
     await trackAudience(b.type, viewer, { subjectId: b.subjectId, partnerId: b.partnerId, action: b.action, source: b.source });
     return send(res, 202, { ok: true });
