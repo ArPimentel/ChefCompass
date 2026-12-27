@@ -1,5 +1,15 @@
 import { Component, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 
+// Timing du chapeau blanc (Arturo, 2026-12-26) : avant, il attendait la
+// fin des trois segments précédents (2000 + 2000 + 1800 = 5800 ms), puis
+// descendait pendant 1000 ms et s'arrêtait à 6800 ms. Il démarre
+// maintenant 2000 ms plus tôt, à 3800 ms, et s'arrête à 4800 ms. La
+// descente garde sa durée de 1000 ms et son easeInOutSine : accélération
+// douce au départ, décélération douce à l'arrivée, aucun rebond.
+export const HAT_DESCENT_START_MS = 3800;
+export const HAT_DESCENT_DURATION_MS = 1000;
+export const HAT_DESCENT_END_MS = HAT_DESCENT_START_MS + HAT_DESCENT_DURATION_MS;
+
 @Component({
   selector: 'app-logo-and-greeting',
   templateUrl: './logo-and-greeting.component.html',
@@ -46,6 +56,13 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
     // Animations réduites demandées : aucune animation, on garde
     // seulement la redirection douce vers Recettes.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Aucun mouvement : le chapeau est posé immédiatement dans sa
+      // position finale, exactement comme à la fin de l'animation.
+      document.querySelectorAll<SVGPathElement>('.path3').forEach((hat) => {
+        hat.style.transform = 'translate(-5px, 5px) rotate(-10deg)';
+        hat.style.opacity = '1';
+        hat.style.fill = '#eeeeee';
+      });
       // Accueil : aucune bascule automatique, l'utilisateur reste sur place.
       this.animationComplete.emit();
       return;
@@ -114,13 +131,9 @@ export class LogoAndGreetingComponent implements AfterViewInit, OnDestroy {
         easing: 'linear',
       },
       fill: '#eeeeee',
-      // Descente du chapeau 2 s plus rapide (Arturo 2026-12-26) :
-      // durée héritée de la timeline (3000 ms) -> 1000 ms, avec
-      // easeInOutSine pour garder un départ et un atterrissage doux,
-      // sans rebond ni coupure.
-      duration: 1000,
+      duration: HAT_DESCENT_DURATION_MS,
       easing: 'easeInOutSine',
-    });
+    }, HAT_DESCENT_START_MS);
 
     const svgPath = document.querySelectorAll('.path');
 

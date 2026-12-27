@@ -1,17 +1,18 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Recipe } from 'src/app/models/recipe/recipe.model';
-import { DEMO_PROFILES, authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipes/recipes.service';
+import { authorColor, authorInitials, optimizedRecipeImage, recipeAuthor, recipeImageFallback, storedAuthorName } from 'src/app/services/recipes/recipes.service';
 import { ConverterRecipesService } from 'src/app/services/converter/converter-recipes.service';
 import { ShareService } from 'src/app/services/share/share.service';
-import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { ApiService } from 'src/app/services/api/api.service';
 import { RecipesService } from 'src/app/services/recipes/recipes.service';
 import { AuthUserService } from 'src/app/services/auth-user/auth-user.service';
 import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { firstCompletion, uniqueSuggestions } from 'src/app/services/autocomplete';
 
-interface Person { id: string; name: string; specialty: string; color: string; online: boolean; isFriend: boolean; initials: string; isDemo: boolean; photo: string; }
+interface Person { id: string; name: string; specialty: string; color: string; initials: string; photo: string; }
 
 @Component({
   selector: 'app-share-sheet',
@@ -21,13 +22,13 @@ interface Person { id: string; name: string; specialty: string; color: string; o
 export class ShareSheetComponent implements OnInit, OnDestroy {
   recipe: Recipe | null = null;
   query = '';
-  chosen: Person | null = null;
   selectedIds = new Set<string>();
   sentTo: Person[] = [];
   failedTo: Person[] = [];
   sent = false;
   apiProfiles: any[] = [];
   conversationsList: any[] = [];
+  loadingPeople = false;
   sendError = '';
   busy = false;
   preset = 'look';
@@ -39,27 +40,44 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   ];
   private sub?: Subscription;
 
-  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService, public auth: AuthUserService, private loginModal: LoginModalService, public language: LanguageService) {}
+  constructor(private share: ShareService, public converter: ConverterRecipesService, private api: ApiService, private recipesService: RecipesService, public auth: AuthUserService, private loginModal: LoginModalService, public language: LanguageService, private router: Router) {}
 
   ngOnInit(): void {
     this.sub = this.share.recipe$.subscribe(r => {
-      this.recipe = r; this.chosen = null; this.selectedIds.clear(); this.sentTo = []; this.failedTo = []; this.sent = false; this.query = ''; this.sendError = ''; this.preset = 'look';
+      this.recipe = r; this.selectedIds.clear(); this.sentTo = []; this.failedTo = []; this.sent = false; this.query = ''; this.sendError = ''; this.preset = 'look';
       if (r && this.auth.isLoggedIn()) void this.loadPeople();
     });
   }
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
   @HostListener('document:keydown.escape') onEsc(): void { this.close(); }
   close(): void { this.share.close(); }
-  back(): void { this.chosen = null; this.sent = false; this.sentTo = []; this.failedTo = []; }
+  back(): void { this.sent = false; this.sentTo = []; this.failedTo = []; }
   imageSrc(r: Recipe): string { return optimizedRecipeImage(r?.imageUrl, 400); }
   onImageError(e: Event): void { recipeImageFallback(e); }
   get author(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
 
   openLogin(mode: 'login' | 'signup', event: Event): void {
     const opener = event.currentTarget as HTMLElement;
-    this.close();
-    this.loginModal.open({ mode }, opener);
+    const { recipe, replaceHistory } = this.share.closeForLogin();
+    try {
+      this.loginModal.open({ mode }, opener, {
+        history: replaceHistory ? 'replace' : 'push',
+        // Intention conservée proprement : après une vraie connexion,
+        // le partage de la même recette rouvre une seule fois. Croix ou
+        // retour Android avant connexion : rien ne rouvre.
+        onAuthenticated: () => { if (recipe) this.share.open(recipe); },
+      });
+    } catch {
+      if (recipe) this.share.open(recipe);
+    }
   }
+
+  /** Aucun ami approuvé : aller se connecter dans la Communauté. */
+  goCommunity(): void {
+    this.share.closeForNavigation();
+    void this.router.navigateByUrl('/community');
+  }
+
   private normalizeName(value: string): string {
     return (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   }
@@ -70,6 +88,7 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
   }
   private async loadPeople(): Promise<void> {
     if (!this.auth.isLoggedIn()) { this.apiProfiles = []; this.conversationsList = []; return; }
+    this.loadingPeople = true;
     try {
       const profiles: any = await this.api.communityProfiles('', 50, 0);
       this.apiProfiles = Array.isArray(profiles) ? profiles : (Array.isArray(profiles?.profiles) ? profiles.profiles : []);
@@ -80,69 +99,56 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
         this.conversationsList = Array.isArray(list) ? list : [];
       } catch { this.conversationsList = []; }
     }
+    this.loadingPeople = false;
   }
-  private requests(): Record<string, unknown> {
-    try { return JSON.parse(localStorage.getItem('chefcompass-connect-requests') || '{}'); } catch { return {}; }
-  }
-  /** Approuvés réels d'abord (amis = conversation approuvée), puis démo étiquetés. */
-  get people(): Person[] {
+
+  /**
+   * Destinataires = amis réels approuvés uniquement (conversation
+   * approuvée). Aucun profil d'exemple, aucun point/case trompeur :
+   * chaque ligne affichée est sélectionnable.
+   */
+  private get approvedFriends(): Person[] {
     if (!this.auth.isLoggedIn()) return [];
     const mine = this.myNames();
     const myId = this.api.currentUser?.id || '';
-    const real: Person[] = this.apiProfiles
-      .filter((profile) => String(profile.id) !== myId && !mine.has(this.normalizeName([profile.firstName, profile.lastName].filter(Boolean).join(' '))))
-      .map((profile) => {
-        const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
+    return this.apiProfiles
+      .filter((profile) => {
+        if (String(profile.id) === myId) return false;
+        if (mine.has(this.normalizeName([profile.firstName, profile.lastName].filter(Boolean).join(' ')))) return false;
         const conversation = this.conversationsList.find((c) =>
           (c.from === myId && String(c.to) === String(profile.id)) ||
           (c.to === myId && String(c.from) === String(profile.id)));
+        return conversation?.status === 'approved';
+      })
+      .map((profile) => {
+        const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim() || 'Approved member';
         return {
           id: String(profile.id), name,
           specialty: (profile.specialties || []).join(', ') || 'Member profile',
-          color: authorColor(name), online: false,
-          isFriend: conversation?.status === 'approved',
-          initials: authorInitials(name), isDemo: false, photo: profile.photo || '',
+          color: authorColor(name), initials: authorInitials(name), photo: profile.photo || '',
         };
-      });
-    const realNames = new Set(real.map((person) => person.name.toLowerCase()));
-    const demo: Person[] = DEMO_PROFILES
-      .filter((profile) => !mine.has(this.normalizeName(profile.name)) && !realNames.has(profile.name.toLowerCase()))
-      .map((profile) => ({
-        id: '', name: profile.name, specialty: profile.specialty,
-        color: profile.color || authorColor(profile.name), online: false,
-        // Une ancienne demande locale ne transforme jamais un profil
-        // d'exemple en ami envoyable : seuls les comptes réels approuvés
-        // avec conversation approuvée sont sélectionnables.
-        isFriend: false, initials: authorInitials(profile.name),
-        isDemo: true, photo: '',
-      }));
-    return [...real, ...demo]
-      .filter((person) => !this.query || person.name.toLowerCase().includes(this.query.toLowerCase()))
-      .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(b.isFriend) - Number(a.isFriend) || a.name.localeCompare(b.name));
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
-  get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
+  get hasApprovedFriends(): boolean { return this.approvedFriends.length > 0; }
+  get friends(): Person[] {
+    return this.approvedFriends.filter((p) => !this.query || p.name.toLowerCase().includes(this.query.toLowerCase()));
+  }
   /* Autocomplétion dès les premières lettres, Entrée complète. */
   get peopleSuggestions(): string[] {
-    return uniqueSuggestions([
-      ...this.apiProfiles.map((p) => [p.firstName, p.lastName].filter(Boolean).join(' ')),
-      ...DEMO_PROFILES.map((p) => p.name),
-    ]);
+    return uniqueSuggestions(this.approvedFriends.map((p) => p.name));
   }
   completePeopleSearch(): void { this.query = firstCompletion(this.query, this.peopleSuggestions); }
-  get friends(): Person[] { return this.people.filter(p => p.isFriend); }
-  get others(): Person[] { return this.isAdmin ? [] : this.people.filter(p => !p.isFriend); }
-  get selectedFriends(): Person[] { return this.friends.filter((p) => p.id && this.selectedIds.has(p.id)); }
-  trackPerson(_index: number, p: Person): string { return p.id || `demo-${p.name}`; }
-  isSelected(p: Person): boolean { return !!p.id && this.selectedIds.has(p.id); }
+  get selectedFriends(): Person[] { return this.approvedFriends.filter((p) => this.selectedIds.has(p.id)); }
+  trackPerson(_index: number, p: Person): string { return p.id; }
+  isSelected(p: Person): boolean { return this.selectedIds.has(p.id); }
   toggle(p: Person): void {
-    if (!p.id || p.isDemo || !p.isFriend) return;
     this.selectedIds.has(p.id) ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id);
     this.sendError = '';
   }
   toggleAllFriends(): void {
-    const selectable = this.friends.filter((p) => p.id && !p.isDemo);
-    const all = selectable.length > 0 && selectable.every((p) => this.selectedIds.has(p.id));
-    selectable.forEach((p) => all ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id));
+    const all = this.friends.length > 0 && this.friends.every((p) => this.selectedIds.has(p.id));
+    this.friends.forEach((p) => all ? this.selectedIds.delete(p.id) : this.selectedIds.add(p.id));
   }
 
   /** Raison précise du refus serveur, jamais un message vague. */
@@ -172,30 +178,5 @@ export class ShareSheetComponent implements OnInit, OnDestroy {
       this.failedTo = recipients;
       this.sendError = this.shareErrorMessage(e);
     } finally { this.busy = false; }
-  }
-  choose(p: Person): void { if (this.isAdmin && !p.isFriend) return; if (!this.auth.isLoggedIn() || this.myNames().has(this.normalizeName(p.name)) || (p.id && p.id === this.auth.currentUser?.id)) return; this.chosen = p; this.sent = false; }
-  async send(): Promise<void> {
-    if (this.isAdmin && !this.chosen?.isFriend) { this.sendError = 'Admins do not send or receive invitations. Nothing was sent.'; return; }
-    if (!this.auth.isLoggedIn() || !this.chosen || !this.recipe || this.busy || this.myNames().has(this.normalizeName(this.chosen.name))) { this.sendError = 'Sign in to send your request. Nothing has been sent.'; return; }
-    this.sendError = '';
-    if (this.chosen.id && !this.chosen.isDemo) {
-      if (!this.api.hasToken) {
-        this.sendError = 'Sign in to send your request. Nothing has been sent.';
-        return;
-      }
-      this.busy = true;
-      try {
-        await this.api.shareRecipe(this.chosen.id, this.recipesService.apiIdFor(this.recipe.id), this.preset, this.language.lang);
-        this.sent = true;
-      } catch (e) {
-        const err = e as ApiError;
-        this.sendError = this.shareErrorMessage(err);
-      } finally { this.busy = false; }
-      return;
-    }
-    const all = this.requests() as Record<string, unknown>;
-    all[this.chosen.name] = { status: 'pending', date: new Date().toISOString(), recipeSlug: this.recipe.recipeSlug, recipeName: this.converter.getFormattedRecipeName(this.recipe.recipeName) };
-    try { localStorage.setItem('chefcompass-connect-requests', JSON.stringify(all)); } catch { /* mémoire seulement */ }
-    this.sent = true;
   }
 }

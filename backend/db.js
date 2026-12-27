@@ -307,10 +307,10 @@ function createStore(state, env = process.env) {
       // Ordre important : notifications/modération d'abord, pendant que
       // conversations/messages existent encore pour les sous-requêtes.
       const queries = [
-        // Discussions/messages conservés (« Chef introuvable » côté
-        // front) : on efface seulement notifications de la personne,
-        // modération liée, favoris et commentaires.
-        [`DELETE FROM cc_notifications WHERE user_id = $1
+        // Discussions/messages conservés anonymisés côté front, mais
+        // aucune notification orpheline : celles de la personne et
+        // toutes celles dont elle était l'actrice sont effacées.
+        [`DELETE FROM cc_notifications WHERE user_id = $1 OR data->>'actorId' = $1
            OR data->>'commentId' IN (SELECT id FROM cc_reviews WHERE user_id = $1)`, [userId]],
         [`DELETE FROM cc_moderation_queue WHERE owner_id = $1 OR data->>'reporterId' = $1
            OR data->>'contentId' IN (SELECT id FROM cc_messages WHERE sender_id = $1 OR recipient_id = $1)

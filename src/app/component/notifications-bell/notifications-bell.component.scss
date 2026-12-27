@@ -202,3 +202,16 @@
 .bell-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#3a2a20;color:#fff;border-radius:14px;padding:10px 14px;margin:10px 0}
 .bell-undo button{border:0;background:transparent;color:#ffb37a;font:inherit;font-weight:800;cursor:pointer;padding:6px}
 :host-context(body.dark-mode) .bell-menu{background:#2e2118;color:#f3e9df}
+
+/* Menu … aligné sur la ligne, cible tactile 44px, aucun glow. */
+.bell-row{min-height:64px}
+.bell-row .bell-item{padding-right:58px!important;box-sizing:border-box}
+.bell-more{position:absolute!important;top:50%!important;right:6px!important;left:auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;transform:translateY(-50%)!important;align-items:center!important;justify-content:center!important;box-shadow:none!important}
+.bell-more lucide-icon{width:22px;height:22px;display:inline-flex;pointer-events:none}
+.bell-menu{position:absolute!important;top:calc(50% + 24px)!important;right:8px!important;left:auto!important;box-shadow:none!important}
+.bell-menu-delete{min-height:44px}
+:host-context(body) .bell-row .bell-item{padding-right:58px!important}
+.bell-delete{position:absolute!important}
+:host-context(body.cc-notifications-open) .bell-panel .bell-more{position:absolute!important;top:50%!important;right:6px!important;left:auto!important;transform:translateY(-50%)!important}
+:host-context(body.cc-notifications-open) .bell-panel .bell-menu{position:absolute!important;top:calc(50% + 24px)!important;right:8px!important;left:auto!important}
+:host-context(body.cc-notifications-open) .bell-panel .bell-delete{position:absolute!important}

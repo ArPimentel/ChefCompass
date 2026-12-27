@@ -60,7 +60,7 @@ check('Communauté humaine : chefs + créations, filtres catégorie/pays custom 
   communityHtml.includes('Apply filters') &&
   !communityHtml.includes('community_recipe-search') &&
   communityTs.includes('appliedCategories') &&
-  communityTs.includes('slice(0, this.activeCreationFilterCount ? 24 : 8)'));
+  communityTs.includes('this.activeCreationFilterCount ? list : list.slice(0, 8)'));
 check('Admin doublons : détection humaine, aucune fusion automatique',
   read('src/app/pages/admin/admin.component.html').includes('Possible duplicates') &&
   read('src/app/pages/admin/admin.component.ts').includes('possibleDuplicateGroups') &&

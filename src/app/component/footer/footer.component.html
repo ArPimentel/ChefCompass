@@ -2,6 +2,18 @@
 
 <footer>
   <div class="content">
+    <nav class="footer-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
+      <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr">
+        <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
+        <span>Instagram <small>@chefscompass.lille</small></span>
+      </a>
+      <a href="https://www.facebook.com/profile.php?id=61598260462452" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Facebook' | tr">
+        <fa-icon [icon]="faFacebook" aria-hidden="true"></fa-icon>
+        <span>Facebook <small>Chefs’ Compass</small></span>
+      </a>
+    </nav>
     <div class="footer">
       <h3>Chefs’ Compass</h3>
       <p>{{ '© 2023–2026 Chefs’ Compass. All rights reserved' | tr }}</p>

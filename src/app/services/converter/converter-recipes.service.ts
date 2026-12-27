@@ -17,8 +17,10 @@ export class ConverterRecipesService {
   }
   getPriceSymbol(price: number): string { return price <= 15 ? '€' : price <= 25 ? '€€' : price <= 35 ? '€€€' : '€€€€'; }
   getFormattedRecipeName(recipe: string): string {
-    const clean = (recipe || '').replace(/-/g, ' ').trim().toLowerCase();
+    const clean = (recipe || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!clean) return '';
     if (clean === 'beef troganoff') return 'Beef Stroganoff';
-    return clean.replace(/(^|\s)(\S)/g, (_m, space, letter) => space + letter.toUpperCase());
+    // Phrase normale : « Gâteau au chocolat », jamais chaque mot capitalisé.
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
   }
 }

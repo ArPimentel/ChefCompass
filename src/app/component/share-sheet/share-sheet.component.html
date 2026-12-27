@@ -1,7 +1,7 @@
 <div class="sheet-backdrop" *ngIf="recipe" (click)="close()">
   <section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="'Send this recipe — to who?' | tr" (click)="$event.stopPropagation()">
     <header class="sheet_head">
-      <button type="button" class="sheet_icon" *ngIf="auth.isLoggedIn() && (chosen || sent)" (click)="back()" [attr.aria-label]="'Back' | tr">‹</button>
+      <button type="button" class="sheet_icon" *ngIf="auth.isLoggedIn() && sent" (click)="back()" [attr.aria-label]="'Back' | tr">‹</button>
       <h2>{{ 'Send this recipe — to who?' | tr }}</h2>
       <button type="button" class="sheet_icon" (click)="close()" [attr.aria-label]="'Close' | tr">✕</button>
     </header>
@@ -11,7 +11,7 @@
       <span><strong>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</strong><small>{{ 'by' | tr }} {{ author }}</small></span>
     </div>
 
-    <div class="sheet_presets" *ngIf="auth.isLoggedIn() && !sent">
+    <div class="sheet_presets" *ngIf="auth.isLoggedIn() && !sent && hasApprovedFriends">
       <span>{{ 'Add a message' | tr }}</span>
       <div class="sheet_preset-chips">
         <button type="button" *ngFor="let pr of presets" [class.selected]="preset === pr.id" [attr.aria-pressed]="preset === pr.id" (click)="preset = pr.id">{{ pr.label | tr }}</button>
@@ -19,43 +19,32 @@
     </div>
 
     <div class="sheet_guest-gate" *ngIf="!auth.isLoggedIn() && !auth.isCheckingSession">
-      <p>🔒 {{ 'Sign in to send your request. Nothing has been sent.' | tr }}</p>
+      <p><strong>🔒 {{ 'Sign-in required' | tr }}</strong><br />{{ 'Sign in to send this recipe to a friend. Nothing has been sent.' | tr }}</p>
       <button type="button" class="sheet_send" (click)="openLogin('login', $event)">{{ 'Login' | tr }}</button>
       <button type="button" class="sheet_ghost" (click)="openLogin('signup', $event)">{{ 'Create my account' | tr }}</button>
     </div>
-    <p class="sheet_empty" *ngIf="auth.isCheckingSession" aria-busy="true">{{ 'Loading recipes…' | tr }}</p>
+    <p class="sheet_empty" *ngIf="auth.isCheckingSession || (auth.isLoggedIn() && loadingPeople && !sent)" aria-busy="true">{{ 'Loading recipes…' | tr }}</p>
 
-    <ng-container *ngIf="auth.isLoggedIn() && !chosen && !sent">
-      <input class="sheet_search" type="search" [(ngModel)]="query" (keyup.enter)="completePeopleSearch()" list="share-people-words" autocomplete="off" [placeholder]="'Search a person…' | tr" [attr.aria-label]="'Search a person…' | tr" />
-      <h3 *ngIf="friends.length">{{ 'Your friends' | tr }}</h3>
-      <p class="sheet_note" *ngIf="friends.length">{{ 'Select several approved friends, then send the recipe to each of them.' | tr }}</p>
-      <button type="button" class="sheet_ghost sheet_select-all" *ngIf="friends.length > 1" (click)="toggleAllFriends()">{{ 'Select all friends' | tr }}</button>
-      <button type="button" class="sheet_person" [class.selected]="isSelected(p)" [attr.aria-pressed]="isSelected(p)" *ngFor="let p of friends; trackBy: trackPerson" (click)="toggle(p)">
-        <span class="sheet_check" aria-hidden="true">{{ isSelected(p) ? '✓' : '' }}</span>
-        <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
-        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile' : 'Approved friend') | tr }}</small></span>
-      </button>
-      <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
-      <button type="button" class="sheet_send sheet_send-selected" *ngIf="friends.length" [disabled]="!selectedFriends.length || busy" (click)="sendSelected()">{{ busy ? ('Sending…' | tr) : ('Send to selected friends' | tr) }} ({{ selectedFriends.length }})</button>
-      <h3 *ngIf="others.length">{{ 'Community' | tr }}</h3>
-      <button type="button" class="sheet_person" [class.sheet_person--demo]="p.isDemo" [disabled]="p.isDemo" [attr.aria-disabled]="p.isDemo" *ngFor="let p of others; trackBy: trackPerson" (click)="choose(p)">
-        <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
-        <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ (p.isDemo ? 'Example profile: nothing will be sent.' : 'Member profile') | tr }}</small></span>
-        <span *ngIf="p.isDemo" class="sheet_dot" [class.on]="p.online"></span>
-      </button>
-      <p class="sheet_empty" *ngIf="!people.length">{{ 'No person found.' | tr }}</p>
-    </ng-container>
-
-    <ng-container *ngIf="auth.isLoggedIn() && chosen && !sent">
-      <div class="sheet_confirm">
-        <span class="sheet_avatar sheet_avatar--big" [style.background]="chosen.color">{{ chosen.initials }}</span>
-        <p><strong>{{ chosen.name }}</strong><br /><small>{{ chosen.specialty | tr }} · {{ (chosen.isDemo ? 'Example profile' : 'Member profile') | tr }}</small></p>
-        <p class="sheet_note" *ngIf="chosen.isDemo">{{ 'Example profile: nothing will be sent.' | tr }}</p>
-        <p class="sheet_note" *ngIf="!chosen.isDemo">{{ 'Your request will be sent only after confirmation.' | tr }}</p>
-        <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
-        <button type="button" class="sheet_send" [disabled]="busy" (click)="send()">{{ 'Send the request with this recipe' | tr }}</button>
-        <button type="button" class="sheet_ghost" (click)="back()">{{ 'Choose someone else' | tr }}</button>
+    <ng-container *ngIf="auth.isLoggedIn() && !sent && !loadingPeople">
+      <div class="sheet_guest-gate" *ngIf="!hasApprovedFriends">
+        <p><strong>{{ 'No connected friend yet' | tr }}</strong><br />{{ 'Connect with a member in the Community first, then you can send them recipes.' | tr }}</p>
+        <button type="button" class="sheet_send" (click)="goCommunity()">{{ 'Community' | tr }}</button>
       </div>
+
+      <ng-container *ngIf="hasApprovedFriends">
+        <input class="sheet_search" type="search" [(ngModel)]="query" (keyup.enter)="completePeopleSearch()" list="share-people-words" autocomplete="off" [placeholder]="'Search a person…' | tr" [attr.aria-label]="'Search a person…' | tr" />
+        <h3>{{ 'Your friends' | tr }}</h3>
+        <p class="sheet_note">{{ 'Select several approved friends, then send the recipe to each of them.' | tr }}</p>
+        <button type="button" class="sheet_ghost sheet_select-all" *ngIf="friends.length > 1" (click)="toggleAllFriends()">{{ 'Select all friends' | tr }}</button>
+        <button type="button" class="sheet_person" [class.selected]="isSelected(p)" [attr.aria-pressed]="isSelected(p)" *ngFor="let p of friends; trackBy: trackPerson" (click)="toggle(p)">
+          <span class="sheet_check" aria-hidden="true">{{ isSelected(p) ? '✓' : '' }}</span>
+          <span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span>
+          <span class="sheet_person-text"><strong>{{ p.name }}</strong><small>{{ p.specialty | tr }} · {{ 'Approved friend' | tr }}</small></span>
+        </button>
+        <p class="sheet_empty" *ngIf="!friends.length">{{ 'No person found.' | tr }}</p>
+        <p class="sheet_note" *ngIf="sendError" role="alert">{{ sendError | tr }}</p>
+        <button type="button" class="sheet_send sheet_send-selected" [disabled]="!selectedFriends.length || busy" (click)="sendSelected()">{{ busy ? ('Sending…' | tr) : ('Send to selected friends' | tr) }} ({{ selectedFriends.length }})</button>
+      </ng-container>
     </ng-container>
 
     <ng-container *ngIf="auth.isLoggedIn() && sent && sentTo.length">
@@ -64,15 +53,6 @@
         <ul class="sheet_sent-list"><li *ngFor="let p of sentTo"><span class="sheet_avatar" [style.background]="p.color">{{ p.initials }}</span><strong>{{ p.name }}</strong></li></ul>
         <p class="sheet_note" *ngIf="failedTo.length">{{ 'Could not send to' | tr }} : {{ failedTo.length }}</p>
         <ul class="sheet_sent-list" *ngIf="failedTo.length"><li *ngFor="let p of failedTo"><strong>{{ p.name }}</strong></li></ul>
-        <button type="button" class="sheet_send" (click)="close()">{{ 'Done' | tr }}</button>
-      </div>
-    </ng-container>
-
-    <ng-container *ngIf="auth.isLoggedIn() && chosen && sent && !sentTo.length">
-      <div class="sheet_confirm" role="status">
-        <p class="sheet_done" *ngIf="chosen.isDemo">✓ {{ 'Example request saved for' | tr }} <strong>{{ chosen.name }}</strong>.</p>
-        <p class="sheet_done" *ngIf="!chosen.isDemo">✓ {{ 'Request sent to' | tr }} <strong>{{ chosen.name }}</strong> — {{ 'waiting for approval.' | tr }}</p>
-        <p class="sheet_note" *ngIf="chosen.isDemo">{{ 'Example only: nothing has been sent.' | tr }}</p>
         <button type="button" class="sheet_send" (click)="close()">{{ 'Done' | tr }}</button>
       </div>
     </ng-container>

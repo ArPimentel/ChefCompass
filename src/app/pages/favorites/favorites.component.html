@@ -6,15 +6,46 @@
   <span *ngIf="syncState === 'error'">{{ 'Connection problem: your favourites stay on this device for now.' | tr }}</span>
   <span *ngIf="syncState === 'local'">{{ 'Sign in to find your favourites on your account.' | tr }}</span>
 </p>
-<div class="favorites-search">
-  <input type="search" [(ngModel)]="searchQuery" autocomplete="off"
-    [attr.placeholder]="'Dish, meat, dessert…' | tr" [attr.aria-label]="'Search favourites' | tr">
-  <button type="button" class="favorites-search__clear" *ngIf="searchQuery" (click)="clearSearch()"
-    [attr.aria-label]="'Clear search' | tr">×</button>
-  <ul class="favorites-search__suggestions" *ngIf="searchSuggestions.length" role="listbox">
-    <li *ngFor="let suggestion of searchSuggestions">
-      <button type="button" (mousedown)="chooseSuggestion(suggestion)">{{ suggestion }}</button>
-    </li>
-  </ul>
+<div class="favorites-tools">
+  <div class="favorites-search">
+    <input type="search" [(ngModel)]="searchQuery" autocomplete="off"
+      [attr.placeholder]="'Dish, meat, dessert…' | tr" [attr.aria-label]="'Search favourites' | tr">
+    <button type="button" class="favorites-search__clear" *ngIf="searchQuery" (click)="clearSearch()"
+      [attr.aria-label]="'Clear search' | tr">×</button>
+    <ul class="favorites-search__suggestions" *ngIf="searchSuggestions.length" role="listbox">
+      <li *ngFor="let suggestion of searchSuggestions">
+        <button type="button" (mousedown)="chooseSuggestion(suggestion)">{{ suggestion }}</button>
+      </li>
+    </ul>
+  </div>
+  <button type="button" class="favorites-filters__open" (click)="openFilters()"
+    [attr.aria-expanded]="filtersOpen" aria-haspopup="dialog">
+    <span aria-hidden="true">⚙</span> {{ 'Filter' | tr }}
+    <span class="favorites-filters__badge" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
+  </button>
 </div>
-<app-recipesdisplay [recipes]="filteredFavorites"></app-recipesdisplay><section class="favorites-empty cc-empty" *ngIf="!hasFavorites"><span class="cc-empty__icon" aria-hidden="true">⭐</span><h2>{{ 'No favourites yet' | tr }}</h2><p>{{ 'Discover recipes and keep the plates you love here.' | tr }}</p><a class="favorites-empty__cta" routerLink="/recipes">{{ 'Discover recipes' | tr }}</a></section>
+<div class="favorites-filters__backdrop" *ngIf="filtersOpen" (click)="closeFilters()"></div>
+<section class="favorites-filters__panel" *ngIf="filtersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr">
+  <header>
+    <h2>{{ 'Filters' | tr }}</h2>
+    <button type="button" class="favorites-filters__close" (click)="closeFilters()" [attr.aria-label]="'Close filters' | tr">✕</button>
+  </header>
+  <div class="favorites-filters__body">
+    <app-filter-select label="Category" [options]="categoryOptions" [value]="selectedCategory"
+      (valueChange)="selectedCategory = $event" (openChange)="onFilterSelectOpenChange('category', $event)"></app-filter-select>
+    <app-filter-select label="Country" [options]="countryOptions" [value]="selectedCountry"
+      (valueChange)="selectedCountry = $event" (openChange)="onFilterSelectOpenChange('country', $event)"></app-filter-select>
+    <app-filter-select label="Maximum time" [options]="maxTimeOptions" [value]="selectedMaxTime"
+      (valueChange)="selectedMaxTime = $event" (openChange)="onFilterSelectOpenChange('maxTime', $event)"></app-filter-select>
+    <app-filter-select label="Main ingredient" [options]="mainIngredientOptions" [value]="selectedMainIngredient"
+      (valueChange)="selectedMainIngredient = $event" (openChange)="onFilterSelectOpenChange('mainIngredient', $event)"></app-filter-select>
+    <app-filter-select label="Sort by" [options]="sortOptions" [value]="selectedSort"
+      (valueChange)="selectedSort = $event" (openChange)="onFilterSelectOpenChange('sort', $event)"></app-filter-select>
+  </div>
+  <footer>
+    <button type="button" class="favorites-filters__clear" (click)="clearFilters()">{{ 'Clear all' | tr }}</button>
+    <button type="button" class="favorites-filters__apply" (click)="closeFilters()">{{ 'Apply filters' | tr }}{{ activeFilterCount ? ' (' + activeFilterCount + ')' : '' }}</button>
+  </footer>
+</section>
+<app-recipesdisplay [recipes]="filteredFavorites"></app-recipesdisplay>
+<section class="favorites-empty cc-empty" *ngIf="!hasFavorites"><span class="cc-empty__icon" aria-hidden="true">⭐</span><h2>{{ 'No favourites yet' | tr }}</h2><p>{{ 'Discover recipes and keep the plates you love here.' | tr }}</p><a class="favorites-empty__cta" routerLink="/recipes">{{ 'Discover recipes' | tr }}</a></section>

@@ -471,13 +471,82 @@ const mutedNotifCategories = (u) => (Array.isArray(u && u.mutedNotificationCateg
 const isAdminUser = (u) => Boolean(u) && u.role === 'admin';
 const isAdminInvitationNotification = (n, recipient) => String(n?.type || '').startsWith('request-') && (isAdminUser(recipient) || isAdminUser(userById(n.actorId)));
 const conversationInvolvesAdmin = (c) => Boolean(c) && !c.adminDirect && (isAdminUser(userById(c.from)) || isAdminUser(userById(c.to)));
-const unreadNotifCount = (u) => { const muted = mutedNotifCategories(u); return notifications.filter((n) => n.userId === u.id && !n.read && !isAdminInvitationNotification(n, u) && !muted.includes(notifCategory(n.type)) && !(n.conversationId && !conversations.find((c) => c.id === n.conversationId)?.adminDirect && convMutedFor(conversations.find((c) => c.id === n.conversationId), u.id))).length; };
+// Une notification n'existe que si sa cible existe encore et reste
+// accessible au destinataire. Un expéditeur supprimé, une conversation
+// supprimée/bloquée/supprimée pour soi ou un message supprimé rend la
+// notification orpheline : elle est exclue du compteur puis purgée,
+// jamais affichée sous le nom « Chef not found ».
+const notificationConversation = (n) => n?.conversationId ? conversations.find((c) => String(c.id) === String(n.conversationId)) || null : null;
+const isNotificationTargetValid = (n, recipient) => {
+  if (!n || !recipient || n.userId !== recipient.id) return false;
+  if (String(n.actorName || '').trim() === 'Chef not found') return false;
+  const actor = n.actorId ? userById(n.actorId) : null;
+  if (n.actorId && !actor) return false;
+  const type = String(n.type || '');
+  if (['message-received', 'admin-announcement', 'message-hidden', 'request-approved'].includes(type)) {
+    const conversation = notificationConversation(n);
+    if (!conversation || (conversation.from !== recipient.id && conversation.to !== recipient.id)) return false;
+    if (conversation.status !== 'approved') return false;
+    const other = userById(conversation.from === recipient.id ? conversation.to : conversation.from);
+    if (!other) return false;
+    const deletedAt = convPrefs(conversation, recipient.id).deletedAt || null;
+    if (deletedAt && String(n.createdAt || '') <= String(deletedAt)) return false;
+    if (n.messageId) {
+      const message = messages.find((m) => String(m.id) === String(n.messageId));
+      if (!message || String(message.conversationId) !== String(conversation.id)) return false;
+      if ((message.moderationStatus || 'approved') !== 'approved') return false;
+      if (Array.isArray(message.hiddenFor) && message.hiddenFor.includes(recipient.id)) return false;
+      if (deletedAt && String(message.createdAt || '') <= String(deletedAt)) return false;
+    } else if (deletedAt && !messages.some((m) => String(m.conversationId) === String(conversation.id) && (m.moderationStatus || 'approved') === 'approved' && !(Array.isArray(m.hiddenFor) && m.hiddenFor.includes(recipient.id)) && String(m.createdAt || '') > String(deletedAt))) return false;
+  }
+  if (type === 'request-received') {
+    const conversation = notificationConversation(n);
+    if (!conversation || conversation.to !== recipient.id || !['pending', 'approved'].includes(conversation.status) || !userById(conversation.from)) return false;
+  }
+  if (type === 'comment-created') {
+    if (!n.recipeId || !recipes.some((r) => String(r.id) === String(n.recipeId))) return false;
+    if (n.commentId && !reviews.some((r) => String(r.id) === String(n.commentId) && (r.moderationStatus || 'approved') === 'approved')) return false;
+  }
+  if ((type === 'recipe-approved' || type === 'recipe-rejected') && n.recipeId && !recipes.some((r) => String(r.id) === String(n.recipeId))) return false;
+  return true;
+};
+const isNotificationVisible = (n, recipient) => {
+  if (!isNotificationTargetValid(n, recipient) || isAdminInvitationNotification(n, recipient)) return false;
+  const conversation = notificationConversation(n);
+  if (conversation && !conversation.adminDirect) {
+    const other = userById(conversation.from === recipient.id ? conversation.to : conversation.from);
+    // Inaccessible temporairement (profil refusé/bloqué) : masquée et
+    // hors compteur, sans purge définitive si l'accès revient.
+    if (recipient.moderationStatus !== 'approved' || other?.moderationStatus !== 'approved' || eitherBlocked(recipient, other)) return false;
+    if (convMutedFor(conversation, recipient.id)) return false;
+  }
+  return true;
+};
+const unreadNotifCount = (u) => { const muted = mutedNotifCategories(u); return notifications.filter((n) => n.userId === u.id && !n.read && isNotificationVisible(n, u) && !muted.includes(notifCategory(n.type))).length; };
+async function deleteNotificationsWhere(predicate) {
+  const removed = [];
+  for (let i = notifications.length - 1; i >= 0; i--) {
+    if (!predicate(notifications[i])) continue;
+    removed.push(notifications[i]);
+    notifications.splice(i, 1);
+  }
+  await Promise.all(removed.map((n) => store.deleteNotification(n.id)));
+  return removed;
+}
+async function pruneOrphanNotifications(recipient = null) {
+  return deleteNotificationsWhere((n) => {
+    const owner = recipient && n.userId === recipient.id ? recipient : userById(n.userId);
+    return (!recipient || n.userId === recipient.id) && !isNotificationTargetValid(n, owner);
+  });
+}
 const normalizeAdminName = (name, u) => (u && u.role === 'admin') || ['ChefCompass', 'Chef’s Compass', "Chef's Compass", 'Chef Compass'].includes(String(name || '').trim()) || /\(admin\)\s*$/i.test(String(name || '')) || /\sadmin\s*$/i.test(String(name || '')) ? 'Chefs’ Compass' : name;
 // Notification in-app persistée (Neon via db.js, mémoire sinon) :
 // demandes, modération recette/profil, compte vérifié. Jamais à soi-même
 // sauf événements de son propre compte (vérification, modération).
 async function notify(userId, type, data = {}) {
-  if (!userId) return null;
+  if (!userId || !userById(userId)) return null;
+  if (data.actorId && !userById(data.actorId)) return null;
+  if (String(data.actorName || '').trim() === 'Chef not found') return null;
   if (isAdminInvitationNotification({ type, actorId: data.actorId }, userById(userId))) return null;
   const notification = { id: token().slice(0, 16), userId, type, read: false, createdAt: new Date().toISOString(), ...data };
   notifications.push(notification);
@@ -772,14 +841,14 @@ async function purgeAccount(user, recipesChoice) {
   favorites.delete(user.id);
   const affectedFavorites = [];
   if (deletedRecipeIds.length) for (const [uid, list] of favorites) { const kept = list.filter((id) => !deletedRecipeIds.includes(String(id))); if (kept.length !== list.length) { favorites.set(uid, kept); affectedFavorites.push(uid); } }
-  // Notifications : celles de la personne partent ; celles des autres
-  // restent (la discussion existe toujours) mais sans son nom/photo.
+  // Notifications : celles de la personne et toutes celles dont elle
+  // était l'actrice partent. Aucune notification « Chef not found » ne
+  // survit à la suppression du compte, même si l'historique du fil est
+  // conservé anonymisé pour l'autre membre.
   let removedNotifications = 0;
-  const changedNotifications = [];
   for (let i = notifications.length - 1; i >= 0; i--) {
     const n = notifications[i];
-    if (n.userId === user.id || deletedRecipeIds.includes(String(n.recipeId)) || removedReviewIds.includes(String(n.commentId))) { notifications.splice(i, 1); removedNotifications++; }
-    else if (n.actorId === user.id && n.actorName !== 'Chef not found') { n.actorName = 'Chef not found'; changedNotifications.push(n); }
+    if (n.userId === user.id || n.actorId === user.id || deletedRecipeIds.includes(String(n.recipeId)) || removedReviewIds.includes(String(n.commentId))) { notifications.splice(i, 1); removedNotifications++; }
   }
   // Blocages chez les autres membres : retirer l'identifiant disparu.
   const affectedBlockers = [];
@@ -796,7 +865,6 @@ async function purgeAccount(user, recipesChoice) {
   for (const other of affectedBlockers) await store.saveUser(other);
   for (const c of changedConversations) await store.saveConversation(c);
   for (const m of changedMessages) await store.saveMessage(m);
-  for (const n of changedNotifications) await store.saveNotification(n);
   // Demandes de suppression en attente : plus d'item ni de libellé
   // (nom/e-mail) pour un compte ou un contenu déjà parti.
   const goneItems = new Set([
@@ -1580,6 +1648,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
           const message = messages.find((x) => x.id === item.contentId);
           if (message) { message.moderationStatus = 'hidden'; authorId = message.senderId; await store.saveMessage(message); }
         }
+        await deleteNotificationsWhere((n) => String(n.messageId || '') === String(item.contentId) || String(n.commentId || '') === String(item.contentId));
         if (authorId) await notify(authorId, item.contentType === 'comment' ? 'comment-hidden' : 'message-hidden', { recipeId: item.recipeId, conversationId: item.conversationId });
       }
       await store.saveModerationItem(item);
@@ -1668,9 +1737,27 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 200, { ok: true, email: user.email, expiresInMinutes: 60 });
   }
   if (url.pathname === '/recipes/mine' && req.method === 'GET') return send(res, 200, recipes.filter((r) => r.ownerId === user.id));
-  if (url.pathname === '/notifications' && req.method === 'GET') { const muted = mutedNotifCategories(user); const mine = notifications.filter((n) => n.userId === user.id && !isAdminInvitationNotification(n, user) && !(n.conversationId && !conversations.find((c) => c.id === n.conversationId)?.adminDirect && convMutedFor(conversations.find((c) => c.id === n.conversationId), user.id))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100); return send(res, 200, { notifications: mine.map((n) => { const actor = n.actorId ? userById(n.actorId) : null; const category = notifCategory(n.type); return { ...n, category, muted: muted.includes(category), actorName: n.actorId && !actor ? 'Chef not found' : (n.actorName ? normalizeAdminName(n.actorName, actor) : n.actorName), actorRole: actor?.role || null, actorPhoto: visiblePhoto(actor), recipeSlug: n.recipeSlug || (n.recipeId ? (recipes.find((r) => String(r.id) === String(n.recipeId))?.slug || recipes.find((r) => String(r.id) === String(n.recipeId))?.recipeSlug || null) : null) }; }), unreadCount: unreadNotifCount(user), preferences: { mutedCategories: muted, soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false } }); }
-  if (url.pathname === '/notifications/preferences' && req.method === 'POST') { if (b.mutedCategories !== undefined && !Array.isArray(b.mutedCategories)) return send(res, 400, { error: 'invalid-preferences' }); const before = { muted: user.mutedNotificationCategories, soundEnabled: user.notificationSoundEnabled, soundVolume: user.notificationSoundVolume, vibrationEnabled: user.notificationVibrationEnabled }; if (Array.isArray(b.mutedCategories)) user.mutedNotificationCategories = [...new Set(b.mutedCategories.filter((c) => NOTIF_CATEGORIES.includes(c)))]; if (typeof b.soundEnabled === 'boolean') user.notificationSoundEnabled = b.soundEnabled; if (typeof b.soundVolume === 'number' && Number.isFinite(b.soundVolume)) user.notificationSoundVolume = Math.min(1, Math.max(0, b.soundVolume)); if (typeof b.vibrationEnabled === 'boolean') user.notificationVibrationEnabled = b.vibrationEnabled; const persisted = await store.saveUser(user); if (store.mode === 'postgres' && !persisted) { user.mutedNotificationCategories = before.muted; user.notificationSoundEnabled = before.soundEnabled; user.notificationSoundVolume = before.soundVolume; user.notificationVibrationEnabled = before.vibrationEnabled; return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { ok: true, preferences: { mutedCategories: mutedNotifCategories(user), soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false }, unreadCount: unreadNotifCount(user) }); }
-  if (url.pathname === '/notifications/read-all' && req.method === 'POST') { const mine = notifications.filter((n) => n.userId === user.id && !n.read); for (const n of mine) { n.read = true; await store.saveNotification(n); } return send(res, 200, { ok: true, unreadCount: 0 }); }
+  if (url.pathname === '/notifications' && req.method === 'GET') {
+    await pruneOrphanNotifications(user);
+    const muted = mutedNotifCategories(user);
+    const mine = notifications.filter((n) => n.userId === user.id && isNotificationVisible(n, user))
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 100);
+    return send(res, 200, {
+      notifications: mine.map((n) => {
+        const actor = n.actorId ? userById(n.actorId) : null;
+        const category = notifCategory(n.type);
+        const recipe = n.recipeId ? recipes.find((r) => String(r.id) === String(n.recipeId)) : null;
+        return { ...n, category, muted: muted.includes(category), targetValid: true,
+          actorName: actor ? senderDisplayName(actor) : (n.actorName ? normalizeAdminName(n.actorName, actor) : n.actorName),
+          actorRole: actor?.role || null, actorPhoto: visiblePhoto(actor),
+          recipeSlug: n.recipeSlug || recipe?.slug || recipe?.recipeSlug || null };
+      }),
+      unreadCount: unreadNotifCount(user),
+      preferences: { mutedCategories: muted, soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false },
+    });
+  }
+  if (url.pathname === '/notifications/preferences' && req.method === 'POST') { if (b.mutedCategories !== undefined && !Array.isArray(b.mutedCategories)) return send(res, 400, { error: 'invalid-preferences' }); const before = { muted: user.mutedNotificationCategories, soundEnabled: user.notificationSoundEnabled, soundVolume: user.notificationSoundVolume, vibrationEnabled: user.notificationVibrationEnabled }; if (Array.isArray(b.mutedCategories)) user.mutedNotificationCategories = [...new Set(b.mutedCategories.filter((c) => NOTIF_CATEGORIES.includes(c)))]; if (typeof b.soundEnabled === 'boolean') user.notificationSoundEnabled = b.soundEnabled; if (typeof b.soundVolume === 'number' && Number.isFinite(b.soundVolume)) user.notificationSoundVolume = Math.min(1, Math.max(0, b.soundVolume)); if (typeof b.vibrationEnabled === 'boolean') user.notificationVibrationEnabled = b.vibrationEnabled; const persisted = await store.saveUser(user); if (store.mode === 'postgres' && !persisted) { user.mutedNotificationCategories = before.muted; user.notificationSoundEnabled = before.soundEnabled; user.notificationSoundVolume = before.soundVolume; user.notificationVibrationEnabled = before.vibrationEnabled; return send(res, 503, { error: 'persistence-failed' }); } await pruneOrphanNotifications(user); return send(res, 200, { ok: true, preferences: { mutedCategories: mutedNotifCategories(user), soundEnabled: user.notificationSoundEnabled !== false, soundVolume: typeof user.notificationSoundVolume === 'number' ? user.notificationSoundVolume : 0.7, vibrationEnabled: user.notificationVibrationEnabled !== false }, unreadCount: unreadNotifCount(user) }); }
+  if (url.pathname === '/notifications/read-all' && req.method === 'POST') { await pruneOrphanNotifications(user); const mine = notifications.filter((n) => n.userId === user.id && !n.read && isNotificationTargetValid(n, user)); for (const n of mine) { n.read = true; await store.saveNotification(n); } return send(res, 200, { ok: true, unreadCount: unreadNotifCount(user) }); }
   const notifRead = url.pathname.match(/^\/notifications\/([^/]+)\/read$/);
   const notifDelete = url.pathname.match(/^\/notifications\/([^/]+)$/);
   if (notifDelete && req.method === 'DELETE') { const i = notifications.findIndex((x) => x.id === notifDelete[1] && x.userId === user.id); if (i < 0) return send(res, 404, { error: 'not-found' }); const [removed] = notifications.splice(i, 1); const persisted = await store.deleteNotification(removed.id); if (store.mode === 'postgres' && !persisted) { notifications.splice(i, 0, removed); return send(res, 503, { error: 'persistence-failed' }); } return send(res, 200, { ok: true, unreadCount: unreadNotifCount(user) }); }
@@ -1807,6 +1894,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const removedIds = [];
       for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === target.id) || (c.from === target.id && c.to === user.id)) { removedIds.push(c.id); conversations.splice(i, 1); } }
       for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1);
+      await deleteNotificationsWhere((n) => removedIds.includes(String(n.conversationId || '')));
       for (const id of removedIds) await store.deleteMessagesForConversation(id);
       await store.deleteConversationsBetween(user.id, target.id);
       return send(res, 200, { ok: true, blocked: true, userId: target.id, blockedIds: user.blockedIds });
@@ -1862,7 +1950,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     await store.saveRecipe(r); return send(res, 200, r);
   }
   const friendDel = url.pathname.match(/^\/friends\/([^/]+)$/);
-  if (friendDel && req.method === 'DELETE') { const removedIds = []; for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === friendDel[1]) || (c.to === user.id && c.from === friendDel[1])) { removedIds.push(c.id); conversations.splice(i, 1); } } for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1); for (const id of removedIds) await store.deleteMessagesForConversation(id); await store.deleteConversationsBetween(user.id, friendDel[1]); return send(res, 200, { ok: true }); }
+  if (friendDel && req.method === 'DELETE') { const removedIds = []; for (let i = conversations.length - 1; i >= 0; i--) { const c = conversations[i]; if ((c.from === user.id && c.to === friendDel[1]) || (c.to === user.id && c.from === friendDel[1])) { removedIds.push(c.id); conversations.splice(i, 1); } } for (let i = messages.length - 1; i >= 0; i--) if (removedIds.includes(messages[i].conversationId)) messages.splice(i, 1); await deleteNotificationsWhere((n) => removedIds.includes(String(n.conversationId || ''))); for (const id of removedIds) await store.deleteMessagesForConversation(id); await store.deleteConversationsBetween(user.id, friendDel[1]); return send(res, 200, { ok: true }); }
   if (url.pathname === '/conversations/share-recipe' && req.method === 'POST') {
     if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
     if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
@@ -2046,6 +2134,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       message.text = ''; message.recipeId = null; message.recipeName = ''; message.recipeSlug = '';
       message.moderationStatus = 'deleted'; message.deletedAt = new Date().toISOString();
       await store.saveMessage(message);
+      await deleteNotificationsWhere((n) => String(n.messageId || '') === String(message.id));
       const conv = conversations.find((c) => c.id === message.conversationId);
       if (conv && conv.pinnedMessageId === message.id) { conv.pinnedMessageId = null; await store.saveConversation(conv); }
       return send(res, 200, { ok: true, deleted: true, direct: true, id: message.id });
@@ -2055,9 +2144,9 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   const convReplyableMatch = url.pathname.match(/^\/conversations\/([^/]+)\/replyable$/);
   if (convReplyableMatch && req.method === 'PATCH') { if (user.role !== 'admin' || user.moderationStatus !== 'approved' || emailBlocked(user)) return send(res, 403, { error: 'admin-session-required' }); const c = conversations.find((x) => x.id === convReplyableMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (!c.adminDirect || (c.from !== user.id && c.to !== user.id)) return send(res, 403, { error: 'admin-direct-only' }); if (typeof b.replyable !== 'boolean') return send(res, 400, { error: 'invalid-replyable', fields: ['replyable'] }); c.replyable = b.replyable; c.updatedAt = new Date().toISOString(); const persisted = await store.saveConversation(c); if (store.mode === 'postgres' && !persisted) return send(res, 503, { error: 'persistence-failed' }); return send(res, 200, { ok: true, conversationId: c.id, adminDirect: true, replyable: c.replyable }); }
   const convPrefsMatch = url.pathname.match(/^\/conversations\/([^/]+)\/preferences$/);
-  if (convPrefsMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convPrefsMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); if (!c.prefs || typeof c.prefs !== 'object') c.prefs = {}; const mine = { ...(c.prefs[user.id] || {}) }; if (typeof b.pinned === 'boolean') mine.pinned = b.pinned; if (typeof b.muted === 'boolean') mine.muted = b.muted; if (b.deleted === true) { mine.deletedAt = new Date().toISOString(); mine.pinned = false; } if (b.deleted === false) mine.deletedAt = null; c.prefs[user.id] = mine; const persisted = await store.saveConversation(c); if (store.mode === 'postgres' && !persisted) return send(res, 503, { error: 'persistence-failed' }); return send(res, 200, { ok: true, conversationId: c.id, pinned: mine.pinned === true, muted: mine.muted === true, deleted: !!mine.deletedAt }); }
+  if (convPrefsMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convPrefsMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); if (!c.prefs || typeof c.prefs !== 'object') c.prefs = {}; const mine = { ...(c.prefs[user.id] || {}) }; if (typeof b.pinned === 'boolean') mine.pinned = b.pinned; if (typeof b.muted === 'boolean') mine.muted = b.muted; if (b.deleted === true) { mine.deletedAt = new Date().toISOString(); mine.pinned = false; } if (b.deleted === false) mine.deletedAt = null; c.prefs[user.id] = mine; const persisted = await store.saveConversation(c); if (store.mode === 'postgres' && !persisted) return send(res, 503, { error: 'persistence-failed' }); if (b.deleted === true) await deleteNotificationsWhere((n) => n.userId === user.id && String(n.conversationId || '') === String(c.id)); return send(res, 200, { ok: true, conversationId: c.id, pinned: mine.pinned === true, muted: mine.muted === true, deleted: !!mine.deletedAt, unreadCount: unreadNotifCount(user) }); }
   const convCancel = url.pathname.match(/^\/conversations\/([^/]+)$/);
-  if (convCancel && req.method === 'DELETE') { const i = conversations.findIndex((x) => x.id === convCancel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); const c = conversations[i]; if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); conversations.splice(i, 1); for (let j = messages.length - 1; j >= 0; j--) if (messages[j].conversationId === c.id) messages.splice(j, 1); await store.deleteMessagesForConversation(c.id); await store.deleteConversation(c.id); const otherId = c.from === user.id ? c.to : c.from; await notify(otherId, 'request-cancelled', { actorId: user.id, actorName: senderDisplayName(user), conversationId: c.id, recipeId: c.recipeId || null }); return send(res, 200, { ok: true, cancelled: c.id }); }
+  if (convCancel && req.method === 'DELETE') { const i = conversations.findIndex((x) => x.id === convCancel[1]); if (i < 0) return send(res, 404, { error: 'not-found' }); const c = conversations[i]; if (c.from !== user.id && c.to !== user.id) return send(res, 403, { error: 'forbidden' }); conversations.splice(i, 1); for (let j = messages.length - 1; j >= 0; j--) if (messages[j].conversationId === c.id) messages.splice(j, 1); await deleteNotificationsWhere((n) => String(n.conversationId || '') === String(c.id)); await store.deleteMessagesForConversation(c.id); await store.deleteConversation(c.id); const otherId = c.from === user.id ? c.to : c.from; await notify(otherId, 'request-cancelled', { actorId: user.id, actorName: senderDisplayName(user), recipeId: c.recipeId || null }); return send(res, 200, { ok: true, cancelled: c.id }); }
   const convMatch = url.pathname.match(/^\/conversations\/([^/]+)\/(approve|reject)$/);
   if (convMatch && req.method === 'POST') { const c = conversations.find((x) => x.id === convMatch[1]); if (!c) return send(res, 404, { error: 'not-found' }); if (c.to !== user.id) return send(res, 403, { error: 'forbidden' }); if (conversationInvolvesAdmin(c)) return send(res, 403, { error: 'admin-contact-only' }); if (convMatch[2] === 'approve' && (isPaused(user) || isPaused(userById(c.from)))) return send(res, 403, { error: 'profile-paused', profilePaused: true }); if (convMatch[2] === 'approve' && !userById(c.from)) return send(res, 403, { error: 'recipient-unavailable', otherDeleted: true }); if (convMatch[2] === 'approve' && eitherBlocked(user, userById(c.from))) return send(res, 403, { error: 'blocked' }); const wasApproved = c.status === 'approved'; c.status = convMatch[2] === 'approve' ? 'approved' : 'rejected'; c.updatedAt = new Date().toISOString(); await store.saveConversation(c);
     if (c.status === 'approved' && !wasApproved && c.recipeId && !messages.some((m) => m.conversationId === c.id && String(m.recipeId) === String(c.recipeId))) {

@@ -205,9 +205,14 @@ export class OverlayScrollService {
     };
     restore();
     win.requestAnimationFrame(restore);
-    win.setTimeout(() => {
-      restore();
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    const gestures = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    gestures.forEach((g) =>
+      win.addEventListener(g, cancel, { once: true, passive: true }));
+    [50,150,300,600,1000,1500,2500,4000].forEach((delay) => win.setTimeout(() => {
+      if (!cancelled) restore();
       html.style.scrollBehavior = captured.htmlScrollBehavior;
-    }, 50);
+    }, delay));
   }
 }

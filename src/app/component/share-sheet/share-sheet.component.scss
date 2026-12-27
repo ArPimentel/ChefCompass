@@ -45,7 +45,6 @@
   &--big { width: 64px; height: 64px; flex-basis: 64px; font-size: 1.2rem; }
 }
 .sheet_person-text { flex: 1; min-width: 0; display: flex; flex-direction: column; small { opacity: .75; } }
-.sheet_dot { width: 12px; height: 12px; border-radius: 50%; background: #bdbdbd; flex: 0 0 auto; &.on { background: #2e9e4f; } }
 .sheet_empty { opacity: .75; }
 .sheet_confirm { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 10px 0 4px; }
 .sheet_note { background: $cc-cream-150; color: #7a3b00; border-radius: 14px; padding: 10px 14px; line-height: 1.45; margin: 0; }
@@ -92,17 +91,21 @@
 .sheet_person-text { min-width: 0; overflow-wrap: break-word; }
 .sheet_person-text strong, .sheet_person-text small { overflow-wrap: break-word; }
 .sheet_check { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
-.sheet_person--demo { cursor: not-allowed; opacity: .72; }
 .sheet_person:focus-visible { outline: 3px solid $cc-orange-dark; outline-offset: -3px; }
 .sheet_send, .sheet_ghost { border: 0 !important; box-shadow: none !important; }
 .sheet_preset-chips button { max-width: 100%; overflow-wrap: break-word; }
 @media (max-width: 1023px) {
-  .sheet-backdrop { padding: 0 0 calc(68px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* Feuille séparée de la nav basse par un vrai espace opaque : la
+     bordure orange de la nav ne traverse plus la dernière personne,
+     et l'envoi sticky reste visible au-dessus de la nav. */
+  .sheet-backdrop { padding: 0 0 calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
   .sheet {
     width: 100dvw !important; max-width: 100dvw !important; margin: 0 !important;
     height: 100%; max-height: 100%; overflow-x: hidden !important;
     animation: none !important; transform: none !important;
+    border-radius: 24px !important;
     padding-bottom: 16px;
+    scroll-padding-bottom: 84px;
   }
   .sheet_send-selected {
     position: sticky; bottom: 12px; z-index: 3;

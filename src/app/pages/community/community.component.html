@@ -358,7 +358,7 @@
   </div>
   <p class="community_count" *ngIf="apiProfilesState === 'api'">{{ peopleShown }} / {{ peopleTotal }} {{ 'members shown' | tr }}</p>
   <div class="people_list people_list--row">
-    <a class="people_item" appCardSwipe *ngFor="let person of profiles; trackBy: trackPerson" [routerLink]="person.isOwn ? ['/mon-profil'] : ['/profile', person.name]" (click)="openProfile(person, $event)" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
+    <a class="people_item" appCardSwipe *ngFor="let person of profiles; trackBy: trackPerson" [routerLink]="person.isOwn ? ['/mon-profil'] : ['/profile', person.name]" (pointerdown)="onTouchGestureStart($event)" (pointermove)="onTouchGestureMove($event)" (pointerup)="onTouchGestureEnd($event)" (pointercancel)="onTouchGestureEnd($event, true)" (click)="openProfile(person, $event)" [attr.aria-label]="person.name + ', ' + (person.online ? 'Online' : 'Offline') + (person.requested ? ', request sent' : '')">
       <span class="people_avatar-wrap">
         <img *ngIf="person.photo" class="community_author-avatar people_avatar" [src]="person.photo" alt="" loading="lazy" decoding="async" /><span *ngIf="!person.photo" class="community_author-avatar people_avatar" [style.background]="person.color" aria-hidden="true">{{ person.initials }}</span>
         <span class="presence_dot" [class.presence_dot--online]="person.online" [class.presence_dot--offline]="!person.online" aria-hidden="true"></span>
@@ -378,30 +378,30 @@
   </div>
 
   <div class="creation-filters">
-    <button type="button" class="creation-filters__open" (click)="openCreationFilters()" [attr.aria-expanded]="creationFiltersOpen" aria-haspopup="dialog">
+    <button type="button" class="creation-filters__open" (click)="openCreationFilters($event)" [attr.aria-expanded]="creationFiltersOpen" aria-haspopup="dialog">
       <span aria-hidden="true">⚙</span> {{ 'Filter' | tr }}
       <span class="creation-filters__badge" *ngIf="activeCreationFilterCount">{{ activeCreationFilterCount }}</span>
     </button>
     <div class="creation-filters__active" *ngIf="activeCreationFilterCount">
       <button type="button" class="creation-chip" *ngFor="let key of appliedCategories" (click)="removeCreationFilter('category', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
       <button type="button" class="creation-chip" *ngFor="let key of appliedCountries" (click)="removeCreationFilter('country', key)">{{ key | tr }} <span aria-hidden="true">×</span></button>
-      <button type="button" class="creation-filters__reset" (pointerdown)="$event.preventDefault(); resetCreationFilters()">{{ 'Reset' | tr }}</button>
-    </div>
-    <div class="creation-filters__backdrop" *ngIf="creationFiltersOpen" (click)="closeCreationFilters()"></div>
-    <section class="creation-filters__panel" *ngIf="creationFiltersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr">
+    <button type="button" class="creation-filters__reset" (click)="resetCreationFilters()">{{ 'Clear all' | tr }}</button>
+      </div>
+    <div class="creation-filters__backdrop" *ngIf="creationFiltersOpen" (click)="$event.preventDefault(); $event.stopPropagation(); closeCreationFilters($event)"></div>
+    <section class="creation-filters__panel" *ngIf="creationFiltersOpen" role="dialog" aria-modal="true" [attr.aria-label]="'Filters' | tr" (click)="$event.stopPropagation()" (pointerdown)="onTouchGestureStart($event)" (pointermove)="onTouchGestureMove($event)" (pointerup)="onTouchGestureEnd($event)" (pointercancel)="onTouchGestureEnd($event, true)">
       <div class="creation-filters__grab" aria-hidden="true"></div>
-      <header><h3>{{ 'Filters' | tr }}</h3><button type="button" class="creation-filters__close" (click)="closeCreationFilters()" [attr.aria-label]="'Close filters' | tr">✕</button></header>
+      <header><h3>{{ 'Filters' | tr }}</h3><button type="button" class="creation-filters__close" (click)="closeCreationFilters($event)" [attr.aria-label]="'Close filters' | tr">✕</button></header>
       <div class="creation-filters__body">
         <fieldset><legend>{{ 'Category' | tr }}</legend>
-          <button type="button" class="creation-option" *ngFor="let o of creationCategoryOptions" [class.is-selected]="draftCategories.has(o.key)" [attr.aria-pressed]="draftCategories.has(o.key)" (pointerdown)="$event.preventDefault(); $event.stopPropagation(); toggleDraftCategory(o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
+          <button type="button" class="creation-option" *ngFor="let o of creationCategoryOptions; trackBy: trackFilterOption" [class.is-selected]="draftCategories.has(o.key)" [attr.aria-pressed]="draftCategories.has(o.key)" (click)="$event.stopPropagation(); toggleDraftCategory(o.key, $event)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
         </fieldset>
         <fieldset><legend>{{ 'Country' | tr }}</legend>
-          <button type="button" class="creation-option" *ngFor="let o of creationCountryOptions" [class.is-selected]="draftCountries.has(o.key)" [attr.aria-pressed]="draftCountries.has(o.key)" (pointerdown)="$event.preventDefault(); $event.stopPropagation(); toggleDraftCountry(o.key)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
+          <button type="button" class="creation-option" *ngFor="let o of creationCountryOptions; trackBy: trackFilterOption" [class.is-selected]="draftCountries.has(o.key)" [attr.aria-pressed]="draftCountries.has(o.key)" (click)="$event.stopPropagation(); toggleDraftCountry(o.key, $event)"><span>{{ o.key | tr }}</span><small>{{ o.count }}</small></button>
         </fieldset>
       </div>
       <footer>
-        <button type="button" class="creation-filters__reset-btn" (pointerdown)="$event.preventDefault(); resetCreationFilters()">{{ 'Reset' | tr }}</button>
-        <button type="button" class="creation-filters__apply" (pointerdown)="$event.preventDefault(); applyCreationFilters()">{{ 'Apply filters' | tr }} ({{ draftCreationResultCount }})</button>
+        <button type="button" class="creation-filters__reset-btn" (click)="resetCreationFilters()">{{ 'Clear all' | tr }}</button>
+        <button type="button" class="creation-filters__apply" (click)="applyCreationFilters()">{{ 'Apply filters' | tr }} ({{ draftCreationResultCount }})</button>
       </footer>
     </section>
   </div>
@@ -412,8 +412,8 @@
   </div>
 
   <div class="community_grid">
-    <article class="community_card" appCardSwipe *ngFor="let recipe of latestMemberCreations; let i = index" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]">
-      <a class="community_card-link" [routerLink]="['/recipes', recipe.recipeSlug]">
+    <article class="community_card" appCardSwipe *ngFor="let recipe of latestMemberCreations; let i = index; trackBy: trackCreation" [appCardBounce]="i" [class.community_card--comments-open]="openComments[recipe.id]" (pointerdown)="onTouchGestureStart($event)" (pointermove)="onTouchGestureMove($event)" (pointerup)="onTouchGestureEnd($event)" (pointercancel)="onTouchGestureEnd($event, true)">
+      <a class="community_card-link" [href]="'/recipes/' + recipe.recipeSlug" (click)="openCreationRecipe(recipe, $event)">
         <img [src]="imageSrc(recipe)" (error)="onImageError($event)" loading="lazy" decoding="async" width="800" height="500" [alt]="converter.getFormattedRecipeName(recipe.recipeName) | tr" />
         <div class="community_card-body">
           <h2>{{ converter.getFormattedRecipeName(recipe.recipeName) | tr }}</h2>
@@ -422,7 +422,7 @@
       </a>
       <div class="community_card-body community_card-author-row">
         <p class="community_card-meta">
-          <a class="community_author community_author-link" [routerLink]="['/profile', authorOf(recipe)]" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + authorOf(recipe)"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> {{ 'by' | tr }} {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">{{ 'Example profile' | tr }}</span></a>
+          <a class="community_author community_author-link" [href]="'/profile/' + authorOf(recipe)" (click)="openCreationAuthor(recipe, $event)" [attr.aria-label]="('View the author\'s profile' | tr) + ' — ' + authorOf(recipe)"><span class="community_author-avatar" [style.background]="colorOf(recipe)" aria-hidden="true">{{ initialsOf(recipe) }}</span> {{ 'by' | tr }} {{ authorOf(recipe) }}<span *ngIf="isDemoAuthor(recipe)" class="community_demo-badge">{{ 'Example profile' | tr }}</span></a>
           <span *ngIf="recipe.country?.countryName"> · {{ recipe.country.countryName | tr }}</span>
           <span> · {{ converter.calculateTotalTime(recipe) | tr }}</span><span *ngIf="recipe.ratingSummary?.count"> · ★ {{ recipe.ratingSummary!.average }} ({{ recipe.ratingSummary!.count }})</span>
         </p>

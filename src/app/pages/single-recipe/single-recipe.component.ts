@@ -27,28 +27,75 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   get servings(): number { return this.servingsChoice || this.baseServings; }
   get checkedCount(): number { return this.checkedIngredients.size; }
   changeServings(delta: number): void { this.servingsChoice = Math.min(48, Math.max(1, this.servings + delta)); }
-  toggleIngredient(i: number, checked: boolean): void { checked ? this.checkedIngredients.add(i) : this.checkedIngredients.delete(i); }
-  resetIngredientChecks(): void { this.checkedIngredients.clear(); }
+  toggleIngredient(i: number, checked: boolean): void {
+    checked ? this.checkedIngredients.add(i) : this.checkedIngredients.delete(i);
+    this.saveCheckedIngredients();
+  }
+  resetIngredientChecks(): void { this.checkedIngredients.clear(); this.saveCheckedIngredients(); }
+  /* Cases ingrédients conservées localement après navigation,
+     par recette (slug), jamais envoyées au serveur. */
+  private checkedKey(): string { return 'chefcompass-checked-ingredients:' + (this.recipe?.recipeSlug || this.recipe?.id || ''); }
+  private saveCheckedIngredients(): void {
+    try { localStorage.setItem(this.checkedKey(), JSON.stringify([...this.checkedIngredients])); } catch { /* mémoire seulement */ }
+  }
+  private restoreCheckedIngredients(): void {
+    this.checkedIngredients = new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.checkedKey()) || '[]');
+      if (Array.isArray(raw)) raw.forEach((i) => {
+        if (Number.isInteger(i) && i >= 0 && i < this.recipe.ingredientRecipes.length) this.checkedIngredients.add(i);
+      });
+    } catch { /* stockage illisible : aucune case cochée */ }
+  }
   /** Partage externe (WhatsApp, Instagram, SMS…) : Web Share du téléphone,
       sinon copie du texte + lien dans le presse-papiers. */
+  /* Lien partagé : portions choisies + ancre pile sur le carré
+     ingrédients, pour retomber exactement au bon endroit. */
   private recipeUrl(): string {
     const slug = this.recipe?.recipeSlug || '';
-    return 'https://chef-compass.fr/recipes/' + encodeURIComponent(slug);
+    return 'https://chef-compass.fr/recipes/' + encodeURIComponent(slug)
+      + '?portions=' + this.servings + '#ingredients';
   }
   private ingredientsText(): string {
     return this.recipe.ingredientRecipes.map((_, i) => '- ' + this.displayIngredient(i)).join('\n');
   }
+  /* Partage externe réel desktop + mobile : Web Share si présent,
+     sinon copie presse-papiers (API puis repli textarea), sinon lien
+     affiché à copier à la main. Retour visible dans tous les cas :
+     le message s'affiche près du bouton ingrédients, pas seulement
+     en haut de la fiche (cause du « ça ne fonctionne pas » desktop). */
   private async shareText(title: string, text: string): Promise<void> {
     const url = this.recipeUrl();
-    try {
-      if ((navigator as any).share) { await (navigator as any).share({ title, text, url }); return; }
-      throw new Error('no-web-share');
-    } catch (e: any) {
-      if (e?.name === 'AbortError') return; // annulé par l'utilisateur
+    const full = text + '\n\n' + url;
+    const nav = navigator as any;
+    if (nav.share && (!nav.canShare || nav.canShare({ title, text, url }))) {
       try {
-        await navigator.clipboard.writeText(text + '\n' + url);
-        this.shareMessage = 'Copied! Paste it wherever you like.';
-      } catch { this.shareMessage = 'Sharing is not available on this device.'; }
+        await nav.share({ title, text, url });
+        this.shareMessage = 'Shared! Thank you.';
+        return;
+      } catch (e: any) {
+        if (e?.name === 'AbortError') { this.shareMessage = 'Sharing cancelled.'; return; }
+        /* partage natif en échec : on tombe sur la copie ci-dessous */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(full);
+      this.shareMessage = 'Copied! Paste it wherever you like.';
+      return;
+    } catch { /* repli textarea ci-dessous */ }
+    try {
+      const area = document.createElement('textarea');
+      area.value = full;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      if (!ok) throw new Error('copy-failed');
+      this.shareMessage = 'Copied! Paste it wherever you like.';
+    } catch {
+      this.shareMessage = this.language.t('Copy failed. Here is the link:') + ' ' + url;
     }
   }
   async shareExternally(): Promise<void> {
@@ -78,7 +125,6 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     if (!m) return quantity;
     return fmt(num(m[1])) + (m[2] ? '–' + fmt(num(m[2])) : '') + (m[3] ? ' ' + m[3] : '');
   }
-  confirmAdminDelete = false; adminDeleting = false;
   editingCommentId = ''; editText = ''; editRating = 0; editBusy = false;
   get isMemberRecipe(): boolean { return !!(this.recipe as any)?.ownerId; }
   get displayTitle(): string {
@@ -140,7 +186,13 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           || all.find((r) => r.recipeSlug.toLowerCase() === wanted)
           || all.find((r) => r.recipeName.toLowerCase() === wanted);
         if (recipe) {
-          this.recipe = recipe; this.rating = recipe.ratingSummary?.myRating || 0; this.tempRating = this.rating; this.servingsChoice = 0; this.checkedIngredients.clear(); this.shareMessage = ''; this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
+          this.recipe = recipe; this.rating = recipe.ratingSummary?.myRating || 0; this.tempRating = this.rating;
+          const portions = Number(this.route.snapshot.queryParamMap.get('portions') || 0);
+          this.servingsChoice = portions >= 1 && portions <= 48 ? Math.round(portions) : 0;
+          this.restoreCheckedIngredients(); this.shareMessage = '';
+          if (this.route.snapshot.fragment === 'ingredients' || portions) {
+            const goIngredients = () => document.getElementById('ingredients')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }); setTimeout(goIngredients, 120); setTimeout(goIngredients, 450);
+          } this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
           this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
@@ -212,18 +264,6 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
     } finally { this.commentsLoading = false; }
   }
   get isAdmin(): boolean { return this.api.isAdmin; }
-  async adminDeleteRecipe(): Promise<void> {
-    if (this.adminDeleting) return;
-    this.adminDeleting = true;
-    try {
-      await this.api.deleteRecipe(String(this.recipe.apiId || this.recipe.id));
-      this.commentError = 'Deletion requested: check the admin email to confirm. Nothing is deleted yet.';
-      this.confirmAdminDelete = false;
-    } catch {
-      this.commentError = 'The recipe was not deleted. Please try again.';
-      this.confirmAdminDelete = false;
-    } finally { this.adminDeleting = false; }
-  }
   startEditComment(comment: any): void {
     this.editingCommentId = String(comment.id);
     this.editText = comment.content || '';
