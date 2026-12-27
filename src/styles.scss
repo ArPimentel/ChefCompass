@@ -801,3 +801,5 @@ body.dark-mode app-footer footer .content.content .about_logo :is(fa-icon, svg, 
 @media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar header[class][class][class]>.links_menu.links_menu.links_menu{height:64px!important;max-height:64px!important;align-self:center!important}body .search_burger--nav.search_burger--nav.search_burger--nav{z-index:3000!important}}
 
 @media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar header[class][class][class]>.links_menu.links_menu.links_menu{pointer-events:none!important}body .wrapper.wrapper.wrapper app-navbar header[class][class][class]>.links_menu.links_menu.links_menu :is(a,button){pointer-events:auto!important}}
+
+@media (min-width:1025px) and (pointer:fine){body .wrapper.wrapper.wrapper app-navbar header.header--filters-open.header--filters-open.header--filters-open{pointer-events:none!important}body .wrapper.wrapper.wrapper app-navbar header.header--filters-open.header--filters-open.header--filters-open :is(a,button,input,select){pointer-events:auto!important}}
