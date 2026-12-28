@@ -32,7 +32,7 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   test.setTimeout(240_000);
 
-  for (const [width, height] of [[1025, 800], [1440, 900], [1920, 1080], [2560, 1080]]) {
+  for (const [width, height] of [[1025, 800], [1101, 800], [1440, 900], [1920, 1080], [2560, 1080]]) {
     for (const dark of [false, true]) {
       await open(page, width, height, dark);
       await expect(page.locator('header .home-cook-now')).toHaveText('Cuisine maintenant');

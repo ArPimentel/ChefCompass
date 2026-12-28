@@ -362,7 +362,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
    d'actions. Recherche Recettes pleine largeur en ligne 2.
    Sans recherche, plus de ligne 2 : hauteur réduite.
    Desktop inchangé : bloc limité mobile/tablette tactile. */
-@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
   body app-navbar header.header--home.header--home.header--home,
   body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
   body .wrapper--home app-navbar header.header--home.header--home.header--home {
@@ -430,7 +430,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     flex: 0 0 44px !important;
   }
 }
-@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
   body app-navbar header.header--recipes .search.search.search.search,
   body app-navbar header.header--recipes .search-bar.search-bar.search-bar,
   body app-navbar header.header--recipes .search_module.search_module {
@@ -451,7 +451,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     margin: 0 !important;
   }
 }
-@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
   body .wrapper app-navbar header[class][class][class] {
     width: 100% !important; max-width: 100% !important;
     height: auto !important; min-height: 0 !important; max-height: none !important;
@@ -461,7 +461,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     flex: 0 0 44px !important; justify-self: end !important;
   }
 }
-@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
   body .wrapper.wrapper app-navbar header[class][class][class][class] {
     grid-template-columns: minmax(0, 1fr) 44px 44px 44px !important;
     column-gap: 6px !important;
@@ -478,7 +478,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     justify-self: end !important; align-self: center !important;
   }
 }
-@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
   body .wrapper.wrapper app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
     position: relative !important; left: auto !important; right: auto !important;
     transform: none !important; margin: 0 !important;
@@ -604,4 +604,60 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
   body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content {
     background: #241a14 !important; color: #f3e9df !important;
   }
+}
+
+/* Header 1025-1240 : marque et onglets compacts, aucun chevauchement. */
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body app-navbar header .chefs-compass {
+    max-width: 176px !important; overflow: hidden !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .links_menu {
+    justify-content: flex-start !important; gap: 0 !important;
+  }
+  body app-navbar header .links_menu .nav-tab {
+    padding-inline: 5px !important; font-size: .82rem !important; gap: 3px !important;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body app-navbar header .chefs-compass.chefs-compass {
+    width: 176px !important; min-width: 0 !important; max-width: 176px !important;
+    flex: 0 1 176px !important;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body .wrapper.wrapper app-navbar header .chefs-compass.chefs-compass.chefs-compass.chefs-compass.chefs-compass {
+    width: 176px !important; min-width: 0 !important; max-width: 176px !important;
+    overflow: hidden !important; box-sizing: border-box !important;
+  }
+  /* Actions header espacées (cloche/écrou), jamais collées. */
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns:
+      var(--cc-fixed-brand-zone)
+      var(--cc-fixed-nav)
+      minmax(0, 1fr)
+      44px 44px 44px 50px !important;
+    column-gap: 6px !important;
+  }
+  body .wrapper.wrapper.wrapper.wrapper app-navbar header[class][class] > .nav-lang.nav-lang.nav-lang {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    justify-self: end !important;
+  }
+  /* Footer desktop étroit : deux lignes symétriques, aucun chevauchement. */
+  body app-footer footer.footer,
+  body .wrapper--home app-footer footer.footer {
+    height: auto !important; min-height: 76px !important; max-height: none !important;
+  }
+  body app-footer footer .content.content,
+  body .wrapper--home app-footer footer .content.content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-areas: "social about" "center center" !important;
+    column-gap: 16px !important; row-gap: 4px !important;
+    height: auto !important; min-height: 76px !important; max-height: none !important;
+    padding: 8px 20px !important;
+  }
+  body app-footer .footer-social { grid-area: social !important; }
+  body app-footer .footer { grid-area: center !important; }
+  body app-footer .about { grid-area: about !important; }
 }
