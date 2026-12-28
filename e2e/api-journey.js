@@ -267,11 +267,18 @@ async function step(name, fn) {
     });
 
     await step('Commentaire noté sur la recette', async () => {
-      // Admin : ni note ni commentaire, refusés côté serveur.
+      // Admin test : note et commentaire acceptés, invisibles des
+      // membres et hors compteurs (moyenne publique inchangée).
       let r = await call('/recipes/' + recipeId + '/rating', 'PUT', { rating: 5 }, adminToken);
-      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-cannot-rate');
-      r = await call('/recipes/' + recipeId + '/comments', 'POST', { content: 'Commentaire admin interdit.' }, adminToken);
-      assert.strictEqual(r.status, 403); assert.strictEqual(r.data.error, 'admin-cannot-comment');
+      assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+      assert.strictEqual(r.data.ratingSummary.count, 0);
+      assert.strictEqual(r.data.ratingSummary.myRating, 5);
+      r = await call('/recipes/' + recipeId + '/comments', 'POST', { content: 'Commentaire admin de test.' }, adminToken);
+      assert.strictEqual(r.status, 201, JSON.stringify(r.data));
+      r = await call('/recipes/' + recipeId + '/comments');
+      assert.ok(!r.data.some((x) => String(x.content || x.comment).includes('admin de test')), 'commentaire admin invisible du public');
+      r = await call('/recipes/' + recipeId + '/comments', 'GET', null, adminToken);
+      assert.ok(r.data.some((x) => String(x.content || x.comment).includes('admin de test')), 'commentaire admin visible par admin');
       r = await call('/recipes/' + recipeId + '/reviews', 'POST',
         { rating: 5, comment: 'Excellent, test automatique.' }, bob.token);
       assert.strictEqual(r.status, 201, JSON.stringify(r.data));

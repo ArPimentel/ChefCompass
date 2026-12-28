@@ -483,7 +483,7 @@ function ratingSummary(recipeId, viewer) {
   const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const v of vals) distribution[Math.max(1, Math.min(5, Math.round(v)))]++;
   const bayesian = Math.round((((5 * 3.5) + vals.reduce((a, b) => a + b, 0)) / (5 + count)) * 100) / 100;
-  const mine = viewer ? byUser.get(viewer.id) : null;
+  const mine = viewer ? (byUser.get(viewer.id) || reviews.filter((x) => String(x.recipeId) === String(recipeId) && x.userId === viewer.id && Number(x.rating) > 0).sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')))[0] || null) : null;
   const badge = count >= 3 && bayesian >= 4.4 ? 'gem' : count >= 10 && bayesian >= 4.2 ? 'top-rated' : count >= 20 ? 'popular' : null;
   return { average, count, distribution, bayesian, badge, myRating: mine ? Number(mine.rating) : 0, myRatingUpdatedAt: mine ? (mine.updatedAt || mine.createdAt || null) : null };
 }
@@ -2041,11 +2041,14 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 200, { ok: true, deletedRating: mine.length > 0, ratingSummary: ratingSummary(recipe.id, user) });
     }
-    // Admin invisible : il modère, il ne note jamais (front masqué aussi).
-    if (user.role === 'admin') return send(res, 403, { error: 'admin-cannot-rate' });
-    if (isPaused(user)) return send(res, 403, { error: 'profile-paused' });
-    if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval' });
-    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
+    // Admin test (Arturo 2026-12-28) : il peut noter pour tester.
+    // Sa note reste invisible des membres et hors moyenne/compteurs
+    // (ratingSummary exclut déjà admin et profils TEST).
+    if (user.role !== 'admin') {
+      if (isPaused(user)) return send(res, 403, { error: 'profile-paused' });
+      if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval' });
+    }
+    if (!recipe || (user.role !== 'admin' && !isRecipePublic(recipe))) return send(res, 404, { error: 'not-found' });
     const rating = Number(b.rating);
     if (!(rating >= 0.5 && rating <= 5 && Number.isInteger(rating * 2))) return send(res, 400, { error: 'invalid-rating', fields: ['rating'] });
     await upsertRating(user, recipe, rating);
@@ -2053,13 +2056,16 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
   }
   const reviewMatch = url.pathname.match(/^\/recipes\/([^/]+)\/(comments|reviews)$/);
   if (reviewMatch && req.method === 'POST') {
-    if (user.role === 'admin') return send(res, 403, { error: 'admin-cannot-comment' });
-    if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
-    if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
+    // Admin test : commentaire visible seulement par l'admin (liste
+    // publique exclut admin/TEST), aucune notification au propriétaire.
+    if (user.role !== 'admin') {
+      if (isPaused(user)) return send(res, 403, { error: 'profile-paused', profilePaused: true });
+      if (user.moderationStatus !== 'approved') return send(res, 403, { error: 'profile-pending-approval', moderationStatus: user.moderationStatus });
+    }
     if (contentRateLimited('comment:' + user.id, 20)) return send(res, 429, { error: 'rate-limited' });
     const recipe = recipes.find((r) => String(r.id) === reviewMatch[1]);
-    if (!recipe || !isRecipePublic(recipe)) return send(res, 404, { error: 'not-found' });
-    if (recipe.ownerId && eitherBlocked(user, userById(recipe.ownerId))) return send(res, 403, { error: 'blocked' });
+    if (!recipe || (user.role !== 'admin' && !isRecipePublic(recipe))) return send(res, 404, { error: 'not-found' });
+    if (user.role !== 'admin' && recipe.ownerId && eitherBlocked(user, userById(recipe.ownerId))) return send(res, 403, { error: 'blocked' });
     const content = cleanText(b.content ?? b.comment, 1000);
     if (content.length < 2) return send(res, 400, { error: 'comment-too-short', fields: ['comment'] });
     const mutedUntil = commentMutedUntil(user);
@@ -2076,7 +2082,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (rating > 0) await upsertRating(user, recipe, rating);
     const r = { id: token().slice(0, 16), recipeId: String(recipe.id), userId: user.id, authorName: displayName(user), rating: 0, comment: content, content, moderationStatus: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     reviews.push(r); await store.saveReview(r);
-    if (recipe.ownerId && recipe.ownerId !== user.id) await notify(recipe.ownerId, 'comment-created', { actorId: user.id, actorName: senderDisplayName(user), recipeId: String(recipe.id), recipeName: recipeLabel(recipe), recipeSlug: recipe.slug || recipe.recipeSlug || '', commentId: r.id });
+    if (user.role !== 'admin' && recipe.ownerId && recipe.ownerId !== user.id) await notify(recipe.ownerId, 'comment-created', { actorId: user.id, actorName: senderDisplayName(user), recipeId: String(recipe.id), recipeName: recipeLabel(recipe), recipeSlug: recipe.slug || recipe.recipeSlug || '', commentId: r.id });
     return send(res, 201, publicComment(r));
   }
   const commentReport = url.pathname.match(/^\/(?:comments|reviews)\/([^/]+)\/report$/);

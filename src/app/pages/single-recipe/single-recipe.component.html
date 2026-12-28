@@ -136,10 +136,10 @@
         <div class="comment_guest-gate" *ngIf="auth.isLoggedIn() && !isAdmin && !auth.canUseMemberRights">
           <strong>🔒 {{ 'Your profile is awaiting approval: comments unlock after approval. Nothing was published.' | tr }}</strong>
         </div>
-        <ng-container *ngIf="auth.canUseMemberRights">
+        <ng-container *ngIf="auth.canUseMemberRights || isAdmin">
         <div class="comment_identity">
           <span class="comment_avatar" [style.background]="commenterColor" aria-hidden="true">{{ commenterInitials }}</span>
-          <span><strong>{{ commenterName | tr }}</strong><br /><small>{{ 'Your rating and comment will be published with your name.' | tr }}</small></span>
+          <span><strong>{{ commenterName | tr }}</strong><br /><small>{{ (isAdmin ? 'Admin test: your rating and comment stay invisible to members and are not counted.' : 'Your rating and comment will be published with your name.') | tr }}</small></span>
         </div>
         <div class="recipe_comments--ratings" role="radiogroup" [attr.aria-label]="'Your rating' | tr">
           <button type="button" *ngFor="let star of [1, 2, 3, 4, 5]; let i = index" role="radio" [attr.aria-checked]="rating === i + 1" [attr.aria-label]="((i + 1) + ' / 5')" (mousemove)="setTempRating(i + 1, $event)" (mouseleave)="resetTempRating()" (click)="setRating(i + 1, $event)" class="recipe_comments--star-btn"><fa-icon [icon]="getStarType(i + 1)" class="recipe_comments--star" aria-hidden="true"></fa-icon></button>
