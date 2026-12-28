@@ -56,7 +56,7 @@
       .cc-launch {
         --cc-logo-size:clamp(112px,28vw,168px);
         --cc-logo-visual:calc(var(--cc-logo-size) * .75);
-        position:fixed; inset:0; width:100vw; height:100dvh; z-index:2147483000;
+        position:fixed; inset:0; width:100vw; height:100dvh; z-index:2147483000;pointer-events:none;
         overflow:hidden;
         padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));
         box-sizing:border-box; color:#fff8f1; text-align:center;
@@ -186,7 +186,7 @@
         overlay.setAttribute('aria-label', copy[2]);
         function hideApp() {
           app = document.querySelector('app-root');
-          if (app && !dismissed) { app.setAttribute('aria-hidden', 'true'); app.inert = true; }
+          if (app && !dismissed) { app.setAttribute('aria-hidden', 'true'); app.inert = false; }
         }
         hideApp();
         document.addEventListener('DOMContentLoaded', hideApp, { once: true });

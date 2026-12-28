@@ -1,0 +1,12 @@
+/* Mon profil desktop : garder les liens du header cliquables. */
+@media (min-width: 1025px) {
+  :host { position: relative; z-index: 9999; }
+  :host header { position: relative; z-index: 9999; pointer-events: auto !important; }
+  :host header::before, :host header::after, :host header .links_menu::before, :host header .links_menu::after, :host header .nav-tab::before, :host header .nav-tab::after { pointer-events: none !important; }
+  :host header .links_menu { position: relative !important; z-index: 10000 !important; pointer-events: auto !important; }
+  :host header .nav-myprofile { position: relative !important; z-index: 10001 !important; pointer-events: auto !important; }
+  :host header .links_menu a,
+  :host header .links_menu button { position: relative !important; z-index: 2 !important; pointer-events: auto !important; }
+  :host header .links_menu .nav-tab * { pointer-events: none !important; }
+  :host header .search-slot, :host header .search-slot * { pointer-events: none !important; }
+}
