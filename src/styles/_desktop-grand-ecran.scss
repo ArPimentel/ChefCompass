@@ -597,3 +597,11 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
   body app-navbar header .links_menu .nav-tab * { pointer-events: none !important; }
   body app-navbar header .search-slot { pointer-events: none !important; }
 }
+@media (min-width: 901px) {
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content {
+    background: #fff8f1 !important; color: #3b2a20 !important;
+  }
+  body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content {
+    background: #241a14 !important; color: #f3e9df !important;
+  }
+}

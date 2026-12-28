@@ -27,6 +27,7 @@ test('Mon profil desktop : clic pendant vérification session, aucun overlay', a
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   await connected(page, true);
   await page.goto('/recipes');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('cc-launching'));
   const profile = page.locator('header .nav-myprofile a[href="/mon-profil"]');
   await expect(profile).toBeVisible();
   const hit = await profile.evaluate((el) => {
