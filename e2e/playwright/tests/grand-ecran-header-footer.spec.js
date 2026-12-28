@@ -100,7 +100,7 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
   // Mobile intact : réseaux header masqués, footer opaque.
   await open(page, 390, 844, false);
   await expect(page.locator('header .nav-social')).toBeHidden();
-  const mobileFooter = page.locator('app-footer footer .content');
+  const mobileFooter = page.locator('app-footer footer .footer-mobile');
   await mobileFooter.scrollIntoViewIfNeeded();
   await expect(mobileFooter).toBeVisible();
   expect(await mobileFooter.evaluate((el) => getComputedStyle(el).backgroundColor))
