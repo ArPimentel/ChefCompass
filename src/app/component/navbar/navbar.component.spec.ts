@@ -10,8 +10,8 @@ describe('NavbarComponent Mon profil', () => {
       getUserFirstName: () => 'Arturo',
     };
     const component = new NavbarComponent(
-      {} as any, {} as any, { url: path, events: { pipe: () => ({ subscribe: () => {} }) } } as any,
-      {} as any, {} as any, { nativeElement: document.createElement('div') } as any, auth,
+      {} as any, {} as any, { url: path, events: { pipe: () => ({ subscribe: () => {} }) }, navigateByUrl: jasmine.createSpy('navigateByUrl') } as any,
+      { closeForNavigation: () => {} } as any, {} as any, { nativeElement: document.createElement('div') } as any, auth,
     );
     component.currentPath = path;
     return component;
@@ -32,6 +32,14 @@ describe('NavbarComponent Mon profil', () => {
       expect(c.isOwnProfilePath).toBeTrue();
       expect(c.isActiveTab('community')).toBeFalse();
     }
+  });
+
+  it('Espace ouvre Mon profil', () => {
+    const c = make('/recipes');
+    const event = { key: ' ', preventDefault: jasmine.createSpy('preventDefault') } as any;
+    c.onProfileKeydown(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect((c as any).router.navigateByUrl).toHaveBeenCalledWith('/mon-profil');
   });
 
   it('recherche absente Accueil, Mon profil, profil, Admin ; présente Recettes, Communauté, Favoris', () => {

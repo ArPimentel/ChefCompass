@@ -280,6 +280,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
   }
 
+  /** Espace active Mon profil comme un bouton ; Entrée reste native. */
+  onProfileKeydown(event: KeyboardEvent): void {
+    if (event.key !== ' ' && event.key !== 'Spacebar') return;
+    event.preventDefault();
+    if (this.currentPath === '/mon-profil') {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+      return;
+    }
+    this.closeLogin();
+    void this.router.navigateByUrl('/mon-profil');
+  }
+
 toggleNav() {
     if (this.showNav && !this.filtersClosing) this.closeFilters(true);
     else if (!this.showNav) {

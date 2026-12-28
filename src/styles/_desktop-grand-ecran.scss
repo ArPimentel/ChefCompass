@@ -587,3 +587,13 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     align-self: center !important; box-sizing: border-box !important;
   }
 }
+
+/* Mon profil desktop toujours cliquable (Arturo 2026-12-28) :
+   navigation au-dessus des zones décoratives du header. */
+@media (min-width: 1025px) {
+  body app-navbar header .links_menu { position: relative !important; z-index: 5 !important; pointer-events: auto !important; }
+  body app-navbar header .links_menu a,
+  body app-navbar header .links_menu button { position: relative !important; z-index: 1 !important; pointer-events: auto !important; }
+  body app-navbar header .links_menu .nav-tab * { pointer-events: none !important; }
+  body app-navbar header .search-slot { pointer-events: none !important; }
+}
