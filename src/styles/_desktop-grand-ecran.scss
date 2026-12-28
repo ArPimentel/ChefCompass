@@ -607,7 +607,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
 }
 
 /* Header 1025-1240 : marque et onglets compacts, aucun chevauchement. */
-@media (min-width: 1025px) and (max-width: 1240px) {
+@media (min-width: 1025px) and (max-width: 1360px) {
   body app-navbar header .chefs-compass {
     max-width: 176px !important; overflow: hidden !important; box-sizing: border-box !important;
   }
@@ -618,13 +618,13 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
     padding-inline: 5px !important; font-size: .82rem !important; gap: 3px !important;
   }
 }
-@media (min-width: 1025px) and (max-width: 1240px) {
+@media (min-width: 1025px) and (max-width: 1360px) {
   body app-navbar header .chefs-compass.chefs-compass {
     width: 176px !important; min-width: 0 !important; max-width: 176px !important;
     flex: 0 1 176px !important;
   }
 }
-@media (min-width: 1025px) and (max-width: 1240px) {
+@media (min-width: 1025px) and (max-width: 1360px) {
   body .wrapper.wrapper app-navbar header .chefs-compass.chefs-compass.chefs-compass.chefs-compass.chefs-compass {
     width: 176px !important; min-width: 0 !important; max-width: 176px !important;
     overflow: hidden !important; box-sizing: border-box !important;

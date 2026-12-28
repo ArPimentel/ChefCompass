@@ -70,12 +70,13 @@ test('membre en attente : droits verrouillés clairement, contact en anglais', a
   await expect(contact).toHaveAttribute('aria-label', 'Contact us');
 });
 
-test('admin inchangé : ni commentaire ni note, contact en espagnol', async ({ page }) => {
+test('admin test : commentaire et note invisibles non comptés, contact en espagnol', async ({ page }) => {
   const user = { id: 'u-admin', email: 'admin@example.com', firstName: 'Chefs’', lastName: 'Compass', role: 'admin', moderationStatus: 'approved' };
   await setup(page, user, 'es', true);
   await openFirstRecipe(page);
-  await expect(page.locator('.recipe_comments--star-btn')).toHaveCount(0);
-  await expect(page.locator('#comment')).toHaveCount(0);
+  await expect(page.locator('.recipe_comments--star-btn')).toHaveCount(5);
+  await expect(page.locator('#comment')).toBeVisible();
+  await expect(page.getByText(/Prueba admin|Test admin/)).toBeVisible();
   const contact = page.locator('app-footer .footer-contact:visible');
   await contact.scrollIntoViewIfNeeded();
   await expect(contact).toHaveAttribute('aria-label', 'Contáctanos');
