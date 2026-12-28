@@ -16,7 +16,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   /** Vraie session ouverte pendant cette modale (reprise d'intention). */
   authenticated = false;
-  mode: 'login' | 'signup' | 'forgot' | 'reset' = 'login';
+  mode: 'login' | 'signup' | 'forgot' | 'reset' | 'created' = 'login';
   resetToken = '';
   firstName = '';
   lastName = '';
@@ -411,6 +411,9 @@ export class LoginModalComponent implements OnInit, OnDestroy {
       captchaRetry: { fr: 'Réessayer le contrôle anti-robot', en: 'Retry the anti-robot check', es: 'Reintentar el control anti-robot' },
       recaptchaUnavailable: { fr: 'Le contrôle anti-robot n’a pas pu se charger. Aucun compte n’a été créé, réessaie dans un moment.', en: 'The anti-robot check could not load. No account was created, please try again in a moment.', es: 'El control anti-robot no pudo cargarse. No se creó ninguna cuenta, inténtalo de nuevo en un momento.' },
       checkEmail: { fr: 'Vérifie ton e-mail', en: 'Check your email', es: 'Revisa tu correo' },
+      createdTitle: { fr: 'Compte créé ! Vérifie ton e-mail', en: 'Account created! Check your email', es: '¡Cuenta creada! Revisa tu correo' },
+      createdBody: { fr: 'Nous venons d’envoyer un lien de confirmation à ton adresse e-mail. Ouvre ta boîte mail (et les spams), clique sur le lien, puis reviens te connecter. Ton profil sera ensuite validé par l’administrateur avant d’apparaître dans la communauté.', en: 'We just sent a confirmation link to your email address. Open your inbox (and spam folder), click the link, then come back and sign in. Your profile will then be approved by the administrator before appearing in the community.', es: 'Acabamos de enviar un enlace de confirmación a tu correo. Abre tu bandeja de entrada (y el spam), haz clic en el enlace y vuelve a iniciar sesión. Tu perfil será validado después por el administrador antes de aparecer en la comunidad.' },
+      createdClose: { fr: 'J’ai compris', en: 'Got it', es: 'Entendido' },
       pendingApproval: { fr: 'Profil créé et en attente de validation par l’administrateur. Il ne sera visible dans la communauté qu’après validation explicite.', en: 'Profile created and awaiting administrator approval. It will only appear in the community after explicit approval.', es: 'Perfil creado y en espera de validación del administrador. Solo será visible en la comunidad tras la validación explícita.' },
       apiUnreachableLogin: { fr: 'Problème de connexion : tu n’es pas connecté. Tes favoris restent sur cet appareil.', en: 'Connection problem: you are not signed in. Your favourites stay on this device.', es: 'Problema de conexión: no has iniciado sesión. Tus favoritos quedan en este dispositivo.' },
       googleNoPassword: { fr: 'Ce compte a été créé avec Google et n’a pas encore de mot de passe Chefs’ Compass. Continue avec Google, ou définis un mot de passe par e-mail.', en: 'This account was created with Google and has no Chefs’ Compass password yet. Continue with Google, or set a password by email.', es: 'Esta cuenta se creó con Google y aún no tiene contraseña de Chefs’ Compass. Continúa con Google o define una contraseña por correo.' },
@@ -507,7 +510,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
   mark(field: string): void { this.touched[field] = true; }
   blockPaste(event: Event): void { event.preventDefault(); event.stopPropagation(); this.pasteMessage = this.t('pasteBlocked'); }
   blockPasteInput(event: Event): void { const t = (event as InputEvent).inputType || ''; if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') this.blockPaste(event); }
-  switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset'): void {
+  switchMode(mode: 'login' | 'signup' | 'forgot' | 'reset' | 'created'): void {
     if (this.googleState !== 'idle' || this.googlePopupPending) return;
     this.mode = mode; this.errorMessage = ''; this.demoMessage = ''; this.pasteMessage = ''; this.serverFields = []; this.touched = {}; this.showPassword = false; this.showConfirm = false; this.signupAttempted = false;
     if (mode !== 'forgot') { this.forgotState = 'idle'; this.forgotMessage = ''; }
@@ -635,7 +638,7 @@ export class LoginModalComponent implements OnInit, OnDestroy {
         } else {
           this.demoMessage = this.t('pendingNoEmail');
         }
-        this.mode = 'login'; this.showPassword = false; this.showConfirm = false;
+        this.mode = 'created'; this.showPassword = false; this.showConfirm = false;
         this.password = ''; this.confirmPassword = '';
         return;
       }
