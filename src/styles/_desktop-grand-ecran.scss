@@ -296,3 +296,368 @@
     filter: none !important;
   }
 }
+/* Écrou paramètres (Arturo 2026-12-27) : langues + clair/sombre
+   dans le même menu, identique toutes sections et tous écrans.
+   Le bouton thème séparé disparaît du header desktop : la piste
+   correspondante est retirée, cloche et écrou se resserrent. */
+@media (min-width: 1024px) and (pointer: fine) {
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns:
+      var(--cc-fixed-brand-zone)
+      var(--cc-fixed-nav)
+      minmax(0, 1fr)
+      44px 44px 44px 44px !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell,
+  body .wrapper--home app-navbar header.header--home .nav-bell.nav-bell.nav-bell { grid-column: 6 !important; }
+  body app-navbar header .nav-lang.nav-lang.nav-lang {
+    grid-column: 7 !important;
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    justify-self: end !important;
+  }
+}
+
+/* Écrou paramètres : même bouton rond 44px partout, accueil inclus
+   (les anciennes règles élargissaient le bouton langues en pilule). */
+body app-navbar header .nav-lang .settings-trigger.settings-trigger.settings-trigger {
+  width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+body app-navbar header .nav-lang .settings-trigger lucide-icon,
+body app-navbar header .nav-lang .settings-trigger svg {
+  width: 23px !important; height: 23px !important; display: block !important;
+}
+body app-navbar header .nav-lang.nav-lang.nav-lang {
+  display: inline-flex !important; justify-content: flex-end !important;
+}
+body app-navbar header .nav-lang .lang-switch.lang-switch.lang-switch {
+  width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  margin-left: auto !important; position: relative !important; overflow: visible !important;
+}
+body app-navbar header .nav-lang .settings-menu.settings-menu.settings-menu {
+  right: 0 !important; left: auto !important; margin: 0 !important; transform: none !important;
+}
+body .wrapper app-navbar header .nav-lang .settings-trigger.settings-trigger.settings-trigger,
+body .wrapper--home app-navbar header.header--home .nav-lang .settings-trigger.settings-trigger.settings-trigger {
+  width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  border-radius: 50% !important;
+}
+body .wrapper app-navbar header .nav-lang .settings-menu.settings-menu.settings-menu,
+body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.settings-menu.settings-menu {
+  width: 224px !important; min-width: 224px !important; max-width: calc(100vw - 24px) !important;
+  right: 0 !important; left: auto !important;
+}
+body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.settings-menu.settings-menu {
+  top: calc(100% + 8px) !important;
+}
+
+/* Header mobile raccourci (Arturo 2026-12-28) : étoile Favoris
+   à côté de la cloche, écrou paramètres à droite, une seule ligne
+   d'actions. Recherche Recettes pleine largeur en ligne 2.
+   Sans recherche, plus de ligne 2 : hauteur réduite.
+   Desktop inchangé : bloc limité mobile/tablette tactile. */
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns: minmax(0, 1fr) 44px 44px 44px !important;
+    grid-template-rows: 44px auto !important;
+    column-gap: 6px !important;
+    row-gap: 6px !important;
+    padding: 6px 12px !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass,
+  body app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    grid-column: 1 !important; grid-row: 1 !important;
+    justify-self: start !important; align-self: center !important;
+    min-width: 0 !important; margin: 0 !important;
+  }
+  body app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    min-height: 44px !important; max-height: 44px !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav.nav-fav.nav-fav.nav-fav {
+    grid-column: 2 !important; grid-row: 1 !important;
+    justify-self: center !important; align-self: center !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    visibility: visible !important; opacity: 1 !important;
+    pointer-events: auto !important; transform: none !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+    justify-self: center !important; align-self: center !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header.header--recipes .search.search.search.search {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  body app-navbar header.header--recipes .search-bar.search-bar.search-bar {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .search_module--input.search_module--input {
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  }
+  body app-navbar header .search_burger.search_burger,
+  body app-navbar header .search_burger--button.search_burger--button {
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    flex: 0 0 44px !important;
+  }
+}
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--recipes .search.search.search.search,
+  body app-navbar header.header--recipes .search-bar.search-bar.search-bar,
+  body app-navbar header.header--recipes .search_module.search_module {
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    padding-block: 0 !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .nav-bell .bell-btn.bell-btn,
+  body app-navbar header .nav-bell .bell-wrap.bell-wrap {
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .nav-lang .lang-switch.lang-switch.lang-switch {
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important;
+  }
+}
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
+  body .wrapper app-navbar header[class][class][class] {
+    width: 100% !important; max-width: 100% !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+  }
+  body .wrapper app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    flex: 0 0 44px !important; justify-self: end !important;
+  }
+}
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
+  body .wrapper.wrapper app-navbar header[class][class][class][class] {
+    grid-template-columns: minmax(0, 1fr) 44px 44px 44px !important;
+    column-gap: 6px !important;
+  }
+  body .wrapper.wrapper app-navbar header:not(.header--home) .nav-fav.nav-fav.nav-fav.nav-fav.nav-fav {
+    grid-column: 2 !important; grid-row: 1 !important;
+  }
+  body .wrapper.wrapper app-navbar header .nav-bell.nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+  }
+  body .wrapper.wrapper app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    justify-self: end !important; align-self: center !important;
+  }
+}
+@media (max-width: 640px), (max-width: 1023px) and (pointer: coarse) {
+  body .wrapper.wrapper app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang.nav-lang {
+    position: relative !important; left: auto !important; right: auto !important;
+    transform: none !important; margin: 0 !important;
+  }
+}
+
+/* Footer desktop symétrique (Arturo 2026-12-28) : barre pleine
+   largeur alignée, plus de bloc brun flottant ni niveaux décalés.
+   Réseaux à gauche, copyright/liens au centre, À propos/thème à
+   droite, tout sur une ligne. Mobile 5 pictogrammes intact. */
+@media (min-width: 901px) {
+  body app-footer,
+  body .wrapper--home app-footer {
+    left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-footer footer,
+  body .wrapper--home app-footer footer {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    background: #fff8f1 !important; color: #3b2a20 !important;
+    border-top: 1px solid rgba(198, 83, 10, .28) !important;
+    box-shadow: none !important; box-sizing: border-box !important;
+  }
+  body.dark-mode app-footer footer,
+  body.dark-mode .wrapper--home app-footer footer {
+    background: #211914 !important; color: #f3e9df !important;
+  }
+  body app-footer footer .content,
+  body .wrapper--home app-footer footer .content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important; justify-items: center !important;
+    column-gap: 24px !important; row-gap: 0 !important;
+    width: 100% !important; max-width: 1680px !important;
+    height: 76px !important; min-height: 76px !important; max-height: 76px !important;
+    margin: 0 auto !important; padding: 10px 32px !important;
+    background: transparent !important; box-sizing: border-box !important;
+  }
+  body app-footer .footer-social {
+    grid-column: 1 !important; justify-self: start !important;
+    display: flex !important; flex-wrap: nowrap !important;
+    align-items: center !important; gap: 8px !important; margin: 0 !important;
+  }
+  body app-footer .footer {
+    grid-column: 2 !important; justify-self: center !important;
+    display: flex !important; flex-direction: row !important;
+    flex-wrap: nowrap !important; align-items: center !important;
+    justify-content: center !important; gap: 10px !important; margin: 0 !important;
+  }
+  body app-footer .footer h3 { display: none !important; }
+  body app-footer .footer p {
+    margin: 0 !important; white-space: nowrap !important;
+    font-size: .92rem !important; line-height: 1.3 !important;
+  }
+  body app-footer .footer-link,
+  body app-footer .footer-contact {
+    min-height: 44px !important; height: 44px !important;
+    margin: 0 !important; padding: 0 16px !important;
+    display: inline-flex !important; align-items: center !important;
+    white-space: nowrap !important; box-sizing: border-box !important;
+  }
+  body app-footer .about {
+    grid-column: 3 !important; justify-self: end !important;
+    display: flex !important; flex-wrap: nowrap !important;
+    align-items: center !important; gap: 8px !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  body app-footer .about_logo {
+    width: auto !important; min-height: 44px !important; height: 44px !important;
+    margin: 0 !important; padding: 0 12px !important;
+    display: inline-flex !important; align-items: center !important;
+    white-space: nowrap !important; box-sizing: border-box !important;
+  }
+}
+@media (min-width: 901px) {
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer,
+  body:not(.chat-open-mobile) .wrapper--home.wrapper--home app-footer {
+    position: relative !important; left: auto !important; right: auto !important; bottom: auto !important;
+    width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;
+  }
+  body:not(.chat-open-mobile) .wrapper--home.wrapper--home app-footer {
+    position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer footer,
+  body:not(.chat-open-mobile) .wrapper--home.wrapper--home app-footer footer {
+    width: 100% !important; max-width: 100% !important; height: 76px !important;
+    min-height: 76px !important; max-height: 76px !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content,
+  body:not(.chat-open-mobile) .wrapper--home.wrapper--home app-footer footer .content {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    width: 100% !important; max-width: 1680px !important; height: 76px !important;
+    min-height: 76px !important; max-height: 76px !important;
+    margin: 0 auto !important; padding: 10px 32px !important;
+    flex-wrap: nowrap !important; overflow: visible !important;
+  }
+}
+@media (min-width: 901px) {
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .about,
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .about_logo {
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+    align-self: center !important; box-sizing: border-box !important;
+  }
+}
+
+/* Mon profil desktop toujours cliquable (Arturo 2026-12-28) :
+   navigation au-dessus des zones décoratives du header. */
+@media (min-width: 1025px) {
+  body app-navbar header .links_menu { position: relative !important; z-index: 5 !important; pointer-events: auto !important; }
+  body app-navbar header .links_menu a,
+  body app-navbar header .links_menu button { position: relative !important; z-index: 1 !important; pointer-events: auto !important; }
+  body app-navbar header .links_menu .nav-tab * { pointer-events: none !important; }
+  body app-navbar header .search-slot { pointer-events: none !important; }
+}
+@media (min-width: 901px) {
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content {
+    background: #fff8f1 !important; color: #3b2a20 !important;
+  }
+  body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer footer .content {
+    background: #241a14 !important; color: #f3e9df !important;
+  }
+}
+
+/* Header 1025-1240 : marque et onglets compacts, aucun chevauchement. */
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body app-navbar header .chefs-compass {
+    max-width: 176px !important; overflow: hidden !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .links_menu {
+    justify-content: flex-start !important; gap: 0 !important;
+  }
+  body app-navbar header .links_menu .nav-tab {
+    padding-inline: 5px !important; font-size: .82rem !important; gap: 3px !important;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body app-navbar header .chefs-compass.chefs-compass {
+    width: 176px !important; min-width: 0 !important; max-width: 176px !important;
+    flex: 0 1 176px !important;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  body .wrapper.wrapper app-navbar header .chefs-compass.chefs-compass.chefs-compass.chefs-compass.chefs-compass {
+    width: 176px !important; min-width: 0 !important; max-width: 176px !important;
+    overflow: hidden !important; box-sizing: border-box !important;
+  }
+  /* Actions header espacées (cloche/écrou), jamais collées. */
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns:
+      var(--cc-fixed-brand-zone)
+      var(--cc-fixed-nav)
+      minmax(0, 1fr)
+      44px 44px 44px 50px !important;
+    column-gap: 6px !important;
+  }
+  body .wrapper.wrapper.wrapper.wrapper app-navbar header[class][class] > .nav-lang.nav-lang.nav-lang {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    justify-self: end !important;
+  }
+  /* Footer desktop étroit : deux lignes symétriques, aucun chevauchement. */
+  body app-footer footer.footer,
+  body .wrapper--home app-footer footer.footer {
+    height: auto !important; min-height: 76px !important; max-height: none !important;
+  }
+  body app-footer footer .content.content,
+  body .wrapper--home app-footer footer .content.content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-areas: "social about" "center center" !important;
+    column-gap: 16px !important; row-gap: 4px !important;
+    height: auto !important; min-height: 76px !important; max-height: none !important;
+    padding: 8px 20px !important;
+  }
+  body app-footer .footer-social { grid-area: social !important; }
+  body app-footer .footer { grid-area: center !important; }
+  body app-footer .about { grid-area: about !important; }
+}

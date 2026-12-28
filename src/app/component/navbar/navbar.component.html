@@ -146,9 +146,8 @@
         <lucide-icon name="chef-hat" class="login-icon"></lucide-icon>
         <div>{{ 'Login' | tr }}</div>
       </button>
-      <li *ngIf="authUserService.isCheckingSession" class="nav-myprofile" aria-busy="true"><span class="nav-tab"><lucide-icon class="links_menu-icon" name="user"></lucide-icon><div>{{ 'My profile' | tr }}</div></span></li>
-      <li *ngIf="authUserService.isLoggedIn()" class="nav-myprofile">
-        <a routerLink="/mon-profil" class="nav-tab" (click)="onNavClick($event, 'profile')" [class.nav-tab--active]="isOwnProfilePath" [attr.aria-current]="isOwnProfilePath ? 'page' : null">
+      <li *ngIf="authUserService.isCheckingSession || authUserService.isLoggedIn()" class="nav-myprofile" [attr.aria-busy]="authUserService.isCheckingSession ? 'true' : null">
+        <a routerLink="/mon-profil" class="nav-tab" (click)="onNavClick($event, 'profile')" (keydown)="onProfileKeydown($event)" [class.nav-tab--active]="isOwnProfilePath" [attr.aria-current]="isOwnProfilePath ? 'page' : null">
           <lucide-icon class="links_menu-icon" name="user"></lucide-icon>
           <div>{{ 'My profile' | tr }}</div>
         </a>
@@ -169,7 +168,6 @@
   </nav>
   <a routerLink="/favourites" (click)="closeLogin()" class="nav-fav" [class.nav-fav--active]="isActiveTab('favourites')" [attr.aria-label]="'Favourites' | tr" [attr.title]="'Favourites' | tr"><lucide-icon name="star"></lucide-icon></a>
   <a *ngIf="authUserService.currentUser?.role === 'admin'" href="https://chefcompass.fr/" class="nav-admin-gear" aria-label="Admin" title="Admin"><lucide-icon name="settings"></lucide-icon></a>
-  <button type="button" class="nav-theme" (click)="toggleDark()" [attr.aria-label]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.title]="(dark ? 'Switch to light mode' : 'Switch to dark mode') | tr" [attr.aria-pressed]="dark"><lucide-icon [name]="dark ? 'sun' : 'moon'"></lucide-icon></button>
   <nav class="nav-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
     <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
        [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr" [attr.title]="'Follow Chefs’ Compass on Instagram' | tr">

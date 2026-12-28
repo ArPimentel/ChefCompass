@@ -32,7 +32,7 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   test.setTimeout(240_000);
 
-  for (const [width, height] of [[1025, 800], [1440, 900], [1920, 1080], [2560, 1080]]) {
+  for (const [width, height] of [[1025, 800], [1101, 800], [1440, 900], [1920, 1080], [2560, 1080]]) {
     for (const dark of [false, true]) {
       await open(page, width, height, dark);
       await expect(page.locator('header .home-cook-now')).toHaveText('Cuisine maintenant');
@@ -43,7 +43,6 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
         links: 'header .links_menu',
         favourites: 'header .nav-fav',
         admin: 'header .nav-admin-gear',
-        theme: 'header .nav-theme',
         social: 'header .nav-social',
         bell: 'header .nav-bell',
         lang: 'header .nav-lang',
@@ -53,12 +52,12 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
         const el = page.locator(selector).first();
         if (await el.isVisible().catch(() => false)) boxes[name] = await el.boundingBox();
       }
-      for (const name of ['cook', 'links', 'favourites', 'admin', 'theme', 'social', 'bell', 'lang']) {
+      for (const name of ['cook', 'links', 'favourites', 'admin', 'social', 'bell', 'lang']) {
         expect(boxes[name], `${name} visible ${width}`).toBeTruthy();
         expect(boxes[name].x, `${name} gauche ${width}`).toBeGreaterThanOrEqual(0);
         expect(boxes[name].x + boxes[name].width, `${name} droite ${width}`).toBeLessThanOrEqual(width + 1);
       }
-      const order = ['favourites', 'admin', 'theme', 'social', 'bell', 'lang'];
+      const order = ['favourites', 'admin', 'social', 'bell', 'lang'];
       for (let i = 1; i < order.length; i++) {
         expect(boxes[order[i]].x - (boxes[order[i - 1]].x + boxes[order[i - 1]].width),
           `espace ${order[i - 1]}/${order[i]} ${width} sombre=${dark}`).toBeGreaterThanOrEqual(4);

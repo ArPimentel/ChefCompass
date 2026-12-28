@@ -172,8 +172,9 @@ for (const dark of [false, true]) {
     // capturée à l'ouverture du partage n'est plus celle d'avant.
     await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 15000 });
 
-    // Header mobile : logo transparent sans carré, nom entier, cloche
-    // avant FR, étoile sous le logo, recherche après l'étoile.
+    // Header mobile raccourci : logo transparent sans carré, nom
+    // entier, étoile à côté de la cloche, écrou à droite,
+    // recherche pleine largeur dessous.
     const header = await page.evaluate(() => {
       const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height }; };
       const logo = document.querySelector('app-navbar header .nav-logo');
@@ -192,11 +193,11 @@ for (const dark of [false, true]) {
     expect(header.brandText).toBe('Chefs’ Compass');
     expect(header.brandDisplay).not.toBe('none');
     expect(header.brand.width).toBeGreaterThan(90);
-    expect(header.brand.right).toBeLessThanOrEqual(header.bell.left + 1);
+    expect(header.brand.right).toBeLessThanOrEqual(header.fav.left + 1);
     expect(header.bell.right).toBeLessThanOrEqual(header.lang.left + 9);
-    expect(header.fav.top).toBeGreaterThanOrEqual(header.logo.bottom - 2);
-    expect(Math.abs(header.fav.left - header.logo.left)).toBeLessThanOrEqual(2);
-    expect(header.search.left).toBeGreaterThanOrEqual(header.fav.right + 4);
+    expect(Math.abs(header.fav.top - header.bell.top)).toBeLessThanOrEqual(2);
+    expect(header.fav.right).toBeLessThanOrEqual(header.bell.left + 1);
+    expect(header.search.top).toBeGreaterThanOrEqual(header.fav.bottom - 1);
     expect(header.logoRects).toBe(0);
     expect(header.logoBackground).toBe('rgba(0, 0, 0, 0)');
     expect(header.logoColor).toBe(dark ? 'rgb(245, 130, 32)' : 'rgb(179, 74, 0)');
