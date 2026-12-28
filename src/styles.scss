@@ -844,3 +844,16 @@ body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer fa-icon {
   color: #ffab73 !important;
 }
 body:not(.chat-open-mobile) .wrapper.wrapper app-footer * { text-shadow: none !important; }
+
+/* Interface utilisateur : empêcher la sélection de texte, garder les champs éditables. */
+body, body *:not(input):not(textarea):not(select):not([contenteditable="true"]):not([contenteditable=""]) {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none;
+}
+body input, body textarea, body select,
+body [contenteditable="true"], body [contenteditable=""] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default;
+}
