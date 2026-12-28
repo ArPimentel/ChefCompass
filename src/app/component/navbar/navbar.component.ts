@@ -120,7 +120,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.sessionEndedSubscription = new Subscription();
   }
 
-  ngOnInit(): void {    window.dispatchEvent(new Event('chefcompass-ready')); document.getElementById('cc-launch')?.remove(); const appRoot = document.querySelector('app-root') as (HTMLElement & { inert: boolean }) | null; if (appRoot) appRoot.inert = false;
+  ngOnInit(): void {    window.dispatchEvent(new Event('chefcompass-ready'));
     const savedTheme = localStorage.getItem('chefcompass-dark');
     this.dark = savedTheme === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : savedTheme === '1';
     document.body.classList.toggle('dark-mode', this.dark);
