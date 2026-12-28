@@ -24,7 +24,7 @@ export function hasCulinaryWord(s: string): boolean { return words(s).some((w) =
 export const culinaryTitleValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v = String(c.value || '').trim();
   if (!v) return null;
-  return isGibberish(v) || !hasCulinaryWord(v) ? { culinaryTitle: true } : null;
+  return isGibberish(v) ? { culinaryTitle: true } : null; // noms de plats réels acceptés (Pabellón criollo…) sans mot cuisine imposé
 };
 export const culinaryIngredientValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
   const v = String(c.value || '').trim();

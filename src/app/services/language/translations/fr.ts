@@ -3,6 +3,8 @@
 // ici uniquement des données, aucune logique.
 
 export const FR: Record<string, string> = {
+  'Sign in to add a recipe': 'Connecte-toi pour ajouter une recette', 'Only approved community members can publish a recipe. Sign in with your account to continue.': 'Seuls les membres approuvés de la communauté peuvent publier une recette. Connecte-toi avec ton compte pour continuer.', 'Sign in': 'Se connecter', 'Please give your recipe a name (3 to 80 characters).': 'Donne un nom à ta recette (3 à 80 caractères).',
+
   'Cook now': 'Cuisine maintenant', 'ounces': 'onces', 'ounce': 'once', 'cooled': 'refroidi', 'cups': 'tasses', 'cup': 'tasse',
   'Select all': 'Tout sélectionner', 'selected': 'sélectionnées', 'All recipes': 'Toutes les recettes', 'No recipe yet.': 'Aucune recette pour l’instant.', 'Maximum 50 recipes at a time.': 'Maximum 50 recettes à la fois.', 'Request deletion of the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.': 'Demander la suppression des recettes sélectionnées ? Une confirmation par e-mail administrateur sera requise. Rien n’est encore supprimé.', 'Delete the selected recipes? An admin email confirmation will be required. Nothing is deleted yet.': 'Supprimer les recettes sélectionnées ? Une confirmation par e-mail administrateur sera requise. Rien n’est encore supprimé.', 'Keep my recipes': 'Garder mes recettes',
   'Next': 'Suivant','Your account was suspended by the administrator.': 'Ton compte a été suspendu par l’administrateur.', 'Your account is active again.': 'Ton compte est de nouveau actif.', 'Your profile is active again.': 'Ton profil est de nouveau actif.', 'Your profile photo was removed by the administrator.': 'Ta photo de profil a été retirée par l’administrateur.',
