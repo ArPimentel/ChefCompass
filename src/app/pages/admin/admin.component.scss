@@ -363,3 +363,13 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .thumb--brand{object-fit:contain!important;padding:5px;background:#fff3e6!important;border:1px solid rgba(198,83,10,.28);box-sizing:border-box}
 
 .field--check input[type=checkbox]{width:22px!important;height:22px;min-height:22px!important;accent-color:#e86a2c;vertical-align:middle;margin-right:8px}
+
+/* Mobile admin modération accessible */
+@media(max-width:900px){
+ .admin{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .admin_tabs{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:8px;background:#fff6ea;border:1px solid #e8c39a;border-radius:18px}
+ .admin_tab{flex:0 0 auto;min-height:50px;pointer-events:auto}
+ .admin--readonly .admin_fieldset .actions button,.admin--readonly .admin_fieldset a{pointer-events:auto;opacity:1;min-height:50px}
+ .member_card .actions{display:flex;flex-wrap:wrap;gap:10px}
+ .member_card .actions .btn{flex:1 1 130px}
+}

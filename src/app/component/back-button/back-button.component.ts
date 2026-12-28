@@ -27,8 +27,7 @@ export class BackButtonComponent {
   constructor(private location: Location, private router: Router, private history: NavigationHistoryService) {}
 
   goBack(): void {
-    const previous = this.history.consumePrevious();
-    if (previous) void this.router.navigateByUrl(previous);
-    else void this.router.navigate([window.location.pathname.startsWith('/profile/') ? '/community' : '/']);
+    if (this.history.canGoBack && window.history.length > 1) { this.location.back(); return; }
+    void this.router.navigate([window.location.pathname.startsWith('/profile/') ? '/community' : '/']);
   }
 }

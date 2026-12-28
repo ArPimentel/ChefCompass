@@ -223,7 +223,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   onAdminTouchStart(event: TouchEvent): void {
     const target = event.target as HTMLElement;
     /* Seul un vrai curseur horizontal garde son geste natif. */
-    if (target.closest('input[type="range"], [data-no-admin-swipe]')) { this.swipeStart = null; return; }
+    if (target.closest('button, a, input, select, textarea, [data-no-admin-swipe]')) { this.swipeStart = null; return; }
     const t = event.changedTouches[0];
     this.swipeStart = t ? { x: t.clientX, y: t.clientY, axis: '' } : null;
   }
