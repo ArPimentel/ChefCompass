@@ -313,10 +313,8 @@ Object.assign(COPY.es, { blank: { eyebrow:'Mensaje de Chefs’ Compass', title:'
 const fixBrand = (v) => String(v == null ? '' : v).replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass').replace(/\bChef Compass\b/g, 'Chefs’ Compass');
 
 function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, steps = [], details = [], extraLinks = [], cta, ctaLink, noteTitle, note, siteUrl, copy }) {
-  const stepsText = steps.length ? '\n' + steps.map((step, i) => `${i + 1}. ${step}`).join('\n') + '\n' : '';
-  const detailsText = details.length ? '\n' + details.map((d) => `${d.label} : ${d.value}`).join('\n') + '\n' : '';
   const extraText = extraLinks.length ? extraLinks.map((l) => `${l.label} :\n${l.href}`).join('\n\n') : '';
-  const text = [hello, title, body + detailsText + stepsText, `${cta} :\n${ctaLink}`, extraText, `${noteTitle}. ${note}`, copy.ignore, `${copy.signature}\n${copy.contact} contact@chef-compass.fr\n${siteUrl}`, copy.footer].filter(Boolean).join('\n\n');
+  const text = [title, `${cta} :\n${ctaLink}`, extraText, `${copy.signature}\n${copy.contact} contact@chef-compass.fr\n${siteUrl}`].filter(Boolean).join('\n\n');
   const stepsHtml = steps.length ? `
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px;border-collapse:separate;border-spacing:0 8px;">
                 ${steps.map((step, i) => `<tr>
@@ -326,15 +324,15 @@ function renderEmail({ lang, subject, preheader, eyebrow, title, hello, body, st
               </table>` : '';
   const detailsHtml = details.length ? `
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 2px;background:#fff7ed;border:1px solid #fed7aa;border-radius:18px;">
-            ${details.map((d) => `<tr>
-              <td style="padding:11px 18px 11px 18px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#9a3412;white-space:nowrap;" valign="top">${escapeHtml(d.label)}</td>
-              <td style="padding:11px 18px 11px 0;font-size:16px;line-height:1.45;color:#4a3426;word-break:break-word;">${escapeHtml(d.value)}</td>
-            </tr>`).join('')}
+            ${details.map((d) => `<tr><td style="padding:12px 18px;">
+              <div style="font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#9a3412;">${escapeHtml(d.label)}</div>
+              <div style="margin-top:4px;font-size:16px;line-height:1.45;color:#4a3426;overflow-wrap:anywhere;">${escapeHtml(d.value)}</div>
+            </td></tr>`).join('')}
           </table>` : '';
   const html = `<!doctype html>
 <html lang="${lang}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${escapeHtml(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f3e7da;font-family:Arial,Helvetica,sans-serif;color:#33261d;">
+<head><meta charset="utf-8"><style>body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${escapeHtml(subject)}</title></head>
+<body style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;padding:0;background:#f3e7da;font-family:Arial,Helvetica,sans-serif;color:#33261d;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7da;padding:28px 12px;">
     <tr><td align="center">
