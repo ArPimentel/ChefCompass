@@ -63,7 +63,7 @@
         <div class="form-row">
           <div class="form">
             <label class="form_label" for="categories">{{ 'Type of dish *' | tr }}</label>
-            <app-filter-select label="Type of dish" [value]="recipeForm.get('categories')?.value" [options]="categoryOptions" (valueChange)="setField('categories',$event)"></app-filter-select>
+            <app-filter-select label="Type of dish" [value]="recipeForm.get('categories')?.value || ''" [options]="categoryOptions" (valueChange)="setField('categories',$event)"></app-filter-select>
             <p class="form_error" *ngIf="isFieldInvalid('categories')">{{ 'Please choose a type of dish.' | tr }}</p>
           </div>
           <div class="form">
@@ -105,7 +105,7 @@
           </div>
           <div class="form">
             <label class="form_label" for="budget">{{ 'Budget' | tr }}</label>
-            <app-filter-select label="Budget" [value]="recipeForm.get('budget')?.value" [options]="budgetSelectOptions" (valueChange)="setField('budget',$event)"></app-filter-select>
+            <app-filter-select label="Budget" [value]="recipeForm.get('budget')?.value || ''" [options]="budgetSelectOptions" (valueChange)="setField('budget',$event)"></app-filter-select>
           </div>
         </div>
         <div class="form-row">
@@ -146,7 +146,7 @@
             </div>
             <div class="ingredient-field ingredient-field--unit">
               <label class="ingredient-mini-label">{{ 'Unit' | tr }}</label>
-              <app-filter-select label="Unit" [value]="group.get('unit')?.value" [options]="unitOptions" (valueChange)="setUnit(i,$event)"></app-filter-select>
+              <app-filter-select label="Unit" [value]="group.get('unit')?.value || ''" [options]="unitOptions" (valueChange)="setUnit(i,$event)"></app-filter-select>
               <p class="form_error" role="alert" *ngIf="(group.get('amount')?.invalid || group.get('unit')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.dirty || group.get('unit')?.dirty || isFormSubmitted)">{{ 'Enter a number above 0 and choose a unit from the list, e.g. 200 g or 1/2 cup.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>
