@@ -47,7 +47,7 @@ test('membre approuvé : commenter et noter, profil officiel sans connexion, con
   await expect(page.locator('.profile_connect-btn')).toHaveCount(0);
   await expect(page.getByText(/Se connecter avec Chefs/)).toHaveCount(0);
 
-  const contact = page.locator('app-footer .footer-contact');
+  const contact = page.locator('app-footer .footer-contact:visible');
   await contact.scrollIntoViewIfNeeded();
   await expect(contact).toBeVisible();
   await expect(contact).toHaveAttribute('href', '/contact');
@@ -65,7 +65,7 @@ test('membre en attente : droits verrouillés clairement, contact en anglais', a
   await expect(page.locator('.recipe_comments--star-btn')).toHaveCount(0);
   await expect(page.locator('#comment')).toHaveCount(0);
   await expect(page.getByText(/awaiting approval: comments unlock/)).toBeVisible();
-  const contact = page.locator('app-footer .footer-contact');
+  const contact = page.locator('app-footer .footer-contact:visible');
   await contact.scrollIntoViewIfNeeded();
   await expect(contact).toContainText('Contact us');
 });
@@ -76,7 +76,7 @@ test('admin inchangé : ni commentaire ni note, contact en espagnol', async ({ p
   await openFirstRecipe(page);
   await expect(page.locator('.recipe_comments--star-btn')).toHaveCount(0);
   await expect(page.locator('#comment')).toHaveCount(0);
-  const contact = page.locator('app-footer .footer-contact');
+  const contact = page.locator('app-footer .footer-contact:visible');
   await contact.scrollIntoViewIfNeeded();
   await expect(contact).toContainText('Contáctanos');
 });

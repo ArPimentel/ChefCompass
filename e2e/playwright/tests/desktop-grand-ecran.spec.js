@@ -82,9 +82,9 @@ test('grand écran 2560/1440 clair/sombre + mobile 390 intact', async ({ page },
   // Mobile 390 intact : bouton Filtrer page visible, réseaux footer visibles.
   await open(page, '/recipes', 390, 844, true);
   await expect(page.locator('app-all-recipes .creation-filters__open')).toBeVisible();
-  await page.locator('footer .footer-social').scrollIntoViewIfNeeded();
-  await expect(page.locator('footer .footer-social a[href*="instagram.com/chefscompass.lille"]')).toBeVisible();
-  await expect(page.locator('footer .footer-social a[href*="facebook.com/profile.php?id=61598260462452"]')).toBeVisible();
+  await page.locator('footer .footer-mobile-icons').scrollIntoViewIfNeeded();
+  await expect(page.locator('footer .footer-mobile-icons a[href*="instagram.com/chefscompass.lille"]')).toBeVisible();
+  await expect(page.locator('footer .footer-mobile-icons a[href*="facebook.com/profile.php?id=61598260462452"]')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -92,7 +92,7 @@ test('grand écran 2560/1440 clair/sombre + mobile 390 intact', async ({ page },
 test('réseaux sociaux footer + À propos, nouvel onglet', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   await open(page, '/about', 2560, 1080, true);
-  for (const scope of ['footer .footer-social', '.about-social']) {
+  for (const scope of ['footer .content .footer-social', '.about-social']) {
     const insta = page.locator(`${scope} a[href="https://www.instagram.com/chefscompass.lille"]`);
     const fb = page.locator(`${scope} a[href="https://www.facebook.com/profile.php?id=61598260462452"]`);
     await expect(insta).toBeVisible();

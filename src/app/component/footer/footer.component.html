@@ -36,4 +36,28 @@
       </button>
     </div>
   </div>
+
+  <!-- Mobile : cinq pictogrammes en file, copyright dessous. -->
+  <div class="footer-mobile">
+    <nav class="footer-mobile-icons" [attr.aria-label]="'Chefs’ Compass' | tr">
+      <a [routerLink]="['/about']" class="about-link" [attr.aria-label]="'About' | tr">
+        <fa-icon [icon]="faPeopleGroup" aria-hidden="true"></fa-icon>
+      </a>
+      <a [routerLink]="['/confidentialite']" class="footer-link" [attr.aria-label]="'Privacy' | tr">
+        <fa-icon [icon]="faShieldHalved" aria-hidden="true"></fa-icon>
+      </a>
+      <a [routerLink]="['/contact']" class="footer-contact" [attr.aria-label]="'Contact us' | tr">
+        <fa-icon [icon]="faEnvelope" aria-hidden="true"></fa-icon>
+      </a>
+      <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr">
+        <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
+      </a>
+      <a href="https://www.facebook.com/profile.php?id=61598260462452" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'Follow Chefs’ Compass on Facebook' | tr">
+        <fa-icon [icon]="faFacebook" aria-hidden="true"></fa-icon>
+      </a>
+    </nav>
+    <p class="footer-mobile-copyright">{{ '© 2023–2026 Chefs’ Compass. All rights reserved' | tr }}</p>
+  </div>
 </footer>
