@@ -42,7 +42,7 @@ for (const c of cases) {
     const direct = page.locator('.contact-direct a');
     await expect(direct).toHaveAttribute('href', 'mailto:contact@chef-compass.fr');
     await expect(direct).toContainText('contact@chef-compass.fr');
-    const footerContact = page.locator('app-footer .footer-contact');
+    const footerContact = page.locator('app-footer .footer-contact:visible');
     await footerContact.scrollIntoViewIfNeeded();
     await expect(footerContact).toHaveAttribute('href', '/contact');
   });

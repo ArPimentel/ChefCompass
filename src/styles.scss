@@ -266,6 +266,42 @@ html,body{overflow-anchor:none}
   }
 }
 
+
+/* Footer mobile Android/iPhone Capacitor, identique toutes sections :
+   cinq pictogrammes en file, copyright dessous.
+   Accueil compris, desktop intact. */
+@media (max-width: 900px) {
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .content {
+    display: none !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer footer {
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    overflow: visible !important; padding: 0 !important;
+    background: #fff8f1 !important; color: #3b2a20 !important;
+  }
+  body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer footer {
+    background: #211914 !important; color: #f3e9df !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile {
+    display: block !important; background: #fff8f1 !important; color: #3b2a20 !important;
+  }
+  body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile {
+    background: #211914 !important; color: #f3e9df !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile :where(a, button, span, p, small) {
+    text-shadow: none !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile-copyright {
+    color: inherit !important;
+  }
+  body:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile-icons a {
+    color: #9a3d08 !important; background: transparent !important;
+  }
+  body.dark-mode:not(.chat-open-mobile) .wrapper.wrapper app-footer .footer-mobile-icons a {
+    color: #ffab73 !important;
+  }
+}
+
 /* Réseaux header : desktop uniquement, petites icônes à droite.
    Mobile/tablette tactile : aucun affichage, footer inchangé. */
 body app-navbar header .nav-social { display: none !important; }

@@ -146,3 +146,32 @@
 .content { height: auto; min-height: 65px; }
 .footer-link:hover{color:#7c2d12}
 :host-context(body.dark-mode) .footer-link{color:#ffab73}
+
+/* Mobile Android/iPhone Capacitor : même footer toutes sections,
+   cinq pictogrammes en file, copyright dessous.
+   Desktop : bloc mobile masqué, footer historique intact. */
+.footer-mobile { display: none; }
+@media (max-width: 900px) {
+  .footer-mobile {
+    display: block; box-sizing: border-box; width: 100%; height: 76px;
+    padding: 4px 12px 8px; text-align: center;
+    background: #fff8f1; color: #3b2a20;
+  }
+  :host-context(body.dark-mode) .footer-mobile { background: #211914; color: #f3e9df; }
+  .footer-mobile-icons {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .footer-mobile-icons a {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: transparent;
+    color: #9a3d08; text-decoration: none;
+  }
+  :host-context(body.dark-mode) .footer-mobile-icons a { color: #ffab73; }
+  .footer-mobile-icons fa-icon { font-size: 1.35rem; }
+  .footer-mobile-icons a:focus-visible { outline: 3px solid #c6530a; outline-offset: -3px; }
+  .footer-mobile-copyright {
+    margin: 0; padding-top: 2px; font-size: .76rem; line-height: 1.25;
+    text-align: center; opacity: .9;
+  }
+}

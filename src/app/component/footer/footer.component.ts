@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { faEnvelope, faMoon, faPeopleGroup, faSun} from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faMoon, faPeopleGroup, faShieldHalved, faSun} from "@fortawesome/free-solid-svg-icons";
 import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
 
 @Component({
@@ -14,6 +14,7 @@ export class FooterComponent implements OnInit, OnDestroy {
     faEnvelope = faEnvelope;
     faFacebook = faFacebook;
     faInstagram = faInstagram;
+    faShieldHalved = faShieldHalved;
     dark = false;
     private themeListener = (event: Event) => { this.dark = !!(event as CustomEvent).detail; };
     ngOnInit(): void {
