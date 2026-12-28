@@ -28,6 +28,18 @@ for (const route of routes) {
       await expect(page.locator('header .nav-bell')).toBeVisible();
     }
 
+    // Header mobile raccourci : étoile à côté de la cloche,
+    // hauteur réduite (recherche Recettes en ligne 2 seulement).
+    if (vp && vp.width <= 900 && route !== '/') {
+      const fav = await page.locator('header .nav-fav').boundingBox();
+      const bell = await page.locator('header .nav-bell').boundingBox();
+      const head = await page.locator('header').first().boundingBox();
+      expect(fav && bell && head).toBeTruthy();
+      expect(Math.abs(fav.y - bell.y)).toBeLessThanOrEqual(2);
+      expect(fav.x + fav.width).toBeLessThanOrEqual(bell.x + 1);
+      expect(head.height).toBeLessThanOrEqual(route === '/recipes' ? 112 : 62);
+    }
+
     await gear.click();
     const menu = page.locator('.settings-menu');
     await expect(menu).toBeVisible();

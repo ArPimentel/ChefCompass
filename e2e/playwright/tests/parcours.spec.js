@@ -79,7 +79,7 @@ test('recettes mobile : cloche sans chevaucher le titre', async ({ page }) => {
   expect(boites.cloche.right, 'cloche avant la langue, à droite').toBeLessThanOrEqual(boites.langue.left + 1);
 });
 
-test('recettes mobile : recherche ouverte sans recouvrir étoile favoris', async ({ page }) => {
+test('recettes mobile : étoile à côté de la cloche, recherche dessous', async ({ page }) => {
   const vp = page.viewportSize();
   test.skip(!vp || vp.width > 640, 'mobile seulement');
   await page.goto('/recipes');
@@ -93,8 +93,12 @@ test('recettes mobile : recherche ouverte sans recouvrir étoile favoris', async
              cloche: r('app-navbar header .nav-bell'), langue: r('app-navbar header .nav-lang') };
   });
   expect(boites.etoile && boites.barre, 'étoile et recherche présentes').toBeTruthy();
-  expect(boites.etoile.right, 'étoile avant la recherche ouverte, sans superposition')
-    .toBeLessThanOrEqual(boites.barre.left + 1);
+  expect(boites.etoile.right, 'étoile à côté de la cloche')
+    .toBeLessThanOrEqual(boites.cloche.left + 1);
+  expect(Math.abs(boites.etoile.top - boites.cloche.top), 'étoile et cloche même ligne')
+    .toBeLessThanOrEqual(2);
+  expect(boites.barre.top, 'recherche dessous, sans recouvrir étoile/cloche')
+    .toBeGreaterThanOrEqual(boites.etoile.bottom - 1);
   expect(boites.cloche.right, 'cloche avant la langue, à droite')
     .toBeLessThanOrEqual(boites.langue.left + 1);
 });

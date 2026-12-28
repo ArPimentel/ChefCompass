@@ -356,3 +356,77 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
 body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.settings-menu.settings-menu {
   top: calc(100% + 8px) !important;
 }
+
+/* Header mobile raccourci (Arturo 2026-12-28) : étoile Favoris
+   à côté de la cloche, écrou paramètres à droite, une seule ligne
+   d'actions. Recherche Recettes pleine largeur en ligne 2.
+   Sans recherche, plus de ligne 2 : hauteur réduite.
+   Desktop inchangé : bloc limité mobile/tablette tactile. */
+@media (max-width: 900px), (max-width: 1023px) and (pointer: coarse) {
+  body app-navbar header.header--home.header--home.header--home,
+  body app-navbar header:not(.header--home):not(.header--home):not(.header--home),
+  body .wrapper--home app-navbar header.header--home.header--home.header--home {
+    grid-template-columns: minmax(0, 1fr) 44px 44px 44px !important;
+    grid-template-rows: 44px auto !important;
+    column-gap: 6px !important;
+    row-gap: 6px !important;
+    padding: 6px 12px !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body app-navbar header .chefs-compass.chefs-compass.chefs-compass,
+  body app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    grid-column: 1 !important; grid-row: 1 !important;
+    justify-self: start !important; align-self: center !important;
+    min-width: 0 !important; margin: 0 !important;
+  }
+  body app-navbar header .home-cook-now.home-cook-now.home-cook-now {
+    min-height: 44px !important; max-height: 44px !important;
+  }
+  body app-navbar header:not(.header--home) .nav-fav.nav-fav.nav-fav.nav-fav {
+    grid-column: 2 !important; grid-row: 1 !important;
+    justify-self: center !important; align-self: center !important;
+    display: inline-flex !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; padding: 0 !important;
+    visibility: visible !important; opacity: 1 !important;
+    pointer-events: auto !important; transform: none !important;
+  }
+  body app-navbar header .nav-bell.nav-bell.nav-bell.nav-bell {
+    grid-column: 3 !important; grid-row: 1 !important;
+    justify-self: center !important; align-self: center !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header .nav-lang.nav-lang.nav-lang.nav-lang {
+    grid-column: 4 !important; grid-row: 1 !important;
+    justify-self: end !important; align-self: center !important;
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    margin: 0 !important; transform: none !important;
+  }
+  body app-navbar header.header--recipes .search.search.search.search {
+    grid-column: 1 / -1 !important; grid-row: 2 !important;
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  body app-navbar header.header--recipes .search-bar.search-bar.search-bar {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; box-sizing: border-box !important;
+  }
+  body app-navbar header .search_module--input.search_module--input {
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  }
+  body app-navbar header .search_burger.search_burger,
+  body app-navbar header .search_burger--button.search_burger--button {
+    width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important;
+    max-width: 44px !important; max-height: 44px !important;
+    flex: 0 0 44px !important;
+  }
+}
