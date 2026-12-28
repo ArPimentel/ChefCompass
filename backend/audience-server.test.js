@@ -10,8 +10,8 @@ const stub = http.createServer((req, res) => { let d=''; req.on('data',c=>d+=c);
   const server = require('./server');
   await new Promise((r) => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const call = async (path, method='GET', body, token) => {
-    const res = await fetch(base + path, { method, headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer '+token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const call = async (path, method='GET', body, token, extraHeaders = {}) => {
+    const res = await fetch(base + path, { method, headers: { 'Content-Type':'application/json', 'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36', Origin:'https://chef-compass.fr', 'Accept-Language':'fr-FR', ...(token ? { Authorization:'Bearer '+token } : {}), ...extraHeaders }, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, data: await res.json().catch(() => ({})) };
   };
   const counts = async (token) => (await call('/admin/audience','GET',null,token)).data.periods[30];
@@ -108,6 +108,19 @@ const stub = http.createServer((req, res) => { let d=''; req.on('data',c=>d+=c);
     assert.strictEqual(r.status, 200); assert.ok(r.data.deletedEvents >= 2);
     now = await counts(adminToken);
     for (const key of Object.keys(now)) assert.strictEqual(now[key], 0, key + ' pas à zéro');
+    // Robot rejeté, suspect en quarantaine, humain compté une fois.
+    await call('/audience/events','POST',{ type:'recipe_opened', subjectId:String(seed.id) }, null, { 'User-Agent':'Googlebot/2.1' });
+    await call('/audience/events','POST',{ type:'recipe_opened', subjectId:String(seed.id) }, null, { 'User-Agent':'curl/8.0' });
+    let quality = (await call('/admin/audience','GET',null,adminToken)).data;
+    assert.strictEqual(quality.periods[30].recipe_opened, 0);
+    await call('/audience/events','POST',{ type:'recipe_opened', subjectId:String(seed.id) }, null, { Origin:'https://example.invalid' });
+    quality = (await call('/admin/audience','GET',null,adminToken)).data;
+    assert.strictEqual(quality.periods[30].recipe_opened, 0);
+    assert.strictEqual(quality.quality.quarantinedEvents, 1);
+    await call('/audience/events','POST',{ type:'recipe_opened', subjectId:String(seed.id) });
+    await call('/audience/events','POST',{ type:'recipe_opened', subjectId:String(seed.id) });
+    quality = (await call('/admin/audience','GET',null,adminToken)).data;
+    assert.strictEqual(quality.periods[30].recipe_opened, 1);
     console.log('audience-server.test.js OK');
   } finally { server.close(); stub.close(); }
 })().catch((e) => { console.error(e); stub.close(); process.exit(1); });

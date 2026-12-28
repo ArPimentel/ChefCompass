@@ -489,16 +489,39 @@
       </article>
       <p class="empty" *ngIf="!audience">{{ 'No audience figures yet.' | tr }}</p>
       <ng-container *ngIf="audience">
-        <h3>{{ 'Members' | tr }} — 30 / 60 / 90 {{ 'days' | tr }}</h3>
-        <ul>
-          <li>{{ 'Registrations' | tr }} : {{ audience.periods[30].registration }} / {{ audience.periods[60].registration }} / {{ audience.periods[90].registration }}</li>
-          <li>{{ 'Approved profiles' | tr }} : {{ audience.periods[30].profile_approved }} / {{ audience.periods[60].profile_approved }} / {{ audience.periods[90].profile_approved }}</li>
-          <li>{{ 'Published recipes' | tr }} : {{ audience.periods[30].recipe_published }} / {{ audience.periods[60].recipe_published }} / {{ audience.periods[90].recipe_published }}</li>
-          <li>{{ 'Opened recipes' | tr }} : {{ audience.periods[30].recipe_opened }} / {{ audience.periods[60].recipe_opened }} / {{ audience.periods[90].recipe_opened }}</li>
-          <li>{{ 'Favourites' | tr }} : {{ audience.periods[30].favorite_added }} / {{ audience.periods[60].favorite_added }} / {{ audience.periods[90].favorite_added }}</li>
-          <li>{{ 'Shares' | tr }} : {{ audience.periods[30].recipe_shared }} / {{ audience.periods[60].recipe_shared }} / {{ audience.periods[90].recipe_shared }}</li>
-          <li>{{ 'Discussions' | tr }} : {{ audience.periods[30].discussion_opened }} / {{ audience.periods[60].discussion_opened }} / {{ audience.periods[90].discussion_opened }}</li>
-        </ul>
+        <p class="member_bio" *ngIf="audience.quality">{{ 'Suspect events in quarantine, not counted' | tr }} : {{ audience.quality.quarantinedEvents }}</p>
+        <p class="member_bio">{{ 'Cumulative periods: 30 days are included in 60 days, and 60 days in 90 days.' | tr }}</p>
+        <article class="member_card" *ngIf="audience.indicators">
+          <h3>{{ 'Growth' | tr }} — 30 / 60 / 90 {{ 'days' | tr }}</h3>
+          <ul>
+            <li>{{ 'New members' | tr }} : {{ audience.indicators.growth.periods[30].newMembers }} / {{ audience.indicators.growth.periods[60].newMembers }} / {{ audience.indicators.growth.periods[90].newMembers }}</li>
+            <li>{{ 'Approved profiles' | tr }} : {{ audience.indicators.growth.periods[30].approvedProfiles }} / {{ audience.indicators.growth.periods[60].approvedProfiles }} / {{ audience.indicators.growth.periods[90].approvedProfiles }}</li>
+          </ul>
+        </article>
+        <article class="member_card" *ngIf="audience.indicators">
+          <h3>{{ 'Activity' | tr }}</h3>
+          <p class="member_bio">{{ 'An active member has opened or published a recipe, added a favourite, shared a recipe, opened a discussion or sent a message. Registrations and approvals do not count as activity.' | tr }}</p>
+          <ul>
+            <li>{{ 'Weekly active members (WAU, 7 days)' | tr }} : {{ audience.indicators.activity.weeklyActiveMembers }}</li>
+            <li>{{ 'Monthly active members (MAU, 30 days)' | tr }} : {{ audience.indicators.activity.monthlyActiveMembers }}</li>
+            <li>{{ 'Members who published a recipe' | tr }} — 30 / 60 / 90 {{ 'days' | tr }} : {{ audience.indicators.activity.publishers[30] }} / {{ audience.indicators.activity.publishers[60] }} / {{ audience.indicators.activity.publishers[90] }}</li>
+          </ul>
+        </article>
+        <article class="member_card" *ngIf="audience.indicators">
+          <h3>{{ 'Engagement' | tr }} — 30 / 60 / 90 {{ 'days' | tr }}</h3>
+          <ul>
+            <li>{{ 'Recipe views' | tr }} : {{ audience.indicators.engagement.periods[30].recipeViews }} / {{ audience.indicators.engagement.periods[60].recipeViews }} / {{ audience.indicators.engagement.periods[90].recipeViews }}</li>
+            <li>{{ 'Distinct members who viewed a recipe' | tr }} : {{ audience.indicators.engagement.periods[30].distinctMembersViewed }} / {{ audience.indicators.engagement.periods[60].distinctMembersViewed }} / {{ audience.indicators.engagement.periods[90].distinctMembersViewed }}</li>
+            <li>{{ 'Anonymous recipe views (unique anonymous visitors cannot be identified)' | tr }} : {{ audience.indicators.engagement.periods[30].anonymousRecipeViews }} / {{ audience.indicators.engagement.periods[60].anonymousRecipeViews }} / {{ audience.indicators.engagement.periods[90].anonymousRecipeViews }}</li>
+            <li>{{ 'Favourites' | tr }} : {{ audience.indicators.engagement.periods[30].favorites }} / {{ audience.indicators.engagement.periods[60].favorites }} / {{ audience.indicators.engagement.periods[90].favorites }}</li>
+            <li>{{ 'Shares' | tr }} : {{ audience.indicators.engagement.periods[30].shares }} / {{ audience.indicators.engagement.periods[60].shares }} / {{ audience.indicators.engagement.periods[90].shares }}</li>
+            <li>{{ 'Discussions' | tr }} : {{ audience.indicators.engagement.periods[30].discussions }} / {{ audience.indicators.engagement.periods[60].discussions }} / {{ audience.indicators.engagement.periods[90].discussions }}</li>
+            <li>{{ 'Messages' | tr }} : {{ audience.indicators.engagement.periods[30].messages }} / {{ audience.indicators.engagement.periods[60].messages }} / {{ audience.indicators.engagement.periods[90].messages }}</li>
+            <li *ngIf="audience.indicators.engagement.returnRate.measurable">{{ 'Member return rate' | tr }} : {{ audience.indicators.engagement.returnRate.percent }} % ({{ audience.indicators.engagement.returnRate.returned }}/{{ audience.indicators.engagement.returnRate.cohort }})</li>
+            <li *ngIf="!audience.indicators.engagement.returnRate.measurable">{{ 'Member return rate' | tr }} : {{ 'not measurable yet' | tr }} (0/0)</li>
+          </ul>
+          <p class="member_bio">{{ 'Return rate: members whose first meaningful action was at least 7 days ago and who acted again on another Europe/Paris calendar day within 30 days.' | tr }}</p>
+        </article>
         <h3>{{ 'Hidden partners' | tr }}</h3>
         <p class="empty" *ngIf="!audience.partners?.length">{{ 'No partner measured yet. No partner is published or contacted.' | tr }}</p>
         <article *ngFor="let partner of audience.partners" class="member_card">

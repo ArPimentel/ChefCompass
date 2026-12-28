@@ -17,7 +17,7 @@ const { translateTexts } = require('./translation');
 const { checkCommentLanguage } = require('./profanity');
 const { validateCommentContent } = require('./comment-quality');
 const { anonymizeDeletionRequest, anonymizeHistoryEntry, cleanupRetention } = require('./retention');
-const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, isAutomatedUserAgent, isLocalOrigin, makeEvent, summarize: summarizeAudience, isExcludedUser, markExcluded } = require('./audience');
+const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, classifyAudienceClient, createAudienceGuard, makeEvent, summarize: summarizeAudience, isExcludedUser, markExcluded } = require('./audience');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [], audienceEvents = [];
@@ -29,6 +29,8 @@ const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, 
 // Jamais d'IP, de GPS ni de ville déduite ; seule la ville choisie
 // à la main dans le profil peut accompagner un événement membre.
 const audienceExcludedUser = isExcludedUser;
+const audienceGuard = createAudienceGuard();
+const audienceSalt = crypto.randomBytes(16).toString('hex');
 function isTestRecipe(recipe) {
   return Boolean(recipe) && (recipe.isTestRecipe === true || audienceExcludedUser(recipe.ownerId ? userById(recipe.ownerId) : null));
 }
@@ -1156,16 +1158,39 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     return send(res, 200, { ok: true, deleted: results.filter((x) => x.ok).length, results });
   }
   if (url.pathname === '/audience/events' && req.method === 'POST') {
-    if (rateLimited('audience:' + req.socket.remoteAddress)) return send(res, 429, { error: 'rate-limited' });
     if (!CLIENT_EVENT_TYPES.includes(b.type)) return send(res, 400, { error: 'invalid-event' });
     if (b.type === 'partner_click' && !PARTNER_ACTIONS.includes(b.action)) return send(res, 400, { error: 'invalid-action' });
     const partnerEvent = String(b.type).startsWith('partner_') || b.type === 'where_to_find_viewed';
     if (partnerEvent && !cleanId(b.partnerId)) return send(res, 400, { error: 'partner-required' });
-    // Tests locaux/automatisés et robots : réponse normale, aucun compteur.
-    if (isLocalOrigin(req.headers.origin) || isAutomatedUserAgent(req.headers['user-agent'])) return send(res, 202, { ok: true, ignored: true });
     const viewer = auth(req);
-    await trackAudience(b.type, viewer, { subjectId: b.subjectId, partnerId: b.partnerId, action: b.action, source: b.source });
-    return send(res, 202, { ok: true });
+    const verdict = classifyAudienceClient({
+      userAgent: req.headers['user-agent'], origin: req.headers.origin,
+      acceptLanguage: req.headers['accept-language'], secFetchSite: req.headers['sec-fetch-site'],
+      authenticated: Boolean(viewer), allowedOrigin: allowedOrigins.has(req.headers.origin),
+    });
+    // Empreinte éphémère hachée en mémoire seulement : ni IP ni
+    // User-Agent ne sont conservés ou journalisés.
+    const ephemeral = crypto.createHash('sha256').update(audienceSalt + '|' + (req.socket.remoteAddress || '') + '|' + (req.headers['user-agent'] || '')).digest('hex').slice(0, 24);
+    const key = viewer ? 'member:' + viewer.id : 'anon:' + ephemeral;
+    if (rateLimited('audience:' + key)) return send(res, 429, { error: 'rate-limited' });
+    // Après redémarrage, un membre ne recompte pas la même ouverture
+    // dans la fenêtre courte grâce aux événements déjà persistés.
+    const windowMs = b.type === 'recipe_opened' ? 30 * 60000 : 2 * 60000;
+    const persistedDuplicate = Boolean(viewer) && audienceEvents.some((e) => e.type === b.type
+      && String(e.actorId || '') === String(viewer.id)
+      && String(e.subjectId || '') === String(b.subjectId || '')
+      && String(e.partnerId || '') === String(b.partnerId || '')
+      && String(e.data?.source || '') === String(b.source || '')
+      && Date.now() - Date.parse(e.createdAt) < windowMs);
+    if (persistedDuplicate) return send(res, 202, { ok: true, ignored: true, duplicate: true });
+    const decision = audienceGuard({ key, type: b.type, subjectId: b.subjectId, partnerId: b.partnerId, source: b.source, ...verdict });
+    if (decision.action === 'reject' || decision.action === 'duplicate') return send(res, 202, { ok: true, ignored: true, duplicate: decision.action === 'duplicate' });
+    await trackAudience(b.type, viewer, {
+      subjectId: b.subjectId, partnerId: b.partnerId, action: b.action, source: b.source,
+      classification: verdict.classification === 'human' ? 'human' : 'suspect',
+      quarantined: decision.action === 'quarantine',
+    });
+    return send(res, 202, { ok: true, quarantined: decision.action === 'quarantine' });
   }
   if (url.pathname === '/health') return send(res, 200, { ok: true, recipes: recipes.length, persistence: store.mode, databaseConfigured: Boolean(process.env.DATABASE_URL), persistenceError: Boolean(store.lastError) });
   if (url.pathname === '/contact' && req.method === 'POST') {
@@ -1357,6 +1382,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       const persisted = await store.deleteAllAudienceEvents();
       if (store.mode === 'postgres' && !persisted) return send(res, 503, { error: 'persistence-failed' });
       audienceEvents.length = 0;
+      audienceGuard.reset();
       const excluded = excludedAudienceIds();
       console.info('[admin] audience reset to zero', { deletedEvents, by: session.id });
       return send(res, 200, { ok: true, deletedEvents, audience: summarizeAudience(audienceEvents, Date.now(), excluded.actorIds, excluded.subjectIds) });
