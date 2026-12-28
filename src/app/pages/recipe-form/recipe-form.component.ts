@@ -75,10 +75,10 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
   get authRequired(): boolean { return !this.api.hasToken; }
   openLogin(): void { this.loginModal.open(); }
-  get categoryOptions(){return this.categories.map(c=>({value:c.categoryName,label:c.categoryName}));}
-  get budgetSelectOptions(){return this.budgetOptions.map(b=>({value:b,label:b}));}
-  get allergenOptions(){return this.allergensData.map(a=>({value:String(a.id),label:a.allergenName}));}
-  get dietOptions(){return this.dietsData.map(d=>({value:String(d.id),label:d.dietName}));}
+  get categoryOptions(){return this.categories.map(c=>({value:String(c.categoryName),label:String(c.categoryName)}));}
+  get budgetSelectOptions(){return this.budgetOptions.map(b=>({value:String(b),label:String(b)}));}
+  get allergenOptions(){return this.allergensData.map(a=>({value:String(a.id),label:String(a.allergenName)}));}
+  get dietOptions(){return this.dietsData.map(d=>({value:String(d.id),label:String(d.dietName)}));}
   get unitOptions(){return this.units.map(u=>({value:String(u),label:String(u)}));}
   setField(k:string,v:string){this.recipeForm.get(k)?.setValue(v);this.recipeForm.get(k)?.markAsTouched();}
   setUnit(i:number,v:string){this.ingredients.at(i).get('unit')?.setValue(v);}
