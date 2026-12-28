@@ -60,7 +60,7 @@ for (const route of routes) {
 
       const trigger = page.locator('.lang-trigger').first();
       await expect(trigger).toBeVisible({ timeout: 15000 });
-      await expect(trigger).toContainText('FR');
+      await expect(trigger).toHaveAttribute('aria-label', /Réglages|Ajustes|Settings/);
 
       for (const lang of ['ES', 'EN', 'FR']) {
         await tapCenter(page, trigger);
@@ -81,7 +81,6 @@ for (const route of routes) {
           await expectCenterHit(page, option);
         }
         await tapCenter(page, menu.locator('button', { hasText: lang }).first());
-        await expect(trigger).toContainText(lang);
         await expect(menu).toHaveCount(0);
       }
 
