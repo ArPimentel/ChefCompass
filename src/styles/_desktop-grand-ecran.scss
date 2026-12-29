@@ -661,3 +661,47 @@ body .wrapper--home app-navbar header.header--home .nav-lang .settings-menu.sett
   body app-footer .footer { grid-area: center !important; }
   body app-footer .about { grid-area: about !important; }
 }
+
+/* Arturo 2026-12-29 : /recipes desktop, cartes coupées à droite,
+   marge gauche forte, grille asymétrique. Desktop = vraie grille
+   complète et symétrique (plus de rangée carrousel décalée),
+   mobile 390 intact (carrousel tactile conservé). */
+@media (min-width: 901px) {
+  body app-all-recipes app-recipesdisplay section {
+    width: 100% !important; max-width: 100% !important;
+    margin-inline: 0 !important; padding-inline: 32px !important;
+    box-sizing: border-box !important;
+  }
+  body app-all-recipes .allrecipes_container {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    overflow: visible !important; box-sizing: border-box !important;
+  }
+  body app-all-recipes .allrecipes_container > .infinite-scroll {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 4px 0 14px !important;
+    overflow: visible !important; transform: none !important;
+    box-sizing: border-box !important;
+  }
+  body app-all-recipes .allrecipes_container--card {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+    justify-content: stretch !important; align-items: start !important;
+    gap: 24px !important; width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    transform: none !important; box-sizing: border-box !important;
+  }
+  body app-all-recipes .allrecipes_container--card > app-card-recipes {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    margin: 0 !important; box-sizing: border-box !important;
+  }
+  body app-all-recipes app-card-recipes .card {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; box-sizing: border-box !important;
+  }
+  body app-all-recipes .allrecipes_container--card--buttons,
+  body app-all-recipes .carousel-counter { display: none !important; }
+  /* En-tête aéré desktop : recherche respirante, icônes espacées. */
+  body app-navbar header { column-gap: 14px !important; }
+  body app-navbar header .search { flex: 0 1 380px !important; min-width: 260px !important; }
+}
