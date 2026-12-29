@@ -109,9 +109,9 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     const editParam = this.route.snapshot.queryParamMap.get('edit') || '';
     if (!editParam) { this.draftEnabled = true; this.restoreDraft(); this.watchDraft(); }
     const editId = Number(editParam);
-    if (editId && this.recipeService.isLocalRecipe(editId)) {
+    if (editId && this.api.hasToken && this.recipeService.isLocalRecipe(editId)) {
       this.recipeService.getAllRecipes().subscribe((all) => {
-        const found = all.find((r) => r.id === editId);
+        const found = all.find((r) => r.id === editId && (!(r as any).ownerId || String((r as any).ownerId) === String(this.api.currentUser?.id || '')));
         if (found && !this.editing) { this.editing = found; this.prefill(found); }
       });
     } else if (editParam && this.api.enabled && this.api.hasToken) {

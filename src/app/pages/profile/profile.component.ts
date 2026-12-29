@@ -394,7 +394,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     else this.name = name;
   }
   /** Modifier/supprimer : seulement tes recettes locales, jamais celles des exemples. */
-  isMine(recipe: Recipe): boolean { return this.isOwnProfile && this.recipesService.isLocalRecipe(recipe.id); }
+  isMine(recipe: Recipe): boolean { const ownerId = (recipe as any).ownerId; return this.isLoggedIn && this.isOwnProfile && this.recipesService.isLocalRecipe(recipe.id) && (!ownerId || String(ownerId) === String(this.api.currentUser?.id || '')); }
   askDelete(recipe: Recipe): void {
     this.confirmOverlay = this.overlayScroll.acquire();
     this.confirmDeleteId = recipe.id;
