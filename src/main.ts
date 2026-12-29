@@ -30,7 +30,18 @@ if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
       if (hadController && !reloading) { reloading = true; window.location.reload(); }
     });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-      .then((registration) => registration.update())
+      .then((registration) => {
+        void registration.update();
+        // Fenêtre/PWA laissée ouverte pendant un déploiement : sans
+        // ce contrôle, l'ancien bundle reste actif indéfiniment
+        // (navigation SPA, aucun rechargement). On revérifie au
+        // retour sur l'onglet et toutes les 5 minutes ; le nouveau
+        // service worker prend la main et controllerchange recharge.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') void registration.update();
+        });
+        window.setInterval(() => { void registration.update(); }, 5 * 60 * 1000);
+      })
       .catch(() => { /* PWA optionnelle */ });
   });
 }
