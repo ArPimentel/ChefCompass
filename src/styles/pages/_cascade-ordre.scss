@@ -968,3 +968,13 @@ body app-navbar header .links_menu .nav-tab.active::after{
 body app-navbar header .links_menu a.active,
 body app-navbar header .links_menu a.nav-tab--active{
   box-shadow:none!important;text-decoration:none!important}
+
+/* Arturo 2026-12-29 desktop Favoris : texte trop collé au bord des
+   cartes. Marges internes constantes et respirantes, desktop seul,
+   mobile inchangé. */
+@media (min-width: 901px) {
+  body app-favorites .favourites-layout app-card-recipes .card_information.card_information {
+    padding: 18px 22px 22px !important;
+    box-sizing: border-box !important;
+  }
+}
