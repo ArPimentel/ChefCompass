@@ -1,0 +1,14 @@
+fieldset { border: 0; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 750; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); }
+.beta-choice {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 16px;
+  border: 1.5px solid #c9a582; border-radius: 16px; background: #ffffff; cursor: pointer;
+}
+.beta-choice input { flex: 0 0 22px; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #c2410c; }
+.beta-choice:focus-within { outline: 3px solid rgba(198, 83, 10, .28); }
+.beta-note { margin: -8px 0 12px; font-size: .92rem; color: #594336; }
+.beta-try { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 18px; color: #9a3412; font-weight: 800; }
+:host-context(body.dark-mode) .beta-choice { background: #17120f; border-color: #a16207; }
+:host-context(body.dark-mode) .beta-note { color: #e8d5bf; }
+:host-context(body.dark-mode) .beta-try { color: #ffab73; }

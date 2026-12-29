@@ -255,3 +255,13 @@ app-logo-and-greeting { width: min(620px, 92vw); }
   .contents { width: 100%; }
   app-logo-and-greeting { width: min(540px, 94vw); }
 }
+
+/* Bêta ouverte : seul appel à l'action du hero, lisible sur la photo. */
+.home-beta {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px;
+  min-height: 48px; margin-top: 16px; padding: 8px 22px; box-sizing: border-box;
+  border-radius: 999px; border: 2px solid rgba(255, 248, 241, .9);
+  background: $cc-orange-800; color: $cc-white; text-decoration: none; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+.home-beta:hover, .home-beta:focus-visible { background: #7c2d12; color: $cc-white; }

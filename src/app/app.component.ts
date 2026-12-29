@@ -146,6 +146,7 @@ export class AppComponent implements OnInit {
         '/community': ['Communauté de chefs | Chefs’ Compass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
         '/conversations': ['Mes discussions | Chefs’ Compass', 'Tes discussions privées et tes invitations Chefs’ Compass.'],
         '/contact': ['Contactez-nous | Chefs’ Compass', 'Une question, une idée ou un problème ? Écris à Chefs’ Compass.'],
+        '/beta': ['Teste la bêta | Chefs’ Compass', 'Teste Chefs’ Compass gratuitement et donne ton avis en 3 questions.'],
         '/about': ['À propos | Chefs’ Compass', 'Chefs’ Compass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
       };
       const page = pages[path];

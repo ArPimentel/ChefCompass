@@ -9,6 +9,7 @@ import { FavoritesComponent } from './pages/favorites/favorites.component';
 import { RecipeFormComponent } from './pages/recipe-form/recipe-form.component';
 import { NotfoundComponent } from './pages/notfound/notfound.component';
 import { ContactComponent } from './pages/contact/contact.component';
+import { BetaComponent } from './pages/beta/beta.component';
 
 export const routes: Routes = [
   { path: '', component: HomepageComponent },
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'confidentialite', component: PrivacyComponent },
   { path: 'privacy', component: PrivacyComponent },
   { path: 'contact', component: ContactComponent },
+  { path: 'beta', component: BetaComponent },
   { path: 'community', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule) },
   { path: 'conversations', loadChildren: () => import('./pages/community/community.module').then((m) => m.CommunityModule), data: { conversationsPage: true } },
   { path: 'profile/:name', loadChildren: () => import('./pages/profile/profile.module').then((m) => m.ProfileModule) },

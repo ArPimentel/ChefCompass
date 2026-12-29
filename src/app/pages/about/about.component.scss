@@ -152,3 +152,5 @@ span {
 :host-context(body.dark-mode) .about-social__links a fa-icon { color: #ffab73; }
 :host-context(body.dark-mode) .about-social__links a:hover,
 :host-context(body.dark-mode) .about-social__links a:focus-visible { background: #3a2a1e; }
+
+.team_member--info .team_bio { margin: 0 0 16px; line-height: 1.5; }
