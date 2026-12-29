@@ -917,3 +917,24 @@ body.dark-mode .auth-required{background:#2b1a12;border-color:#8a6547;color:#f7e
 body.dark-mode .auth-required h2,body.dark-mode .auth-required p{color:#f7ead9!important;-webkit-text-fill-color:#f7ead9!important;opacity:1!important}
 .auth-required button{min-height:50px;padding:12px 26px;border-radius:999px}
 [class*="favorite"][class*="active"],[class*="fav"][aria-pressed="true"],button[aria-pressed="true"] .star{color:#e85d04!important}
+
+/* 2026-12-29 Footer desktop : les colonnes fixes (220/408/280 px) étaient plus
+   étroites que leur contenu, donc Facebook passait sous « Confidentialité » et
+   le bouton clair/sombre sortait du cadre de 76 px. Colonnes au contenu,
+   copyright au-dessus des liens, une seule ligne à droite. */
+@media (min-width:1024px){
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer footer .content.content{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:16px!important}
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer .footer-social{flex-wrap:nowrap!important}
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer footer .footer.footer{width:auto!important;min-width:0!important;padding:0!important;gap:0 8px!important}
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer .footer p{flex:1 0 100%!important;text-align:center!important}
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer .footer :is(.footer-link,.footer-contact){margin:0!important}
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer footer .about.about{width:auto!important;flex-wrap:nowrap!important;gap:8px!important}
+}
+@media (min-width:1024px) and (max-width:1599px){
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer .footer-social small{display:none!important}
+  /* Icône seule : le bouton garde son aria-label. */
+  body:not(.chat-open-mobile) .wrapper.wrapper.wrapper app-footer .settings-toggle span{display:none!important}
+}
+/* Copyright mobile : était blanc sur crème en mode clair. */
+app-footer .footer-mobile .footer-mobile-copyright{color:#3b2a20!important;-webkit-text-fill-color:#3b2a20!important}
+body.dark-mode app-footer .footer-mobile .footer-mobile-copyright{color:#f3e9df!important;-webkit-text-fill-color:#f3e9df!important}

@@ -1,0 +1,62 @@
+<section class="contact-page">
+  <div class="contact-card">
+    <p class="contact-eyebrow">{{ 'Open beta' | tr }}</p>
+    <h1>{{ 'Your opinion on Chefs’ Compass' | tr }}</h1>
+    <p class="contact-intro">{{ 'Try a recipe, then answer 3 questions. Be honest: tell us what is wrong.' | tr }}</p>
+    <a *ngIf="!sent" class="beta-try" routerLink="/recipes">{{ 'See the recipes first' | tr }}</a>
+
+    <div class="contact-success" *ngIf="sent" role="status">
+      <h2>{{ 'Thank you, your feedback has been sent!' | tr }}</h2>
+      <p>{{ 'It helps us improve Chefs’ Compass.' | tr }}</p>
+      <a class="beta-try" routerLink="/recipes">{{ 'Back to the recipes' | tr }}</a>
+    </div>
+
+    <form *ngIf="!sent" (ngSubmit)="submit()" novalidate>
+      <fieldset>
+        <legend>1. {{ 'Did you find a recipe that makes you want to cook?' | tr }}</legend>
+        <label class="beta-choice" *ngFor="let option of foundOptions">
+          <input type="radio" name="found" [value]="option" [(ngModel)]="found" />
+          <span>{{ option | tr }}</span>
+        </label>
+      </fieldset>
+
+      <label for="beta-blocked">2. {{ 'What blocked you, bothered you or was missing?' | tr }}</label>
+      <textarea id="beta-blocked" name="blocked" rows="4" maxlength="2500" [(ngModel)]="blocked"></textarea>
+
+      <fieldset>
+        <legend>3. {{ 'Would you come back to cook with the app?' | tr }}</legend>
+        <label class="beta-choice" *ngFor="let option of returnOptions">
+          <input type="radio" name="comeBack" [value]="option" [(ngModel)]="comeBack" />
+          <span>{{ option | tr }}</span>
+        </label>
+      </fieldset>
+
+      <label for="beta-name">{{ 'Your name' | tr }}</label>
+      <input id="beta-name" name="name" type="text" autocomplete="name" maxlength="80" [(ngModel)]="name" required />
+
+      <label for="beta-email">{{ 'Your email' | tr }}</label>
+      <input
+        id="beta-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        [(ngModel)]="email"
+        placeholder="name@example.com"
+        aria-describedby="beta-email-note"
+        required
+      />
+      <p id="beta-email-note" class="beta-note">{{ 'Only used to reply to you about this test.' | tr }}</p>
+
+      <div class="contact-honeypot" aria-hidden="true">
+        <label for="beta-website">Website</label>
+        <input id="beta-website" name="website" type="text" tabindex="-1" autocomplete="off" [(ngModel)]="website" />
+      </div>
+
+      <p class="contact-error" *ngIf="error" role="alert">{{ error | tr }}</p>
+      <button type="submit" class="contact-submit" [disabled]="busy">
+        {{ (busy ? 'Sending…' : 'Send my feedback') | tr }}
+      </button>
+    </form>
+  </div>
+</section>
