@@ -4,9 +4,9 @@ const LANGS = ['fr', 'en', 'es'];
 
 const DEFAULTS = {
   home: {
-    fr: { title: "Bienvenue sur Chefs’ Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Bienvenue sur Chefs’ Compass. Explore les saveurs et l’inspiration du bout des doigts' },
-    en: { title: "Welcome to Chefs’ Compass", slogan: 'Global flavours from your kitchen', subtitle: "Welcome to Chefs’ Compass. Explore flavors and inspiration at your fingertips" },
-    es: { title: "Bienvenido a Chefs’ Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Bienvenido a Chefs’ Compass. Explora sabores e inspiración al alcance de tu mano' },
+    fr: { title: "Bienvenue sur Chefs’ Compass", slogan: 'Les saveurs du monde depuis ta cuisine', subtitle: 'Explore les saveurs du monde et trouve l’inspiration, directement depuis ta cuisine.' },
+    en: { title: "Welcome to Chefs’ Compass", slogan: 'Global flavours from your kitchen', subtitle: "Explore flavours from around the world and find inspiration, right from your kitchen." },
+    es: { title: "Bienvenido a Chefs’ Compass", slogan: 'Los sabores del mundo desde tu cocina', subtitle: 'Explora los sabores del mundo y encuentra inspiración, directamente desde tu cocina.' },
   },
   maintenance: {
     enabled: false,

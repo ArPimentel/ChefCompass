@@ -11,7 +11,7 @@ const LIMITS = {
   ingredientsMax: 50, stepsMax: 50,
 };
 
-// Règle stricte (Arturo, 2026-12-24) : nom, quantité et unité toujours
+// Règle stricte : nom, quantité et unité toujours
 // séparés. Unités = liste du formulaire (g, kg, ml, l, cup, tablespoon,
 // piece, pinch) et leurs libellés FR/EN/ES. Rien d'autre.
 const UNIT_CAPS = { g: 10000, kg: 50, ml: 10000, l: 50, cup: 50, tablespoon: 100, piece: 100, pinch: 20 };

@@ -177,7 +177,7 @@ async function step(name, fn) {
       assert.ok(!r.data.profiles.some((p) => p.email === 'pending-unverified-e2e@example.com' || (p.firstName + ' ' + p.lastName) === 'Pending Unverified'));
       r = await call('/admin/moderation/queue', 'GET', null, adminToken);
       assert.ok(!r.data.profiles.some((p) => p.email === 'pending-unverified-e2e@example.com'));
-      // Cas Arturo : compte supprimé, reconnexion Google = nouveau compte
+      // Cas membre : compte supprimé, reconnexion Google = nouveau compte
       // vérifié par Google, session immédiate, aucune confirmation e-mail.
       r = await call('/account', 'DELETE', { confirmation: 'SUPPRIMER', recipes: 'anonymize' }, newToken);
       assert.strictEqual(r.status, 200, JSON.stringify(r.data));

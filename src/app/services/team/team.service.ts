@@ -11,7 +11,7 @@ export class TeamService {
     this.Teams = [
       new Teams(
         'assets/arturo.jpg',
-        'Arturo',
+        'Arturo Pimentel',
         'https://github.com/ArPimentel',
         'https://www.linkedin.com/in/arturo-pimentel/'
       ),

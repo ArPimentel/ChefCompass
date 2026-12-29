@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-// Arturo 2026-12-26 : ordinateur grand écran 2560×1080 + réseaux sociaux.
+// ordinateur grand écran 2560×1080 + réseaux sociaux.
 // Géométrie vérifiée en vrai navigateur : colonne 1680, bannières pleine
 // colonne, un seul accès filtres près de la recherche, logo + nom,
 // carte invité centrée, Instagram/Facebook footer + À propos.

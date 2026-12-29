@@ -636,7 +636,7 @@ body.dark-mode app-notifications-bell .bell-switch--on::before { color: #5c2a05;
 }
 
 /* Nav basse mobile/petite fenêtre — contraste final.
-   Cause capture Arturo : entre 641 et 760px pointeur fin,
+   Cause capture : entre 641 et 760px pointeur fin,
    _desktop force la barre en bas fond marron foncé, mais le
    correctif contraste ne visait que tactile/<=640px : texte
    brun sur marron, inactifs invisibles, actif délavé.
@@ -1027,7 +1027,7 @@ body.dark-mode app-navbar header .links_menu .nav-tab--active svg {
 }
 
 /* Favoris desktop : étoile en haut à droite seulement.
-   Arturo 2026-12-24 : pas de doublon avec la barre nav
+    pas de doublon avec la barre nav
    principale. Ordre à droite : étoile Favoris, écrou Admin
    (si admin), cloche, langue. Mobile inchangé : ce bloc ne
    vise que le desktop pointeur fin, comme l'écrou Admin. */
@@ -1349,7 +1349,7 @@ main, .route-outlet, router-outlet + * { animation: none; } /* pas de fondu de s
   }
 }
 
-/* Desktop header invariant, toutes sections (Arturo 2026-12-24).
+/* Desktop header invariant, toutes sections.
    Une seule grille : zone marque/Cook now reservee | nav largeur
    fixe | recherche ou emplacement vide | Favoris etoile | Admin
    ecrou | cloche | langue. L'accueil ne change plus les pistes :
@@ -1650,7 +1650,7 @@ body app-navbar header .nav-theme { display: none !important; }
   body app-navbar header .nav-lang.nav-lang.nav-lang { grid-column: 8 !important; }
 }
 
-/* Mobile statique (Arturo, vidéo 2026-12-24) : aucun texte fantôme.
+/* Mobile statique : aucun texte fantôme.
    Les animations/transforms de cartes et sections sont coupés sur
    téléphone. Les cartes restent dans le flux normal, les unes sous
    les autres ; les rails Recettes gardent le défilement horizontal

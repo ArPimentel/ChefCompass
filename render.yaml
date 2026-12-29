@@ -1,4 +1,4 @@
-# Render gratuit + Neon PostgreSQL gratuit (0 € strict, feu vert Arturo).
+# Render gratuit + Neon PostgreSQL gratuit (0 € strict).
 # Aucun secret dans ce fichier : les variables sync:false se renseignent
 # dans le dashboard Render (DATABASE_URL = chaîne de connexion poolée Neon).
 services:

@@ -173,7 +173,7 @@
   .chat { padding: 14px; border-radius: 20px; &_thread { height: 46vh; } &_bubble { max-width: 92%; } }
 }
 
-/* Avatar auteur Community (demande Arturo 2026-12-21) */
+/* Avatar auteur Community */
 .community_author { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .community_author-avatar {
   width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto;
@@ -181,7 +181,7 @@
   background:$cc-orange-dark; color: $cc-white; font-size: .68rem; font-weight: bold;
 }
 
-/* Profils réels + conversation adressée (correction Arturo 2026-12-21) */
+/* Profils réels + conversation adressée (correction ) */
 .people_title { margin: 22px 4px 10px; }
 .people_list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 20px; }
 .people_item {
@@ -197,20 +197,20 @@
   div { display: flex; flex-direction: column; } }
 .chat_composer input:disabled, .chat_composer button:disabled { opacity: .55; cursor: not-allowed; }
 
-/* Cartes cohérentes avec la nouvelle carte recette (retour mobile Arturo) */
+/* Cartes cohérentes avec la nouvelle carte recette (retour mobile) */
 .community_card { border-radius: 22px; box-shadow: rgba(0,0,0,.20) 0 10px 28px; }
 .community_card-link img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
 .community_card-body { padding: 12px 16px 8px; }
 .community_card-description { -webkit-line-clamp: 2; }
 
-/* Même soin esthétique connexions/profils (retour Arturo 2026-12-21) */
+/* Même soin esthétique connexions/profils (retour 2026-12-21) */
 .people_item { border-radius: 18px; box-shadow: rgba(0,0,0,.13) 0 8px 22px; }
 .people_avatar { box-shadow: 0 5px 14px rgba(249,107,17,.35); }
 .chat_with { background: rgba(255,247,240,.95); border-radius: 18px; padding: 12px 16px; }
 
 .community_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
 
-/* Présence online/offline d'exemple (demande Arturo 21h58) */
+/* Présence online/offline d'exemple */
 .people_item { min-height: 64px; }
 .people_avatar-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
 .presence_dot {
@@ -222,7 +222,7 @@
 .people_avatar-wrap .presence_dot { position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; }
 .chat_choose .presence_dot { margin: 0 2px; }
 
-/* Parcours envoi recette : destinataire explicite (retour Arturo 22h02) */
+/* Parcours envoi recette : destinataire explicite (retour 22h02) */
 .share_flow { margin: 8px 4px 20px; h2 { margin: 0 0 12px; } }
 .share_recipe { border: none; box-shadow: none; overflow: visible; span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; } small { display: block; font-weight: normal; opacity: .7; } }
 .share_actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;
@@ -236,7 +236,7 @@
 .share_demo { color: #7a3b00; background: $cc-cream-150; border-radius: 10px; padding: 10px 14px; font-size: .92rem; line-height: 1.45; }
 .share_done { background: #eef7ee; border-radius: 16px; padding: 14px 16px; line-height: 1.5; }
 
-/* Arturo 2026-12-22 : onglets Communauté jamais superposés.
+/* onglets Communauté jamais superposés.
    Grille 2 colonnes égales, texte qui passe à la ligne dans son
    bouton, aucun rétrécissement/chevauchement desktop ni mobile. */
 .community_tabs {
@@ -281,7 +281,7 @@
   padding: 8px 16px 4px;
 }
 
-/* REFONTE mobile Arturo 2026-12-23 : hero compact, aucun rectangle
+/* REFONTE mobile : hero compact, aucun rectangle
    imbriqué, carte partage contenue, onglets entiers. */
 @media (max-width: 900px) {
   .community { padding: 0 16px 24px; }
@@ -381,7 +381,7 @@
   :host-context(body.dark-mode) .community_comments-panel{background:$cc-brown-900;color:$cc-cream-200;border-color:rgba(255,179,122,.45)}
 }
 
-/* Page Conversation à part + Invitations bleues (Arturo 2026-12-24) */
+/* Page Conversation à part + Invitations bleues */
 .conversations_head { text-align: center; margin: 4px auto 10px; h1 { margin: 0; font-size: clamp(1.35rem,4vw,1.6rem); line-height: 1.15; } }
 .community_tabs-link {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
@@ -393,7 +393,7 @@
   &.active { background: #1d4ed8; color: $cc-white; }
 }
 .invitation_accept { width: auto; min-height: 48px; background: #1d4ed8; }
-/* Marche arrière du fil vers la liste Mes conversations (Arturo 2026-12-24) */
+/* Marche arrière du fil vers la liste Mes conversations */
 .chat_back {
   display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
   width: fit-content; max-width: 100%; min-height: 44px; height: 44px; margin: 4px 0 2px;
@@ -550,7 +550,7 @@
   .chat_message .chat_bubble p, .chat_message .chat_bubble small { color: inherit; }
 }
 
-/* Fenêtre chat flottante (demande Arturo 2026-12-24) : hauteur limitée,
+/* Fenêtre chat flottante : hauteur limitée,
    scroll interne fluide de la conversation, swipe doux sur la poignée
    pour réduire / masquer / agrandir. Saisie toujours visible, la page
    ne s'élargit jamais à cause d'un fil trop long. */

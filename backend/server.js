@@ -81,7 +81,7 @@ const token = () => crypto.randomBytes(32).toString('hex');
 let currentReq = null;
 function send(res, code, body) { const origin = currentReq && allowedOrigins.has(currentReq.headers.origin) ? currentReq.headers.origin : 'https://chef-compass.fr'; res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin, Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'Accept-CH': 'Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Mobile, Sec-CH-UA-Form-Factors', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(body)); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 3000000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } }); }); }
-// Règle Arturo 2026-12-25 : membres 4 heures maximum (plafond absolu
+// Règle 2026-12-25 : membres 4 heures maximum (plafond absolu
 // depuis la connexion, l'activité ne prolonge jamais au-delà) ;
 // admin toujours connecté (pas d'expiration).
 const MEMBER_SESSION_TTL_MS = 4 * 60 * 60 * 1000;
@@ -388,7 +388,7 @@ function expireBan(u) {
   sendTemplateEmail(u, 'unbanned', emailTemplate('unbanned', u.lang), { link: frontendUrl() + '/?lang=' + normalizeLang(u.lang) }).catch(() => {});
   return true;
 }
-// Sanctions automatiques langage grossier en commentaire (validées par Arturo) :
+// Sanctions automatiques langage grossier en commentaire (validées) :
 // 1 = avertissement, 2 = commentaires bloqués 24 h, 3 = ban 7 jours,
 // grave (injure raciste/homophobe, menace) = ban direct 7 jours.
 // À chaque mesure : notification sur le site + e-mail automatique à la
@@ -442,7 +442,7 @@ const hasBlocked = (u, otherId) => Boolean(u && otherId) && blockedIdsOf(u).incl
 const eitherBlocked = (a, b) => Boolean(a && b) && (hasBlocked(a, b.id) || hasBlocked(b, a.id));
 const hasSpecialty = (u) => Array.isArray(u?.specialties) && u.specialties.some((x) => String(x || '').trim());
 // Raisons exactes d'absence dans la communauté (affichées dans l'Admin).
-// Règle Arturo : bio >= 30 + spécialité + approuvé + e-mail vérifié,
+// Règle : bio >= 30 + spécialité + approuvé + e-mail vérifié,
 // sinon invisible liste/recherche/compteur. Photo absente = initiales.
 function communityHiddenReasons(u) {
   if (!u) return ['not-approved'];
@@ -2041,7 +2041,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
       }
       return send(res, 200, { ok: true, deletedRating: mine.length > 0, ratingSummary: ratingSummary(recipe.id, user) });
     }
-    // Admin test (Arturo 2026-12-28) : il peut noter pour tester.
+    // Admin test : il peut noter pour tester.
     // Sa note reste invisible des membres et hors moyenne/compteurs
     // (ratingSummary exclut déjà admin et profils TEST).
     if (user.role !== 'admin') {

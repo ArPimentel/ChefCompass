@@ -38,7 +38,7 @@ export function integerBetween(min: number, max: number): ValidatorFn {
 }
 
 /**
- * Règle stricte (Arturo, 2026-12-24) : nom, quantité et unité sont
+ * Règle stricte : nom, quantité et unité sont
  * TOUJOURS séparés. « Viande 200g » ou « 200 g viande » dans le nom est
  * refusé ; la quantité est un nombre > 0 (décimal ou fraction) et
  * l'unité vient obligatoirement de la liste du formulaire.

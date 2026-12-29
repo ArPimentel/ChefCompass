@@ -52,7 +52,7 @@
 .contents .button { max-width: 92vw; text-align: center; overflow-wrap: break-word; }
 .contents_img { height: auto; }
 
-/* Correctifs esthétiques Arturo 2026-12-21 : accueil plus discret,
+/* Correctifs esthétiques : accueil plus discret,
    plus petit, posé sur un côté. */
 .page-title { font-size: 1.35rem; margin: 14px auto 4px; }
 .page-container { justify-content: flex-start; }
@@ -86,7 +86,7 @@
   .page-container { }
 }
 
-/* Mobile stable au scroll (retour Arturo 2026-12-22, vidéo accueil) :
+/* Mobile stable au scroll (retour 2026-12-22, vidéo accueil) :
    le fond hero était en position:fixed height:125% : il restait collé
    à l'écran pendant que le contenu défilait dessus (effet parallaxe
    saccadé, repaint à chaque changement de barre d'adresse, logo en
@@ -115,7 +115,7 @@
 .home-subtitle { margin: .3rem 0 .2rem; max-width: 560px; }
 .contents .button { border-color: var(--cc-primary, $cc-orange); }
 
-/* Lisibilité accueil (Arturo 2026-12-24, capture mobile) : lettres
+/* Lisibilité accueil : lettres
    illisibles sur la photo. Voile sombre dégradé, léger en haut pour
    garder la photo et le logo, plus fort en bas sous slogan,
    sous-titre et bouton. Aucune carte, photo toujours visible. */
@@ -177,7 +177,7 @@ app-logo-and-greeting {
 .home-secondary a:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.home-secondary a{transition:none}}
 
-/* Accueil immersif (Arturo 2026-12-24) : la photo démarre au tout
+/* Accueil immersif : la photo démarre au tout
    premier pixel et remplit l'écran au-dessus de la nav basse mobile.
    Logo animé, titre Bienvenue, slogan et sous-titre en overlay centré
    et lisible ; l'action « Cook now » est en haut à gauche (navbar).

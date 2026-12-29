@@ -4,10 +4,10 @@ describe('NavbarComponent Mon profil', () => {
   function make(path: string): NavbarComponent {
     const auth: any = {
       isLoggedIn: () => true,
-      currentUser: { firstName: 'Arturo', lastName: 'Pimentel' },
+      currentUser: { firstName: 'Camille', lastName: 'Martin' },
       loginSuccessEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
       sessionEndedEvent: { subscribe: () => ({ unsubscribe: () => {} }) },
-      getUserFirstName: () => 'Arturo',
+      getUserFirstName: () => 'Camille',
     };
     const component = new NavbarComponent(
       {} as any, {} as any, { url: path, events: { pipe: () => ({ subscribe: () => {} }) }, navigateByUrl: jasmine.createSpy('navigateByUrl') } as any,
@@ -27,7 +27,7 @@ describe('NavbarComponent Mon profil', () => {
   });
 
   it('son profil : Mon profil actif, Communauté inactive', () => {
-    for (const path of ['/mon-profil', '/profile/Arturo%20Pimentel']) {
+    for (const path of ['/mon-profil', '/profile/Camille%20Martin']) {
       const c = make(path);
       expect(c.isOwnProfilePath).toBeTrue();
       expect(c.isActiveTab('community')).toBeFalse();

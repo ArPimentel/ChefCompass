@@ -24,7 +24,7 @@
       margin: 0 1vh;
       cursor: pointer;
       fill: black;
-      /* Arturo 2026-12-22 : icône paramètres violette (lien visité
+      /* icône paramètres violette (lien visité
          navigateur) -> neutre, jamais violet. */
       color: #333;
       &:visited { color: #333; }
@@ -65,7 +65,7 @@
 
 
 
-/* REFONTE mobile Arturo 2026-12-23 : footer compact, hauteur naturelle. */
+/* REFONTE mobile : footer compact, hauteur naturelle. */
 @media (max-width: 900px) {
   footer { padding: 14px 16px calc(84px + env(safe-area-inset-bottom)); margin: 0; }
   .content {

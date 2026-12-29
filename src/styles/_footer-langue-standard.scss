@@ -1,4 +1,4 @@
-/* Standard Arturo 2026-12-24 : même footer dans toutes les sections,
+/* Standard 2026-12-24 : même footer dans toutes les sections,
    même marge haute pour étoile/cloche/langue. Importé en dernier.
    Seule exception : fil de discussion mobile plein écran, où le
    footer laisserait moins de place aux messages et à la saisie. */
@@ -10,7 +10,7 @@ body:not(.chat-open-mobile) .wrapper app-footer {
   margin: 0 !important;
   padding: 0 !important;
   box-sizing: border-box !important;
-  /* Arturo : aucun bord/cadre/fond encadré, lettres et logo tels quels. */
+/* aucun bord/cadre/fond encadré, lettres et logo tels quels. */
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -294,7 +294,7 @@ body.dark-mode app-navbar header:not(.header--home) .nav-fav--active lucide-icon
   stroke: #fff !important;
 }
 
-/* --- Petit chapeau + nom en petit, toutes sections (Arturo 2026-12-24) ---
+/* -- Petit chapeau + nom en petit, toutes sections ---
    Logo seul = haut trop vide. Nom remis à côté, petit, une seule
    ligne, sans slogan ni gros bloc. Mobile et desktop.
    Accueil inchangé : « Cook now » remplace le logo.
@@ -407,7 +407,7 @@ body app-navbar header:not(.header--home) .nav-lang {
 }
 
 /* --- Header compact + contenu remonté, toutes sections ---
-   Header trop haut / vide en haut (Arturo 2026-12-24), notamment
+   Header trop haut / vide en haut, notamment
    Profil et Communauté : hauteur compacte standard, marges
    standardisées, contenu juste dessous le header.
    Accueil immersif inchangé (Cook now + marge 24px). */
@@ -443,7 +443,7 @@ body app-navbar header:not(.header--home) {
   margin-top: 0 !important;
 }
 
-/* --- Footer jamais au centre (bug Arturo 2026-12-24) ---
+/* -- Footer jamais au centre (bug 2026-12-24) ---
    Passage Communauté -> Mon profil sur téléphone : pendant le
    chargement (~2 s), la page ne contient que le titre et
    « Chargement… ». Une ancienne règle (_desktop.scss) mettait
@@ -479,7 +479,7 @@ body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer {
   margin-top: auto !important;
 }
 
-/* --- Nav desktop : liens texte propres (Arturo 2026-12-24) ---
+/* -- Nav desktop : liens texte propres ---
    Fini la petite maison rouge : sur ordinateur, plus d'icônes
    dans la nav (la maison comprise), juste les mots, alignés,
    beige/brun, actif discret orange marque. Texte et zones
@@ -558,7 +558,7 @@ body:not(.chat-open-mobile) .wrapper:not(.wrapper--home) app-footer {
 }
 
 /* --- Accueil : Cook now + langue décollés du haut ---
-   24px ne suffisait pas (Arturo : hyper collés). Marge haute
+   24px ne suffisait pas (hyper collés). Marge haute
    nette et visible, safe-area comprise, mobile et desktop,
    les deux alignés au centre. Le header compact des autres
    sections ne doit pas écraser cette marge : règle en dernier. */
@@ -577,7 +577,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang {
   }
 }
 
-/* --- Footer desktop plus grand (Arturo 2026-12-24) ---
+/* -- Footer desktop plus grand ---
    Sur ordinateur le footer paraissait trop petit face au
    smartphone : lettres, boutons et icônes agrandis en
    proportion, toutes sections, toujours sans cadre. */
@@ -615,7 +615,7 @@ body .wrapper--home app-navbar header.header--home .nav-lang {
   }
 }
 
-/* Arturo 2026-12-24 : footer mode clair BLANC (pas marron),
+/* footer mode clair BLANC (pas marron),
    mode sombre marron. Smartphone en priorite, meme regle
    partout hors accueil (accueil : lettres sur la photo,
    aucun fond, regle precedente gardee). */

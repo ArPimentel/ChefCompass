@@ -121,7 +121,7 @@
   .allrecipes_container--buttons--right { display: none; }
 }
 
-/* Correctifs esthétiques Arturo 2026-12-21 : plus de gros bloc
+/* Correctifs esthétiques : plus de gros bloc
    orange au survol galerie/favoris. Flèches petites, rondes,
    discrètes, centrées ; hover léger seulement. */
 .allrecipes_container--buttons--left,
@@ -142,7 +142,7 @@
   transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
   img { width: 24px; height: 24px; object-fit: contain; filter: none; }
   &:hover, &:focus, &:active {
-    /* Arturo 2026-12-22 : aucun cadre/fond orange en superposition,
+    /* aucun cadre/fond orange en superposition,
        hover discret seulement. */
     opacity: 1; border: none; outline: none;
     transform: translateY(-50%) scale(1.06);
@@ -151,7 +151,7 @@
   }
 }
 
-/* Favoris grand écran (Arturo 2026-12-21) : 2-3 cartes centrées,
+/* Favoris grand écran : 2-3 cartes centrées,
    grille équilibrée, pas de grand vide à droite, taille raisonnable.
    Suggestion propre : lien Recettes, aucun faux contenu. */
 .favourites-layout .allrecipes { max-width: 1180px; margin: 0 auto; }
@@ -175,7 +175,7 @@
   &:hover { transform: translateY(-2px); }
 }
 
-/* Carrousel mobile Arturo 2026-12-22 : boutons collés aux cartes et
+/* Carrousel mobile : boutons collés aux cartes et
    inopérants. Cause : boutons absolus DANS le conteneur scrollable
    (ils défilaient avec les cartes) + transform annulé en mobile.
    Correctif : seul le rail .infinite-scroll défile, boutons fixes
@@ -249,7 +249,7 @@
    seulement sous certaines catégories. Cartes hors écran non rendues. */
 .carousel-counter{display:none}
 @media (max-width:900px){.carousel-counter{display:block;width:fit-content;margin:10px auto 4px;padding:4px 14px;border-radius:999px;background:rgba(154,52,18,.12);text-align:center;font-weight:800;font-size:14px;letter-spacing:.04em}}
-/* Swipe fluide sans flash (Arturo 2026-12-24) : les cartes hors
+/* Swipe fluide sans flash : les cartes hors
    écran restent rendues (content-visibility provoquait un blanc
    au swipe), rail et cartes sur couche GPU. */
 .infinite-scroll{transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}

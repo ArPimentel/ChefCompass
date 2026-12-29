@@ -70,7 +70,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   selectedRecipeIds = new Set<string>();
   confirmBulkDelete = false;
   deletingSelected = false;
-  // Catalogue visuel d'abord ; édition/sélection en mode Gérer (Arturo 2026-12-25)
+  // Catalogue visuel d'abord; édition/sélection en mode Gérer
   manageRecipes = false;
   // Plusieurs recettes : recherche + filtre statut + affichage par lots de 8
   recipeSearch = '';

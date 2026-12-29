@@ -111,7 +111,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     return true;
   }
 
-  /* Desktop souris uniquement (demande Arturo 2026-12-23) :
+  /* Desktop souris uniquement :
      clic partie gauche de l'image = précédent, partie droite =
      suivant, centre (et titre/description) = ouvrir la recette.
      Mobile/tablette tactile inchangés : hover + pointeur fin
@@ -184,7 +184,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
   };
 
 
-  /* Mobile/tablette (Arturo 2026-12-23, correction) : swipe
+  /* Mobile/tablette : swipe
      tactile sur TOUTE la carte (photo, titre, auteur, prix,
      description), pas seulement la photo ni le défilement natif
      du rail. Glisser vers la gauche = recette suivante, vers la
@@ -205,7 +205,7 @@ export class RecipesdisplayComponent implements OnInit, AfterViewInit, OnDestroy
     if (e.pointerType === 'mouse' || window.innerWidth > 900) return;
     const target = e.target as HTMLElement;
     if (target.closest('button')) return; // étoile, partage
-    // Favoris mobile inclus (Arturo 2026-12-25) : même swipe
+    // Favoris mobile inclus : même swipe
     // gauche/droite, une recette à la fois, que Recettes.
     // Toute la carte est la zone de swipe : on valide le point
     // dans le rectangle complet de la carte carrousel, pas

@@ -1,4 +1,4 @@
-/* Desktop dès 641px OU pointeur fin + hover (Arturo 2026-12-24) :
+/* Desktop dès 641px OU pointeur fin + hover :
    fenêtre ordinateur réduite = nav HAUTE complète, jamais nav basse
    tant qu'il y a la place. Nav basse seulement vrai mobile
    tactile étroit (<=640px coarse).
@@ -148,7 +148,7 @@
 }
 
 /* Petit écran mais souris (fenêtre réduite) : nav haute gardée
-   en liens texte, jamais bascule en bas (Arturo 2026-12-24). */
+   en liens texte, jamais bascule en bas. */
 @media (max-width: 768px) and (pointer: fine) and (hover: hover) {
   app-navbar header:not(.header--home) .brand-name { display: none !important; }
   app-navbar header:not(.header--home) .nav-fav { display: inline-flex !important; }
@@ -163,7 +163,7 @@
 }
 
 /* Pastilles notifications / Favoris jamais superposées
-   (Arturo 2026-12-24, page Recettes) : étoile Favoris, cloche et
+    étoile Favoris, cloche et
    langue occupent chacune leur propre case 44px, espacées, sur
    mobile comme desktop. La pastille reste dans le bouton cloche,
    sans déborder sur le voisin. */
@@ -223,7 +223,7 @@ app-navbar header:has(.bell-panel) .nav-bell { position: relative !important; z-
 app-navbar header:has(.bell-panel) .nav-lang,
 app-navbar header:has(.bell-panel) .nav-fav { position: relative !important; z-index: 1 !important; }
 
-/* Recettes mobile simplifiée (Arturo 2026-12-24) : petit logo seul en
+/* Recettes mobile simplifiée : petit logo seul en
    haut à gauche, étoile Favoris + cloche + langue petit à droite,
    dessous une seule barre recherche pleine largeur (loupe à gauche,
    filtres intégré à droite), puis le titre avec de la respiration. */

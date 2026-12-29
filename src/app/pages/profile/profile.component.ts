@@ -169,8 +169,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
   get isAdmin(): boolean { return this.api.currentUser?.role === 'admin'; }
 
-  /** Actions admin directement sur le profil membre (Arturo,
-   *  2026-12-24) : admin seulement, jamais soi-même, jamais un
+  /** Actions admin directement sur le profil membre : admin seulement, jamais soi-même, jamais un
    *  autre admin. Un membre normal ne voit rien de tout ça. */
   adminPanel: '' | 'message' | 'ban' | 'pause' | 'photo' | 'delete' = '';
   adminBusy = false;

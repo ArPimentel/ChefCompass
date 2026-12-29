@@ -175,7 +175,7 @@ body .wrapper--home app-homepage .page-container { position: relative !important
   }
 }
 
-/* Favoris mobile (Arturo 2026-12-25) : swipe horizontal recette
+/* Favoris mobile : swipe horizontal recette
    à recette. Le rail défile en x avec snap une carte ; le lien
    carte en pan-y laisse le scroll vertical de la page au
    navigateur et livre l'horizontal au handler Pointer Events
@@ -402,7 +402,7 @@ body app-language-switcher .lang-menu button {
   }
 }
 
-/* Desktop/ultrawide Ajouter (capture Arturo 2026-12-25) : cause =
+/* Desktop/ultrawide Ajouter (capture 2026-12-25) : cause =
    .form-container 1240px dans .container 860px, décalé/coupé à droite,
    bannière 1068px désalignée, Se connecter isolé au centre.
    Une seule colonne centrée bannière+formulaire, nav regroupée. */
@@ -715,7 +715,7 @@ body .carousel-btn, body .scroll-btn, body .arrow-btn {
   body :is(app-community, app-all-recipes) .creation-option { width: auto; height: 48px; margin: 0; color: #3a1c00; }
   body :is(app-community, app-all-recipes) .creation-option small { color: #7a2e00; opacity: .8; }
 }
-/* Largeur intermédiaire PWA/ordi 641-900 (captures Arturo
+/* Largeur intermédiaire PWA/ordi 641-900 (captures
    2026-12-25, ~760px) : la grille une ligne écrasait la
    recherche en petit cercle avant l'étoile et tassait les
    icônes nav à gauche. Ici : ligne 1 = logo | nav répartie
@@ -947,7 +947,7 @@ body.dark-mode :is(app-community, app-all-recipes) .creation-filters__panel :is(
   color: #fff !important;
 }
 
-/* Captures desktop sombre Arturo 2026-12-26.
+/* Captures desktop sombre.
    Causes : grille Filtres dont la colonne Pays étirait les
    boutons Catégorie, règle sombre « tout transparent » qui
    effaçait Appliquer, panneau noir au lieu de brun, icônes
@@ -1264,7 +1264,7 @@ body app-single-recipe .recipe_comments--msg .recipe_comments--ratings small {
   font-size: .85rem !important;
   opacity: .85 !important;
 }
-/* Mobile <=640, hors accueil (captures Arturo 2026-12-26) :
+/* Mobile <=640, hors accueil (captures 2026-12-26) :
    ligne 1 = logo transparent + nom Chefs' Compass entier, jamais
    tronqué | cloche | langue (cloche juste avant FR, haut droite) ;
    ligne 2 = étoile Favoris sous le logo | recherche sur toute la

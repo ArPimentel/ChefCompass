@@ -78,7 +78,7 @@
   a { display: inline-block; background:$cc-orange-dark; color: $cc-white; text-decoration: none; font-weight: bold;
       padding: 10px 24px; border-radius: 25px; min-height: 44px; box-sizing: border-box; } }
 
-/* Auteur de la recette (demande Arturo 2026-12-21) */
+/* Auteur de la recette */
 .recipe_author {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   background: $colorGlass; border-radius: 15px; padding: 14px 18px;
@@ -105,7 +105,7 @@
 .recipe_author { text-decoration: none; color: inherit; margin-top: 28px; margin-bottom: 0; cursor: pointer; }
 .recipe_author:hover .recipe_author--link { color: #c6530a; }
 
-/* Autres versions du même plat (demande Arturo 2026-12-21) */
+/* Autres versions du même plat */
 .recipe_versions {
   max-width: 640px; margin: 0 auto 24px; box-sizing: border-box;
   background: $colorGlass; border-radius: 15px; padding: 16px 18px;
@@ -132,7 +132,7 @@
   &--link { color: $primaryColor; font-weight: bold; }
 }
 
-/* Modifier/supprimer ma recette locale (demande Arturo 2026-12-21) */
+/* Modifier/supprimer ma recette locale */
 .recipe_own-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 auto 16px; max-width: 640px; }
 .recipe_edit-btn, .recipe_delete-btn, .recipe_keep-btn {
   min-height: 48px; padding: 0 22px; border-radius: 25px; font-weight: bold; cursor: pointer;

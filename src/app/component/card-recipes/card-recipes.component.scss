@@ -1,6 +1,6 @@
 @use '../../style/variables' as *;
 
-/* Carte moderne (retour mobile Arturo 2026-12-21) : image pleine,
+/* Carte moderne (retour mobile ) : image pleine,
    titre, temps, auteur — plus de gros bloc blanc avec texte en bas.
    Même carte pour liste, recherche et favoris. */
 .card {
@@ -59,7 +59,7 @@
 
 .card_demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: $cc-cream-150; color: #B85C00; border: 1px solid #F5C98B; font-size: .62rem; font-weight: 700; white-space: nowrap; }
 
-/* Badge versions : un plat, plusieurs auteurs (demande Arturo 2026-12-21) */
+/* Badge versions : un plat, plusieurs auteurs */
 .card_versions {
   position: absolute; right: 12px; bottom: 12px;
   display: inline-flex; align-items: center; gap: 7px;
@@ -90,7 +90,7 @@
   box-shadow: 0 6px 18px rgba(60,30,5,.20);
 }
 
-/* Arturo 2026-12-23 desktop : hover stable, aucun tremblement.
+/* desktop : hover stable, aucun tremblement.
    Le translateY au survol faisait sortir la carte sous le curseur
    en boucle. Ombre seulement, étoile toujours cliquable 44px. */
 .card { transition: box-shadow .25s ease; }
@@ -104,12 +104,12 @@
 .card_information--author { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; }
 .card_price { margin-left: 0 !important; white-space: nowrap !important; }
 
-/* Arturo 2026-12-23 desktop : zones image gauche/droite du
+/* desktop : zones image gauche/droite du
    carrousel. Curseur chevron sur
    les côtés, pointeur au centre (recette). Souris uniquement :
    mobile/tablette tactile strictement inchangés. */
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  /* Arturo 2026-12-24 : pas de flèches posées sur l'image des
+  /* pas de flèches posées sur l'image des
      cartes (doublon avec les flèches latérales de la rangée).
      Zones de clic gauche/droite/centre conservées, signalées
      par le curseur chevron au survol seulement. */
@@ -124,7 +124,7 @@
 
 .card_admin-delete{position:absolute;left:12px;top:12px;z-index:3;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid $cc-error;background:$cc-white;color:$cc-error;font-weight:700;cursor:pointer}.card_admin-delete:disabled{opacity:.55}
 
-/* Chargement image sans flash blanc (Arturo 2026-12-24) :
+/* Chargement image sans flash blanc :
    fond brun chaud derrière la photo, carte sombre en mode nuit. */
 .card_img{background:linear-gradient(135deg,#3a2415,$cc-brown-600)}
 .card_img--img{background:transparent}

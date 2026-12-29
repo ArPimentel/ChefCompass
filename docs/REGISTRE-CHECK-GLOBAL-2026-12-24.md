@@ -182,7 +182,7 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
   x/y, tout décocher, reset à chaque recette), FR/EN/ES.
 - Accueil : hiérarchie hero -> slogan -> sous-titre -> action recettes ->
   secondaires communauté/favoris ; l'animation ne redirige plus d'office
-  vers /recipes. Aucune recette du jour imposée (décision Arturo en attente).
+  vers /recipes. Aucune recette du jour imposée (décision en attente).
 - Micro-animations : boutons/cartes transition 150-250ms courbe unique,
   hover lift seulement appareils hover, active scale .98,
   prefers-reduced-motion coupe tout.
@@ -229,7 +229,7 @@ Pas de test navigateur réel dans ce lot : build + tests backend.
   paragraphe stylé à l'identique) ; recherche partage recette étiquetée
   aria-label FR/EN/ES.
 - Préparation vérification réelle (à faire après déploiement, appareils
-  d'Arturo) : 320/390/768/1024/1450/1920, Xiaomi Chrome + iPhone Safari,
+  réels) : 320/390/768/1024/1450/1920, Xiaomi Chrome + iPhone Safari,
   clair/sombre, FR/EN/ES ; parcours inscription→e-mail→validation→
   connexion, ajout recette 4 étapes + brouillon, partage recette chat,
   clic recette chat→carte exacte, Admin mobile (profils/signalements/

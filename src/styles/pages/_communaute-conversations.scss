@@ -91,7 +91,7 @@ app-recipe-form .btn-submit, .favorites-empty__cta {
 app-navbar header .community-hats { gap:0 !important; }
 app-navbar header .community-hats lucide-icon { flex-basis:15px !important; }
 app-navbar header .community-hats lucide-icon:first-child { }
-/* Arturo 13h15 points 11-14 */
+/* points 11-14 */
 .share_send-btn, .sheet_send, .sheet_ghost, .profile_connect-btn, .guest-gate__btn {
   width:auto !important; max-width:340px !important; margin-left:auto !important; margin-right:auto !important;
   display:flex !important; justify-content:center !important;
@@ -160,7 +160,7 @@ body app-community .community_hero{background-attachment:scroll!important}
 app-navbar header .links_menu a.active,app-navbar header .nav-tab.active{
   background:linear-gradient(135deg,$cc-orange-dark,$cc-orange-800)!important;color:$cc-white!important;
 }
-/* Arturo 17h08 Communauté mobile : ligne orange, bouton énorme,
+/* Communauté mobile : ligne orange, bouton énorme,
    bannière coupée, cartes sous nav. Cause ligne : règle historique
    body header::after (2px orange) appliquée au hero <header>. */
 body header.community_hero::after,
@@ -201,7 +201,7 @@ app-my-profile .my-request__accept,app-my-profile .my-request__decline{
   flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-height:52px!important;
   padding:12px 18px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;font-size:16px!important;
 }
-/* Arturo 2026-12-23 21h58 : swipe toutes cartes site.
+/* 21h58 : swipe toutes cartes site.
    Carrousels Recettes/Favoris : déjà toute la carte.
    Communauté + Profil : directive appCardSwipe, pan-y =
    scroll vertical libre, horizontal = carte suivante/
@@ -285,7 +285,7 @@ body app-community .community_tabs button, body app-community .chat_back{-webkit
 body app-community .community_tabs button:active, body app-community .community_tabs button:focus, body app-community .chat_back:active, body app-community .chat_back:focus{transform:none!important}
 body app-community .community_tabs button:focus:not(:focus-visible), body app-community .chat_back:focus:not(:focus-visible){outline:none!important}
 /* Partage recette : aucune ligne orange haut/bas, titre complet,
-   bouton du bas sans bordure (retour Arturo 2026-12-24). */
+   bouton du bas sans bordure (retour 2026-12-24). */
 app-share-sheet .sheet, app-share-sheet .sheet_head, app-share-sheet .sheet_recipe,
 app-community .share_recipe, app-community .chat_recipe-card.share_recipe {
   border: none !important; border-top: none !important; border-bottom: none !important;
@@ -308,7 +308,7 @@ app-community .share_send-btn, app-community .share_actions a {
   border: none !important; border-top: none !important; border-bottom: none !important;
   box-shadow: none !important; text-decoration: none !important;
 }
-/* Arturo 2026-12-24 : bulles chat trop larges/vides, avatar bas,
+/* bulles chat trop larges/vides, avatar bas,
    réaction qui chevauche, nav Communauté coupée (7e entrée Admin
    dans une grille 6 colonnes). Bulles max 75%, largeur au contenu,
    avatar aligné bas de bulle, réaction en flux sous la bulle. */
@@ -325,7 +325,7 @@ body app-community .chat_reactions{position:static!important;margin:4px 0 0!impo
 body app-community .chat_message--own .chat_reactions{align-self:flex-end!important}
 body app-community .chat_reactions button{min-height:36px!important;padding:2px 10px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;gap:4px!important}
 
-/* Arturo 2026-12-24 : titre Discussions entier sous header sticky,
+/* titre Discussions entier sous header sticky,
    retour visible, chat compact premium contrasté sans glow. */
 body app-community .conversations_head{display:flex!important;align-items:center!important;gap:12px!important;padding:18px 16px 8px!important;margin:0!important;scroll-margin-top:140px!important}
 body app-community .conversations_head h1{margin:0!important;line-height:1.15!important;overflow:visible!important;white-space:normal!important}
@@ -365,6 +365,6 @@ body app-community .chat_menu-backdrop{z-index:9000!important}
 body app-community .chat_bubble{cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
 
 /* Menus discussion/message : flou léger seulement, le blur plein écran
-   faisait ramer l'ouverture sur Xiaomi (vidéo Arturo). */
+   faisait ramer l'ouverture sur Xiaomi (vidéo). */
 body app-community .chat_menu-backdrop, body app-community .conv_menu-backdrop{
   backdrop-filter:blur(6px) saturate(1.05)!important;-webkit-backdrop-filter:blur(6px) saturate(1.05)!important}

@@ -1,6 +1,6 @@
 # Back Chefs’ Compass (Node)
 
-C'est l'API du site : comptes, recettes, favoris, messages, notifications
+C'est l'API que j'utilise pour le site : comptes, recettes, favoris, messages, notifications
 et Admin. Elle tourne sur Render gratuit, avec une base PostgreSQL gratuite
 chez Neon. Aucun secret dans le code : tout passe par les variables
 d'environnement réglées dans Render. La liste des noms est dans
@@ -21,8 +21,8 @@ npm test
   gardées dans PostgreSQL. Les tables sont créées toutes seules au
   démarrage, sans effacer ce qui existe.
 - Si la base n'est pas réglée ou ne répond pas : l'API démarre quand même
-  en mémoire. Les données partent au redémarrage. `/health` dit honnêtement
-  dans quel cas on est (`persistence: "postgres"` ou `"memory"`).
+  en mémoire. Les données disparaissent au redémarrage. `/health` indique
+  clairement dans quel cas on est (`persistence: "postgres"` ou `"memory"`).
 - Les 50 recettes de départ viennent de `src/assets/data/recipes.json`.
   Seules les modifications de l'admin sont gardées en base.
 
@@ -30,7 +30,7 @@ npm test
 
 - **Inscription** : l'e-mail doit être confirmé avant de pouvoir se
   connecter. C'est vrai pour tout le monde, admin compris. Sans e-mail
-  configuré, l'inscription est refusée proprement.
+  configuré, l'inscription est refusée avec un message clair.
 - **Google** : possible si `GOOGLE_CLIENT_ID` est réglé. Le compte Google
   doit quand même confirmer son e-mail avec le lien reçu.
 - **reCAPTCHA** : contrôle anti-robot à l'inscription, si les clés sont

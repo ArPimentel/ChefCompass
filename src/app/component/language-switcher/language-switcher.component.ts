@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular
 import { Lang, LanguageService } from '../../services/language/language.service';
 import { OverlayScrollHandle, OverlayScrollService } from '../../services/overlay-scroll/overlay-scroll.service';
 
-/* Arturo 2026-12-27 : écrou paramètres identique toutes sections
+/* écrou paramètres identique toutes sections
    (Android, iPhone Capacitor, ordinateur) : langues + clair/sombre.
    Menu déroulant indépendant en overlay.
    Bouton taille fixe, panneau position absolute : ouverture/fermeture

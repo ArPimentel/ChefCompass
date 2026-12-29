@@ -1,8 +1,10 @@
 # Chefs’ Compass
 
-Site de recettes et de communauté cuisine, en français, anglais et espagnol.
-On peut voir 50 recettes, filtrer par pays, allergènes, régime, temps ou
-budget, garder ses favoris, ajouter une recette et discuter avec les membres.
+J'ai créé Chefs' Compass pour trouver une recette selon tes envies et les
+ingrédients que tu as déjà chez toi. Tu peux parcourir 50 recettes, filtrer
+par pays, allergènes, régime, temps ou budget, garder tes favoris, ajouter
+ta propre recette et discuter avec les autres membres, en français, en
+anglais ou en espagnol.
 
 **Site en ligne : https://chef-compass.fr/**
 
@@ -16,12 +18,12 @@ l'ancien nom technique : on ne les change pas, sinon les liens cassent.
 | --- | --- | --- | --- |
 | Le site (front) | Ce que voit l'utilisateur | Angular 15, TypeScript, SCSS | Firebase Hosting |
 | L'API (back) | Comptes, recettes, messages, règles | Node.js dans `backend/` | Render |
-| La base de données | Garder les données pour de vrai | PostgreSQL | Neon |
+| La base de données | Conserver les comptes et les recettes | PostgreSQL | Neon |
 
 Les e-mails partent avec Resend. Le projet Spring Boot vit dans un autre
 dépôt : l'API utilisée ici est le back Node de `backend/`.
 
-## Démarrer sur son ordinateur
+## Démarrer en local
 
 Il faut Node.js 18 ou plus, et npm.
 
@@ -36,12 +38,13 @@ npm start
 # l'API : http://localhost:3000/health
 ```
 
-Sans réglage spécial, l'API garde les données en mémoire : elles partent au
-redémarrage. C'est fait exprès pour essayer sans secret. Pour garder les
-données, il faut une base PostgreSQL (voir `backend/README.md`).
+Sans réglage spécial, l'API garde les données en mémoire : elles disparaissent
+au redémarrage. Je l'ai prévu comme ça pour que tu puisses essayer le projet
+sans créer de secret. Pour conserver les données, branche une base
+PostgreSQL (voir `backend/README.md`).
 
 Attention : créer un compte demande de confirmer son e-mail. Sans e-mail
-configuré, l'inscription est refusée proprement, pour tout le monde.
+configuré, l'inscription est refusée avec un message clair.
 
 ## Tester et construire
 
@@ -50,7 +53,7 @@ npm run build          # construit le site de production dans dist/
 cd backend && npm test # tests de l'API, sans vrai service externe
 ```
 
-## Où est quoi
+## Organisation du code
 
 ```text
 src/app/pages/       les écrans : accueil, recettes, communauté, profil, admin
@@ -60,10 +63,10 @@ src/app/models/      les types de données partagés
 src/styles/          les styles globaux, en fichiers rangés par sujet
 src/environments/    les réglages publics du site (aucun secret)
 backend/             l'API Node, un fichier par sujet (voir tableau dessous)
-docs/                notes sur le projet
+docs/                documentation du projet
 ```
 
-| Fichier du back | Son rôle, en mots simples |
+| Fichier du back | Son rôle |
 | --- | --- |
 | `backend/server.js` | Les adresses de l'API et les règles du site |
 | `backend/db.js` | Sauvegarder dans PostgreSQL, ou en mémoire si pas de base |

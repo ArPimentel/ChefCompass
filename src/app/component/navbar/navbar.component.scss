@@ -293,7 +293,7 @@ header { }
   .links_menu-icon, .login-icon { }
 }
 
-/* BARRE DE RECHERCHE MODERNE (demande d'Arturo) : centrée, large,
+/* BARRE DE RECHERCHE MODERNE : centrée, large,
    adaptative jusqu'au panoramique, filtres en panneau propre. */
 header { gap: 24px; }
 .chefs-compass, .links_menu { flex: 0 0 auto; }
@@ -403,7 +403,7 @@ header { gap: 24px; }
   }
 }
 
-/* Retours mobile Arturo 2026-12-21 : recherche décollée des icônes du
+/* Retours mobile : recherche décollée des icônes du
    bas, panneau filtres avec Appliquer / Fermer, jamais bloqué. */
 .filters_head {
   margin-bottom: 12px; font-size: 1.05rem;
@@ -446,7 +446,7 @@ header { gap: 24px; }
   header { position: fixed; bottom: 0; z-index: 100; }
 }
 
-/* Onglet actif orange (retour Arturo 2026-12-21) : on sait toujours
+/* Onglet actif orange (retour 2026-12-21) : on sait toujours
    où l'on est posé. Community, Favoris (étoile), Ajouter une
    recette et Toutes les recettes, desktop comme mobile ; les
    routes filles gardent l'onglet parent (détail -> recettes,
@@ -499,7 +499,7 @@ header { gap: 24px; }
   .community-hats ::ng-deep svg { }
 }
 
-/* Accueil dans la barre du bas mobile (demande Arturo 2026-12-21) :
+/* Accueil dans la barre du bas mobile :
    maison + libellé, actif orange bord visible à l'accueil, barre
    fixe toujours visible pendant le scroll (z-index 100 ci-dessus).
    Six entrées flexibles (Accueil, Communauté trois chapeaux,
@@ -522,7 +522,7 @@ header { gap: 24px; }
 
 @media (max-width: 768px) { .nav-myprofile { display: none; } }
 
-/* Audit en-tête 360px (retour Arturo 2026-12-21) : logo, nom,
+/* Audit en-tête 360px (retour 2026-12-21) : logo, nom,
    langues et connexion, rien coupé, rien qui pousse la page.
    Mobile : logo + nom dans le bandeau d'accueil (home-brand),
    langues pleine largeur en haut, connexion dans la barre du bas
@@ -535,7 +535,7 @@ header { gap: 24px; }
   .links_menu div { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 }
 
-/* Correctifs esthétiques Arturo 2026-12-21 : barre fixe propre,
+/* Correctifs esthétiques : barre fixe propre,
    demi-écran, icônes sans carrés blancs. */
 header {
   top: 0; left: 0; right: 0;
@@ -585,7 +585,7 @@ header ::ng-deep svg { background: transparent; }
   header { top: auto; background: rgba(255,255,255,.96); }
 }
 
-/* Langues FR/EN/ES visibles en haut, toutes pages (retour Arturo
+/* Langues FR/EN/ES visibles en haut, toutes pages (retour
    2026-12-22 : disparues). Cause : le sélecteur était dans le
    bandeau démo en flux, recouvert par la barre fixe du haut.
    Il vit maintenant dans la barre elle-même. */
@@ -596,7 +596,7 @@ header ::ng-deep svg { background: transparent; }
 @media (max-width: 768px) {
   /* Barre du bas sur mobile : langues épinglées en haut, centrées,
      toujours visibles pendant le scroll. */
-  /* Arturo 2026-12-22 : langues en haut à droite, compactes, hors
+  /* langues en haut à droite, compactes, hors
      recherche. Sans backdrop-filter sur la barre du bas, sinon il
      piège le position:fixed et la pilule retombe sur la recherche. */
   header { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -607,13 +607,13 @@ header ::ng-deep svg { background: transparent; }
 }
 
 
-/* Recherche recettes aux endroits logiques seulement (retour Arturo
+/* Recherche recettes aux endroits logiques seulement (retour
    2026-12-22) : visible sur Recettes (+ détail), masquée sur
    Accueil animation/hero, Ajouter, Profil, À propos, Favoris et
    Communauté (filtre propre dans la page). Cause d'origine : navbar
    globale, rangée recherche forcée sur toutes les routes. */
 /* Sans !important : <=1450px, _final-fixes force la recherche
-   visible en 2e rangée partout (Arturo 20h11) ; l'encapsulation
+   visible en 2e rangée partout; l'encapsulation
    Angular rendait ce sélecteur plus spécifique que le correctif
    global, recherche+burger restaient masqués hors Recettes. */
 header.header--no-search .search { display: none !important; }
@@ -624,7 +624,7 @@ header.header--no-search .search { display: none !important; }
   header.header--no-search { gap: 0; }
 }
 
-/* Mobile léger (retour Arturo 2026-12-22) : pilule langues plus
+/* Mobile léger (retour 2026-12-22) : pilule langues plus
    petite en haut à droite, nav basse homogène, actif orange sans
    gros cadre (bord + ombre interne retirés sur mobile). */
 @media (max-width: 768px) {
@@ -647,7 +647,7 @@ header.header--no-search .search { display: none !important; }
   .community-hats ::ng-deep svg { width: 12px; height: 12px; }
 }
 
-/* REFONTE mobile Arturo 2026-12-23 : header haut 2 rangées,
+/* REFONTE mobile : header haut 2 rangées,
    nav basse fixe séparée, langues lisibles jamais sur recherche. */
 @media (max-width: 900px) {
   header {
@@ -688,7 +688,7 @@ header.header--no-search .search { display: none !important; }
   }
 }
 
-/* Arturo 2026-12-23 : loupe entière à gauche dans le champ,
+/* loupe entière à gauche dans le champ,
    jamais coupée au bord droit, burger entier séparé. */
 @media (max-width: 900px) {
   header .search_module { position: relative; }
@@ -789,7 +789,7 @@ header.header--admin .search { display: none !important; }
   header .links_menu div { font-size: 10.5px; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
 }
 
-/* Bouton filtre aligné recherche, jamais hors marge (Arturo 2026-12-24). */
+/* Bouton filtre aligné recherche, jamais hors marge. */
 header{box-sizing:border-box;max-width:100vw;padding-inline:24px}
 header .search{min-width:0;max-width:100%;box-sizing:border-box}
 header .search_module{min-width:0}

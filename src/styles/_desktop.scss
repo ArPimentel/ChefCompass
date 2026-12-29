@@ -4,7 +4,7 @@
 @use '../app/style/variables' as *;
 
 /* ============================================================
-   Arturo 2026-12-22 — refonte DESKTOP direction Figma
+    — refonte DESKTOP direction Figma
    « Chef Community » : fond blanc aéré, header clair et fin,
    grandes bannières hero/sections pleine largeur, colonnes
    éditoriales, accents orange, beaucoup d'espace.
@@ -143,7 +143,7 @@
 }
 
 /* ============================================================
-   Arturo 2026-12-22 — desktop IMMERSIF participatif, époque
+    — desktop IMMERSIF participatif, époque
    actuelle : envelopper l'utilisateur sans gêner la lecture.
 /* Desktop immersif simplifié : bannières, parallaxe douce, révélation au scroll,
    choix de goût interactif.
@@ -350,7 +350,7 @@ body{padding-top:112px!important;}
 @media (max-width:1199px){body{padding-top:190px!important;}}
 @media (max-width:600px){body{padding-top:214px!important;}}
 
-/* Correction Arturo 2026-12-22 */
+/* Correction 2026-12-22 */
 @media(min-width:1200px) and (max-width:1439px){app-navbar header{grid-template-columns:170px minmax(130px,200px) minmax(0,1fr) auto!important;column-gap:10px!important}app-navbar header .links_menu{gap:2px!important;min-width:0!important}app-navbar header .links_menu a{padding:8px 7px!important;font-size:.92rem!important;white-space:nowrap}app-navbar header .nav-lang{margin-left:6px!important}}
 app-recipe-form .form-container{background:linear-gradient(180deg,#fff1dd,#ffe7cd)!important;padding:0 0 30px!important;min-height:0!important}
 body.dark-mode app-recipe-form .form-container{background:linear-gradient(180deg,#241a12,#1c130d)!important}
@@ -466,7 +466,7 @@ body.dark-mode .account-dashboard a{color:#f3c98f}
 @media(min-width:1024px){.account-dashboard{flex-wrap:wrap;justify-content:center}}
 .demo-social{gap:10px;flex-wrap:wrap;margin-top:12px}.demo-social a{padding:9px 16px;border-radius:999px;background:#1877f2;color:#fff;text-decoration:none;font-weight:700}.demo-social a:last-child{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
 
-/* Arturo 20:50 : aucun souligne rouge, header mobile compact, pilule FR entiere */
+/* aucun souligne rouge, header mobile compact, pilule FR entiere */
 ::spelling-error{text-decoration:none!important}
 app-recipe-form h1,app-recipe-form h2,app-recipe-form h3,app-recipe-form legend,app-recipe-form label{text-decoration:none!important;border-bottom:none!important;box-shadow:none!important}
 app-recipe-form [class*=error],app-recipe-form [class*=invalid],.field-error,.invalid-feedback{text-decoration:none!important;border-bottom:none!important;box-shadow:none!important;color:#d95d28!important;background:rgba(249,107,17,.10);border:1px solid rgba(249,107,17,.28);border-radius:12px;padding:7px 11px;font-weight:600;line-height:1.4}
@@ -477,7 +477,7 @@ app-recipe-form input,app-recipe-form textarea,app-recipe-form select{text-decor
 .recipes-empty h2{margin:0 0 10px}.recipes-empty p{line-height:1.55}.active-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}.filter-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;border:1px solid rgba(249,107,17,.45);background:rgba(255,248,238,.9);color:#7a3d12;font-weight:700;cursor:pointer}.filter-chip span{font-size:1rem;line-height:1}.recipes-empty-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.recipes-empty-actions button{padding:11px 18px;border-radius:14px;border:none;font-weight:800;cursor:pointer}.recipes-empty-actions button.secondary{background:transparent;border:1.5px solid #d9a86f;color:#7a3d12}
 body.dark-mode .recipes-empty{background:linear-gradient(135deg,#2b1f15,#241910);color:#f7ead8}body.dark-mode .filter-chip{background:#332416;color:#f3c98f}body.dark-mode .recipes-empty-actions button.secondary{color:#f3c98f}
 @media(max-width:760px){app-navbar header .search{margin-right:52px!important}app-navbar header .search_burger{width:44px!important;height:44px!important}}
-/* Arturo contraste sombre/clair, cartes entieres, fleches 44px, recherche sans double ligne */
+/* contraste sombre/clair, cartes entieres, fleches 44px, recherche sans double ligne */
 app-navbar header .search{}app-navbar header .search::before,app-navbar header .search::after{}
 body.dark-mode .community-card,body.dark-mode [class*=community] [class*=card],body.dark-mode [class*=profile-card],body.dark-mode [class*=request]{background:#2b1f15!important;color:#f7ead8!important;border-color:rgba(249,107,17,.35)!important}
 body.dark-mode .community-card *,body.dark-mode [class*=community] [class*=card] *,body.dark-mode [class*=request] *{color:#f7ead8!important}
@@ -485,7 +485,7 @@ body:not(.dark-mode) .community-card,body:not(.dark-mode) [class*=community] [cl
 [class*=favorite] [class*=empty],.favorites-empty{background:linear-gradient(135deg,rgba(245,158,76,.16),rgba(249,107,17,.08))!important;color:#5b3416!important;max-width:680px!important;margin:18px auto!important;padding:24px 20px!important;border-radius:22px!important;text-align:center}body.dark-mode [class*=favorite] [class*=empty],body.dark-mode .favorites-empty{background:#2b1f15!important;color:#f7ead8!important}body.dark-mode [class*=favorite] [class*=empty] *,body.dark-mode .favorites-empty *{color:#f7ead8!important}
 @media(max-width:760px){[class*=recipe-card],[class*=card-recipe],.recipe-card{max-width:calc(100vw - 28px)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;overflow:hidden!important}[class*=recipe-card] *,[class*=card-recipe] *{overflow-wrap:anywhere!important;word-break:normal!important}[class*=badge]{max-width:calc(100% - 16px)!important;white-space:normal!important}.carousel-btn,.scroll-btn,.arrow-btn,.carousel-arrow,.scroll-arrow,button[class*=carousel],button[class*=scroll]{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;min-height:44px!important;max-height:44px!important;border-radius:50%!important;background:rgba(255,248,238,.72)!important;backdrop-filter:blur(8px);color:#d95d28!important;font-size:1.25rem!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important;border:1px solid rgba(249,107,17,.35)!important}}
 
-/* Arturo urgent 21:22 header/nav/langues/demo */
+/* urgent 21:22 header/nav/langues/demo */
 .lang-switch{display:inline-flex!important;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,248,238,.14);backdrop-filter:blur(8px);flex:0 0 auto!important}.lang-switch button{display:none!important;border:none!important;background:transparent!important;color:inherit;padding:6px 9px!important;border-radius:999px!important;font-weight:800;cursor:pointer;white-space:nowrap}.lang-switch button.active{display:inline-flex!important;background:linear-gradient(135deg,#c2410c,#9a3412)!important;color:#fff!important}.lang-switch:hover button,.lang-switch:focus-within button{display:inline-flex!important}
 app-navbar header .links_menu{position:relative!important;z-index:5!important;pointer-events:auto!important}app-navbar header .links_menu a{position:relative!important;z-index:6!important;pointer-events:auto!important}app-navbar header .nav-actions{position:static!important;z-index:4!important;flex:0 0 auto!important}
 [class*=demo-banner],.demo-banner,.public-demo{background:linear-gradient(135deg,rgba(245,158,76,.22),rgba(249,107,17,.14))!important;color:#5b3416!important;border-bottom:1px solid rgba(249,107,17,.3)!important}body.dark-mode [class*=demo-banner],body.dark-mode .demo-banner{background:linear-gradient(135deg,#2b1f15,#241910)!important;color:#f7ead8!important}
@@ -503,16 +503,16 @@ app-footer a[href*=facebook],app-footer a[href*=instagram],footer a[href*=facebo
 
 html,body{min-height:100dvh}@media(max-width:760px){body{}.bottom-nav,app-navbar nav.bottom-nav{box-sizing:border-box!important;}app-footer,footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}.modal-dialog,.guest-gate-card,[class*=filter-panel],.search_burger--nav{max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}}
 
-/* Arturo modal compte mobile : nav sous modal, langue petite, champs normaux, oeil fin */
+/* modal compte mobile : nav sous modal, langue petite, champs normaux, oeil fin */
 .modal-backdrop{z-index:4000!important}.modal{z-index:4010!important;padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}.modal-dialog{max-height:calc(100dvh - 20px - env(safe-area-inset-bottom,0px))!important;}.modal-content{max-height:calc(100dvh - 20px - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;border-radius:22px!important}app-login-modal input{height:46px!important;min-height:46px!important;padding:10px 44px 10px 14px!important;font-size:1rem!important;border-radius:14px!important;box-sizing:border-box!important}app-login-modal button[class*=eye],app-login-modal .password-toggle,app-login-modal [aria-label*=mot]{width:36px!important;height:36px!important;min-width:36px!important;padding:6px!important;font-size:1rem!important;line-height:1!important;border-radius:999px!important}app-login-modal svg{width:20px!important;height:20px!important}app-login-modal .password-checklist,app-login-modal [class*=checklist]{font-size:.88rem!important;line-height:1.45!important}@media(max-width:760px){app-navbar header .lang-switch{transform:scale(.86);transform-origin:right center;margin-right:2px!important}app-navbar header .lang-switch button{min-width:44px!important;overflow:visible!important}.modal-dialog{width:calc(100vw - 20px)!important;max-width:440px!important}}
 
-/* Arturo espacements : nav, langues et contenu ne se collent plus */
+/* espacements : nav, langues et contenu ne se collent plus */
 app-navbar header{gap:12px!important;padding-left:14px!important;}app-navbar header .links_menu{gap:6px!important;margin:0 8px!important}app-navbar header .links_menu a{}app-navbar header .lang-switch{margin-left:8px!important;}app-navbar header .search{margin:0 8px!important}main{padding-top:14px!important}@media(max-width:760px){app-navbar header{gap:8px!important;padding:6px 10px!important}app-navbar header .lang-switch{margin-left:6px!important}main{padding-top:10px!important;}.bottom-nav{gap:2px!important;padding-left:6px!important;padding-right:6px!important;box-sizing:border-box!important}}
 
-/* Arturo langues overlay : emplacement reserve, aucun reflow nav */
+/* langues overlay : emplacement reserve, aucun reflow nav */
 app-navbar header .lang-switch{}app-navbar header .lang-switch button{position:absolute!important;right:0;top:0;width:58px!important;height:38px!important;transition:transform .25s ease,opacity .25s ease!important}app-navbar header .lang-switch button:not(.active){opacity:0;pointer-events:none;transform:translateY(0) scale(.92)}app-navbar header .lang-switch:hover button,app-navbar header .lang-switch:focus-within button{opacity:1!important;pointer-events:auto!important;background:rgba(255,248,238,.88)!important;backdrop-filter:blur(10px)!important;box-shadow:0 8px 24px rgba(60,30,5,.18)!important}app-navbar header .lang-switch:hover button:nth-child(2),app-navbar header .lang-switch:focus-within button:nth-child(2){transform:translateY(42px)!important}app-navbar header .lang-switch:hover button:nth-child(3),app-navbar header .lang-switch:focus-within button:nth-child(3){transform:translateY(84px)!important}@media(prefers-reduced-motion:reduce){app-navbar header .lang-switch button{transition:none!important}}
 
-/* Arturo : nav mobile en bas uniquement, header haut compact sans doublon */
+/* nav mobile en bas uniquement, header haut compact sans doublon */
 @media(max-width:760px){app-navbar header .links_menu{}.bottom-nav,app-navbar nav.bottom-nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2000!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}.bottom-nav a.active,.bottom-nav a.active *{color:#f96b11!important}}
 
 app-navbar header{padding-right:22px!important;}app-navbar header .lang-switch{margin-right:10px!important;}
@@ -521,16 +521,16 @@ app-navbar header{padding-right:22px!important;}app-navbar header .lang-switch{m
 /* URGENCE nav absente : links_menu devient barre basse mobile reelle */
 @media(max-width:760px){app-navbar header .links_menu{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2000!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;margin:0!important;gap:2px!important;justify-content:space-around!important;align-items:center!important;background:rgba(43,31,21,.96)!important;backdrop-filter:blur(12px)!important;border-top:1px solid rgba(249,107,17,.35)!important;box-sizing:border-box!important}app-navbar header .links_menu a{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;flex:1 1 0!important;padding:4px 2px!important;color:#f7ead8!important}app-navbar header .links_menu a.active,app-navbar header .links_menu a.active *{color:#f96b11!important}}
 
-/* Arturo video mobile : langues petites, nav 6 libelles entiers, cartes entieres */
+/* video mobile : langues petites, nav 6 libelles entiers, cartes entieres */
 @media(max-width:760px){app-navbar header .lang-switch{height:32px!important;flex-basis:46px!important}app-navbar header .lang-switch button{width:46px!important;height:32px!important;padding:2px 4px!important;font-size:.72rem!important;border-radius:999px!important}app-navbar header .lang-switch:hover button:nth-child(2),app-navbar header .lang-switch:focus-within button:nth-child(2){transform:translateY(36px)!important}app-navbar header .lang-switch:hover button:nth-child(3),app-navbar header .lang-switch:focus-within button:nth-child(3){transform:translateY(72px)!important}app-navbar header .links_menu a{font-size:.62rem!important;white-space:nowrap!important;text-overflow:clip!important;min-width:0!important}app-navbar header .links_menu a span{}[class*=recipe-card],.recipe-card{margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;overflow:hidden!important}body{overflow-x:hidden!important}}
 
-/* Arturo capture mobile : cartes 16px entieres, images ratio, fleches 44px, header sans chevauchement */
+/* capture mobile : cartes 16px entieres, images ratio, fleches 44px, header sans chevauchement */
 @media(max-width:760px){main,.wrapper,.pages{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}[class*=recipe-card],.recipe-card,app-recipe-card{width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;margin:0 auto 16px!important;left:auto!important;right:auto!important;transform:none!important}[class*=recipe-card] img,.recipe-card img,app-recipe-card img{width:100%!important;aspect-ratio:4/3!important;object-fit:cover!important;display:block!important;background:#e8dcc8!important}button[class*=arrow],button[class*=carousel],[class*=carousel] button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:8px!important;font-size:1rem!important}app-navbar header .search{max-width:calc(100vw - 150px)!important}app-navbar header .lang-switch{width:46px!important;min-width:46px!important}h1,h2{margin-left:0!important;margin-right:0!important}}
 
-/* Arturo animation cartes : ressort doux facon Anime.js, sans librairie lourde */
+/* animation cartes : ressort doux facon Anime.js, sans librairie lourde */
 @keyframes chefCardIn{0%{opacity:0;transform:translateY(14px) scale(.98)}60%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}[class*=recipe-card],.recipe-card,app-recipe-card{transition:transform .25s cubic-bezier(.2,.9,.25,1.4),box-shadow .25s ease;will-change:transform}[class*=recipe-card]:hover,.recipe-card:hover,app-recipe-card:hover{transform:translateY(-4px) scale(1.015)}[class*=recipe-card]:active,.recipe-card:active,app-recipe-card:active{transform:translateY(1px) scale(.99)}@media(prefers-reduced-motion:reduce){[class*=recipe-card],.recipe-card,app-recipe-card{animation:none!important;transition:none!important}}
 
-/* Arturo app mobile addictive : swipe snap, tap haptique visuel, favoris pop, squelette */
+/* app mobile addictive : swipe snap, tap haptique visuel, favoris pop, squelette */
 @keyframes chefPop{0%{transform:scale(1)}50%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}@keyframes chefSkeleton{0%{background-position:200% 0}100%{background-position:-200% 0}}@media(max-width:760px){html{scroll-behavior:smooth}main{scroll-snap-type:y proximity}section{scroll-snap-align:start}[class*=carousel],[class*=cards],[class*=recipes-row]{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}[class*=recipe-card],.recipe-card,app-recipe-card{scroll-snap-align:center;touch-action:pan-y}button,a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(249,107,17,.25)}button:active,a:active{transform:scale(.96)}[class*=favorite] button:active,[aria-label*=avori]:active{animation:chefPop .35s cubic-bezier(.2,.9,.25,1.4)}img{background:linear-gradient(100deg,#e8dcc8 40%,#fff3df 50%,#e8dcc8 60%);background-size:200% 100%;animation:chefSkeleton 1.4s linear infinite}app-navbar header .links_menu a{transition:transform .2s cubic-bezier(.2,.9,.25,1.4),color .2s}app-navbar header .links_menu a:active{transform:translateY(2px) scale(.94)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 

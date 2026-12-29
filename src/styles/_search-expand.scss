@@ -1,4 +1,4 @@
-/* Barre de recherche extensible (Arturo, 2026-12-24) : section
+/* Barre de recherche extensible : section
    Recettes uniquement. Sur mobile, au repos, 45 % de la largeur
    (10 % de moins que les 50 % précédents), justifiée à droite,
    avec un mot entier (« Plat,… »). Dès qu'on appuie dedans, qu'un
@@ -212,7 +212,7 @@ body.dark-mode .community_filter-btn--active {
   }
 }
 
-/* Bio membre (Arturo, 2026-12-24) : entière sur le profil, aperçu
+/* Bio membre : entière sur le profil, aperçu
    propre de 2 lignes en carte Communauté avec « Voir plus ». */
 app-profile .profile_bio {
   display: block;
@@ -393,7 +393,7 @@ body.dark-mode app-navbar header .nav-fav--active {
   color: #fff !important;
 }
 
-/* --- Recherche/filtres : marges + retour « Tout » (Arturo) ---
+/* -- Recherche/filtres : marges + retour « Tout » ---
    Barre Communauté trop collée aux bords sur smartphone : marge
    latérale nette, même chose pour le panneau pays/types et la
    recherche personnes. Desktop : centré, largeur plafonnée. */

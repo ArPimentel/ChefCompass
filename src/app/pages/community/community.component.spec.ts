@@ -9,7 +9,7 @@ describe('CommunityComponent — retour du fil vers la liste', () => {
       { hasToken: false } as any, {} as any,
     );
     spyOn(window, 'scrollTo');
-    component.withName = 'Arturo Dev';
+    component.withName = 'Camille Dev';
     component.withConversationId = '42';
     component.messages = [{ text: 'Hola' }];
     component.view = 'conversations';
@@ -53,17 +53,17 @@ describe('CommunityComponent — clic profil communauté', () => {
   it('trackPerson stable malgré objets recréés (démo et réel)', () => {
     const c = make({ navigate: jasmine.createSpy('navigate') });
     expect(c.trackPerson(0, { id: '', name: 'Léa D.' })).toBe(c.trackPerson(3, { id: '', name: 'léa d.' }));
-    expect(c.trackPerson(0, { id: 'u1', name: 'Arturo Pimentel' })).toBe('id:u1');
+    expect(c.trackPerson(0, { id: 'u1', name: 'Camille Martin' })).toBe('id:u1');
   });
   it('openProfile navigue démo/réel, soi-même vers /mon-profil, admin inclus', () => {
     const navigate = jasmine.createSpy('navigate').and.resolveTo(true);
     const c = make({ navigate }, { hasToken: true, currentUser: { id: 'admin-1', role: 'admin' } });
     const ev = () => ({ button: 0, preventDefault: jasmine.createSpy('preventDefault') } as any);
     c.openProfile({ name: 'Léa D.' }, ev());
-    c.openProfile({ name: 'Arturo Pimentel' }, ev());
-    c.openProfile({ name: 'Arturo Pimentel', isOwn: true }, ev());
+    c.openProfile({ name: 'Camille Martin' }, ev());
+    c.openProfile({ name: 'Camille Martin', isOwn: true }, ev());
     expect(navigate.calls.allArgs()).toEqual([
-      [['/profile', 'Léa D.']], [['/profile', 'Arturo Pimentel']], [['/mon-profil']],
+      [['/profile', 'Léa D.']], [['/profile', 'Camille Martin']], [['/mon-profil']],
     ]);
   });
   it('openProfile laisse le clic modifié au navigateur (nouvel onglet)', () => {
@@ -81,17 +81,17 @@ describe('CommunityComponent — avatar conversation admin/membre', () => {
       { hasToken: true, currentUser: { id: role + '-1', role } } as any, {} as any,
     );
   }
-  it('admin parlant à Arturo : liste et fil = initiales Arturo, pas le logo', () => {
+  it('admin parlant à un membre : liste et fil = initiales du membre, pas le logo', () => {
     const c = make('admin');
-    const conv = { id: '9', adminDirect: true, otherName: 'Arturo Pimentel', otherRole: 'user', otherPhoto: null };
+    const conv = { id: '9', adminDirect: true, otherName: 'Camille Martin', otherRole: 'user', otherPhoto: null };
     expect(c.convIsBrand(conv)).toBeFalse();
-    expect(c.convInitials(conv)).toBe('AP');
-    c.conversationsList = [conv]; c.withConversationId = '9'; c.withName = 'Arturo Pimentel';
+    expect(c.convInitials(conv)).toBe('CM');
+    c.conversationsList = [conv]; c.withConversationId = '9'; c.withName = 'Camille Martin';
     expect(c.withIsBrand).toBeFalse();
-    // Mes messages admin = logo, ceux d'Arturo = initiales
+    // Mes messages admin = logo, ceux du membre = initiales
     expect(c.messageIsBrand({ senderRole: 'admin', senderName: 'ChefCompass' })).toBeTrue();
-    expect(c.messageIsBrand({ senderRole: 'user', senderName: 'Arturo Pimentel' })).toBeFalse();
-    expect(c.messageAvatarInitials({ senderRole: 'user', senderName: 'Arturo Pimentel' })).toBe('AP');
+    expect(c.messageIsBrand({ senderRole: 'user', senderName: 'Camille Martin' })).toBeFalse();
+    expect(c.messageAvatarInitials({ senderRole: 'user', senderName: 'Camille Martin' })).toBe('CM');
   });
   it('membre parlant à ChefCompass : logo dans la liste et le fil', () => {
     const c = make('user');
@@ -230,8 +230,8 @@ describe('CommunityComponent — fiche utilisateur discussion', () => {
   it('sourdine depuis la fiche appelle les préférences de la discussion', async () => {
     const prefs = jasmine.createSpy('prefs').and.resolveTo({});
     const c = make({ hasToken: true, currentUser: { id: 'me' }, conversationPreferences: prefs, conversations: async () => [] });
-    c.conversationsList = [{ id: '9', otherId: 'other', otherName: 'Arturo Dev', status: 'approved', muted: false }];
-    c.withConversationId = '9'; c.withName = 'Arturo Dev';
+    c.conversationsList = [{ id: '9', otherId: 'other', otherName: 'Camille Dev', status: 'approved', muted: false }];
+    c.withConversationId = '9'; c.withName = 'Camille Dev';
     await c.toggleSheetMute();
     expect(prefs).toHaveBeenCalledWith('9', { muted: true });
   });
@@ -263,7 +263,7 @@ describe('CommunityComponent — fil ChefCompass non répondable par défaut', (
   function make(role: string, apiExtra: any = {}) {
     const c = new CommunityComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
       { hasToken: true, currentUser: { id: role + '-1', role }, ...apiExtra } as any, {} as any);
-    c.conversationsList = [{ id: '9', adminDirect: true, replyable: false, status: 'approved', otherName: role === 'admin' ? 'Arturo Pimentel' : 'ChefCompass', otherRole: role === 'admin' ? 'user' : 'admin' }];
+    c.conversationsList = [{ id: '9', adminDirect: true, replyable: false, status: 'approved', otherName: role === 'admin' ? 'Camille Martin' : 'ChefCompass', otherRole: role === 'admin' ? 'user' : 'admin' }];
     c.withConversationId = '9'; c.withName = c.conversationsList[0].otherName;
     return c;
   }

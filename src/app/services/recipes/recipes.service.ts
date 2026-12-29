@@ -46,7 +46,7 @@ export function normalizeSearchText(value: unknown): string {
 }
 
 /**
- * Profils d'exemple de la démo (demande d'Arturo, 21/12/2026) : pour que
+ * Profils d'exemple de la démo : pour que
  * le principe auteur -> profil -> connexion avant chat soit compréhensible,
  * les 49 recettes sont réparties entre 8 profils d'exemple, étiquetés
  * « Example profile » partout dans l'interface. Ce ne sont pas de vrais
@@ -72,7 +72,7 @@ export function demoProfile(name: string): DemoProfile | undefined {
 }
 export function isDemoProfileName(name: string): boolean { return !!demoProfile(name); }
 /**
- * Présence d'exemple de la démo (demande d'Arturo, 21/12/2026) : point
+ * Présence d'exemple de la démo : point
  * vert online / gris offline, stable par profil. Ce n'est pas un vrai
  * statut de connexion : aucun membre réel n'est connecté, le vrai
  * statut viendra avec les comptes et le back-end.
@@ -113,7 +113,7 @@ export function authorInitials(name: string): string {
 }
 
 /**
- * Un plat, plusieurs versions (demande d'Arturo, 21/12/2026) :
+ * Un plat, plusieurs versions :
  * plusieurs chefs peuvent partager le même plat. Chaque version est une
  * recette à part entière, signée par son auteur, avec son slug unique,
  * sa note, ses commentaires et son favori. Le dishKey regroupe les
@@ -664,7 +664,7 @@ export class RecipesService {
     // Liste sans recherche : une carte par plat, mais la version
     // membre approuvée la plus récente représente le plat. Avant,
     // la première recette rencontrée gagnait : l'arepa de référence
-    // masquait celle qu'Arturo venait de publier et faire approuver.
+    // masquait celle qui venait d'être publiée et approuvée.
     const representative = new Map<string, Recipe>();
     const rank = (r: Recipe): number =>
       (r.ownerId ? 2 : r.source === 'api' ? 1 : 0) * 1e15

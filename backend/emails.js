@@ -491,7 +491,7 @@ function buildAdminEmail(event = {}, { siteUrl = 'https://chef-compass.fr' } = {
     preheader: item.todo,
     eyebrow: item.eyebrow,
     title: item.title,
-    hello: 'Bonjour Arturo,',
+    hello: 'Bonjour,',
     body: item.body(event),
     details,
     cta: event.link ? 'Confirmer la suppression' : 'Ouvrir la page Admin',

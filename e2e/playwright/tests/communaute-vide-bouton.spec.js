@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-// État vide Communauté (capture Arturo, ES) : le bouton orange
+// État vide Communauté (capture, ES) : le bouton orange
 // « Ver todas las recetas » chevauchait le texte « compartir una »
 // et son libellé orange sur orange était illisible. Le bouton doit
 // rester sous le texte, espacé, avec un libellé blanc, dans les
