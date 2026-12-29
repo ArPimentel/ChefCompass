@@ -17,7 +17,7 @@ import { ApiService } from '../../services/api/api.service';
 @Component({ selector: 'app-single-recipe', templateUrl: './single-recipe.component.html', styleUrls: ['./single-recipe.component.scss'] })
 export class SingleRecipeComponent implements OnInit, OnDestroy {
   recipe!: Recipe; otherVersions: Recipe[] = []; routeSubscription!: Subscription; private recipesSubscription: Subscription | null = null; private countedRecipeOpenKey = ''; commentText = ''; isLoading = true;
-  isUserCreateRecipe = false; confirmDelete = false;
+  confirmDelete = false;
   // Traduction recette membre : original affiché par défaut, jamais écrasé.
   translated: any = null; translating = false; translationMessage = ''; translationReported = false;
   serverComments: any[] = []; commentsLoading = false; commentBusy = false; commentError = '';
@@ -196,7 +196,6 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
           if (this.route.snapshot.fragment === 'ingredients' || portions) {
             const goIngredients = () => document.getElementById('ingredients')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }); setTimeout(goIngredients, 120); setTimeout(goIngredients, 450);
           } this.isLoading = false; this.translated = null; this.translationMessage = ''; this.translationReported = false;
-          this.isUserCreateRecipe = this.recipesService.isLocalRecipe(recipe.id);
           // Un plat, plusieurs versions : les autres auteurs du même plat.
           this.otherVersions = recipeVersions(recipe, all).filter((v) => v.id !== recipe.id);
           // Le cache recettes peut réémettre pendant l'affichage :
@@ -214,6 +213,15 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void { this.routeSubscription?.unsubscribe(); this.recipesSubscription?.unsubscribe(); this.confirmOverlay?.release(false); }
   imageSrc(recipe: Recipe): string { return optimizedRecipeImage(recipe?.imageUrl, 1000); }
+  /** Éditer/supprimer : connecté ET propriétaire, jamais en invité.
+   *  Une recette locale d'un autre compte (ownerId différent) reste
+   *  en lecture seule, cohérente avec la navigation de session. */
+  get isUserCreateRecipe(): boolean {
+    if (!this.recipe || !this.auth.isLoggedIn()) return false;
+    if (!this.recipesService.isLocalRecipe(this.recipe.id)) return false;
+    const ownerId = (this.recipe as any).ownerId;
+    return !ownerId || String(ownerId) === String(this.auth.currentUser?.id || '');
+  }
   onImageError(event: Event): void { recipeImageFallback(event); }
   get authorName(): string { return this.recipe ? recipeAuthor(this.recipe) : ''; }
   get authorInitials(): string { return authorInitials(this.authorName); }
@@ -376,7 +384,7 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   deleteMine(): void {
     this.confirmOverlay?.release(false);
     this.confirmOverlay = null;
-    if (!this.recipesService.isLocalRecipe(this.recipe.id)) return;
+    if (!this.isUserCreateRecipe) return;
     const name = this.authorName;
     if (this.recipesService.deleteLocalRecipe(this.recipe.id)) this.userService.forgetRecipe(this.recipe.id);
     try { sessionStorage.setItem('chefcompass-flash', 'Your recipe has been deleted.'); } catch {}
