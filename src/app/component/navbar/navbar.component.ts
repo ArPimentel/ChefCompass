@@ -269,10 +269,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
     onNavClick(event: Event, tab: string): void {
     this.closeLogin();
-    const paths: Record<string, string[]> = { home: ['/home', '/'], profile: ['/mon-profil'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
-    // Mon profil ne bloque la navigation que déjà sur /mon-profil :
-    // depuis le profil d'un autre membre (/profile/<autre>), le clic
-    // doit toujours mener à /mon-profil.
+    // Mon profil (Arturo 2026-12-29, desktop/PWA : clic sans effet) :
+    // navigation explicite d'après l'URL réelle du routeur, jamais
+    // d'après currentPath qui peut être périmé et bloquer le clic.
+    if (tab === 'profile') {
+      event.preventDefault();
+      if (this.pathOf(this.router.url) === '/mon-profil') {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+        return;
+      }
+      void this.router.navigateByUrl('/mon-profil');
+      return;
+    }
+    const paths: Record<string, string[]> = { home: ['/home', '/'], community: ['/community'], favourites: ['/favourites'], add: ['/add-recipe'], recipes: ['/recipes'] };
     const active = (paths[tab] || []).includes(this.currentPath);
     if (!active) return;
     event.preventDefault();
