@@ -429,12 +429,15 @@ body .community_filter-reset-chips span {
 }
 body.dark-mode .community_filter-reset-chips span { background: #4a2c14; color: #ffcf9e; }
 body .community_filter-reset-btn {
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 10px 20px; border: none; border-radius: 999px;
-  background: #c6530a; color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+  background: #c6530a; color: #fff !important; font: inherit; font-weight: 800;
+  cursor: pointer; text-decoration: none;
 }
 body .community_filter-panel-all { align-self: end; width: 100%; }
 body .community_empty { text-align: center; padding: 8px 16px 20px; }
-body .community_empty .community_filter-reset-btn { margin-top: 10px; }
+body .community_empty p { margin: 0; }
+body .community_empty .community_filter-reset-btn { margin-top: 16px; }
 /* Recettes/Favoris (navbar) : la barre ouverte garde une marge
    latérale sur smartphone au lieu de toucher les bords. */
 @media (max-width: 768px) {

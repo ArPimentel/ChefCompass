@@ -13,7 +13,12 @@
       <p>{{ (draftRestored ? 'Draft restored — we kept what you had already filled in.' : 'Draft saved automatically on this device.') | tr }}<ng-container *ngIf="draftPhotoDropped"> {{ 'The photo was too large to keep in the draft, please choose it again.' | tr }}</ng-container></p>
       <button type="button" class="draft-clear" (click)="clearDraft()">{{ 'Clear draft' | tr }}</button>
     </div>
-    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate (touchstart)="onFormTouchStart($event)" (touchend)="onFormTouchEnd($event)" (touchcancel)="onFormTouchCancel()">
+    <div class="auth-required" *ngIf="authRequired" role="alert">
+      <h2>{{ 'Sign in to add a recipe' | tr }}</h2>
+      <p>{{ 'Only approved community members can publish a recipe. Sign in with your account to continue.' | tr }}</p>
+      <button type="button" class="form-button form-button--primary" (click)="openLogin()">{{ 'Sign in' | tr }}</button>
+    </div>
+    <form *ngIf="!authRequired" [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form" novalidate (touchstart)="onFormTouchStart($event)" (touchend)="onFormTouchEnd($event)" (touchcancel)="onFormTouchCancel()">
       <ol class="recipe-progress" [attr.aria-label]="'Four easy steps · only * fields are required' | tr">
         <li *ngFor="let label of recipeStepLabels; let i = index" [class.is-current]="currentStep === i + 1" [class.is-done]="currentStep > i + 1">
           <button type="button" (click)="goToStep(i + 1)" [attr.aria-current]="currentStep === i + 1 ? 'step' : null">{{ i + 1 }}. {{ label | tr }}</button>
@@ -52,21 +57,13 @@
         <div class="form">
           <label for="names" class="form_label">{{ 'Recipe name *' | tr }}</label>
           <input class="form_input" formControlName="names" type="text" id="names" maxlength="80" [attr.placeholder]="'Example: Arepas with cheese' | tr" />
-          <p class="form_error" *ngIf="isFieldInvalid('names')">{{ 'Please give your recipe a name (3 to 80 characters, with a cooking word).' | tr }}</p>
-        </div>
-        <div class="form" *ngIf="!authorKnown">
-          <label for="author" class="form_label">{{ 'Your first name — your local profile, created once *' | tr }}</label>
-          <input class="form_input" formControlName="author" type="text" id="author" maxlength="30" [attr.placeholder]="'Example: Arturo' | tr" autocomplete="given-name" />
-          <p class="form_error" *ngIf="isFieldInvalid('author')">{{ 'Please add your first name so your recipe is signed.' | tr }}</p>
+          <p class="form_error" *ngIf="isFieldInvalid('names')">{{ 'Please give your recipe a name (3 to 80 characters).' | tr }}</p>
         </div>
         <p class="form_signed" *ngIf="authorKnown">{{ 'Signed by your profile:' | tr }} <strong>{{ recipeForm.get('author')?.value }}</strong></p>
         <div class="form-row">
           <div class="form">
             <label class="form_label" for="categories">{{ 'Type of dish *' | tr }}</label>
-            <select appOverlayRestore class="form_select" id="categories" formControlName="categories">
-              <option value="" disabled>{{ 'Choose…' | tr }}</option>
-              <option *ngFor="let category of categories" [value]="category.categoryName">{{ category.categoryName | tr }}</option>
-            </select>
+            <app-filter-select label="Type of dish" [value]="recipeForm.get('categories')?.value || ''" [options]="categoryOptions" (valueChange)="setField('categories',$event)"></app-filter-select>
             <p class="form_error" *ngIf="isFieldInvalid('categories')">{{ 'Please choose a type of dish.' | tr }}</p>
           </div>
           <div class="form">
@@ -108,19 +105,13 @@
           </div>
           <div class="form">
             <label class="form_label" for="budget">{{ 'Budget' | tr }}</label>
-            <select appOverlayRestore class="form_select" id="budget" formControlName="budget">
-              <option value="">{{ 'Choose…' | tr }}</option>
-              <option *ngFor="let b of budgetOptions" [value]="b">{{ b | tr }}</option>
-            </select>
+            <app-filter-select label="Budget" [value]="recipeForm.get('budget')?.value || ''" [options]="budgetSelectOptions" (valueChange)="setField('budget',$event)"></app-filter-select>
           </div>
         </div>
         <div class="form-row">
           <div class="form">
             <label class="form_label" for="newAllergen">{{ 'Allergens (optional)' | tr }}</label>
-            <select appOverlayRestore class="form_select" id="newAllergen" #newAllergen (change)="addAllergen(+newAllergen.value); newAllergen.value = ''">
-              <option value="">{{ (allergens.length ? 'Add an allergen…' : 'None') | tr }}</option>
-              <option *ngFor="let allergen of allergensData" [value]="allergen.id">{{ allergen.allergenName | tr }}</option>
-            </select>
+            <app-filter-select label="Allergens (optional)" value="" [options]="allergenOptions" (valueChange)="$event && addAllergen(+$event)"></app-filter-select>
             <div class="form_button--all">
               <button type="button" class="chip" *ngFor="let c of allergens.controls; let i = index" (click)="removeAllergen(i)">
                 {{ allergenName(c.value) | tr }} ✕
@@ -129,10 +120,7 @@
           </div>
           <div class="form">
             <label class="form_label" for="newDiet">{{ 'Diets (optional)' | tr }}</label>
-            <select appOverlayRestore class="form_select" id="newDiet" #newDiet (change)="addDiet(+newDiet.value); newDiet.value = ''">
-              <option value="">{{ (diets.length ? 'Add a diet…' : 'None') | tr }}</option>
-              <option *ngFor="let diet of dietsData" [value]="diet.id">{{ diet.dietName | tr }}</option>
-            </select>
+            <app-filter-select label="Diets (optional)" value="" [options]="dietOptions" (valueChange)="$event && addDiet(+$event)"></app-filter-select>
             <div class="form_button--all">
               <button type="button" class="chip" *ngFor="let c of diets.controls; let i = index" (click)="removeDiet(i)">
                 {{ dietName(c.value) | tr }} ✕
@@ -158,9 +146,7 @@
             </div>
             <div class="ingredient-field ingredient-field--unit">
               <label class="ingredient-mini-label">{{ 'Unit' | tr }}</label>
-              <select appOverlayRestore class="form_select ingredient-unit" formControlName="unit" data-field="unit" [attr.aria-label]="'Unit' | tr">
-                <option *ngFor="let u of units" [value]="u">{{ u | tr }}</option>
-              </select>
+              <app-filter-select label="Unit" [value]="group.get('unit')?.value || ''" [options]="unitOptions" (valueChange)="setUnit(i,$event)"></app-filter-select>
               <p class="form_error" role="alert" *ngIf="(group.get('amount')?.invalid || group.get('unit')?.invalid || group.hasError('plausibleQuantity')) && (group.get('amount')?.dirty || group.get('unit')?.dirty || isFormSubmitted)">{{ 'Enter a number above 0 and choose a unit from the list, e.g. 200 g or 1/2 cup.' | tr }}</p>
             </div>
             <button type="button" class="row-remove" *ngIf="i > 0" (click)="removeIngredient(i)" [attr.aria-label]="'Remove ingredient' | tr">✕</button>

@@ -137,3 +137,10 @@
 :host-context(body.dark-mode) .google-button-lock { background:rgba(43,32,24,.97); border-color:#5a4230; color:#f3e9df; }
 @media (prefers-reduced-motion: reduce) { .google-spinner { animation:none; } }
 .google-button-lock--armed { pointer-events:auto; }
+
+.created-confirmation{display:flex;flex-direction:column;gap:14px;padding:10px 4px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;overflow-wrap:anywhere}
+.created-icon{font-size:52px;line-height:1}
+.created-confirmation h2{margin:0;font-size:clamp(1.35rem,6vw,1.8rem);line-height:1.2;color:#3a2415}
+.created-confirmation p{margin:0;line-height:1.55;color:#5b4232}
+.created-email{font-weight:900;color:#b84a06}
+.created-confirmation .modal-action{min-height:52px;width:100%}

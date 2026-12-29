@@ -6,6 +6,7 @@ const { test, expect } = require('@playwright/test');
 test('ajouter desktop : colonne centrée, étapes visibles, nav alignée', async ({ page }) => {
   const vp = page.viewportSize();
   test.skip(!vp || vp.width < 641, 'desktop seulement');
+  await page.addInitScript(() => localStorage.setItem('chefcompass-token', 'jeton-test'));
   for (const width of [641, 768, 900, 960, 1024, 1280, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width === 2560 ? 1080 : 900 });
     await page.goto('/add-recipe');

@@ -11,6 +11,7 @@ import { Category } from '../../models/recipe/category.model';
 import { AddRecipesServicesService } from '../../services/add-recipes/add-recipes-services.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 import { ApiError, ApiService } from 'src/app/services/api/api.service';
+import { LoginModalService } from 'src/app/services/login-modal/login-modal.service';
 import { minArrayLength } from './validators/min-array-length.validators';import { culinaryTitleValidator, culinaryIngredientValidator, culinaryStepValidator } from './validators/culinary.validators';
 import { RECIPE_LIMITS, integerBetween, plausibleQuantityValidator, ingredientNameValidator, strictAmountValidator, ingredientUnitValidator, INGREDIENT_UNITS } from './validators/recipe-limits.validators';
 
@@ -72,11 +73,20 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   get ingredients(): FormArray { return this.recipeForm.get('ingredients') as FormArray; }
   get allergens(): FormArray { return this.recipeForm.get('allergens') as FormArray; }
   get diets(): FormArray { return this.recipeForm.get('diets') as FormArray; }
+  get authRequired(): boolean { return !this.api.hasToken; }
+  openLogin(): void { this.loginModal.open(); }
+  get categoryOptions(){return this.categories.map(c=>({value:String(c.categoryName),label:String(c.categoryName)}));}
+  get budgetSelectOptions(){return this.budgetOptions.map(b=>({value:String(b),label:String(b)}));}
+  get allergenOptions(){return this.allergensData.map(a=>({value:String(a.id),label:String(a.allergenName)}));}
+  get dietOptions(){return this.dietsData.map(d=>({value:String(d.id),label:String(d.dietName)}));}
+  get unitOptions(){return this.units.map(u=>({value:String(u),label:String(u)}));}
+  setField(k:string,v:string){this.recipeForm.get(k)?.setValue(v);this.recipeForm.get(k)?.markAsTouched();}
+  setUnit(i:number,v:string){this.ingredients.at(i).get('unit')?.setValue(v);}
 
-  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService, private api: ApiService) {
+  constructor(private router: Router, private route: ActivatedRoute, public recipeService: RecipesService, private formBuilder: FormBuilder, private addRecipeService: AddRecipesServicesService, private host: ElementRef<HTMLElement>, private language: LanguageService, private api: ApiService, private loginModal: LoginModalService) {
     this.recipeForm = this.formBuilder.group({
       names: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.titleMin), Validators.maxLength(RECIPE_LIMITS.titleMax), realText(3), culinaryTitleValidator]],
-      author: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.authorMin), Validators.maxLength(RECIPE_LIMITS.authorMax), realText(2)]],
+      author: ['', [Validators.maxLength(RECIPE_LIMITS.authorMax)]], // auteur = profil connecté, jamais prénom libre anonyme
       categories: ['', Validators.required], country: ['', Validators.required],
       prepTime: ['', [integerBetween(0, RECIPE_LIMITS.prepMinutesMax)]], cookTime: ['', [integerBetween(0, RECIPE_LIMITS.cookMinutesMax)]], servings: [4, [Validators.required, integerBetween(RECIPE_LIMITS.servingsMin, RECIPE_LIMITS.servingsMax)]], budget: [''],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
@@ -88,8 +98,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     });
   }
   ngOnInit(): void {
-    // Prénom Community déjà connu : pré-rempli, sinon demandé dans le formulaire.
-    const known = (localStorage.getItem('chefcompass-chat-name') || '').trim();
+    const u:any=this.api.currentUser; const known=[u?.firstName,u?.lastName].filter(Boolean).join(' ').trim();
     if (known) { this.authorKnown = true; this.recipeForm.patchValue({ author: known }); }
     this.addRecipeService.getMultipleQuery().subscribe(([country, allergen, diet, categories]) => {
       this.countries = country; this.allergensData = allergen; this.dietsData = diet; this.categories = categories;
@@ -536,7 +545,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   }
 
   get missingFields(): string[] {
-    const labels: Record<string,string> = { names:'Recipe name', author:'Your first name', categories:'Type of dish', country:'Country', description:'Description', prepTime:'Preparation time', cookTime:'Cooking time', servings:'Servings' };
+    const labels: Record<string,string> = { names:'Recipe name', categories:'Type of dish', country:'Country', description:'Description', prepTime:'Preparation time', cookTime:'Cooking time', servings:'Servings' };
     const out = Object.keys(labels).filter((k)=>this.recipeForm.get(k)?.invalid).map((k)=>labels[k]);
     if (this.ingredients.invalid || this.duplicateIngredient) out.push('Ingredients');
     if (this.steps.invalid) out.push('Steps');
@@ -557,6 +566,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     try { await this.submitOnce(); } finally { /* navigation différée : garder verrouillé jusqu'au départ, sauf erreur */ if (!this.successMessage) this.submitting = false; }
   }
   private async submitOnce(): Promise<void> {
+    if (this.authRequired) { this.openLogin(); return; }
     this.isFormSubmitted = true;
     // Lignes entièrement vides ajoutées en trop : retirées à l'envoi,
     // elles ne bloquent pas. Toute ligne commencée reste validée.
@@ -654,21 +664,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
         // API injoignable : fallback local étiqueté démo ci-dessous.
       }
     }
-    try {
-      if (this.editing) this.recipeService.updateLocalRecipe(recipeData);
-      else this.recipeService.addLocalRecipe(recipeData);
-    } catch {
-      this.photoError = 'There is not enough space on this device. Remove the photo or choose a smaller one.';
-      return;
-    }
-    if (!this.editing) this.deleteDraftAfterPublish();
-    this.successMessage = this.editing
-      ? `✓ "${name}" is updated on this device. Opening your recipe…`
-      : this.api.hasToken
-        ? `✓ "${name}" is saved on this device only because the connection failed. Opening your recipe…`
-        : `✓ "${name}" is saved on this device. Opening your recipe…`;
-    const slug = this.editing ? this.editing.recipeSlug : name;
-    setTimeout(() => this.router.navigate(['/recipes', slug]), 1400);
+    this.photoError = 'Your recipe was not published. Check your connection and try again.';
   }
   onCancel(): void {
     // Annuler ramène à la page d'où l'on venait, sinon à l'accueil,

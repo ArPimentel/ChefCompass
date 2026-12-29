@@ -10,7 +10,7 @@
     </div>
 
     <!-- Bouton Google seulement si un client ID est configuré (API /auth/config ou environment). -->
-    <ng-container *ngIf="googleConfigured">
+    <ng-container *ngIf="googleConfigured && mode !== 'created'">
       <div class="google-button-wrap" [attr.aria-busy]="googleBusy">
         <div #googleButton class="google-button" [attr.aria-label]="t('google')"></div>
         <div *ngIf="googleBusy" class="google-button-lock" [class.google-button-lock--armed]="googleLockArmed" role="status" aria-live="polite">
@@ -21,6 +21,14 @@
       <div class="auth-divider"><span>{{ t('or') }}</span></div>
     </ng-container>
 
+    <section class="created-confirmation" *ngIf="mode === 'created'" role="status" aria-live="polite">
+      <div class="created-icon" aria-hidden="true">✉️</div>
+      <h2>{{ t('createdTitle') }}</h2>
+      <p class="created-email">{{ email }}</p>
+      <p>{{ t('createdBody') }}</p>
+      <button type="button" class="modal-action" (click)="close()">{{ t('createdClose') }}</button>
+      <button type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="resendVerification()">{{ t('resendVerification') }}</button>
+    </section>
     <ng-container *ngIf="mode === 'login'">
       <form method="post" action="/login" autocomplete="on" (ngSubmit)="onSubmit()" novalidate>
         <div class="form-group">
