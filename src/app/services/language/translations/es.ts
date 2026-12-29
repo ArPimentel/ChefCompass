@@ -257,7 +257,7 @@ export const ES: Record<string, string> = {
   "Tell us about it *": "Cuéntanos *",
   "Your first name — your local profile, created once *": "Tu nombre — tu perfil local, creado una sola vez *",
   "Signed by your profile:": "Firmada por tu perfil:",
-  "Example: Arturo": "Ejemplo: Arturo",
+  "Example: Camille": "Ejemplo: Camille",
   "Recipe name *": "Nombre de la receta *",
   "Example: Arepas with cheese": "Ejemplo: Arepas con queso",
   "Please give your recipe a name (at least 3 letters).": "Ponle un nombre a tu receta (al menos 3 letras).",

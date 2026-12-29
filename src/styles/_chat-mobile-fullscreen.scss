@@ -1,4 +1,4 @@
-/* Chat mobile plein écran (Arturo 2026-12-24, vidéo navigation) :
+/* Chat mobile plein écran :
    fil ouvert = écran dédié sous le header compact, au-dessus de la
    nav basse. Seule la zone messages défile ; aucun scroll de page,
    aucun footer dans le fil. Desktop / pointeur fin : inchangé. */
@@ -156,7 +156,7 @@
     overflow: hidden !important;
   }
   /* Barre modérateur : case + libellé entiers, jamais coupés en bas
-     (le plafond 52px ci-dessus tronquait la 2e ligne, vidéo Arturo). */
+     (le plafond 52px ci-dessus tronquait la 2e ligne, vidéo). */
   body.chat-open-mobile app-community .chat_reply-bar--moderator {
     max-height: none !important;
     overflow: visible !important;
@@ -227,7 +227,7 @@
   }
 }
 
-/* Lignes orange/rouge décoratives retirées (Arturo 2026-12-24) :
+/* Lignes orange/rouge décoratives retirées :
    haut/bas du chat et en-tête profil sans trait. Bordures gardées
    seulement si sens : champ de saisie, citation/réponse, focus. */
 app-community .chat.chat--open,

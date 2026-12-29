@@ -1054,7 +1054,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   get currentTemplate(): any { return this.emailTemplates?.[this.emailKind]?.[this.emailLang] || { subject: '', body: '' }; }
   private fillEmailPreview(text: string): string {
     return String(text || '').replace(/ChefCompass/g, 'Chefs’ Compass').replace(/Chef[’']s Compass/g, 'Chefs’ Compass')
-      .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Arturo')
+      .split('{{prenom}}').join(this.api.currentUser?.firstName || 'Prénom')
       .split('{{lien}}').join('https://chef-compass.fr/')
       .split('{{annonce}}').join('Ceci est une annonce de test Chefs’ Compass.')
       .split('{{motif}}').join('Commentaires contraires aux règles de politesse')

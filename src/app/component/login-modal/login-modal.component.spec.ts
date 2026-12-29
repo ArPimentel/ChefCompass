@@ -42,13 +42,13 @@ describe('LoginModalComponent reconnexion', () => {
   });
   it('flèche arrière : retour connexion sans fermer, sauf depuis connexion', () => {
     const { component, hide } = make('/');
-    component.email = 'arturo@exemple.fr';
+    component.email = 'camille@exemple.fr';
     for (const mode of ['forgot', 'signup', 'reset'] as const) {
       component.mode = mode;
       component.password = 'MotDePasse1!'; component.confirmPassword = 'MotDePasse1!';
       component.goBack();
       expect(component.mode).toBe('login');
-      expect(component.email).toBe('arturo@exemple.fr');
+      expect(component.email).toBe('camille@exemple.fr');
       expect(hide).not.toHaveBeenCalled();
     }
     expect(component.password).toBe('');

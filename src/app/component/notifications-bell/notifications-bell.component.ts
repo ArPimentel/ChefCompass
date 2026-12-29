@@ -59,7 +59,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
   browserPermission: string = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   private knownIds: Set<string> | null = null;
   soundBlocked = false;
-  /** Son de notification choisi par Arturo (fichier du site). */
+  /** Son de notification choisi (fichier du site). */
   private readonly soundUrl = 'assets/notification-sound.mp3';
   private soundAudio: HTMLAudioElement | null = null;
   private audioUnlocked = false;
@@ -495,7 +495,7 @@ export class NotificationsBellComponent implements OnInit, OnDestroy {
       }).catch(() => { audio.muted = false; });
     } catch { /* audio non disponible */ }
   }
-  /** Son Chefs’ Compass choisi par Arturo : fichier MP3 du site,
+  /** Son Chefs’ Compass choisi : fichier MP3 du site,
    *  volume réglé respecté exactement (0 = silencieux). */
   playSound(): void {
     void this.playFile();

@@ -1,6 +1,6 @@
 import { Component, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 
-// Timing du chapeau blanc (Arturo, 2026-12-26) : avant, il attendait la
+// Timing du chapeau blanc : avant, il attendait la
 // fin des trois segments précédents (2000 + 2000 + 1800 = 5800 ms), puis
 // descendait pendant 1000 ms et s'arrêtait à 6800 ms. Il démarre
 // maintenant 2000 ms plus tôt, à 3800 ms, et s'arrête à 4800 ms. La

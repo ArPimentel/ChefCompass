@@ -1,4 +1,4 @@
-/* Accueil immersif (Arturo 2026-12-24) — importé en dernier.
+/* Accueil immersif — importé en dernier.
    La photo occupe tout le haut : aucun header, aucune bande vide,
    ni logo, ni recherche, ni étoile, ni cloche sur l'accueil.
    Haut à gauche : bouton « Cook now » exact, jamais traduit
@@ -64,7 +64,7 @@
   display: none !important;
 }
 /* « Cook now » : en haut à gauche, à la place du logo.
-   Discret (Arturo 2026-12-24) : voile sombre translucide, texte
+   Discret : voile sombre translucide, texte
    crème, bordure fine, aucun rouge ni glow. Cible tactile 48px,
    libellé recettes exact. */
 .wrapper--home app-navbar header.header--home .home-cook-now {
@@ -209,7 +209,7 @@
   }
 }
 
-/* Plein écran réel (Arturo 2026-12-24) : la photo remplit tout
+/* Plein écran réel : la photo remplit tout
    l'écran, premier au dernier pixel, mobile et desktop. Aucun
    padding bas de body/main, aucun footer sous le hero, aucune
    bande blanche. La nav basse mobile reste en overlay opaque
@@ -282,7 +282,7 @@ body:has(.wrapper--home) {
   box-shadow: none !important;
 }
 
-/* Correction Arturo : footer accueil restauré. Image plein écran
+/* Correction : footer accueil restauré. Image plein écran
    d'abord, footer standard visible juste après en défilant, sans
    barre crème en haut et sans passer sous la nav basse mobile. */
 .wrapper--home,
@@ -311,7 +311,7 @@ body:has(.wrapper--home) {
   }
 }
 
-/* Accueil sans scroll (Arturo 2026-12-24) : image premier pixel,
+/* Accueil sans scroll : image premier pixel,
    Cook now/langue/Bienvenue overlay, footer compact restauré dans
    le même écran au-dessus de la nav basse, tout dans 100dvh/svh. */
 html:has(.wrapper--home), body:has(.wrapper--home) {
@@ -339,7 +339,7 @@ html:has(.wrapper--home), body:has(.wrapper--home) {
   left: 0 !important; right: 0 !important; bottom: 0 !important;
   z-index: 1000 !important;
   width: 100% !important; margin: 0 !important; padding: 0 !important;
-  /* Arturo : footer accueil sans cadre ni fond, lettres/logo seuls. */
+/* footer accueil sans cadre ni fond, lettres/logo seuls. */
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

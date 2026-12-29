@@ -76,13 +76,13 @@
 .modal-action--ghost { background:#fff4e8; color:#c6530a; box-shadow:none; }
 .modal-close { background:#fff4e8; color:#c6530a; }
 
-/* Onglets connexion / création de compte (Arturo 2026-12-22) */
+/* Onglets connexion / création de compte */
 .modal-tabs { display:flex; gap:8px; margin:0 40px 16px 0; }
 .modal-tabs button { flex:1; min-height:48px; border:1.5px solid #ead9c8; border-radius:999px; background:#fff; color:#4a3a2c; font-weight:700; cursor:pointer; }
 .modal-tabs button.active { background:#F96B11; border-color:#F96B11; color:#fff; }
 .success-message { background:#e8f7ee; color:#1c6b3a; border-radius:14px; padding:14px 16px; text-align:center; font-weight:600; margin:12px 0; }
 
-/* Œil afficher/masquer mot de passe (Arturo 2026-12-22) : tactile 48px. */
+/* Œil afficher/masquer mot de passe : tactile 48px. */
 .password-field { position:relative; display:block; }
 .modal .modal-content form .form-group .password-field input { padding-right:56px; }
 .password-eye { position:absolute; top:50%; right:4px; transform:translateY(-50%); width:48px; height:48px; min-width:48px; min-height:48px; border:none; border-radius:50%; background:transparent; color:#8a6a52; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
@@ -98,13 +98,13 @@
 .password-rules li.ok { color:#1c6b3a; }
 .modal-action:disabled { opacity:.55; cursor:not-allowed; transform:none; }
 
-/* Arturo 2026-12-23 15h23 : message confirmation en bas visible,
+/* 15h23 : message confirmation en bas visible,
    œil SVG fin (plus d'emoji singe). */
 .demo-note--bottom { position:sticky; bottom:0; margin:14px 0 0; box-shadow:0 -6px 18px rgba(60,30,5,.12); }
 .password-eye svg { display:block; }
 :host-context(body.dark-mode) .demo-note { background:#3a2c20; color:#f3d9b8; }
 
-/* Mot de passe oublié : retour visible immédiat (Arturo 2026-12-23). */
+/* Mot de passe oublié : retour visible immédiat. */
 .forgot-status { display:flex; align-items:flex-start; gap:10px; border-radius:14px; padding:13px 15px; margin:4px 0 12px; font-size:.94rem; line-height:1.45; font-weight:600; background:#fff4e8; color:#7a4a1f; }
 .forgot-status--success { background:#e8f7ee; color:#1c6b3a; }
 .forgot-status--error { background:#fdecec; color:#8f1d17; }
@@ -119,7 +119,7 @@
 .modal-action--incomplete { opacity: .72; }
 .recaptcha-box { display: flex; justify-content: center; margin: 12px 0; min-height: 78px; }
 
-/* Fermeture immédiate (Arturo 2026-12-23) : X 48px toujours au-dessus des
+/* Fermeture immédiate : X 48px toujours au-dessus des
    onglets (ils recouvraient son bord gauche), tap sans délai ni décalage. */
 .modal-close { z-index: 5; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .modal-close:active { transform: none; }

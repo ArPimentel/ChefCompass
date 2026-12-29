@@ -13,7 +13,7 @@ function plain(value: string): string {
 }
 
 /* Première suggestion qui commence par le texte tapé (ou dont un mot
-   commence par lui, ex. « pim » -> « Arturo Pimentel »). */
+   commence par lui, ex. « cam » -> « Camille Martin »). */
 /* Suggestions visibles dans la liste déroulante maison (le datalist
    natif est invisible sur beaucoup de téléphones) : celles qui
    commencent par le texte tapé, ou dont un mot commence par lui. */

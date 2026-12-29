@@ -17,14 +17,14 @@ assert.ok(!JSON.stringify(configured).includes('fake-resend-secret'));
 const { buildEmail, buildAdminEmail } = require('./emails');
 for (const kind of ['verify','welcome','reset','passwordChanged','deleted','newDevice']) {
   for (const lang of ['fr','en','es']) {
-    const mail = buildEmail(kind, lang, { name: '<Arturo>', link: 'https://chef-compass.fr/?lang=' + lang });
-    assert.ok(mail.subject.includes('Chefs’ Compass')); assert.ok(mail.html.includes('Chefs’ <span')); assert.ok(mail.html.includes('&lt;Arturo&gt;'));
-    assert.ok(!mail.html.includes('<Arturo>')); assert.ok(mail.text.includes('Chefs’ Compass'));
+    const mail = buildEmail(kind, lang, { name: '<Camille>', link: 'https://chef-compass.fr/?lang=' + lang });
+    assert.ok(mail.subject.includes('Chefs’ Compass')); assert.ok(mail.html.includes('Chefs’ <span')); assert.ok(mail.html.includes('&lt;Camille&gt;'));
+    assert.ok(!mail.html.includes('<Camille>')); assert.ok(mail.text.includes('Chefs’ Compass'));
   }
 }
 const { DEFAULTS: EMAIL_TEMPLATE_DEFAULTS } = require('./email-templates');
 for (const lang of ['fr','en','es']) {
-  const mail = buildEmail('announcement', lang, { name: 'Arturo', announcement: 'Annonce <test> à tous', link: 'https://chef-compass.fr/community?lang=' + lang, template: EMAIL_TEMPLATE_DEFAULTS.announcement[lang] });
+  const mail = buildEmail('announcement', lang, { name: 'Camille Martin', announcement: 'Annonce <test> à tous', link: 'https://chef-compass.fr/community?lang=' + lang, template: EMAIL_TEMPLATE_DEFAULTS.announcement[lang] });
   assert.ok(mail.html.includes('https://chef-compass.fr/assets/icon-192.png'), lang + ' logo en-tête');
   assert.ok(mail.html.includes('mailto:contact@chef-compass.fr'), lang + ' signature contact');
   assert.ok(mail.html.includes('href="https://chef-compass.fr/community?lang=' + lang + '"'), lang + ' bouton annonce');
@@ -33,21 +33,21 @@ for (const lang of ['fr','en','es']) {
   assert.ok(mail.html.includes('Annonce &lt;test&gt; à tous') && !mail.html.includes('Annonce <test>'), lang + ' annonce échappée');
 }
 for (const lang of ['fr','en','es']) {
-  const mail = buildEmail('blank', lang, { name: 'Arturo', link: 'https://chef-compass.fr/community?lang=' + lang,
+  const mail = buildEmail('blank', lang, { name: 'Camille Martin', link: 'https://chef-compass.fr/community?lang=' + lang,
     template: { subject: 'Sujet <libre>', eyebrow: 'Nouveauté <x>', title: 'Titre <libre>', body: 'Bonjour {{prenom}},\n\nTexte libre <test>.' } });
   assert.ok(mail.html.includes('Nouveauté &lt;x&gt;') && mail.html.includes('Titre &lt;libre&gt;'), lang + ' intitulé/titre vide échappés');
   assert.ok(mail.html.includes('Texte libre &lt;test&gt;') && mail.html.includes('Chefs’ <span'), lang + ' texte libre même design');
 }
 for (const type of ['profile-pending-approval','profile-photo-pending','image-pending','content-report','translation-report','password-reset-no-email','inconnu']) {
-  const mail = buildAdminEmail({ type, firstName: '<Arturo>', lastName: 'PIMENTEL', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
+  const mail = buildAdminEmail({ type, firstName: '<Camille>', lastName: 'MARTIN', email: 'membre@example.com', recipeName: 'Arepas <b>au</b> fromage', reporterName: 'Charlotte', contentType: 'comment', createdAt: '2026-12-23T20:14:30.917Z', action: 'POST /admin/moderation/profiles/x/approve (X-Admin-Token)', queueId: 'secret-queue' });
   assert.ok(mail.subject.includes('Chefs’ Compass'), type);
   assert.ok(mail.html.includes('Chefs’ <span') && mail.html.includes('/admin?lang=fr'), type);
-  assert.ok(mail.html.includes('&lt;Arturo&gt;') && !mail.html.includes('<Arturo>'), type);
+  assert.ok(mail.html.includes('&lt;Camille&gt;') && !mail.html.includes('<Camille>'), type);
   for (const banned of ['X-Admin-Token', '/admin/moderation/', 'profile-pending-approval', 'secret-queue', '"type"', 'queueId']) {
     assert.ok(!mail.html.includes(banned) && !mail.text.includes(banned) && !mail.subject.includes(banned), type + ' contient ' + banned);
   }
 }
-assert.ok(buildAdminEmail({ type: 'profile-pending-approval', firstName: 'Arturo', lastName: 'PIMENTEL', email: 'play@example.com', createdAt: '2026-12-23T20:14:30.917Z' }).text.includes('play@example.com'));
+assert.ok(buildAdminEmail({ type: 'profile-pending-approval', firstName: 'Camille', lastName: 'MARTIN', email: 'play@example.com', createdAt: '2026-12-23T20:14:30.917Z' }).text.includes('play@example.com'));
 // Destinataire notifications admin : boîte dédiée prioritaire, repli ADMIN_EMAIL,
 // sans toucher l'attribution du rôle admin (ADMIN_EMAIL seul, testée plus bas).
 const { adminNotificationEmail } = require('./moderation');
@@ -229,10 +229,10 @@ const server = require('./server');
     // approuvé mais invisible tant que bio/spécialité manquent.
     r = await call('/admin/moderation/profiles/' + pendingId + '/approve', 'POST', {}, bossToken); assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
-    r = await call('/profile', 'PUT', { firstName: 'Arturo', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.ok(r.data.fields.includes('bio')); assert.ok(r.data.fields.includes('specialties')); assert.strictEqual(r.data.minBioLength, 30);
+    r = await call('/profile', 'PUT', { firstName: 'Camille', bio: 'Trop court' }, token); assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'profile-incomplete'); assert.ok(r.data.fields.includes('bio')); assert.ok(r.data.fields.includes('specialties')); assert.strictEqual(r.data.minBioLength, 30);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 0);
     // Profil pending vérifié peut compléter sa bio, puis approbation = visible.
-    r = await call('/profile', 'PUT', { firstName: 'Arturo', lastName: 'Pimentel', bio: 'Cuisinier passionné, je partage mes recettes maison.', specialties: ['Cuisine maison'] }, token); assert.strictEqual(r.status, 200);
+    r = await call('/profile', 'PUT', { firstName: 'Camille', lastName: 'Martin', bio: 'Cuisinier passionné, je partage mes recettes maison.', specialties: ['Cuisine maison'] }, token); assert.strictEqual(r.status, 200);
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); // déjà validé par l'admin, complet = visible
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1);
     r = await call('/profile', 'GET', null, token); assert.strictEqual(r.data.bio, 'Cuisinier passionné, je partage mes recettes maison.'); // bio relue serveur après sauvegarde
@@ -256,7 +256,7 @@ const server = require('./server');
     r = await call('/community/profiles'); assert.strictEqual(r.data.length, 1); assert.ok(r.data[0].bio.length >= 30); // rien écrasé
     r = await call('/community/profiles?limit=20&offset=0'); assert.ok(r.data.total >= 1 && r.data.profiles.length <= 20 && r.data.hasMore === (r.data.total > 20)); // pagination lots de 20
     r = await call('/community/profiles?q=zzz-introuvable&limit=20&offset=0'); assert.strictEqual(r.data.total, 0); assert.strictEqual(r.data.profiles.length, 0); // recherche serveur
-    r = await call('/profile', 'PUT', { firstName: 'Arturo' }, token); assert.strictEqual(r.data.firstName, 'Arturo');
+    r = await call('/profile', 'PUT', { firstName: 'Camille' }, token); assert.strictEqual(r.data.firstName, 'Camille');
     const pngHeader = Buffer.alloc(33); Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(pngHeader, 0); pngHeader.writeUInt32BE(13, 8); pngHeader.write('IHDR', 12, 'ascii'); pngHeader.writeUInt32BE(400, 16); pngHeader.writeUInt32BE(300, 20);
     const dishImage = 'data:image/png;base64,' + pngHeader.toString('base64');
     r = await call('/moderation/image', 'POST', { image: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') }, token); assert.strictEqual(r.status, 400);
@@ -293,16 +293,16 @@ const server = require('./server');
     };
     r = await call('/recipes', 'POST', { ...validRecipe, recipe_name: 'spoof-dish', id: 'pirate-id', ownerId: 'pirate', author: 'Chefs’ Compass', authorPhoto: 'https://exemple.fr/pirate.png', moderationStatus: 'approved', moderationReason: 'pirate', reference: true }, token);
     assert.strictEqual(r.status, 201); assert.notStrictEqual(r.data.id, 'pirate-id'); assert.strictEqual(r.data.ownerId, pendingId);
-    assert.strictEqual(r.data.author, 'Arturo Pimentel'); assert.ok(!r.data.authorPhoto);
+    assert.strictEqual(r.data.author, 'Camille Martin'); assert.ok(!r.data.authorPhoto);
     assert.strictEqual(r.data.moderationStatus, 'pending'); assert.strictEqual(r.data.reference, undefined);
     const spoofRecipeId = r.data.id;
     r = await call('/recipes'); assert.ok(!r.data.some((x) => x.id === spoofRecipeId)); // pas publiée par usurpation
     await approveQueuedRecipe(spoofRecipeId); // parcours légitime
-    r = await call('/recipes'); assert.ok(r.data.some((x) => x.id === spoofRecipeId && x.author === 'Arturo Pimentel'));
+    r = await call('/recipes'); assert.ok(r.data.some((x) => x.id === spoofRecipeId && x.author === 'Camille Martin'));
     // PUT champs interdits seuls : rien ne change.
     r = await call('/recipes/' + spoofRecipeId, 'PUT', { moderationStatus: 'rejected', author: 'Pirate', ownerId: 'pirate', reference: true }, token);
     assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'approved');
-    assert.strictEqual(r.data.author, 'Arturo Pimentel'); assert.strictEqual(r.data.ownerId, pendingId); assert.strictEqual(r.data.reference, undefined);
+    assert.strictEqual(r.data.author, 'Camille Martin'); assert.strictEqual(r.data.ownerId, pendingId); assert.strictEqual(r.data.reference, undefined);
     // PUT contenu sans photo : re-modération, recette retirée du public.
     r = await call('/recipes/' + spoofRecipeId, 'PUT', { description: 'Une description modifiée complète et réaliste.' }, token);
     assert.strictEqual(r.status, 200); assert.strictEqual(r.data.moderationStatus, 'pending');
@@ -610,7 +610,7 @@ const server = require('./server');
     assert.ok(r.data.messages.some((m) => m.text === 'Chat a tous repondable')); // chat = fil répondable
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Mode invalide', mode: 'sms' }, bossToken);
     assert.strictEqual(r.status, 400); assert.strictEqual(r.data.error, 'invalid-mode');
-    // Régression Arturo : même si le membre a mis le fil Chefs’ Compass en
+    // Régression : même si le membre a mis le fil Chefs’ Compass en
     // sourdine, un message admin direct doit créer notification + non-lu.
     r = await call('/conversations/' + adminConvId + '/preferences', 'POST', { muted: true }, token); assert.strictEqual(r.status, 200);
     r = await call('/admin/users/' + testUser.id + '/message', 'POST', { text: 'Hola admin malgre sourdine' }, bossToken); assert.strictEqual(r.status, 201);
@@ -777,7 +777,7 @@ const server = require('./server');
       r = await call('/auth/login', 'POST', { email: 'newuser@example.com', password: 'nouveaumotdepasse2' }); assert.strictEqual(r.status, 200);
       // Google : audience invalide refusée, token valide crée un profil pending
       r = await call('/auth/google', 'POST', { idToken: 'bad-google' }); assert.strictEqual(r.status, 401);
-      // Google email_verified : session immédiate (cas Arturo), profil pending admin
+      // Google email_verified : session immédiate (cas membre), profil pending admin
       const [googleFirst, googleDouble] = await Promise.all([
         call('/auth/google', 'POST', { idToken: 'good-google' }),
         call('/auth/google', 'POST', { idToken: 'good-google' }),

@@ -1,4 +1,4 @@
-/* Connexion / inscription / mot de passe oublié (Arturo 2026-12-24).
+/* Connexion / inscription / mot de passe oublié.
    Choix UX : mobile = page entière plein écran, nav basse masquée, même gabarit que les
    notifications (retour ← 44px, X, bascule latérale douce) ;
    desktop = carte centrée sur fond flouté. Jamais une carte flottante
@@ -44,7 +44,7 @@ app-login-modal .auth-close {
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 app-login-modal .auth-close:active { background: rgba(249,107,17,.16); }
-/* Pas de bloc logo + titre au-dessus des champs (Arturo 2026-12-24) :
+/* Pas de bloc logo + titre au-dessus des champs :
    formulaire propre standard, retour ← à gauche, X à droite.
    Le « Se / connecter » deux lignes, c'est uniquement la nav basse. */
 

@@ -53,7 +53,7 @@ export class AppComponent implements OnInit {
   get maintenanceText(): string { return this.siteContent.content.maintenance.text[this.language.lang]; }
   get maintenanceVisible(): boolean {
     if (!this.siteContent.content.maintenance.enabled) return false;
-    // Bandeau générique permanent retiré (Arturo 2026-12-24) : seul un
+    // Bandeau générique permanent retiré : seul un
     // texte de maintenance personnalisé dans l'admin s'affiche.
     if (/Nous améliorons Chefs’ Compass|We are improving Chefs’ Compass|Estamos mejorando Chefs’ Compass/.test(this.maintenanceText)) return false;
     if (this.maintenanceClosedFor === this.maintenanceText) return false;
@@ -146,7 +146,7 @@ export class AppComponent implements OnInit {
         '/community': ['Communauté de chefs | Chefs’ Compass', 'Découvre les profils de passionnés de cuisine, leurs recettes et leurs versions des grands plats.'],
         '/conversations': ['Mes discussions | Chefs’ Compass', 'Tes discussions privées et tes invitations Chefs’ Compass.'],
         '/contact': ['Contactez-nous | Chefs’ Compass', 'Une question, une idée ou un problème ? Écris à Chefs’ Compass.'],
-        '/about': ['À propos | Chefs’ Compass', 'Chefs’ Compass célèbre le métier, la curiosité et la joie de la table. Découvre Arturo, son fondateur.'],
+        '/about': ['À propos | Chefs’ Compass', 'Chefs’ Compass célèbre le métier, la curiosité et la joie de la table. Découvre l’esprit de Chefs’ Compass.'],
       };
       const page = pages[path];
       if (page) this.seo.setPage({ title: page[0], description: page[1], path, noindex: path === '/conversations' });
@@ -233,5 +233,5 @@ export class AppComponent implements OnInit {
   }
   onSearchQueryChanged(query: string): void { this.searchQuery = query; }
   showLoginModal(): void { this.loginModal.open(); }
-  updateNavbarPosition(): void { this.isNavbarAbove = true; } // Arturo 2026-12-23 : header haut toujours, nav basse fixe séparée
+  updateNavbarPosition(): void { this.isNavbarAbove = true; } // header haut toujours, nav basse fixe séparée
 }

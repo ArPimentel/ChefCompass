@@ -1,6 +1,6 @@
 'use strict';
 
-// Rétention historique modération/suppressions validée par Arturo :
+// Rétention historique modération/suppressions validée :
 // données personnelles anonymisées après 30 jours, historique purgé
 // après 6 mois calendaires. Aucun compte actif n'est touché ici.
 const crypto = require('crypto');

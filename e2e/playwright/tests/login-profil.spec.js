@@ -6,7 +6,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('compléter mon profil : connexion puis formulaire rempli, pas de boucle', async ({ page }) => {
-  const user = { id: 'u-pending', email: 'pending@example.com', firstName: 'Arturo', lastName: 'Pimentel', role: 'member', moderationStatus: 'pending' };
+  const user = { id: 'u-pending', email: 'pending@example.com', firstName: 'Camille', lastName: 'Martin', role: 'member', moderationStatus: 'pending' };
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'access-control-allow-headers': 'authorization,content-type' };
   const fulfill = (r, json) => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ json, headers: cors });
   await page.addInitScript(() => localStorage.setItem('chefcompass-lang', 'fr'));
@@ -28,8 +28,8 @@ test('compléter mon profil : connexion puis formulaire rempli, pas de boucle', 
   await modal.locator('button[type="submit"]').first().click();
 
   // Formulaire rempli, bouton Se connecter disparu : pas de boucle.
-  await expect(page.locator('#profile-first-name')).toHaveValue('Arturo', { timeout: 15000 });
-  await expect(page.locator('#profile-last-name')).toHaveValue('Pimentel');
+  await expect(page.locator('#profile-first-name')).toHaveValue('Camille', { timeout: 15000 });
+  await expect(page.locator('#profile-last-name')).toHaveValue('Martin');
   await expect(loginBtn).toHaveCount(0);
   await expect(page.locator('.modal-dialog')).toHaveCount(0);
 

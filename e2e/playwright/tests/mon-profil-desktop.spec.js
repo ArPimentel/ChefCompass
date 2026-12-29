@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-// Arturo 2026-12-27 : Mon profil header desktop inactif.
+// Mon profil header desktop inactif.
 // Clic, Entrée et Espace ouvrent le profil connecté, même pendant
 // la vérification de session ; Se connecter ouvre la connexion.
 const user = { id: 'u-test', firstName: 'Test', lastName: 'Chef', role: 'member', moderationStatus: 'approved' };

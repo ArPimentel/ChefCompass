@@ -92,7 +92,7 @@ export class LoginModalService {
         backdrop: true,
         keyboard: true,
         ignoreBackdropClick: false,
-        // Fermeture immédiate au tap (Arturo 2026-12-23) : sans animation
+        // Fermeture immédiate au tap : sans animation
         // fade ngx-bootstrap, hide() retire la modale tout de suite au lieu
         // d'attendre la fin de transition (galère sur Android + reCAPTCHA).
         animated: false,

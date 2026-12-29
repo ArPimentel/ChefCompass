@@ -220,7 +220,7 @@ export const FR: Record<string, string> = {
   'Four easy steps · only * fields are required': 'Quatre étapes faciles · seuls les champs * sont obligatoires',
   'About your recipe': 'À propos de ta recette', 'Tell us about it *': 'Parle-nous-en *',
   'Your first name — your local profile, created once *': 'Ton prénom — ton profil local, créé une seule fois *',
-  'Signed by your profile:': 'Signée par ton profil :', 'Example: Arturo': 'Exemple : Arturo',
+  'Signed by your profile:': 'Signée par ton profil :', 'Example: Camille': 'Exemple : Camille',
   'Recipe name *': 'Nom de la recette *', 'Example: Arepas with cheese': 'Exemple : Arepas au fromage',
   'Please give your recipe a name (at least 3 letters).': 'Donne un nom à ta recette (au moins 3 lettres).',
   'Please add your first name so your recipe is signed.': 'Ajoute ton prénom pour signer ta recette.',

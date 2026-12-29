@@ -84,7 +84,7 @@
 .sheet_person { border: 0 !important; box-shadow: none !important; }
 .sheet_person.selected { outline: none !important; box-shadow: inset 0 0 0 2px $cc-orange !important; }
 
-/* Régression Arturo 2026-12-26 : modale décalée/coupée, ligne nav basse
+/* Régression : modale décalée/coupée, ligne nav basse
    traversant l'envoi, case trop petite, profils démo faussement amis. */
 .sheet, .sheet * { box-sizing: border-box; }
 .sheet_person { max-width: 100%; min-height: 72px; overflow: hidden; }

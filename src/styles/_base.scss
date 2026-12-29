@@ -61,7 +61,7 @@ input, select, textarea, button { max-width: 100%; }
 .comment_meta { opacity: .75; }
 
 /* Titre visible de chaque page principale : on sait où l'on est,
-   en plus de l'onglet actif orange (demande Arturo 2026-12-21). */
+   en plus de l'onglet actif orange. */
 .page-title {
   margin: 18px auto 4px; padding: 0 16px; max-width: 1100px;
   font-size: 1.7rem; line-height: 1.2; color: #3a2a20;
@@ -80,12 +80,12 @@ input, select, textarea, button { max-width: 100%; }
 .home-brand img { flex: 0 0 auto; }
 .home-brand strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Arturo 2026-12-22 : aucun lien violet navigateur (visité). */
+/* aucun lien violet navigateur (visité). */
 a:visited { color: inherit; }
 /* Dialogues Material sans thème violet : blanc, neutre. */
 .mat-mdc-dialog-container .mdc-dialog__surface { background: #fff; border-radius: 16px; }
 
-/* Arturo 2026-12-22 : aucun cadre/fond orange au survol des recettes,
+/* aucun cadre/fond orange au survol des recettes,
    catégories, images, carrousel ou chips. Hover neutre seulement. */
 app-card-recipes .card:hover, app-card-recipes .card:focus-within, app-card-recipes .card:active,
 .button_selection:hover, .button_selection:focus, .button_selection:active,
@@ -131,7 +131,7 @@ body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color:
 body.dark-mode .about_logo { color: #f3e9df; }
 body.dark-mode .about_logo:visited { color: #f3e9df; }
 
-/* Arturo 2026-12-22 (capture mobile) : texte en cascade trop chargé,
+/* (capture mobile) : texte en cascade trop chargé,
    lecture fatigante. Typographie aérée, hiérarchie claire. */
 body { line-height: 1.55; color: #33261d; }
 p, li { font-size: 1rem; line-height: 1.6; }
@@ -152,7 +152,7 @@ h3 { font-size: 1.15rem; line-height: 1.25; margin: 20px 0 8px; }
   body.dark-mode app-footer { background: #211914; }
 }
 /* Cartes équipe lisibles en mode sombre (noms en faible contraste). */
-body.dark-mode .arturo-card, body.dark-mode .tyler-card,
+body.dark-mode .member-card, body.dark-mode .tyler-card,
 body.dark-mode .remy-card, body.dark-mode .about-card,
 body.dark-mode .cards > div {
   background: #241b15 !important; color: #f3e9df !important;
@@ -162,7 +162,7 @@ body.dark-mode .cards h2, body.dark-mode .about-card h1 { color: #f7ead9 !import
 body.dark-mode .cards h4, body.dark-mode .about-content p { color: #d8c3ae !important; }
 body.dark-mode .cards a { color: #f3e9df !important; }
 
-/* Arturo 2026-12-22 (capture Favoris) : texte collé aux bords, titres
+/* (capture Favoris) : texte collé aux bords, titres
    trop lourds. Marges latérales mobile, lecture confortable partout. */
 h1, h2, h3, h4 { font-weight: 600; letter-spacing: .1px; }
 .page-title { font-weight: 600; }
@@ -179,8 +179,8 @@ main > *:not(app-navbar) { }
   app-favorites, app-community { display: block; max-width: 1180px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 }
 
-/* Arturo 2026-12-22 : vraies cartes équipe = .team_member (pages/about),
-   pas .arturo-card/.cards. Sans ceci, fond blanc du composant + noms
+/* vraies cartes équipe =.team_member (pages/about),
+   pas .member-card/.cards. Sans ceci, fond blanc du composant + noms
    crème du mode sombre = invisibles. */
 body.dark-mode .team_member {
   background: #241b15 !important; color: #f3e9df !important;
@@ -197,7 +197,7 @@ body.dark-mode .team_member--info a {
 body.dark-mode .team_member--info a p { color: #f3e9df !important; }
 body.dark-mode .about-text { color: #d8c3ae !important; }
 
-/* Arturo 2026-12-22 : audit contraste mode sombre complet.
+/* audit contraste mode sombre complet.
    Lettres noires sur fond noir + cartes blanches texte pâle : corrigés
    à la racine, toutes pages. Hover recettes : fond inchangé (règles
    blanches retirées des composants), aucun cadre blanc. */
@@ -222,7 +222,7 @@ body.dark-mode :where(.community_comments-list li,.recipe_details p,.recipe_deta
 body.dark-mode :where(input,textarea,select) { background:#2b2018 !important; }
 body.dark-mode :where(input,textarea)::placeholder { }
 body.dark-mode option { background:#2b2018; color:#fff7ec; }
-/* Photo Arturo : bouton Se connecter texte/icône noirs, cadre blanc */
+/* Photo de profil : bouton Se connecter texte/icône noirs, cadre blanc */
 body.dark-mode .links_menu button, body.dark-mode .login-button button,
 body.dark-mode .links_menu li button {
   background:transparent !important; color:#f7ead9 !important;
@@ -251,7 +251,7 @@ body.dark-mode :where(.error-message,.community_comments-error) { color:#ff9d8a 
 body.dark-mode .modal .modal-content p, body.dark-mode .modal .modal-content label { color:#d8c3ae !important; }
 
 
-/* Arturo 2026-12-22 captures : blocs foncés parasites.
+/* captures : blocs foncés parasites.
    Cause racine : le mode sombre peignait les conteneurs de mise en
    page entiers (.page-container, .favourites-layout, .links_menu…)
    en brun #241b15, différent du fond body -> grands rectangles.
@@ -310,7 +310,7 @@ body.dark-mode .photo-drop--over { background: #3a2a1e !important; }
   }
 }
 
-/* Détail recette sombre complet (retour Arturo 2026-12-22, depuis
+/* Détail recette sombre complet (retour 2026-12-22, depuis
    Favoris mobile : lettres blanches sur blanc). Cause : cartes
    $colorGlass blanches translucides + conteneur blanc .56 + image de
    fond claire, texte crème hérité du sombre, surfaces du détail

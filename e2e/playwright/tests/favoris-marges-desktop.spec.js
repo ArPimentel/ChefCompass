@@ -1,6 +1,6 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
-// Arturo 2026-12-29 : Favoris desktop, texte collé au bord des cartes.
+// Favoris desktop, texte collé au bord des cartes.
 test('Favoris desktop : marges internes cartes >= 20px, mobile inchangé', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   await page.addInitScript(() => {

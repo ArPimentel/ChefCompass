@@ -30,7 +30,7 @@ pré-rendu. Étape suivante si traction : pré-rendu des fiches recettes
 (Angular Universal/SSG) ou pages statiques générées depuis l'API — gratuit
 sur Firebase, mais chantier à part. Ne pas promettre la 1re page Google.
 
-## 2. À faire par Arturo (gratuit, ~20 min, comptes à son nom)
+## 2. Actions manuelles (gratuit, ~20 min, comptes du projet)
 
 1. Google Search Console (search.google.com/search-console) : ajouter la
    propriété préfixe d'URL `https://chef-compass.fr/`, vérifier
@@ -53,8 +53,8 @@ sur Firebase, mais chantier à part. Ne pas promettre la 1re page Google.
   (ex. « arepa venezolana receta fácil », « moules frites maison »)
   plutôt que des plats génériques ultra-concurrentiels.
 - 1 recette mise en avant / semaine sur les réseaux existants
-  (TikTok @arturo.dev.lille, Instagram, LinkedIn) avec lien direct fiche
-  recette + `?lang=` adapté ; vidéo courte navigation réelle, sa voix.
+  (TikTok, Instagram, LinkedIn) avec lien direct fiche
+  recette + `?lang=` adapté ; vidéo courte de navigation réelle, avec voix de présentation.
 - Partage intégré : boutons partage fiche recette déjà là ; OG fait le
   reste (aperçu propre sur WhatsApp/Facebook/X).
 - Backlinks gratuits : portfolio, GitHub (README + site du dépôt),
@@ -87,8 +87,8 @@ En dessous : la PWA gratuite suffit, les stores n'apportent pas de trafic
   compiler (ou CI macOS). Emballage Capacitor (gratuit) autour du même
   build web ; Apple refuse les simples coquilles web sans valeur native :
   prévoir notifications, partage natif, hors-ligne renforcé.
-- Année 1 les deux : ~124 USD, puis 99 USD/an. Aucun achat sans feu vert
-  explicite d'Arturo ; l'exigence 0 € reste la règle jusque-là.
+- Année 1 les deux : ~124 USD, puis 99 USD/an. Aucun achat sans validation
+  explicite ; l'exigence 0 € reste la règle jusque-là.
 - Avant soumission : politique de confidentialité publique, suppression de
   compte dans l'app, captures FR/EN/ES, icône 1024, description stores
   trilingue, âge/notes de contenu.

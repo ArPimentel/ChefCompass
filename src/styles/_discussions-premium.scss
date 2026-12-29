@@ -399,7 +399,7 @@ body .wrapper--home app-homepage .page-container {
   }
 }
 
-/* URGENT Arturo : nav desktop restaurée comme avant.
+/* URGENT : nav desktop restaurée comme avant.
    Mêmes boutons que smartphone + Favoris étoile+mot, en haut,
    fixe identique. Aucun écart inventé au milieu : le groupe nav
    reste groupé, cloche + langue justifiées à droite. */
@@ -461,7 +461,7 @@ body .wrapper--home app-homepage .page-container {
   body.dark-mode app-community .user_sheet-tabs { background: #241a12; }
 }
 
-/* Arturo 2026-12-24 : smartphone Recettes, étoile Favoris et
+/* smartphone Recettes, étoile Favoris et
    cloche notifications superposées. Cause : anciennes grilles
    mobile à 3 colonnes pour 4 éléments (logo, Favoris, cloche,
    langue). Règle finale, toutes sections hors accueil : grille
@@ -597,7 +597,7 @@ body.dark-mode app-navbar header .nav-fav--active lucide-icon svg {
   }
 }
 
-/* Arturo 2026-12-24 : appui long chat 2 s, liste permanente.
+/* appui long chat 2 s, liste permanente.
    Tant que le geste qui a ouvert n'est pas relâché (+400 ms),
    le fond et la feuille sont inertes : le relâchement et son
    click parasite ne ferment jamais. Fermeture ensuite par X,
@@ -652,7 +652,7 @@ body app-community .chat_bubble {
   }
 }
 
-/* Arturo 2026-12-24 — cause exacte superposition Favoris/cloche :
+/* cause exacte superposition Favoris/cloche :
    le SCSS composant navbar (:host + attributs Angular, spécificité
    supérieure au global) impose en max-width:1450px une grille
    3 colonnes, cloche colonne 2, langue colonne 3, pendant que le
@@ -677,7 +677,7 @@ body app-community .chat_bubble {
   }
 }
 
-/* Arturo 2026-12-24 17:01 — nav basse mobile illisible en clair.
+/* nav basse mobile illisible en clair.
    Cause : _desktop.scss (max-width:760px) force un fond marron
    très foncé sur .links_menu dans les deux thèmes, pendant que
    _tabs-icons-search-fix.scss force le texte brun foncé en clair :
@@ -885,7 +885,7 @@ body app-community .chat_bubble {
   }
 }
 
-/* Arturo 2026-12-24 17:10 — boutons nav ordinateur pas pareils
+/* boutons nav ordinateur pas pareils
    que mobile : Accueil seul en pilule, autres entrées en texte
    plat sans icônes. Cause : _footer-langue-standard.scss masque
    les icônes desktop et laisse les inactifs transparents, seule
@@ -1083,7 +1083,7 @@ body app-community .chat_bubble {
   }
 }
 
-/* Arturo 2026-12-25 : langues iPhone Safari. Les anciennes règles hover
+/* langues iPhone Safari. Les anciennes règles hover
    (.lang-switch button:not(.active) opacity/pointer-events) ne doivent
    jamais neutraliser le menu tactile. Dernier partiel importé = prime. */
 @media (pointer: coarse) {

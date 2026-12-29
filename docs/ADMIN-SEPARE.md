@@ -1,6 +1,6 @@
 # Panneau admin séparé — chefcompass.fr
 
-Décision Arturo (2026-12-25) : réutiliser le domaine libéré
+Décision : réutiliser le domaine libéré
 `chefcompass.fr` (sans tiret) pour l'administration, sans acheter de
 nouveau domaine. Le site public reste `chef-compass.fr`.
 
@@ -28,13 +28,12 @@ nouveau domaine. Le site public reste `chef-compass.fr`.
 - Build admin : `npm run build:admin` -> `dist/admin`
 - Build public inchangé : `npm run build` -> `dist/angular-template`
 
-## Mise en ligne (à faire dans le navigateur, comptes d'Arturo)
+## Mise en ligne (à faire dans le navigateur, comptes du projet)
 
 1. Appliquer ce lot sur le `main` GitHub actuel (PR + CI verte),
    sans écraser les correctifs récents du site public/mobile.
 2. Render : le push redéploie l'API (CORS chefcompass.fr).
-3. Firebase (projet `chefcompass-58139`, compte
-   pimentel.arturo@gmail.com) : créer le site Hosting
+3. Firebase (projet `chefcompass-58139`, compte du projet) : créer le site Hosting
    `chef-compass-admin`, puis
    `firebase deploy --only hosting:chef-compass-admin`
    (l'entrée est déjà dans `firebase.json`, le site public
@@ -46,5 +45,5 @@ nouveau domaine. Le site public reste `chef-compass.fr`.
 5. Tester : connexion admin sur https://chefcompass.fr,
    compte non-admin refusé, membres/recettes/modération/réglages,
    et site public + mobile inchangés.
-6. Seulement après validation d'Arturo : retirer le lien/route
+6. Seulement après validation : retirer le lien/route
    `/admin` du site public. En attendant, les deux coexistent.

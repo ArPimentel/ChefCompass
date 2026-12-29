@@ -67,7 +67,7 @@ module.exports = defineConfig({
       name: 'chromium-desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    // Écran ultrawide d'Arturo.
+    // Écran ultrawide 2560×1080.
     {
       name: 'chromium-ultrawide',
       use: { ...devices['Desktop Chrome'], viewport: { width: 2560, height: 1080 } },

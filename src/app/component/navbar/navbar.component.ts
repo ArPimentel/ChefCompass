@@ -245,7 +245,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   /** Recherche + filtres recettes uniquement là où ils servent :
    *  Recettes et Favoris (et leurs détails). Jamais sur
    *  Accueil, Mon profil, profil membre, Admin, Ajouter, À propos
-   *  ni Conversations (retour Arturo 2026-12-24, desktop inclus :
+   * ni Conversations (retour 2026-12-24, desktop inclus :
    *  la barre restait visible sur /mon-profil). Le template retire
    *  le bloc du DOM (*ngIf), aucun CSS ne peut le ressusciter. */
   get showRecipeSearch(): boolean {
@@ -269,7 +269,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
     onNavClick(event: Event, tab: string): void {
     this.closeLogin();
-    // Mon profil (Arturo 2026-12-29, desktop/PWA : clic sans effet) :
+    // Mon profil :
     // navigation explicite d'après l'URL réelle du routeur, jamais
     // d'après currentPath qui peut être périmé et bloquer le clic.
     if (tab === 'profile') {

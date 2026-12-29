@@ -28,8 +28,8 @@ for (const c of cases) {
     await page.goto('/contact');
     await expect(page.locator('#cc-launch')).toHaveCount(0, { timeout: 15000 });
     await expect(page.getByRole('heading', { name: c.title })).toBeVisible();
-    await page.getByLabel(c.name).fill('Arturo Test');
-    await page.getByLabel(c.email).fill('arturo@example.com');
+    await page.getByLabel(c.name).fill('Camille Test');
+    await page.getByLabel(c.email).fill('camille@example.com');
     await page.getByLabel(c.message).fill('Bonjour, ceci est un message de test suffisamment long.');
     const colors = await page.locator('#contact-message').evaluate((el) => {
       const s = getComputedStyle(el);
@@ -38,7 +38,7 @@ for (const c of cases) {
     expect(colors.color).not.toBe(colors.background);
     await page.getByRole('button', { name: c.send }).click();
     await expect(page.getByText(c.sent)).toBeVisible();
-    expect(payload).toMatchObject({ name: 'Arturo Test', email: 'arturo@example.com', lang: c.lang, website: '' });
+    expect(payload).toMatchObject({ name: 'Camille Test', email: 'camille@example.com', lang: c.lang, website: '' });
     const direct = page.locator('.contact-direct a');
     await expect(direct).toHaveAttribute('href', 'mailto:contact@chef-compass.fr');
     await expect(direct).toContainText('contact@chef-compass.fr');

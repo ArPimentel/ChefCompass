@@ -262,7 +262,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .recipe-edit{margin-top:14px;width:100%}
 .recipe-edit>.bulk-field{margin-top:12px}
 
-/* Arturo 2026-12-24 : bouton Retour Modération/Admin décollé du
+/* bouton Retour Modération/Admin décollé du
    header, jamais chevauché ni collé aux éléments du haut. */
 .admin app-back-button {
   display: block;
@@ -275,7 +275,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
   .admin app-back-button { margin: 12px 0 24px; }
 }
 
-/* Arturo 2026-12-24 : swipe Admin sur la carte/le champ entiers.
+/* swipe Admin sur la carte/le champ entiers.
    Couche transparente de geste : pan-y partout laisse le scroll
    vertical natif et les touchers simples (boutons, champs), le
    glissement horizontal suit le doigt puis revient en douceur. */
@@ -293,7 +293,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
   .admin_fieldset--swiping { transform: none !important; }
 }
 
-/* Arturo 2026-12-24 : boutons Admin jamais blancs/invisibles au
+/* boutons Admin jamais blancs/invisibles au
    survol. Priorite mode clair, sombre aussi. Fond + texte +
    bordure explicites a chaque etat, plat, aucun glow. */
 .admin .btn--neutral, .admin label.btn--neutral {

@@ -1,4 +1,4 @@
-/* Arturo 2026-12-24 : onglets Communauté desktop proportionnés,
+/* onglets Communauté desktop proportionnés,
    recherche Communauté fixe pleine largeur (extensible = Recettes
    seulement), boutons icônes transparents sans ombre, sombre
    inclus. Importé en dernier. */
@@ -136,7 +136,7 @@ body.dark-mode app-navbar header .nav-lang .lang-trigger {
   }
 }
 
-/* Arturo 2026-12-24 : nav desktop fixe et identique toutes
+/* nav desktop fixe et identique toutes
    sections. Favoris reste étoile + mot dans la barre, comme les
    autres liens. Le petit bouton cercle étoile (.nav-fav) est
    réservé au mobile : en desktop il ne remplace plus Favoris
@@ -174,7 +174,7 @@ body.dark-mode app-navbar header .nav-lang .lang-trigger {
   }
 }
 
-/* Arturo 2026-12-24 : header desktop standard partout.
+/* header desktop standard partout.
    Petit chapeau tout à gauche + « Chefs’ Compass » complet,
    toujours visibles sur ordinateur, accueil compris (Cook now
    reste mobile). Même hauteur, même disposition, aucune ligne
@@ -276,7 +276,7 @@ body.dark-mode app-navbar header .nav-lang .lang-trigger {
   body app-navbar header .brand-name { font-size: .95rem !important; }
 }
 
-/* Arturo 2026-12-24 : desktop clair, accueil overlay, lettres
+/* desktop clair, accueil overlay, lettres
    trop petites/illisibles sur la photo. Logo, nom et nav
    grandissent avec la largeur de l'ordinateur, contraste net
    en mode clair, sans remettre de cadre. */
@@ -315,7 +315,7 @@ body.dark-mode app-navbar header .nav-lang .lang-trigger {
   }
 }
 
-/* Arturo 2026-12-24 : mode clair, blanc sur blanc interdit.
+/* mode clair, blanc sur blanc interdit.
    Logo et tous les boutons nav en brun foncé lisible, aucun
    bord rouge bizarre, aucun halo. Sombre : crème. Toutes
    sections, desktop et mobile. */

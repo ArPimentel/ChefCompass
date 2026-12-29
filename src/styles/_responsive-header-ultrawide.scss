@@ -1,4 +1,4 @@
-/* Règle finale responsive (Arturo 2026-12-24).
+/* Règle finale responsive.
    Téléphone <=640px : nav basse.
    Dès 641px (tablette, fenêtre ordinateur étroite ou large) :
    nav regroupée en haut, actions regroupées à droite, mêmes
@@ -199,7 +199,7 @@
 }
 
 /* Accueil mobile — actif + survol : même contraste clair/sombre.
-   Cause captures Arturo : actif clair = carré pêche visible,
+   Cause captures : actif clair = carré pêche visible,
    actif sombre = fond quasi identique à la barre. Règle finale
    (dernier import) : même forme arrondie, actif et actif+survol
    toujours contrastés, inactifs lisibles, aucun glow. */

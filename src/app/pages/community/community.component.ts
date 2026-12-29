@@ -156,7 +156,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** Menu ouvert pendant que le doigt/bouton est encore appuyé :
       le fond reste inerte jusqu'au relâchement complet, sinon le
       click/pointerup du relâchement tombe sur le fond inséré sous
-      le doigt et referme aussitôt la liste (bug vidéo Arturo). */
+      le doigt et referme aussitôt la liste (bug vidéo). */
   menuReleaseGuard = false;
   private menuGuardPointerId: number | null = null;
   private menuGuardTimer: any = null;
@@ -268,7 +268,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.isLoading = false;
       if (this.pendingShareSlug) {
         this.pendingRecipe = this.recipes.find((r) => r.recipeSlug === this.pendingShareSlug) || null;
-        // Aucun destinataire deviné : Arturo doit choisir à qui envoyer.
+        // Aucun destinataire deviné : l'utilisateur doit choisir à qui envoyer.
       }
     });
   }
@@ -462,7 +462,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   /**
    * Tous les profils : les 8 profils d'exemple (toujours affichés, même
-   * avant chargement des recettes) + le profil local d'Arturo s'il existe.
+   * avant chargement des recettes) + le profil local du membre connecté s'il existe.
    * Présence online/offline d'exemple, stable par profil, étiquetée démo :
    * aucun membre réel n'est connecté, vrai statut avec comptes/back-end.
    */
@@ -588,7 +588,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
   /* Ne jamais annuler menuCloseTimer ici : si la fermeture douce est
      interrompue, menuClosing reste vrai et le menu suivant s'ouvre
-     invisible (bug ordinateur Arturo : 1er clic rien, 2e clic liste
+     invisible (bug ordinateur : 1er clic rien, 2e clic liste
      qui disparaît). Ces fonctions ne gèrent que l'appui long. */
   startLongPress(c: any, event?: Event): void { this.longPressFired = false; clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); const pointerId = (event as PointerEvent | undefined)?.pointerId; this.longPressTimer = setTimeout(() => { this.longPressFired = true; this.armMenuReleaseGuard(pointerId); this.showConversationMenu(c); }, 550); }
   cancelLongPress(): void { clearTimeout(this.longPressTimer); clearTimeout(this.messagePressTimer); }
@@ -788,7 +788,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.markMenuOpened(); this.menuMessage = message; this.syncMenuOverlay();
       return;
     }
-    /* Décision Arturo : appui tactile maintenu 2 secondes, puis
+    /* Décision : appui tactile maintenu 2 secondes, puis
        liste affichée en permanence. Pas d'ouverture anticipée par
        tap, contextmenu natif ou pointercancel avant 2 s.
        Seuil de mouvement 24 px : petit tremblement toléré, vrai
@@ -878,7 +878,7 @@ export class CommunityComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.menuOpenedAt = Date.now();
     this.menuOpenedAtPerf = typeof performance !== 'undefined' ? performance.now() : this.menuOpenedAt;
   }
-  /** Anti clic fantôme tactile (cause du clignotement, vidéo Arturo) :
+  /** Anti clic fantôme tactile (cause du clignotement, vidéo) :
       l'appui long ouvre le menu sous le doigt ; au relâchement, le
       navigateur envoie un « click » sur le fond inséré dessous. Avec
       l'ancien garde de 500 ms, un doigt gardé plus d'une demi-seconde

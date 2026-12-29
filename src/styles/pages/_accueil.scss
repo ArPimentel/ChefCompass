@@ -27,7 +27,7 @@ body.dark-mode app-footer .about_logo svg,body.dark-mode app-footer .about_logo 
 body.dark-mode app-footer .about_logo:hover,body.dark-mode app-footer .about_logo:hover span{color:#ffc79a!important}
 /* Cibles tactiles 44px footer/langues/texte */
 app-footer .about a, app-footer .about button { min-height:44px !important; display:inline-flex !important; align-items:center !important; }
-/* Arturo 18h04 Équipe : bannière noire collée droite, rectangle intérieur.
+/* Équipe : bannière noire collée droite, rectangle intérieur.
    Cause : .page-banner{width:100%!important} + margin 16 = débordement
    droite ; image --apropos seulement en règle desktop, fond noir mobile ;
    voile = second rectangle. Un seul fond image+dégradé, marges16. */

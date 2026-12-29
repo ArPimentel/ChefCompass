@@ -78,7 +78,7 @@ body.dark-mode app-card-recipes .card,body.dark-mode app-card-recipes .card_info
 /* carte ratio strict + nav labels une ligne */
 app-card-recipes .card_img{}
 app-card-recipes .card_img--img,.infinite-scroll app-card-recipes img{height:auto!important;max-height:220px!important;aspect-ratio:16/10!important}
-/* Arturo 14h15 iPhone 13 Safari : image jamais beige vide,
+/* iPhone 13 Safari : image jamais beige vide,
    flèches 40px DANS la carte, hauteur image 16/10 stricte. */
 app-card-recipes .card_img{position:relative!important;overflow:hidden!important;aspect-ratio:16/10!important;height:auto!important;max-height:220px!important;background:#f3e2c7!important}
 app-card-recipes .card_img--img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;display:block!important;opacity:1!important;visibility:visible!important;animation:none!important;background:#f3e2c7!important}
@@ -89,7 +89,7 @@ app-card-recipes .card_fav,app-card-recipes .card_share{position:absolute!import
 app-card-recipes .card_fav{right:10px!important}
 app-card-recipes .card_share{right:62px!important}
 [class*=recipe-card], .recipe-card, app-recipe-card, app-card-recipes .card { animation: none !important; }
-/* Arturo 15h42 vidéo clignotement Recettes sombre : rendu unique,
+/* vidéo clignotement Recettes sombre : rendu unique,
    cartes toujours visibles, hauteur stable, bandeau sous header. */
 app-card-recipes,app-card-recipes .card{opacity:1!important;visibility:visible!important;animation:none!important;content-visibility:visible!important}
 app-card-recipes .card_information--title{min-height:2.5em!important}
@@ -99,7 +99,7 @@ app-card-recipes .card_information--description{min-height:2.8em!important}
 .card_animation, .card_animation--slide, [class*=card_animation--] { animation:none; opacity:1; }
 
 .recipient-search{width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;box-sizing:border-box;border-radius:999px}
-/* Arturo vidéo carrousel ES : réponse immédiate, snap une carte,
+/* vidéo carrousel ES : réponse immédiate, snap une carte,
    aucune superposition texte, titre dégagé du header/recherche. */
 app-recipesdisplay .infinite-scroll{scroll-behavior:auto!important;scroll-snap-type:x proximity!important}
 app-recipesdisplay .allrecipes--title{scroll-margin-top:140px!important}
@@ -178,7 +178,7 @@ app-navbar .search_module--input { caret-color:$cc-orange-dark; }
 app-navbar .search_module--input::placeholder{color:#6b5545!important;-webkit-text-fill-color:#6b5545!important;opacity:1!important}
 body.dark-mode app-navbar .search_module--input{color:$cc-cream-100!important;-webkit-text-fill-color:$cc-cream-100!important}
 body.dark-mode app-navbar .search_module--input::placeholder{color:$cc-sand-dark!important;-webkit-text-fill-color:$cc-sand-dark!important}
-/* Arturo 17h27 : étoile jamais collée au titre, boutons photo
+/* : étoile jamais collée au titre, boutons photo
    empilés, transitions sans superposition, bandeau entier. */
 app-single-recipe .recipe_title-row{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:16px!important;align-items:start!important;width:100%!important;max-width:100%!important;margin:0 0 14px!important;box-sizing:border-box!important}
 app-single-recipe .recipe_title-row .title{width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;min-width:0!important;text-align:center!important;overflow-wrap:break-word!important;word-break:normal!important}
@@ -242,7 +242,7 @@ app-single-recipe .recipe_translate-btn, app-single-recipe .recipe_translate-rep
 app-single-recipe .recipe_translate-btn{background:#c6530a!important;color:$cc-white!important;border:none!important}
 app-single-recipe .recipe_translate-report{background:transparent!important;color:#9a4a12!important;border:1.5px solid rgba(249,107,17,.55)!important}
 app-single-recipe .recipe_translate p{flex:1 1 100%!important;margin:0!important}
-/* Arturo 19h56 bouton galerie énorme, intérieur invisible : max320
+/* bouton galerie énorme, intérieur invisible : max320
    forcé contre les règles label pleine largeur, contraste forcé
    texte + icône, clair et sombre, Ajouter et profils. */
 body app-photo-picker .photo-picker{width:100%!important;max-width:100%!important;align-items:center!important;box-sizing:border-box!important}
@@ -268,7 +268,7 @@ app-navbar .search_clear{
 body.dark-mode app-navbar .search_clear{}
 app-navbar .search_module-button-icon{
 }
-/* Arturo 2026-12-23 20h46 : burger filtres, rien ne se déplie
+/* 20h46 : burger filtres, rien ne se déplie
    (mobile, desktop pareil). Cause mesurée en headless : le panneau
    s'ouvrait (rect correct) mais opacity:0 — son animation d'entrée
    ccFade (from opacity:0) était figée à la première frame par la
@@ -306,7 +306,7 @@ body app-recipe-form section.page-banner.page-banner--ajouter .page-banner__veil
     background-image:linear-gradient(90deg,rgba(24,16,12,.78),rgba(24,16,12,.42) 58%,rgba(24,16,12,.10)),url("../../assets/banners/banner-dressage.webp")!important;
   }
 }
-/* Arturo 2026-12-23 21h56 : X recherche mal situé, énorme cercle.
+/* 21h56 : X recherche mal situé, énorme cercle.
    Cause : bouton 44px décalé right:44px sur mobile (la règle
    right:8px ne couvrait que 901-1450px), cercle presque aussi
    haut que le champ. Règle unique toutes largeurs : X visuel
@@ -322,7 +322,7 @@ app-navbar .search_module-button-icon{
 }
 app-navbar .search_clear::after{content:''!important;position:absolute!important;inset:-6px!important;border-radius:50%!important}
 body.dark-mode app-navbar .search_clear{background:rgba(255,179,122,.18)!important;color:$cc-peach-200!important}
-/* Arturo 2026-12-23 21h57 : filtres invasifs plein écran,
+/* 21h57 : filtres invasifs plein écran,
    design changé. Cause : règle <=1023px panneau fixed
    top:12/bottom:80/left:16/right:16 (quasi plein écran) +
    voile flou plein écran ::before. Retour au panneau compact
@@ -377,7 +377,7 @@ app-navbar .filters_apply,app-navbar .filters_clear{
 }
 app-navbar .filters_head,app-navbar .filters_actions{background:$cc-cream-50!important}
 body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actions{background:#241b15!important}
-/* Arturo 2026-12-23 22h39 : pas de recherche/filtres sur
+/* 22h39 : pas de recherche/filtres sur
    l'Accueil (hero/animation), bandeau maintenance coupé par
    le header. Causes : règle 20h11 « recherche toujours
    visible <=1450px » qui écrasait header--no-search partout,
@@ -389,7 +389,7 @@ body.dark-mode app-navbar .filters_head,body.dark-mode app-navbar .filters_actio
    bandeaux maintenance/démo déplacés APRÈS la navbar dans
    app.component.html, entiers sous le header, marges 16. */
 app-navbar header.header--home .search{display:none!important}
-/* Arturo 2026-12-23 22h41 : bords noirs bannière Ajouter.
+/* 22h41 : bords noirs bannière Ajouter.
    Cause : background-size contain + min-height 190px plus
    haut que le ratio natif mobile = fond brun #241a14 visible
    en bandes. Image PLEINE : cover sur les deux couches,
@@ -402,7 +402,7 @@ body app-recipe-form section.page-banner.page-banner--ajouter{
 /* Accueil sans recherche, toutes largeurs, spécificité renforcée
    (le composant navbar la réaffichait >=901px). */
 body app-navbar header.header--home .search.search{display:none!important}
-/* Arturo 2026-12-24 00h27 : formulaire Ajouter pas responsive
+/* 00h27 : formulaire Ajouter pas responsive
    (~900px, champs coupés à droite, Pays hors écran). Cause :
    .container{width:860px!important;max-width:860px!important}
    (le max-width:100% était écrasé par le second max-width) :
