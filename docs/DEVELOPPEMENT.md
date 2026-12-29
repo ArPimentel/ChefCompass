@@ -20,7 +20,7 @@ npm start                        # API : http://localhost:3000/health
 
 Sans variable d'environnement, l'API tourne en mémoire (données perdues
 au redémarrage) et les services optionnels (e-mail, Google, reCAPTCHA,
-IA photo, traduction) répondent honnêtement « non configuré ».
+IA photo, traduction) répondent « non configuré », sans simuler un succès.
 Pour tester avec PostgreSQL, définir `DATABASE_URL` (voir `.env.example`).
 
 ## Tester avant de pousser

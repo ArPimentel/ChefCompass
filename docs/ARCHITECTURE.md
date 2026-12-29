@@ -23,9 +23,9 @@ API Node (backend/server.js) sur Render
   └── translation.js       traduction recettes (fournisseur optionnel)
 ```
 
-Principe directeur : **honnêteté d'état**. Si l'API est injoignable ou
+Mon principe : **dire l'état réel**. Si l'API est injoignable ou
 qu'un service (e-mail, Google, IA photo) n'est pas configuré, l'interface
-le dit et bascule sur un mode démo étiqueté — jamais de faux succès.
+le dit et bascule sur un mode démo étiqueté. Je ne simule jamais un succès.
 
 ## Front (Angular)
 

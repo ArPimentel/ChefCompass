@@ -192,7 +192,7 @@ export const ES: Record<string, string> = {
   "Web Developer": "Desarrollador web",
   "Founder": "Fundador",
   "Web application": "Aplicación web",
-  "Chefs’ Compass is a recipe finding app for you, the user. It helps you find a recipe based on your hunger-tackling desires and any ingredients stocked in your kitchen. Not sure how to use them effectively? Let Chefs’ Compass show you the way.": "Chefs’ Compass te ayuda a encontrar una receta según tus antojos y los ingredientes que tienes en tu cocina. ¿No sabes cómo usarlos bien? Deja que Chefs’ Compass te muestre el camino.",
+  "Chefs’ Compass helps you find a recipe based on what you feel like eating and the ingredients you already have at home. Not sure what to make with them? Let Chefs’ Compass show you the way.": "Chefs’ Compass te ayuda a encontrar una receta según tus antojos y los ingredientes que tienes en tu cocina. ¿No sabes cómo usarlos bien? Deja que Chefs’ Compass te muestre el camino.",
   "Page not found": "Página no encontrada",
   "Return Home": "Volver al inicio",
   "© 2023–2026 Chefs’ Compass. All rights reserved": "© 2023–2026 Chefs’ Compass. Todos los derechos reservados",

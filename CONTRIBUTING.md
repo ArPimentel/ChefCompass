@@ -27,7 +27,7 @@ Objectif : qu'un autre développeur comprenne vite où vit chaque chose.
 - Toute configuration passe par l'environnement ; voir
   `backend/.env.example`. Aucun secret, token ou mot de passe commité,
   même de test réaliste.
-- Un service non configuré doit répondre honnêtement (état dans
+- Un service non configuré doit le dire clairement (état dans
   `/health` et `/auth/config`), jamais simuler un succès.
 
 ## Commentaires
