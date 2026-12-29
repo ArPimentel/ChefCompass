@@ -31,7 +31,7 @@ import { OverlayScrollHandle, OverlayScrollService } from '../../services/overla
         <button type="button" class="settings-theme" role="menuitemcheckbox"
                 [attr.aria-checked]="dark" (click)="toggleDark($event)">
           <lucide-icon [name]="dark ? 'sun' : 'moon'" aria-hidden="true"></lucide-icon>
-          <span>{{ darkLabel }}</span>
+          <span>{{ dark ? lightLabel : darkLabel }}</span>
           <span class="settings-switch" [class.on]="dark" aria-hidden="true"><span></span></span>
         </button>
       </div>
