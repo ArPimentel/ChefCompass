@@ -2,7 +2,7 @@
    Stratégie : réseau d'abord pour les pages (contenu toujours frais),
    cache d'abord pour les assets statiques, repli hors-ligne sur l'accueil.
    L'API (autre origine) n'est jamais mise en cache : données toujours réelles. */
-const CACHE = 'chefcompass-v4';
+const CACHE = 'chefcompass-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
