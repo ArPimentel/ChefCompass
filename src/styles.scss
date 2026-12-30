@@ -942,3 +942,13 @@ body.dark-mode app-footer .footer-mobile .footer-mobile-copyright{color:#f3e9df!
 /* 2026-12-30 Contact et bêta : une règle globale étirait la carte sur toute la
    largeur (2400 px sur grand écran). Colonne de lecture centrée. */
 .wrapper.wrapper.wrapper main .contact-page.contact-page{width:100%!important;max-width:760px!important;margin-inline:auto!important}
+
+/* Barre du bas (téléphone, 2026-12-30) : « Se connecter » comme les autres
+   onglets, l'icône au-dessus du mot. Classes répétées : la règle « row » du
+   composant (styles encapsulés, plus forte) l'emportait sinon. */
+@media (max-width: 900px) {
+  body app-navbar header .links_menu.links_menu.links_menu ul > button.nav-tab.nav-tab.nav-tab {
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+}
