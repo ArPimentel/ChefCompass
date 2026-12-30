@@ -204,8 +204,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return (url || '/').split(/[?#]/)[0] || '/';
   }
 
+  /** Fenêtre de connexion ouverte : c'est « Se connecter » qui est en surbrillance. */
+  get isLoginOpen(): boolean { return this.loginModal.isOpen; }
+
   /** Onglet parent logique, pour toujours savoir où l'on est posé. */
   isActiveTab(tab: 'home' | 'recipes' | 'community' | 'favourites' | 'add-recipe'): boolean {
+    // Connexion ouverte : un seul onglet en surbrillance, « Se connecter ».
+    // À la fermeture, l'onglet de la page revient tout seul.
+    if (this.isLoginOpen) { return false; }
     const path = this.currentPath;
     switch (tab) {
       case 'home':

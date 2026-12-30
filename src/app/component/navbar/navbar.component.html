@@ -142,7 +142,7 @@
           <div>{{ 'Community' | tr }}</div>
         </a>
       </li>
-      <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()" [attr.aria-label]="'Login' | tr">
+      <button type="button" class="nav-tab nav-tab--login" *ngIf="!authUserService.isLoggedIn() && !authUserService.isCheckingSession" (click)="showLoginModal()" [class.nav-tab--active]="isLoginOpen" [attr.aria-pressed]="isLoginOpen" [attr.aria-label]="'Login' | tr">
         <lucide-icon name="chef-hat" class="login-icon"></lucide-icon>
         <div>{{ 'Login' | tr }}</div>
       </button>
