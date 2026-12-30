@@ -895,5 +895,5 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   'Only used to reply to you about this test.': 'Sert uniquement à te répondre à propos de ce test.',
   'Send my feedback': 'Envoyer mon avis',
   'Answer questions 1 and 3, then check your name and email. Nothing was sent.': 'Réponds aux questions 1 et 3, puis vérifie ton nom et ton e-mail. Rien n’a été envoyé.',
-  'A chef and developer, I built Chefs’ Compass myself. My specialty: Venezuelan cuisine.': 'Chef et développeur, j’ai créé Chefs’ Compass moi-même. Ma spécialité : la cuisine vénézuélienne.',
+  'I designed and developed Chefs’ Compass myself.': 'J’ai conçu et développé Chefs’ Compass moi-même.',
 };
