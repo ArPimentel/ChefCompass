@@ -938,3 +938,7 @@ body.dark-mode .auth-required h2,body.dark-mode .auth-required p{color:#f7ead9!i
 /* Copyright mobile : était blanc sur crème en mode clair. */
 app-footer .footer-mobile .footer-mobile-copyright{color:#3b2a20!important;-webkit-text-fill-color:#3b2a20!important}
 body.dark-mode app-footer .footer-mobile .footer-mobile-copyright{color:#f3e9df!important;-webkit-text-fill-color:#f3e9df!important}
+
+/* 2026-12-30 Contact et bêta : une règle globale étirait la carte sur toute la
+   largeur (2400 px sur grand écran). Colonne de lecture centrée. */
+.wrapper.wrapper.wrapper main .contact-page.contact-page{width:100%!important;max-width:760px!important;margin-inline:auto!important}

@@ -60,7 +60,7 @@ export class AppComponent implements OnInit {
     try { return localStorage.getItem('chefcompass-maintenance-closed') !== this.maintenanceText; } catch { return true; }
   }
   closeMaintenance(): void { this.maintenanceClosedFor = this.maintenanceText; try { localStorage.setItem('chefcompass-maintenance-closed', this.maintenanceText); } catch {} }
-  recipesSource: 'loading' | 'api' | 'demo' = 'loading';
+  recipesSource: 'loading' | 'api' | 'waking' | 'demo' = 'loading';
   private lastPath = '/';
   private sectionTouch: { x: number; y: number } | null = null;
   private pendingSwipeDirection: 'next' | 'prev' | null = null;

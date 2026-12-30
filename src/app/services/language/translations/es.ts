@@ -69,6 +69,8 @@ export const ES: Record<string, string> = {
   "Send a recipe": "Enviar una receta",
   "Send this recipe": "Enviar esta receta",
   "Choose a recipe to share first": "Elige primero una receta para compartir",
+  "Our server is waking up: the full recipes will appear in about a minute.": "Nuestro servidor se está activando: todas las recetas llegarán en un minuto aproximadamente.",
+  "The first send can take a minute. Keep this page open.": "El primer envío puede tardar un minuto. Deja esta página abierta.",
   "Sending…": "Enviando…",
   "Your private discussion is open.": "Tu discusión privada está abierta.",
   "Open moderation": "Abrir la moderación",

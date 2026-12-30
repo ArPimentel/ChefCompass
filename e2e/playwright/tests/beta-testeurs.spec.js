@@ -65,3 +65,27 @@ test('footer accueil desktop : aucun lien superposé ni hors écran', async ({ p
     }
   }
 });
+
+test('API endormie : bandeau de réveil, puis vraies recettes sans recharger', async ({ page }) => {
+  let awake = false;
+  await page.route('https://chefcompass-api-upc4.onrender.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: cors }); return; }
+    if (!awake) { await route.abort(); return; }
+    if (url.pathname === '/health') { await route.fulfill({ json: { ok: true }, headers: cors }); return; }
+    if (url.pathname === '/recipes') {
+      await route.fulfill({ json: [{ id: 'r1', recipe_id: 1, recipe_name: 'Recette du serveur', imgUrl: '', moderationStatus: 'approved' }], headers: cors });
+      return;
+    }
+    await route.fulfill({ status: 404, json: {}, headers: cors });
+  });
+  await page.addInitScript(() => localStorage.setItem('chefcompass-lang', 'fr'));
+  await page.goto('/beta');
+  const banner = page.getByText('Notre serveur se réveille');
+  await expect(banner).toBeVisible({ timeout: 15000 });
+  awake = true;
+  await expect(banner).toHaveCount(0, { timeout: 20000 });
+  await expect(page.getByText('Problème de connexion')).toHaveCount(0);
+  const width = await page.locator('.contact-page').evaluate((el) => el.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(761);
+});

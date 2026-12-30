@@ -273,8 +273,10 @@ export class RecipesService {
   private lastParam = '';
 
   /** Provenance réelle des recettes affichées, pour l'étiquette honnête. */
-  readonly source$ = new BehaviorSubject<'loading' | 'api' | 'demo'>('loading');
-  get source(): 'loading' | 'api' | 'demo' { return this.source$.value; }
+  readonly source$ = new BehaviorSubject<'loading' | 'api' | 'waking' | 'demo'>('loading');
+  private waking = false;
+  private wakeFailed = false;
+  get source(): 'loading' | 'api' | 'waking' | 'demo' { return this.source$.value; }
 
   constructor(private http: HttpClient, private api: ApiService) {
     void this.refreshAll();
@@ -319,8 +321,25 @@ export class RecipesService {
     }
     const raw = await firstValueFrom(this.http.get<any[]>(this.recipesUrl));
     const seed = this.withDemoVersions(raw.map((r) => this.toRecipe(r, 'demo')));
-    this.source$.next('demo');
+    this.source$.next(this.api.enabled && !this.wakeFailed ? 'waking' : 'demo');
+    void this.recoverWhenAwake();
     return this.mergeOptimistic(uniqueSlugs([...seed, ...this.migratedUserRecipes(seed)]));
+  }
+
+  /** API endormie : dès qu'elle répond, les vraies recettes remplacent les exemples, sans recharger la page. */
+  private async recoverWhenAwake(): Promise<void> {
+    if (this.waking || this.wakeFailed || !this.api.enabled) return;
+    this.waking = true;
+    const awake = await this.api.waitUntilAwake();
+    this.waking = false;
+    if (awake) {
+      this.wakeFailed = true; // une seule reprise : pas de boucle si /recipes échoue encore
+      await this.refreshAll();
+      this.wakeFailed = this.source !== 'api';
+    } else {
+      this.wakeFailed = true;
+      this.source$.next('demo');
+    }
   }
 
   /** Correspondance id numérique front -> id API, pour les favoris sync. */

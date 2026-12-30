@@ -33,6 +33,9 @@ export interface AuthConfig {
   fromApi: boolean;
 }
 
+/** L'API gratuite Render s'endort sans visite : son réveil peut dépasser 20 s. */
+const WAKE_TIMEOUT_MS = 90000;
+
 const TOKEN_KEY = 'chefcompass-token';
 const USER_KEY = 'chefcompass-user';
 
@@ -74,8 +77,8 @@ export class ApiService {
     return body;
   }
 
-  private post(path: string, body: any, headers?: Record<string, string>) {
-    return this.request(path, { method: 'POST', body: JSON.stringify(body ?? {}), headers });
+  private post(path: string, body: any, headers?: Record<string, string>, timeoutMs?: number) {
+    return this.request(path, { method: 'POST', body: JSON.stringify(body ?? {}), headers }, timeoutMs);
   }
 
   // ---- Session -------------------------------------------------------
@@ -174,6 +177,20 @@ export class ApiService {
   forgotPassword(email: string, lang?: string) { return this.post('/auth/forgot-password', { email, lang }); }
   resetPassword(token: string, password: string, lang?: string) { return this.post('/auth/reset-password', { token, password, lang }); }
   health() { return this.request('/health', {}, 8000); }
+  /** Attend le réveil de l'API ; true dès qu'elle répond, false après 3 essais. */
+  async waitUntilAwake(tries = 3, pauseMs = 5000): Promise<boolean> {
+    if (!this.enabled) return false;
+    for (let i = 0; i < tries; i++) {
+      if (i) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+      try {
+        await this.request('/health', {}, WAKE_TIMEOUT_MS);
+        return true;
+      } catch {
+        /* encore en veille ou réseau coupé */
+      }
+    }
+    return false;
+  }
   profile() { return this.request('/profile'); }
   requestPasswordChange(lang?: string) { return this.post('/auth/request-password-change', { lang }); }
   setPresence(hideOnline: boolean) { return this.post('/profile/presence', { hideOnline }); }
@@ -289,7 +306,7 @@ export class ApiService {
   adminBlankEmail(payload: { subject: string; title: string; eyebrow: string; body: string; channel: string }) { return this.post('/admin/blank-email', payload); }
   adminAnnouncement(text: string, channel: string = 'site', mode: string = 'chat', replyable: boolean = false) { return this.post('/admin/announcement', { text, channel, mode, replyable }); }
   setConversationReplyable(id: string, replyable: boolean) { return this.request('/conversations/' + encodeURIComponent(id) + '/replyable', { method: 'PATCH', body: JSON.stringify({ replyable }) }); }
-  contact(body: { name: string; email: string; message: string; website?: string; lang?: string }) { return this.post('/contact', body); }
+  contact(body: { name: string; email: string; message: string; website?: string; lang?: string }) { return this.post('/contact', body, undefined, WAKE_TIMEOUT_MS); }
   siteContent() { return this.request('/site-content', {}, 8000); }
   adminSiteContent() { return this.request('/admin/site-content'); }
   adminSaveSiteContent(content: any) { return this.request('/admin/site-content', { method: 'PUT', body: JSON.stringify({ content }) }); }

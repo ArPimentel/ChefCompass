@@ -7,6 +7,7 @@
   <div class="maintenance-banner" *ngIf="maintenanceVisible && !isSecurity" role="status"><span>{{ maintenanceText }}</span><button type="button" (click)="closeMaintenance()" [attr.aria-label]="'Close' | tr">✕</button></div>
   <div class="demo-banner" *ngIf="!isSecurity && !maintenanceVisible && recipesSource !== 'api'">
     <span class="demo-banner-text" *ngIf="recipesSource === 'demo'">{{ 'Connection problem: you are seeing example recipes. Your favourites and comments stay on this device.' | tr }}</span>
+    <span class="demo-banner-text" *ngIf="recipesSource === 'waking'">{{ 'Our server is waking up: the full recipes will appear in about a minute.' | tr }}</span>
     <span class="demo-banner-text" *ngIf="recipesSource === 'loading'">{{ 'Loading recipes…' | tr }}</span>
   </div>
     <main id="contenu" tabindex="-1">
