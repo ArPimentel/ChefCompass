@@ -20,3 +20,7 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CHEFCOMPASS }}
           channelId: live
           projectId: chefcompass-58139
+          # Site public seulement : dist/admin n'est pas compilé ici (voir docs/ADMIN-SEPARE.md)
+          target: chef-compass-lille
+          # Version fixe : firebase-tools 16 exige Node 22, ce job utilise Node 20
+          firebaseToolsVersion: 15.40.0
