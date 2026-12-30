@@ -54,6 +54,7 @@
       </div>
 
       <p class="contact-error" *ngIf="error" role="alert">{{ error | tr }}</p>
+      <p class="beta-note" role="status">{{ busy ? ('The first send can take a minute. Keep this page open.' | tr) : '' }}</p>
       <button type="submit" class="contact-submit" [disabled]="busy">
         {{ (busy ? 'Sending…' : 'Send my feedback') | tr }}
       </button>
