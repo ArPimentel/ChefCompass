@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "start": "node server.js",
-    "test": "node audience.test.js && node retention.test.js && node server.test.js"
+    "test": "node audience.test.js && node partner-shops.test.js && node retention.test.js && node server.test.js"
   },
   "engines": {
     "node": ">=18"

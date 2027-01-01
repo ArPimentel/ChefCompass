@@ -18,11 +18,12 @@ const { checkCommentLanguage } = require('./profanity');
 const { validateCommentContent } = require('./comment-quality');
 const { anonymizeDeletionRequest, anonymizeHistoryEntry, cleanupRetention } = require('./retention');
 const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, classifyAudienceClient, createAudienceGuard, makeEvent, summarize: summarizeAudience, isExcludedUser, markExcluded } = require('./audience');
+const { DEFAULT_SHOPS, validateShop, isPublic, publicShop } = require('./partner-shops');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [], audienceEvents = [];
 try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'data', 'recipes.json'), 'utf8')); Object.values(seed).flat().forEach((r, i) => recipes.push({ id: String(r.id || i + 1), ...r, ownerId: null, reference: true, moderationStatus: 'approved' })); } catch (e) { console.warn('seed absent', e.message); }
-const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, audienceEvents, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [], contactMessages: [] };
+const state = { users, recipes, favorites, reviews, conversations, messages, moderationQueue, notifications, translations, audienceEvents, deletedSeedIds: new Set(), emailTemplates: null, siteContent: null, deletionRequests: [], deletionHistory: [], contactMessages: [], partnerShops: null };
 const store = createStore(state);
 const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, sinon mémoire
 // Mesure invisible : chiffres groupés pour l'admin seulement.
@@ -30,6 +31,7 @@ const ready = store.init(); // schéma idempotent + chargement si DATABASE_URL, 
 // à la main dans le profil peut accompagner un événement membre.
 const audienceExcludedUser = isExcludedUser;
 const audienceGuard = createAudienceGuard();
+const partnerShops = () => (Array.isArray(state.partnerShops) ? state.partnerShops : DEFAULT_SHOPS);
 const audienceSalt = crypto.randomBytes(16).toString('hex');
 function isTestRecipe(recipe) {
   return Boolean(recipe) && (recipe.isTestRecipe === true || audienceExcludedUser(recipe.ownerId ? userById(recipe.ownerId) : null));
@@ -1161,7 +1163,11 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     if (!CLIENT_EVENT_TYPES.includes(b.type)) return send(res, 400, { error: 'invalid-event' });
     if (b.type === 'partner_click' && !PARTNER_ACTIONS.includes(b.action)) return send(res, 400, { error: 'invalid-action' });
     const partnerEvent = String(b.type).startsWith('partner_') || b.type === 'where_to_find_viewed';
-    if (partnerEvent && !cleanId(b.partnerId)) return send(res, 400, { error: 'partner-required' });
+    // « Où trouver » affiche plusieurs boutiques d'un coup : un seul envoi.
+    const partnerIds = partnerEvent ? [...new Set((b.type === 'where_to_find_viewed' && Array.isArray(b.partnerIds) ? b.partnerIds : [b.partnerId]).map(cleanId).filter(Boolean))].slice(0, 20) : [undefined];
+    if (!partnerIds.length) return send(res, 400, { error: 'partner-required' });
+    // Seules les boutiques publiées comptent : aucun chiffre inventé.
+    if (partnerEvent && !partnerIds.every((id) => partnerShops().some((shop) => shop.id === id && isPublic(shop)))) return send(res, 400, { error: 'unknown-partner' });
     const viewer = auth(req);
     const verdict = classifyAudienceClient({
       userAgent: req.headers['user-agent'], origin: req.headers.origin,
@@ -1176,21 +1182,26 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     // Après redémarrage, un membre ne recompte pas la même ouverture
     // dans la fenêtre courte grâce aux événements déjà persistés.
     const windowMs = b.type === 'recipe_opened' ? 30 * 60000 : 2 * 60000;
-    const persistedDuplicate = Boolean(viewer) && audienceEvents.some((e) => e.type === b.type
-      && String(e.actorId || '') === String(viewer.id)
-      && String(e.subjectId || '') === String(b.subjectId || '')
-      && String(e.partnerId || '') === String(b.partnerId || '')
-      && String(e.data?.source || '') === String(b.source || '')
-      && Date.now() - Date.parse(e.createdAt) < windowMs);
-    if (persistedDuplicate) return send(res, 202, { ok: true, ignored: true, duplicate: true });
-    const decision = audienceGuard({ key, type: b.type, subjectId: b.subjectId, partnerId: b.partnerId, source: b.source, ...verdict });
-    if (decision.action === 'reject' || decision.action === 'duplicate') return send(res, 202, { ok: true, ignored: true, duplicate: decision.action === 'duplicate' });
-    await trackAudience(b.type, viewer, {
-      subjectId: b.subjectId, partnerId: b.partnerId, action: b.action, source: b.source,
-      classification: verdict.classification === 'human' ? 'human' : 'suspect',
-      quarantined: decision.action === 'quarantine',
-    });
-    return send(res, 202, { ok: true, quarantined: decision.action === 'quarantine' });
+    let counted = false, duplicate = false, quarantined = false;
+    for (const partnerId of partnerIds) {
+      const persistedDuplicate = Boolean(viewer) && audienceEvents.some((e) => e.type === b.type
+        && String(e.actorId || '') === String(viewer.id)
+        && String(e.subjectId || '') === String(b.subjectId || '')
+        && String(e.partnerId || '') === String(partnerId || '')
+        && String(e.data?.source || '') === String(b.source || '')
+        && Date.now() - Date.parse(e.createdAt) < windowMs);
+      if (persistedDuplicate) { duplicate = true; continue; }
+      const decision = audienceGuard({ key, type: b.type, subjectId: b.subjectId, partnerId, source: b.source, ...verdict });
+      if (decision.action === 'reject' || decision.action === 'duplicate') { duplicate = duplicate || decision.action === 'duplicate'; continue; }
+      counted = true; quarantined = quarantined || decision.action === 'quarantine';
+      await trackAudience(b.type, viewer, {
+        subjectId: b.subjectId, partnerId, action: b.action, source: b.source,
+        classification: verdict.classification === 'human' ? 'human' : 'suspect',
+        quarantined: decision.action === 'quarantine',
+      });
+    }
+    if (!counted) return send(res, 202, { ok: true, ignored: true, duplicate });
+    return send(res, 202, { ok: true, quarantined });
   }
   if (url.pathname === '/health') return send(res, 200, { ok: true, recipes: recipes.length, persistence: store.mode, databaseConfigured: Boolean(process.env.DATABASE_URL), persistenceError: Boolean(store.lastError) });
   if (url.pathname === '/contact' && req.method === 'POST') {
@@ -1214,6 +1225,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     }
     return send(res, 201, { ok: true, emailSent: entry.emailSent, stored: persisted || store.mode !== 'postgres' });
   }
+  if (url.pathname === '/shops' && req.method === 'GET') return send(res, 200, { shops: partnerShops().filter(isPublic).map(publicShop) });
   if (url.pathname === '/site-content' && req.method === 'GET') return send(res, 200, { content: siteContent(), customized: Boolean(state.siteContent) });
   if (url.pathname === '/auth/config' && req.method === 'GET') return send(res, 200, { ...getAuthConfig(), persistence: store.mode });
   if (url.pathname === '/auth/register' && req.method === 'POST') {
@@ -1372,6 +1384,31 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     const isAdminUser = !!(session && !emailBlocked(session) && session.role === 'admin' && session.moderationStatus === 'approved');
     const isModerator = !emailBlocked(session) && (isAdminUser || !!(session && session.role === 'moderator' && session.moderationStatus === 'approved'));
     if (url.pathname === '/admin/audience' && req.method === 'GET') { if (!isAdminUser) return send(res, 403, { error: 'admin-required' }); const excluded = excludedAudienceIds(); return send(res, 200, summarizeAudience(audienceEvents, Date.now(), excluded.actorIds, excluded.subjectIds)); }
+    const shopMatch = url.pathname.match(/^\/admin\/shops(?:\/([^/]+))?$/);
+    if (shopMatch) {
+      if (!isAdminUser) return send(res, 403, { error: 'admin-required' });
+      const shopId = cleanId(decodeURIComponent(shopMatch[1] || ''));
+      const list = partnerShops();
+      const saveShops = async (next) => {
+        const before = state.partnerShops; state.partnerShops = next;
+        const persisted = await store.saveSetting('partner-shops', next);
+        if (store.mode === 'postgres' && !persisted) { state.partnerShops = before; return false; }
+        return true;
+      };
+      if (!shopMatch[1] && req.method === 'GET') return send(res, 200, { shops: list });
+      const current = shopId ? list.find((shop) => shop.id === shopId) : null;
+      if (shopMatch[1] && !current) return send(res, 404, { error: 'shop-not-found' });
+      if ((!shopMatch[1] && req.method === 'POST') || (current && req.method === 'PUT')) {
+        if (!current && list.length >= 500) return send(res, 400, { error: 'too-many-shops' });
+        const v = validateShop(b);
+        if (!v.ok) return send(res, 400, { error: 'invalid-shop', fields: v.errors });
+        const shop = { ...v.shop, id: current ? current.id : 'shop-' + token().slice(0, 12), updatedAt: new Date().toISOString() };
+        const saved = await saveShops(current ? list.map((x) => (x.id === shop.id ? shop : x)) : [...list, shop]);
+        return saved ? send(res, current ? 200 : 201, { ok: true, shop }) : send(res, 503, { error: 'persistence-failed' });
+      }
+      if (current && req.method === 'DELETE') return await saveShops(list.filter((x) => x.id !== current.id)) ? send(res, 200, { ok: true }) : send(res, 503, { error: 'persistence-failed' });
+      return send(res, 404, { error: 'not-found' });
+    }
     // Remise à zéro Audience demandée explicitement : admin seulement +
     // confirmation forte. Supprime les événements actuels (tests ouverts/
     // partages compris) ; les actions futures repartent de zéro.
