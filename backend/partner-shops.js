@@ -5,11 +5,12 @@
 // - partner : accord enregistré (date + personne qui a dit oui).
 const STATUSES = ['hidden', 'listed', 'partner'];
 const FAMILIES = ['meat', 'fish', 'produce', 'dairy', 'bakery', 'drinks', 'grocery'];
-// Fiches à visiter : adresses publiques, toutes cachées, aucune contactée.
+// Fiches de départ, aucune boutique contactée : adresse publique affichée
+// (accord d'Arturo, 1er janvier 2027), jamais « partenaire ».
 // Coordonnées : Base Adresse Nationale (Géoplateforme), 1er janvier 2027.
 // Vides quand le service ne trouve que la rue : à relever devant la boutique.
 const draft = (id, name, kind, address, postalCode, city, families, lat = null, lng = null) => ({ id, name, kind, address, postalCode, city, families,
-  lat, lng, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: 'hidden' });
+  lat, lng, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: lat === null ? 'hidden' : 'listed' });
 const DEFAULT_SHOPS = [
   draft('comment-ca-vrac', 'Comment ça vrac ? L’épicerie d’antan', 'Épicerie locale et vrac', '5 place Désiré Bouchée', '59800', 'Lille', ['grocery', 'produce', 'bakery', 'drinks'], 50.640458, 3.081702),
   draft('epicerie-equitable', 'L’Épicerie Équitable', 'Commerce équitable', 'Halles de Wazemmes, 25 place de la Nouvelle Aventure', '59000', 'Lille', ['grocery'], 50.626359, 3.049297),
