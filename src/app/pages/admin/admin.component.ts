@@ -119,6 +119,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     { id: 'navigation', label: 'Navigation and interface', keywords: 'navigation navi interface boutons bouton buttons botones menu menus barre nav barre-nav header entete en-tete encabezado barra navegacion top menu menu-haut menu haut footer haut bas pied onglet onglets appareil mobile desktop ordinateur tablette responsive ecran' },
     { id: 'emails', label: 'Emails', keywords: 'emails email e-mails e-mail correos correo modeles templates bienvenue mot de passe annonce signature logo' },
     { id: 'audience', label: 'Audience', keywords: 'audience mesure compteurs statistiques partenaires qr promo inscriptions recettes favoris partages discussions' },
+    { id: 'shops', label: 'Shops', keywords: 'boutiques boutique magasin magasins epicerie commerces partenaires partenaire ou trouver tiendas tienda socios adresse gps' },
     { id: 'members', label: 'Members', keywords: 'membres membre miembros utilisateurs utilisateur roles role ban bannir debannir supprimer selection pause photo creer profil test mot de passe oublie reinitialiser depannage debogage prueba crear perfil contrasena restablecer' },
   ];
   /* Suggestions de recherche : un toucher remplit la recherche et ouvre la section. */

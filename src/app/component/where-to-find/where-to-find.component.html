@@ -1,0 +1,34 @@
+<section class="wtf" *ngIf="matching.length">
+  <button type="button" class="wtf_main" [attr.aria-expanded]="open" aria-controls="where-to-find" (click)="toggle()">{{ 'Where to find?' | tr }}</button>
+  <div id="where-to-find" class="wtf_panel" *ngIf="open">
+    <h3>{{ 'Shops for this recipe' | tr }}</h3>
+    <div class="wtf_search">
+      <button type="button" class="wtf_gps" [disabled]="locating" (click)="locate()">{{ (locating ? 'Locating…' : 'Use my position') | tr }}</button>
+      <form (ngSubmit)="searchCity()">
+        <label for="wtf-city">{{ 'Or type your city or postcode' | tr }}</label>
+        <input id="wtf-city" name="city" [(ngModel)]="city" (ngModelChange)="refresh()" maxlength="60" autocomplete="address-level2" enterkeyhint="search" />
+      </form>
+    </div>
+    <p class="wtf_note">{{ 'Your position stays on your phone: it is neither sent nor saved.' | tr }}</p>
+    <p class="wtf_alert" *ngIf="message" role="status">{{ message | tr }}</p>
+    <p class="wtf_alert" *ngIf="!results.length" role="status">{{ 'No shop listed for this place yet.' | tr }}</p>
+    <ul *ngIf="results.length">
+      <li *ngFor="let r of visible">
+        <div class="wtf_head"><strong>{{ r.shop.name }}</strong><span *ngIf="r.meters !== null">{{ far(r.meters) }}</span></div>
+        <p>{{ r.shop.kind }}<b class="wtf_partner" *ngIf="r.shop.partner">{{ 'Partner' | tr }}</b></p>
+        <p>{{ r.shop.address }}, {{ r.shop.postalCode }} {{ r.shop.city }}</p>
+        <p *ngIf="r.shop.hours">{{ r.shop.hours }}</p>
+        <p class="wtf_families">{{ 'For this recipe:' | tr }} <ng-container *ngFor="let f of useful(r.shop); let last = last">{{ labels[f] | tr }}{{ last ? '' : ', ' }}</ng-container></p>
+        <p class="wtf_basket" *ngIf="basket(r.shop) as b"><strong>{{ money(b.price) }}</strong> {{ 'for' | tr }} {{ b.servings }} · {{ 'price given by the shop on' | tr }} {{ day(b.date) }}</p>
+        <div class="wtf_actions">
+          <a [href]="directions(r.shop)" target="_blank" rel="noopener noreferrer" (click)="click(r.shop, 'directions')">{{ 'Directions' | tr }}</a>
+          <a *ngIf="r.shop.phone" [href]="tel(r.shop)" (click)="click(r.shop, 'call')">{{ 'Call' | tr }}</a>
+          <a *ngIf="r.shop.website" [href]="r.shop.website" target="_blank" rel="noopener noreferrer" (click)="click(r.shop, 'website')">{{ 'Website' | tr }}</a>
+        </div>
+        <a class="wtf_claim" *ngIf="!r.shop.partner" [href]="claim(r.shop)">{{ 'Is this your shop? Correct it or remove it' | tr }}</a>
+      </li>
+    </ul>
+    <button type="button" class="wtf_more" *ngIf="results.length > visible.length" (click)="more()">{{ 'Show all shops' | tr }} ({{ results.length }})</button>
+    <p class="wtf_note">{{ (sorted ? 'Sorted by distance in a straight line.' : 'Sorted by name.') | tr }} {{ 'No shop can pay to come first. “Partner” means the shop agreed to work with us. Other shops are public addresses, with no link to Chefs’ Compass.' | tr }}</p>
+  </div>
+</section>

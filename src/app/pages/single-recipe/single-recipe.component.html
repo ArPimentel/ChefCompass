@@ -100,6 +100,7 @@
         </div>
         <p class="ingredients-progress" aria-live="polite">{{ checkedCount }} / {{ recipe.ingredientRecipes.length }} {{ 'ingredients ready' | tr }}
           <button type="button" *ngIf="checkedCount" (click)="resetIngredientChecks()">{{ 'Reset checks' | tr }}</button></p>
+        <app-where-to-find [recipe]="recipe"></app-where-to-find>
         <p class="ingredients-share" *ngIf="auth.isLoggedIn()"><button type="button" class="recipe_share-btn recipe_share-btn--external" (click)="shareShoppingList()">{{ 'Share shopping list' | tr }}</button></p>
         <p class="ingredients-share-feedback" *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage | tr }}</p>
         <ul class="ingredients-checklist">

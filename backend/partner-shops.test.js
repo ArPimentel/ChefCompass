@@ -1,7 +1,7 @@
 const assert = require('assert');
 const http = require('http');
 const { validateShop, isPublic, publicShop, DEFAULT_SHOPS } = require('./partner-shops');
-const good = { name: 'Épicerie test', kind: 'Épicerie', address: '1 rue du Test', postalCode: '59000', city: 'Lille', families: ['meat', 'inconnu'], lat: '50,63', lng: 3.06, website: 'https://example.com/', phone: '03 20 00 00 00', baskets: [{ recipe: 'carbonade-flamande', price: '31,5', servings: 4, date: '2026-12-31' }], agreementDate: '2026-12-31', agreementName: 'Mme Test', published: true };
+const good = { name: 'Épicerie test', kind: 'Épicerie', address: '1 rue du Test', postalCode: '59000', city: 'Lille', families: ['meat', 'inconnu'], lat: '50,63', lng: 3.06, website: 'https://example.com/', phone: '03 20 00 00 00', baskets: [{ recipe: 'carbonade-flamande', price: '31,5', servings: 4, date: '2026-12-31' }], agreementDate: '2026-12-31', agreementName: 'Mme Test', status: 'partner' };
 assert.ok(DEFAULT_SHOPS.length === 10 && DEFAULT_SHOPS.every((s) => !isPublic(s) && validateShop(s).ok), 'fiches de départ valides et cachées');
 let v = validateShop(good); assert.ok(v.ok, v.errors.join()); assert.deepStrictEqual(v.shop.families, ['meat']); assert.strictEqual(v.shop.baskets[0].price, 31.5);
 assert.deepStrictEqual(validateShop({ ...good, agreementDate: '' }).errors, ['agreementDate']);
@@ -10,6 +10,10 @@ assert.deepStrictEqual(validateShop({ ...good, lat: '', lng: '' }).errors, ['pos
 assert.deepStrictEqual(validateShop({ ...good, lng: '' }).errors, ['position']);
 assert.deepStrictEqual(validateShop({ ...good, website: 'javascript:alert(1)' }).errors, ['website']);
 assert.deepStrictEqual(validateShop({ ...good, baskets: [{ recipe: 'x', price: -1, servings: 4, date: '2026-12-31' }] }).errors, ['baskets']);
+const listed = validateShop({ ...good, status: 'listed', agreementDate: '', agreementName: '' }); assert.ok(listed.ok && isPublic(listed.shop));
+const seen = publicShop(listed.shop); assert.ok(seen.partner === false && seen.baskets.length === 0 && seen.phone === '' && seen.hours === '', 'adresse simple : ni prix ni contact');
+assert.ok(publicShop(v.shop).partner === true && publicShop(v.shop).baskets.length === 1);
+assert.ok(!isPublic({ ...listed.shop, status: 'partner' }), 'jamais partenaire sans accord');
 assert.ok(!('agreementName' in publicShop(v.shop)) && !('agreementDate' in publicShop(v.shop)));
 process.env.ADMIN_EMAIL = 'boss-shops@example.com';
 for (const key of ['DATABASE_URL', 'GOOGLE_CLIENT_ID', 'RECAPTCHA_SECRET']) delete process.env[key];
@@ -40,7 +44,7 @@ const stub = http.createServer((req, res) => { let d = ''; req.on('data', (c) =>
     assert.strictEqual((await call('/audience/events', 'POST', { type: 'partner_click', partnerId: id, action: 'directions' })).data.duplicate, true);
     const stats = (await call('/admin/audience', 'GET', null, token)).data.partners[0].periods[30];
     assert.strictEqual(stats.where_to_find_viewed, 1); assert.strictEqual(stats.partner_click, 1);
-    assert.strictEqual((await call('/admin/shops/' + id, 'PUT', { ...good, published: false }, token)).status, 200);
+    assert.strictEqual((await call('/admin/shops/' + id, 'PUT', { ...good, status: 'hidden' }, token)).status, 200);
     assert.strictEqual((await call('/shops')).data.shops.length, 0, 'retirée tout de suite');
     assert.strictEqual((await call('/admin/shops/' + id, 'DELETE', null, token)).status, 200);
     assert.strictEqual((await call('/admin/shops/' + id, 'DELETE', null, token)).status, 404);

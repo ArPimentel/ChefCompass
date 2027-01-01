@@ -1,0 +1,24 @@
+@use '../../../style/variables' as *;
+:host { display: block; }
+.rules { padding-left: 20px; line-height: 1.6; }
+article, fieldset { margin: 14px 0; padding: 16px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); }
+article div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+p { margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
+legend { padding: 0 8px; font-weight: 800; }
+label { display: block; margin: 12px 0; font-weight: 700; }
+input { box-sizing: border-box; width: 100%; min-height: 50px; margin-top: 6px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--field); color: var(--ink); font: inherit; font-size: 16px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; }
+.check input { width: 22px; min-height: 22px; margin: 0; accent-color: #c6530a; }
+button { min-height: 50px; margin: 6px 8px 6px 0; padding: 10px 20px; border: 2px solid var(--muted); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid $cc-orange; outline-offset: 2px; }
+button:disabled { opacity: .5; }
+.main { border-color: #1c6b3a; background: #1c6b3a; color: $cc-white; }
+.danger { border-color: $cc-error; background: $cc-error; color: $cc-white; }
+.state { padding: 3px 12px; border-radius: 999px; background: #5f5a55; color: $cc-white; font-size: .88rem; font-weight: 800; }
+.state--listed { background: #2456a6; }
+.state--partner { background: #1c6b3a; }
+.basket { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.msg { padding: 14px; border-radius: 14px; font-weight: 700; }
+.msg--error { background: #fdecea; color: #8f1d17; }
+.msg--ok { background: #e6f4ea; color: #17592f; }
+:host ::ng-deep .cc-clear-field { position: absolute; right: 2px; bottom: 3px; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; font-size: 24px; }

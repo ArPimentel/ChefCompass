@@ -1,21 +1,26 @@
-// Boutiques « Où trouver ? » : une fiche reste cachée tant que l'accord
-// de la boutique n'est pas enregistré (date + personne qui a dit oui).
+// Boutiques « Où trouver ? », trois états :
+// - hidden  : visible par l'admin seulement ;
+// - listed  : simple adresse publique, sans accord, sans logo, sans prix
+//             et jamais présentée comme partenaire ;
+// - partner : accord enregistré (date + personne qui a dit oui).
+const STATUSES = ['hidden', 'listed', 'partner'];
 const FAMILIES = ['meat', 'fish', 'produce', 'dairy', 'bakery', 'drinks', 'grocery'];
 // Fiches à visiter : adresses publiques, toutes cachées, aucune contactée.
-// Coordonnées vides : l'admin les calcule depuis l'adresse.
-const draft = (id, name, kind, address, postalCode, city, families) => ({ id, name, kind, address, postalCode, city, families,
-  lat: null, lng: null, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', published: false });
+// Coordonnées : Base Adresse Nationale (Géoplateforme), 1er janvier 2027.
+// Vides quand le service ne trouve que la rue : à relever devant la boutique.
+const draft = (id, name, kind, address, postalCode, city, families, lat = null, lng = null) => ({ id, name, kind, address, postalCode, city, families,
+  lat, lng, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: 'hidden' });
 const DEFAULT_SHOPS = [
-  draft('comment-ca-vrac', 'Comment ça vrac ? L’épicerie d’antan', 'Épicerie locale et vrac', '5 place Désiré Bouchée', '59000', 'Lille', ['grocery', 'produce', 'bakery', 'drinks']),
-  draft('epicerie-equitable', 'L’Épicerie Équitable', 'Commerce équitable', 'Halles de Wazemmes, 25 place de la Nouvelle Aventure', '59000', 'Lille', ['grocery']),
+  draft('comment-ca-vrac', 'Comment ça vrac ? L’épicerie d’antan', 'Épicerie locale et vrac', '5 place Désiré Bouchée', '59800', 'Lille', ['grocery', 'produce', 'bakery', 'drinks'], 50.640458, 3.081702),
+  draft('epicerie-equitable', 'L’Épicerie Équitable', 'Commerce équitable', 'Halles de Wazemmes, 25 place de la Nouvelle Aventure', '59000', 'Lille', ['grocery'], 50.626359, 3.049297),
   draft('superquinquin', 'SuperQuinquin', 'Supermarché coopératif', '53-55 rue Pierre Legrand', '59800', 'Lille', FAMILIES.slice()),
-  draft('boucherie-orloff', 'Boucherie Orloff', 'Boucherie', '3 place Antoine Tacq', '59000', 'Lille', ['meat']),
+  draft('boucherie-orloff', 'Boucherie Orloff', 'Boucherie', '3 place Antoine Tacq', '59000', 'Lille', ['meat'], 50.620861, 3.035346),
   draft('au-boucher-d-arras', 'Au Boucher d’Arras', 'Boucherie', '24 rue du Vaisseau le Vengeur', '59000', 'Lille', ['meat']),
-  draft('day-by-day-lille', 'day by day Gambetta', 'Épicerie vrac', '384 rue Léon Gambetta', '59000', 'Lille', ['grocery']),
-  draft('day-by-day-croix', 'day by day Croix', 'Épicerie vrac', '29 place de la République', '59170', 'Croix', ['grocery', 'produce', 'bakery', 'drinks']),
-  draft('biocoop-vert-tige', 'Biocoop Vert’Tige Sébastopol', 'Magasin bio', '23 rue des Postes', '59000', 'Lille', ['grocery', 'produce', 'dairy']),
-  draft('biocoop-molinel', 'Biocoop Molinel', 'Magasin bio', '86 rue du Molinel', '59000', 'Lille', ['grocery', 'produce', 'dairy']),
-  draft('naturalia-gambetta', 'Naturalia Gambetta', 'Magasin bio', '342 rue Léon Gambetta', '59000', 'Lille', ['grocery', 'produce', 'dairy']),
+  draft('day-by-day-lille', 'day by day Gambetta', 'Épicerie vrac', '384 rue Léon Gambetta', '59000', 'Lille', ['grocery'], 50.626708, 3.047842),
+  draft('day-by-day-croix', 'day by day Croix', 'Épicerie vrac', '29 place de la République', '59170', 'Croix', ['grocery', 'produce', 'bakery', 'drinks'], 50.674841, 3.147871),
+  draft('biocoop-vert-tige', 'Biocoop Vert’Tige Sébastopol', 'Magasin bio', '23 rue des Postes', '59000', 'Lille', ['grocery', 'produce', 'dairy'], 50.627564, 3.057682),
+  draft('biocoop-molinel', 'Biocoop Molinel', 'Magasin bio', '86 rue du Molinel', '59800', 'Lille', ['grocery', 'produce', 'dairy'], 50.634011, 3.066684),
+  draft('naturalia-gambetta', 'Naturalia Gambetta', 'Magasin bio', '342 rue Léon Gambetta', '59000', 'Lille', ['grocery', 'produce', 'dairy'], 50.627164, 3.048964),
 ];
 const text = (value, max) => String(value ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const number = (value) => (value === '' || value === null || value === undefined ? null : Number(String(value).replace(',', '.')));
@@ -38,7 +43,7 @@ function validateShop(input = {}, now = Date.now()) {
     families: [...new Set(Array.isArray(input.families) ? input.families : [])].filter((f) => FAMILIES.includes(f)),
     lat: number(input.lat), lng: number(input.lng), phone: text(input.phone, 25), website: cleanWebsite(input.website),
     hours: text(input.hours, 160), baskets: [],
-    agreementDate: text(input.agreementDate, 10), agreementName: text(input.agreementName, 80), published: input.published === true,
+    agreementDate: text(input.agreementDate, 10), agreementName: text(input.agreementName, 80), status: STATUSES.includes(input.status) ? input.status : 'hidden',
   };
   if (shop.name.length < 2) errors.push('name');
   if (shop.address.length < 3) errors.push('address');
@@ -59,19 +64,20 @@ function validateShop(input = {}, now = Date.now()) {
     seen.add(basket.recipe);
     shop.baskets.push({ ...basket, price: Math.round(basket.price * 100) / 100 });
   }
-  // Publier = accord daté, personne nommée et adresse localisée.
-  if (shop.published) {
+  if (shop.status !== 'hidden' && noPlace) errors.push('position');
+  if (shop.status === 'partner') {
     if (!shop.agreementDate && !errors.includes('agreementDate')) errors.push('agreementDate');
     if (shop.agreementName.length < 2) errors.push('agreementName');
-    if (noPlace) errors.push('position');
   }
   return { ok: errors.length === 0, errors, shop };
 }
-const isPublic = (shop) => Boolean(shop) && shop.published === true && Boolean(shop.agreementDate) && Boolean(shop.agreementName)
-  && Number.isFinite(shop.lat) && Number.isFinite(shop.lng);
-/** Vue publique : jamais le nom ni la date de l'accord. */
+const isPartner = (shop) => shop?.status === 'partner' && Boolean(shop.agreementDate) && Boolean(shop.agreementName);
+const isPublic = (shop) => (shop?.status === 'listed' || isPartner(shop)) && Number.isFinite(shop.lat) && Number.isFinite(shop.lng);
+/** Vue publique : jamais le nom ni la date de l'accord ; prix, horaires
+ *  et coordonnées de contact seulement s'ils sont donnés par la boutique. */
 function publicShop(s) {
+  const partner = isPartner(s);
   return { id: s.id, name: s.name, kind: s.kind, address: s.address, postalCode: s.postalCode, city: s.city, families: s.families,
-    lat: s.lat, lng: s.lng, phone: s.phone, website: s.website, hours: s.hours, baskets: s.baskets };
+    lat: s.lat, lng: s.lng, partner, phone: partner ? s.phone : '', website: partner ? s.website : '', hours: partner ? s.hours : '', baskets: partner ? s.baskets : [] };
 }
-module.exports = { FAMILIES, DEFAULT_SHOPS, validateShop, isPublic, publicShop };
+module.exports = { FAMILIES, STATUSES, DEFAULT_SHOPS, validateShop, isPublic, publicShop };

@@ -538,6 +538,8 @@
       </ng-container>
     </section>
 
+    <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'shops'"><app-admin-shops></app-admin-shops></section>
+
     <section class="admin_section admin_section--mobile-allowed" *ngIf="isAdmin && activeTab === 'members'">
       <h2>{{ 'Members' | tr }} <span class="count">{{ memberUsers.length }}</span></h2>
       <article class="member_card">

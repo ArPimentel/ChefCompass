@@ -1,0 +1,28 @@
+@use '../../style/variables' as *;
+:host { display: block; --ink: #33231a; --soft: #6b4a2f; --card: #{$cc-cream-50}; --line: #{$cc-border}; --link: #{$cc-orange-deep}; }
+:host-context(body.dark-mode) { --ink: #{$cc-cream-200}; --soft: #{$cc-sand-dark}; --card: #{$cc-brown-900}; --line: #543d28; --link: #{$cc-peach-300}; }
+.wtf { margin: 0 0 16px; color: var(--ink); text-align: left; }
+button, .wtf_actions a {
+  min-height: 48px; padding: 10px 18px; border-radius: 999px; box-sizing: border-box;
+  font: inherit; font-weight: 700; cursor: pointer; text-align: center;
+}
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid $cc-orange; outline-offset: 2px; }
+.wtf_main { display: block; width: min(100%, 320px); min-height: 52px; margin: 0 auto; border: 0; background: #c6530a; color: $cc-white; }
+.wtf_panel { margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+h3 { margin: 0 0 12px; font-size: 1.15rem; }
+.wtf_search { display: grid; gap: 12px; }
+.wtf_gps, .wtf_more { width: 100%; border: 2px solid var(--link); background: transparent; color: var(--link); }
+label { display: block; margin-bottom: 6px; font-weight: 700; }
+input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+p { margin: 4px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
+.wtf_note { margin: 12px 0 0; font-size: .88rem; color: var(--soft); }
+.wtf_alert { margin: 12px 0 0; font-weight: 700; }
+ul { margin: 14px 0 0; padding: 0; list-style: none; }
+li { padding: 16px 0; border-top: 1px solid var(--line); }
+.wtf_head { display: flex; justify-content: space-between; gap: 12px; font-size: 1.05rem; }
+.wtf_head span { white-space: nowrap; font-weight: 700; }
+.wtf_partner { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #1c6b3a; color: $cc-white; font-size: .82rem; }
+.wtf_families { color: var(--soft); }
+.wtf_actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wtf_actions a { flex: 1 1 120px; display: grid; place-items: center; border: 2px solid var(--link); color: var(--link); text-decoration: none; }
+.wtf_claim { display: inline-block; padding: 12px 0 0; font-size: .88rem; color: var(--soft); text-decoration: underline; }

@@ -1,0 +1,56 @@
+<h2>{{ 'Shops' | tr }}</h2>
+<ul class="rules">
+  <li><b>{{ 'Hidden' | tr }}</b> : {{ 'only you can see it.' | tr }}</li>
+  <li><b>{{ 'Address shown' | tr }}</b> : {{ 'name, type and address, with no agreement needed. Never a logo, a photo or the word partner.' | tr }}</li>
+  <li><b>{{ 'Partner' | tr }}</b> : {{ 'after the shop has agreed. Adds the prices, opening hours, phone and website it gives you.' | tr }}</li>
+</ul>
+<p class="msg msg--error" *ngIf="error" role="alert">{{ error | tr }}</p>
+<p class="msg msg--ok" *ngIf="success" role="status">{{ success | tr }}</p>
+
+<ng-container *ngIf="!draft">
+  <button type="button" class="main" (click)="edit()">{{ 'Add a shop' | tr }}</button>
+  <article *ngFor="let shop of shops">
+    <div><strong>{{ shop.name }}</strong><span class="state" [class.state--listed]="shop.status === 'listed'" [class.state--partner]="shop.status === 'partner'">{{ statusLabel(shop.status) | tr }}</span></div>
+    <p>{{ shop.address }}, {{ shop.postalCode }} {{ shop.city }}</p>
+    <button type="button" (click)="edit(shop)">{{ 'Edit' | tr }}</button>
+  </article>
+</ng-container>
+
+<form *ngIf="draft" (ngSubmit)="save()">
+  <label>{{ 'Shop name' | tr }}<input name="name" [(ngModel)]="draft.name" maxlength="80" /></label>
+  <label>{{ 'Type of shop' | tr }}<input name="kind" [(ngModel)]="draft.kind" maxlength="60" /></label>
+  <label>{{ 'Address' | tr }}<input name="address" [(ngModel)]="draft.address" maxlength="120" /></label>
+  <label>{{ 'Postcode' | tr }}<input name="postalCode" [(ngModel)]="draft.postalCode" inputmode="numeric" maxlength="5" /></label>
+  <label>{{ 'City' | tr }}<input name="city" [(ngModel)]="draft.city" maxlength="60" /></label>
+  <fieldset><legend>{{ 'What it sells' | tr }}</legend>
+    <label class="check" *ngFor="let f of families"><input type="checkbox" [checked]="draft.families.includes(f)" (change)="toggleFamily(f)" />{{ labels[f] | tr }}</label>
+  </fieldset>
+  <fieldset><legend>{{ 'Position on the map' | tr }}</legend>
+    <p>{{ (draft.lat !== null && draft.lng !== null ? 'Position recorded' : 'Position missing') | tr }}<span *ngIf="draft.lat !== null"> : {{ draft.lat }}, {{ draft.lng }}</span></p>
+    <button type="button" [disabled]="busy" (click)="locateAddress()">{{ 'Find from the address' | tr }}</button>
+    <button type="button" [disabled]="busy" (click)="useMyPosition()">{{ 'I am in front of the shop' | tr }}</button>
+  </fieldset>
+  <fieldset><legend>{{ 'What people see' | tr }}</legend>
+    <label class="check" *ngFor="let s of statuses"><input type="radio" name="status" [value]="s.id" [(ngModel)]="draft.status" />{{ s.label | tr }}</label>
+  </fieldset>
+  <ng-container *ngIf="draft.status === 'partner'">
+    <label>{{ 'Who agreed?' | tr }}<input name="agreementName" [(ngModel)]="draft.agreementName" maxlength="80" /></label>
+    <label>{{ 'Date of the agreement' | tr }}<input name="agreementDate" type="date" [(ngModel)]="draft.agreementDate" /></label>
+    <label>{{ 'Opening hours' | tr }}<input name="hours" [(ngModel)]="draft.hours" maxlength="160" /></label>
+    <label>{{ 'Phone' | tr }}<input name="phone" type="tel" [(ngModel)]="draft.phone" maxlength="25" /></label>
+    <label>{{ 'Website (https)' | tr }}<input name="website" type="url" [(ngModel)]="draft.website" maxlength="200" /></label>
+    <fieldset><legend>{{ 'Basket prices' | tr }}</legend>
+      <div class="basket" *ngFor="let b of draft.baskets; let i = index">
+        <label>{{ 'Recipe (end of its link)' | tr }}<input [name]="'recipe' + i" [(ngModel)]="b.recipe" maxlength="120" /></label>
+        <label>{{ 'Price (€)' | tr }}<input [name]="'price' + i" [(ngModel)]="b.price" inputmode="decimal" /></label>
+        <label>{{ 'Servings' | tr }}<input [name]="'servings' + i" type="number" min="1" max="48" [(ngModel)]="b.servings" /></label>
+        <label>{{ 'Price date' | tr }}<input [name]="'date' + i" type="date" [(ngModel)]="b.date" /></label>
+        <button type="button" (click)="draft.baskets.splice(i, 1)">{{ 'Remove this price' | tr }}</button>
+      </div>
+      <button type="button" (click)="addBasket()">{{ 'Add a price' | tr }}</button>
+    </fieldset>
+  </ng-container>
+  <button type="submit" class="main" [disabled]="busy">{{ 'Save the shop' | tr }}</button>
+  <button type="button" [disabled]="busy" (click)="draft = null; error = ''">{{ 'Cancel' | tr }}</button>
+  <button type="button" class="danger" *ngIf="draft.id" [disabled]="busy" (click)="remove()">{{ (confirmDelete ? 'Yes, delete this shop' : 'Delete the shop') | tr }}</button>
+</form>

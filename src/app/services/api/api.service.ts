@@ -276,6 +276,11 @@ export class ApiService {
 
   // ---- Admin / modération --------------------------------------------
   adminQueue() { return this.request('/admin/moderation/queue'); }
+  /** Boutiques affichées seulement ; les fiches cachées restent côté admin. */
+  shops() { return this.request('/shops', {}, 8000); }
+  adminShops() { return this.request('/admin/shops'); }
+  adminSaveShop(id: string, shop: any) { return id ? this.request('/admin/shops/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(shop) }) : this.post('/admin/shops', shop); }
+  adminDeleteShop(id: string) { return this.request('/admin/shops/' + encodeURIComponent(id), { method: 'DELETE' }); }
   adminAudience() { return this.request('/admin/audience'); }
   adminResetAudience(confirmation: string) { return this.post('/admin/audience/reset', { confirmation }); }
  

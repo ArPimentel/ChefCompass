@@ -14,6 +14,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './component/navbar/navbar.component';
 import { HomepageComponent } from './pages/homepage/homepage.component';
+import { WhereToFindComponent } from './component/where-to-find/where-to-find.component';
 import { SingleRecipeComponent } from './pages/single-recipe/single-recipe.component';
 import { AboutComponent } from './pages/about/about.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
@@ -42,6 +43,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
     NavbarComponent,
     HomepageComponent,
     SingleRecipeComponent,
+    WhereToFindComponent,
     AboutComponent,
     PrivacyComponent,
     ContactComponent,
