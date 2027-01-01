@@ -5,12 +5,16 @@
     <h3>{{ 'Shops for this recipe' | tr }}</h3>
     <div class="wtf_search">
       <button type="button" class="wtf_gps" [disabled]="locating" (click)="locate()">{{ (locating ? 'Locating…' : 'Use my position') | tr }}</button>
-      <form (ngSubmit)="searchCity()">
-        <label for="wtf-city">{{ 'Or type your city or postcode' | tr }}</label>
-        <input id="wtf-city" name="city" [(ngModel)]="city" (ngModelChange)="refresh()" maxlength="60" autocomplete="address-level2" enterkeyhint="search" />
+      <form (ngSubmit)="search()">
+        <label for="wtf-city">{{ 'Or type a street, a city or a postcode' | tr }}</label>
+        <div class="wtf_row">
+          <span><input id="wtf-city" name="city" [(ngModel)]="city" (ngModelChange)="typing()" maxlength="100" autocomplete="street-address" enterkeyhint="search" [attr.placeholder]="'Rue Gambetta, Lille'" /></span>
+          <button type="submit" class="wtf_gps" [disabled]="locating">{{ 'Find' | tr }}</button>
+        </div>
       </form>
     </div>
-    <p class="wtf_note">{{ 'Your position stays on your phone: it is neither sent nor saved.' | tr }}</p>
+    <p class="wtf_note">{{ 'Your GPS position stays on your phone. A street you type is sent to the French public address service, and is not saved.' | tr }}</p>
+    <p class="wtf_note" *ngIf="from" role="status">{{ 'Distances from:' | tr }} <b>{{ from }}</b></p>
     <p class="wtf_alert" *ngIf="message" role="status">{{ message | tr }}</p>
     <p class="wtf_alert" *ngIf="!results.length" role="status">{{ 'No shop listed for this place yet.' | tr }}</p>
     <ul *ngIf="results.length">

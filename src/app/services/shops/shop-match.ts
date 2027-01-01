@@ -49,6 +49,20 @@ export function inCity(shop: Shop, query: string): boolean {
   const wanted = plain(query);
   return !wanted || (/^\d+$/.test(wanted) ? shop.postalCode.startsWith(wanted) : plain(shop.city).includes(wanted));
 }
+/** Rue tapée à la main → position, par le service public des adresses.
+ *  Seul le texte tapé part, avec le centre des boutiques pour choisir la
+ *  bonne « rue Gambetta ». Une ville seule ne suffit pas : pas de distance. */
+export async function findStreet(query: string, near: Position): Promise<(Position & { label: string }) | null> {
+  const url = 'https://data.geopf.fr/geocodage/search?limit=1&lat=' + near.lat.toFixed(3) + '&lon=' + near.lng.toFixed(3) + '&q=' + encodeURIComponent(query.trim());
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error('address-service');
+    const found = (await res.json())?.features?.[0];
+    if (!found || found.properties.score < 0.5 || found.properties.type === 'municipality') return null;
+    return { lng: found.geometry.coordinates[0], lat: found.geometry.coordinates[1], label: found.properties.label };
+  } finally { clearTimeout(timer); }
+}
 /** Itinéraire : l'adresse suffit, la position de la personne n'est pas transmise. */
 export function directionsUrl(shop: Shop): string {
   return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.name + ', ' + shop.address + ', ' + shop.postalCode + ' ' + shop.city);

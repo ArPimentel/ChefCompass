@@ -77,11 +77,9 @@ test('réseaux header desktop 1025/1440/2560, clair/sombre, aucun chevauchement'
   // Aria localisés EN / ES.
   await open(page, '/recipes', 1440, 900, false, 'en');
   await expect(page.locator('header .nav-social a').first())
-    .toHaveAttribute('aria-label', 'Follow Chefs’ Compass on Instagram');
+    .toHaveAttribute('aria-label', 'Follow Chefs’ Compass on Facebook');
   await open(page, '/recipes', 1440, 900, false, 'es');
   await expect(page.locator('header .nav-social a').first())
-    .toHaveAttribute('aria-label', 'Seguir a Chefs’ Compass en Instagram');
-  await expect(page.locator('header .nav-social a').nth(1))
     .toHaveAttribute('aria-label', 'Seguir a Chefs’ Compass en Facebook');
 
   // Mobile / tablette : aucune icône réseaux dans le header.

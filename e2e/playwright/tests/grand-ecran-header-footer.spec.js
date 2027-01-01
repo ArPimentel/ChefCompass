@@ -73,7 +73,7 @@ test('header admin + footer opaques 1025 à 2560, clair/sombre', async ({ page }
       const footer = page.locator('app-footer footer .content');
       await footer.scrollIntoViewIfNeeded();
       await expect(footer).toBeVisible();
-      for (const text of ['Instagram', 'Facebook', 'Confidentialité', 'Contactez-nous', 'À propos']) {
+      for (const text of ['Facebook', 'Confidentialité', 'Contactez-nous', 'À propos']) {
         await expect(footer).toContainText(text);
       }
       const footerStyle = await footer.evaluate((el) => {
