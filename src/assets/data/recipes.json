@@ -314,7 +314,7 @@
     "imgUrl": "assets/recipes-img/spicy-thai-basil-chicken.webp",
     "description": "Fiery stir-fry dish with chicken, Thai basil leaves, chili peppers, and a blend of savory sauces.",
     "servings": 4,
-    "price_per_serving": 4.0
+    "price_per_serving": 3.75
   },
   {
     "recipe_id": 9,
@@ -359,7 +359,7 @@
     "recipe_id": 10,
     "recipe_type": "Dessert",
     "recipe_name": "vanilla-cupcakes",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "15 minutes",
     "cook_time": "20 minutes",
     "price": 9,
@@ -396,7 +396,7 @@
     "imgUrl": "assets/recipes-img/vanilla-cupcakes.webp",
     "description": "Soft and moist vanilla-flavored cupcakes crowned with creamy frosting, perfect for special occasions.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 2.25
   },
   {
     "recipe_id": 11,
@@ -484,13 +484,13 @@
     "imgUrl": "assets/recipes-img/caprese-skewers.webp",
     "description": "Refreshing skewers featuring fresh mozzarella, cherry tomatoes, and basil leaves, drizzled with balsamic glaze.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 2.25
   },
   {
     "recipe_id": 13,
     "recipe_type": "Breakfast",
     "recipe_name": "pancakes",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "10 minutes",
     "cook_time": "15 minutes",
     "price": 6,
@@ -664,7 +664,7 @@
     "imgUrl": "assets/recipes-img/roasted-brussels-sprouts.webp",
     "description": "Crispy and flavorful roasted Brussels sprouts seasoned with olive oil, garlic, and a touch of salt.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 1.75
   },
   {
     "recipe_id": 17,
@@ -910,7 +910,7 @@
     "recipe_id": 23,
     "recipe_type": "Appetizer",
     "recipe_name": "Mini-Vegetable-Quiches",
-    "country_of_origin": "Unknown",
+    "country_of_origin": "France",
     "prep_time": "20 minutes",
     "cook_time": "25 minutes",
     "price": 11,
@@ -941,13 +941,13 @@
     "imgUrl": "assets/recipes-img/mini-vegetable-quiches.webp",
     "description": "Individual-sized quiches filled with a medley of vegetables and savory custard, baked to perfection.",
     "servings": 4,
-    "price_per_serving": 3.0
+    "price_per_serving": 2.75
   },
   {
     "recipe_id": 24,
     "recipe_type": "Appetizer",
     "recipe_name": "Smoked-Salmon-and-Cream-Cheese-Canapés",
-    "country_of_origin": "Unknown",
+    "country_of_origin": "France",
     "prep_time": "15 minutes",
     "cook_time": "0 minutes",
     "price": 16,
@@ -1013,7 +1013,7 @@
     "recipe_id": 26,
     "recipe_type": "Dessert",
     "recipe_name": "Vanilla-Crème-Brûlée",
-    "country_of_origin": "Unknown",
+    "country_of_origin": "France",
     "prep_time": "20 minutes",
     "cook_time": "1 hour",
     "price": 10,
@@ -1052,7 +1052,7 @@
     "recipe_id": 27,
     "recipe_type": "Dessert",
     "recipe_name": "Molten-Chocolate-Lava-Cake",
-    "country_of_origin": "Unknown",
+    "country_of_origin": "France",
     "prep_time": "15 minutes",
     "cook_time": "12 minutes",
     "price": 11,
@@ -1087,7 +1087,7 @@
     "imgUrl": "assets/recipes-img/molten-chocolate-lava-cake.webp",
     "description": "Decadent individual chocolate cakes with a warm and gooey chocolate center, a true chocolate lover's delight.",
     "servings": 4,
-    "price_per_serving": 3.0
+    "price_per_serving": 2.75
   },
   {
     "recipe_id": 28,
@@ -1131,7 +1131,7 @@
     "recipe_id": 29,
     "recipe_type": "Dessert",
     "recipe_name": "Light-and-Creamy-Chocolate-Mousse",
-    "country_of_origin": "Unknown",
+    "country_of_origin": "France",
     "prep_time": "20 minutes",
     "cook_time": "0 minutes",
     "price": 10,
@@ -1370,13 +1370,13 @@
     "imgUrl": "assets/recipes-img/stuffed-bell-peppers-with-rice-and-ground-meat.webp",
     "description": "Bell peppers filled with a savory mixture of rice, ground meat, and tomato sauce, topped with melted cheese and baked to perfection.",
     "servings": 4,
-    "price_per_serving": 3.0
+    "price_per_serving": 3.25
   },
   {
     "recipe_id": 35,
     "recipe_type": "Breakfast",
     "recipe_name": "Smoothie Bowl",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
     "price": 8,
@@ -1405,7 +1405,7 @@
     "recipe_id": 36,
     "recipe_type": "Breakfast",
     "recipe_name": "Fruit Yogurt with Granola",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "5 minutes",
     "cook_time": "0 minutes",
     "price": 7,
@@ -1426,7 +1426,7 @@
     "imgUrl": "assets/recipes-img/fruit-yogurt-with-granola.webp",
     "description": "A delicious and nutritious breakfast bowl consisting of creamy Greek yogurt, a variety of fresh fruits, crunchy granola, and optional sweet drizzle.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 1.75
   },
   {
     "recipe_id": 37,
@@ -1499,7 +1499,7 @@
     "recipe_id": 39,
     "recipe_type": "Breakfast",
     "recipe_name": "Green-Smoothie",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "5 minutes",
     "cook_time": "0 minutes",
     "price": 6,
@@ -1528,7 +1528,7 @@
     "recipe_id": 40,
     "recipe_type": "Breakfast",
     "recipe_name": "Salmon-Bagel",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
     "price": 12,
@@ -1560,7 +1560,7 @@
     "recipe_id": 41,
     "recipe_type": "Breakfast",
     "recipe_name": "Quinoa-with-Dried-Fruits",
-    "country_of_origin": "Various",
+    "country_of_origin": "Peru",
     "prep_time": "15 minutes",
     "cook_time": "15 minutes",
     "price": 9,
@@ -1587,7 +1587,7 @@
     "imgUrl": "assets/recipes-img/quinoa-with-dried-fruits.webp",
     "description": "A protein-packed breakfast bowl of cooked quinoa mixed with a variety of dried fruits and nuts, offering a delightful combination of flavors, textures, and nutrients.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 2.25
   },
   {
     "recipe_id": 42,
@@ -1617,13 +1617,13 @@
     "imgUrl": "assets/recipes-img/sauteed-garlic-vegetables.webp",
     "description": "A colorful medley of assorted vegetables sautéed with garlic, olive oil, and seasonings, creating a quick and tasty side dish that complements any main course.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 1.75
   },
   {
     "recipe_id": 43,
     "recipe_type": "SideDish",
     "recipe_name": "Cheesy-Corn",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "5 minutes",
     "cook_time": "15 minutes",
     "price": 6,
@@ -1687,7 +1687,7 @@
     "recipe_id": 45,
     "recipe_type": "Side-Dish",
     "recipe_name": "Potato-Pancakes",
-    "country_of_origin": "Various",
+    "country_of_origin": "Poland",
     "prep_time": "20 minutes",
     "cook_time": "10 minutes",
     "price": 6,
@@ -1750,7 +1750,7 @@
     "recipe_id": 47,
     "recipe_type": "SideDish",
     "recipe_name": "Cornbread",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "10 minutes",
     "cook_time": "25 minutes",
     "price": 5,
@@ -1777,13 +1777,13 @@
     "imgUrl": "assets/recipes-img/cornbread.webp",
     "description": "A classic cornbread made with a combination of yellow cornmeal, all-purpose flour, milk, and butter, resulting in a moist and flavorful side that pairs perfectly with various meals.",
     "servings": 4,
-    "price_per_serving": 1.0
+    "price_per_serving": 1.25
   },
   {
     "recipe_id": 48,
     "recipe_type": "SideDish",
     "recipe_name": "Crispy-Bacon",
-    "country_of_origin": "Various",
+    "country_of_origin": "United States",
     "prep_time": "5 minutes",
     "cook_time": "15 minutes",
     "price": 7,
@@ -1805,13 +1805,13 @@
     "imgUrl": "assets/recipes-img/crispy-bacon.webp",
     "description": "Thin strips of bacon baked in the oven until crispy, offering a savory and irresistible side dish or a versatile ingredient to enhance various recipes.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 1.75
   },
   {
     "recipe_id": 49,
     "recipe_type": "SideDish",
     "recipe_name": "Chilled-Tomato-Soup",
-    "country_of_origin": "Various",
+    "country_of_origin": "Spain",
     "prep_time": "10 minutes",
     "cook_time": "0 minutes",
     "price": 7,
@@ -1841,7 +1841,7 @@
     "imgUrl": "assets/recipes/chilled-tomato-soup.svg",
     "description": "A refreshing and chilled soup made with ripe tomatoes, cucumber, red bell pepper, and a hint of garlic, offering a burst of summer flavors and a cool respite on hot days.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 1.75
   },
   {
     "recipe_id": 50,
@@ -1876,6 +1876,131 @@
     "imgUrl": "assets/arepa-venezolana.jpg",
     "description": "Golden Venezuelan corn cakes, crisp outside and soft inside, split open and filled with reina pepiada, cheese or perico.",
     "servings": 4,
-    "price_per_serving": 2.0
+    "price_per_serving": 2.25
+  },
+  {
+    "recipe_id": 51,
+    "recipe_type": "MainDish",
+    "recipe_name": "carbonade-flamande",
+    "country_of_origin": "France",
+    "prep_time": "25 minutes",
+    "cook_time": "180 minutes",
+    "price": 22,
+    "ingredients": [
+      "Braising beef: 1 kg",
+      "Brown beer: 75 cl",
+      "Onions: 3",
+      "Gingerbread: 100 g",
+      "Potatoes for fries: 1200 g",
+      "Mustard: 2 tablespoons",
+      "Brown sugar: 2 tablespoons",
+      "Butter: 40 g",
+      "Vinegar: 1 tablespoon",
+      "Thyme and bay leaf: 2",
+      "Salt: 1 teaspoon",
+      "Black Pepper: 0.5 teaspoon"
+    ],
+    "allergens": [
+      "Gluten",
+      "Mustard",
+      "Milk",
+      "Sulphites"
+    ],
+    "steps": [
+      "Cut the beef into large cubes and brown it in the butter, in batches.",
+      "Set the beef aside, then soften the sliced onions in the same pot until golden.",
+      "Add the brown sugar and the vinegar, and stir for 2 minutes.",
+      "Return the beef to the pot, pour in the beer, then add the thyme, bay leaf, salt and pepper.",
+      "Spread the mustard on the gingerbread and lay the slices on top of the meat.",
+      "Cover and simmer over low heat for about 3 hours, stirring from time to time.",
+      "Cut and fry the potatoes, then serve them with the carbonade."
+    ],
+    "imgUrl": "assets/recipes-img/carbonade-flamande.webp",
+    "description": "The great classic of northern France: tender beef slowly simmered in beer with onions and gingerbread, served with fries.",
+    "servings": 4,
+    "price_per_serving": 5.5,
+    "author": "Chefs’ Compass",
+    "tags": [
+      "north"
+    ]
+  },
+  {
+    "recipe_id": 52,
+    "recipe_type": "MainDish",
+    "recipe_name": "welsh",
+    "country_of_origin": "France",
+    "prep_time": "10 minutes",
+    "cook_time": "15 minutes",
+    "price": 16,
+    "ingredients": [
+      "Cheddar cheese: 600 g",
+      "Amber beer: 25 cl",
+      "Bread slices: 4",
+      "Ham slices: 4",
+      "Eggs: 4",
+      "Mustard: 2 teaspoons",
+      "Black Pepper: 0.5 teaspoon"
+    ],
+    "allergens": [
+      "Gluten",
+      "Milk",
+      "Eggs",
+      "Mustard"
+    ],
+    "steps": [
+      "Toast the bread, spread it with mustard and place one slice in each ovenproof dish.",
+      "Lay the ham on the bread.",
+      "Melt the cheddar in the beer over low heat, stirring until smooth, then add the pepper.",
+      "Pour the melted cheese over the bread and brown under the grill for about 5 minutes.",
+      "Fry the eggs, place one on each dish and serve at once."
+    ],
+    "imgUrl": "assets/chefcompass-logo.svg",
+    "description": "A much-loved dish in Lille: cheddar melted in beer over bread and ham, browned in the oven and topped with a fried egg.",
+    "servings": 4,
+    "price_per_serving": 4.0,
+    "author": "Chefs’ Compass",
+    "tags": [
+      "north"
+    ]
+  },
+  {
+    "recipe_id": 53,
+    "recipe_type": "Dessert",
+    "recipe_name": "tarte-au-sucre",
+    "country_of_origin": "France",
+    "prep_time": "30 minutes",
+    "cook_time": "25 minutes",
+    "price": 6,
+    "ingredients": [
+      "All-Purpose Flour: 250 g",
+      "Baker’s yeast: 10 g",
+      "Milk: 10 cl",
+      "Eggs: 2",
+      "Butter: 100 g",
+      "Brown sugar: 150 g",
+      "Heavy cream: 10 cl",
+      "Salt: 0.5 teaspoon"
+    ],
+    "allergens": [
+      "Gluten",
+      "Milk",
+      "Eggs"
+    ],
+    "steps": [
+      "Dissolve the yeast in the warm milk and let it rest for 10 minutes.",
+      "Knead the flour, salt, one egg, the yeast and 60 g of soft butter into a smooth dough.",
+      "Cover the dough and let it rise for about 1 hour in a warm place.",
+      "Spread the dough in a tart tin and sprinkle it with the brown sugar.",
+      "Beat the second egg with the cream, pour it over the sugar and add the remaining butter in small pieces.",
+      "Bake at 180 degrees for about 25 minutes and serve warm."
+    ],
+    "imgUrl": "assets/chefcompass-logo.svg",
+    "description": "The sweet tart of northern France: a soft brioche base covered with brown sugar, butter and cream.",
+    "servings": 4,
+    "price_per_serving": 1.5,
+    "author": "Chefs’ Compass",
+    "tags": [
+      "north"
+    ]
   }
 ]

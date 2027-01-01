@@ -56,6 +56,9 @@ export const RECIPE_TITLES_FR: Record<string, string> = {
   'Crispy Bacon': 'Bacon croustillant',
   'Chilled Tomato Soup': 'Soupe de tomates froide',
   'Arepa Venezolana': 'Arepa vénézuélienne',
+  "Carbonade Flamande": "Carbonade flamande",
+  "Welsh": "Welsh",
+  "Tarte Au Sucre": "Tarte au sucre",
 };
 
 export const RECIPE_TITLES_ES: Record<string, string> = {
@@ -108,6 +111,9 @@ export const RECIPE_TITLES_ES: Record<string, string> = {
   'Crispy Bacon': 'Tocino crujiente',
   'Chilled Tomato Soup': 'Sopa fría de tomate',
   'Arepa Venezolana': 'Arepa venezolana',
+  "Carbonade Flamande": "Carbonada flamenca",
+  "Welsh": "Welsh",
+  "Tarte Au Sucre": "Tarta de azúcar del norte",
 };
 
 export const INGREDIENTS_FR: Record<string, string> = {
@@ -339,6 +345,19 @@ export const INGREDIENTS_FR: Record<string, string> = {
   'Worcestershire Sauce': 'Sauce Worcestershire',
   'Yellow cornmeal': 'Semoule de maïs jaune',
   'Yogurt': 'Yaourt',
+  "Braising beef": "Bœuf à braiser",
+  "Brown beer": "Bière brune",
+  "Onions": "Oignons",
+  "Gingerbread": "Pain d’épices",
+  "Potatoes for fries": "Pommes de terre à frites",
+  "Mustard": "Moutarde",
+  "Brown sugar": "Vergeoise brune",
+  "Vinegar": "Vinaigre",
+  "Thyme and bay leaf": "Thym et laurier",
+  "Amber beer": "Bière ambrée",
+  "Bread slices": "Tranches de pain",
+  "Ham slices": "Tranches de jambon",
+  "Baker’s yeast": "Levure de boulanger",
 };
 
 export const INGREDIENTS_ES: Record<string, string> = {
@@ -570,4 +589,17 @@ export const INGREDIENTS_ES: Record<string, string> = {
   'Worcestershire Sauce': 'Salsa inglesa (Worcestershire)',
   'Yellow cornmeal': 'Harina de maíz amarillo',
   'Yogurt': 'Yogur',
+  "Braising beef": "Ternera para guisar",
+  "Brown beer": "Cerveza negra",
+  "Onions": "Cebollas",
+  "Gingerbread": "Pan de especias",
+  "Potatoes for fries": "Patatas para freír",
+  "Mustard": "Mostaza",
+  "Brown sugar": "Azúcar moreno",
+  "Vinegar": "Vinagre",
+  "Thyme and bay leaf": "Tomillo y laurel",
+  "Amber beer": "Cerveza ámbar",
+  "Bread slices": "Rebanadas de pan",
+  "Ham slices": "Lonchas de jamón",
+  "Baker’s yeast": "Levadura de panadero",
 };

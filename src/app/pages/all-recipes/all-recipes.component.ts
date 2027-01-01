@@ -19,11 +19,11 @@ export class AllRecipesComponent implements OnInit {
     { key: 'sideDishes', label: 'Side dishes' }, { key: 'desserts', label: 'Desserts' },
     { key: 'breakfasts', label: 'Breakfasts' },
   ];
-  readonly tastes = [{key:'',label:'Everything',icon:'✦'},{key:'savoury',label:'Savoury',icon:'🧂'},{key:'sweet',label:'Sweet',icon:'🍯'},{key:'spicy',label:'Spicy',icon:'🌶'},{key:'fresh',label:'Fresh',icon:'🍋'}];
+  readonly tastes = [{key:'',label:'Everything',icon:'✦'},{key:'savoury',label:'Savoury',icon:'🧂'},{key:'sweet',label:'Sweet',icon:'🍯'},{key:'spicy',label:'Spicy',icon:'🌶'},{key:'fresh',label:'Fresh',icon:'🍋'},{key:'north',label:'Northern cuisine',icon:'🧡'}];
   constructor(private recipesService: RecipesService, public api: ApiService) {}
   ngOnInit(): void { this.recipesService.recipesSubject.subscribe((updatedRecipes: Recipes) => { this.recipes = updatedRecipes; }); this.recipesService.loadRecipes(''); void this.recipesService.refreshAll(); }
   private tasteOf(recipe: any, category: string): string { const n = ((recipe.recipeName || '') + ' ' + (recipe.description || '')).toLowerCase(); if (/spicy|piment|chili|harissa|curry|jalape/.test(n)) return 'spicy'; if (category === 'desserts' || /tiramisu|chocolate|chocolat|cake|gâteau|gateau|sweet|miel|honey|caramel|vanille|vanilla|fraise|strawberry/.test(n)) return 'sweet'; if (/salad|salade|lemon|citron|mint|menthe|cucumber|concombre|fresh|frais|guacamole|ceviche/.test(n) || category === 'appetizers') return 'fresh'; return 'savoury'; }
-  private prepare(list: any[], category: string): any[] { let out = (list || []).map(r => ({ ...r, taste: this.tasteOf(r, category) })).filter(r => !this.taste || r.taste === this.taste).filter(r => !this.minRating || (r.ratingSummary?.average || 0) >= this.minRating);
+  private prepare(list: any[], category: string): any[] { let out = (list || []).map(r => ({ ...r, taste: this.tasteOf(r, category) })).filter(r => !this.taste || (this.taste === 'north' ? (r.tags || []).includes('north') : r.taste === this.taste)).filter(r => !this.minRating || (r.ratingSummary?.average || 0) >= this.minRating);
     if (this.sortMode === 'top') out = [...out].sort((a,b) => (b.ratingSummary.bayesian||0)-(a.ratingSummary.bayesian||0));
     if (this.sortMode === 'popular') out = [...out].sort((a,b) => (b.ratingSummary?.count||0)-(a.ratingSummary?.count||0));
     if (this.sortMode === 'gems') out = out.filter(r => r.ratingSummary?.badge === 'gem').sort((a,b) => (b.ratingSummary.bayesian||0)-(a.ratingSummary.bayesian||0));

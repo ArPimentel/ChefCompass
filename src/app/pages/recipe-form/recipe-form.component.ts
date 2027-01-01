@@ -23,7 +23,6 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   isFormSubmitted = false;
   recipeForm!: FormGroup;
   countries: Country[] = []; allergensData: Allergen[] = []; dietsData: Diet[] = []; categories: Category[] = [];
-  budgetOptions: string[] = ['Low', 'Medium', 'High'];
   readonly units: string[] = [...INGREDIENT_UNITS];
   photoPreview = '';
   photoName = '';
@@ -76,7 +75,6 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
   get authRequired(): boolean { return !this.api.hasToken; }
   openLogin(): void { this.loginModal.open(); }
   get categoryOptions(){return this.categories.map(c=>({value:String(c.categoryName),label:String(c.categoryName)}));}
-  get budgetSelectOptions(){return this.budgetOptions.map(b=>({value:String(b),label:String(b)}));}
   get allergenOptions(){return this.allergensData.map(a=>({value:String(a.id),label:String(a.allergenName)}));}
   get dietOptions(){return this.dietsData.map(d=>({value:String(d.id),label:String(d.dietName)}));}
   get unitOptions(){return this.units.map(u=>({value:String(u),label:String(u)}));}
@@ -88,7 +86,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
       names: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.titleMin), Validators.maxLength(RECIPE_LIMITS.titleMax), realText(3), culinaryTitleValidator]],
       author: ['', [Validators.maxLength(RECIPE_LIMITS.authorMax)]], // auteur = profil connecté, jamais prénom libre anonyme
       categories: ['', Validators.required], country: ['', Validators.required],
-      prepTime: ['', [integerBetween(0, RECIPE_LIMITS.prepMinutesMax)]], cookTime: ['', [integerBetween(0, RECIPE_LIMITS.cookMinutesMax)]], servings: [4, [Validators.required, integerBetween(RECIPE_LIMITS.servingsMin, RECIPE_LIMITS.servingsMax)]], budget: [''],
+      prepTime: ['', [integerBetween(0, RECIPE_LIMITS.prepMinutesMax)]], cookTime: ['', [integerBetween(0, RECIPE_LIMITS.cookMinutesMax)]], servings: [4, [Validators.required, integerBetween(RECIPE_LIMITS.servingsMin, RECIPE_LIMITS.servingsMax)]], budget: ['', [Validators.min(1), Validators.max(500)]],
       allergens: this.formBuilder.array([]), diets: this.formBuilder.array([]),
       description: ['', [Validators.required, Validators.minLength(RECIPE_LIMITS.descriptionMin), Validators.maxLength(RECIPE_LIMITS.descriptionMax), realText(15)]],
       ingredients: this.formBuilder.array([this.ingredientGroup()], minArrayLength(1)),
@@ -174,7 +172,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
       names: v.names || '', author: v.author || this.recipeForm.get('author')?.value || '',
       categories: v.categories || '', country: v.country || '',
       prepTime: v.prepTime ?? '', cookTime: v.cookTime ?? '',
-      servings: v.servings || 4, budget: v.budget || '',
+      servings: v.servings || 4, budget: Number(v.budget) || '',
       description: v.description || '', picture: v.picture || '', pictureUrl: v.pictureUrl || '',
     }, { emitEvent: false });
     while (this.ingredients.length) this.ingredients.removeAt(0, { emitEvent: false });
@@ -253,7 +251,7 @@ export class RecipeFormComponent implements OnInit, AfterViewChecked, OnDestroy 
     this.recipeForm.patchValue({
       names: r.recipeName, author: r.author || '', categories: r.category?.categoryName || '',
       country: r.country?.countryName || '', prepTime: r.prepTime || '', cookTime: r.cookTime || '',
-      budget: r.price || '', servings: (r as any).servings || 4, description: r.description || '',
+      budget: Number(r.price) || '', servings: (r as any).servings || 4, description: r.description || '',
       picture: r.imageUrl && !r.imageUrl.includes('chefcompass-logo') ? r.imageUrl : '',
     });
     if (r.imageUrl && !r.imageUrl.includes('chefcompass-logo')) this.photoPreview = r.imageUrl;

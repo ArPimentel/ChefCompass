@@ -247,7 +247,7 @@ function parseMinutes(value: unknown): number {
 export class RecipesService {
   // Version du seed dans l'URL : force les navigateurs qui ont une
   // ancienne copie en cache HTTP à recharger recipes.json (photo arepa).
-  private recipesUrl = 'assets/data/recipes.json?v=2026-12-21-arepa-photo';
+  private recipesUrl = 'assets/data/recipes.json?v=2027-01-01-nord';
 
   public recipes: Recipes = {
     desserts: [],
@@ -406,7 +406,8 @@ export class RecipesService {
       cookTime: parseMinutes(raw.cook_time ?? raw.cookTime),
       price,
       servings,
-      pricePerServing: raw.price_per_serving ?? raw.pricePerServing ?? Math.round(price / servings * 2) / 2,
+      // Prix exact par portion : l'ancien arrondi à 0,50 € faussait le total.
+      pricePerServing: price ? Math.round(price / servings * 100) / 100 : 0,
       imageUrl: raw.imgUrl || raw.imageUrl || raw.picture || raw.image || '',
       description: raw.description || '',
       // Recette de référence : auteur d'exemple étiqueté démo (comme avant).

@@ -21,6 +21,8 @@ export class CardRecipesComponent implements OnInit {
   @Input() carouselNav = false;
   /** Versions du même plat par d'autres auteurs (badge sur la carte). */
   versions: Recipe[] = [];
+  /** Prix lisible dans la langue choisie : 5,50 € ou €5.50. */
+  money(value: number | undefined): string { return new Intl.NumberFormat(this.language.lang, { style: 'currency', currency: 'EUR' }).format(Number(value) || 0); }
   constructor(
     public converter: ConverterRecipesService,
     public userService: UsersService,

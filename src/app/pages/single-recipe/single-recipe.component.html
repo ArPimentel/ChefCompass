@@ -79,7 +79,7 @@
           </p>
           <p>
             <fa-icon [icon]="faPlusMinus" size="sm"></fa-icon>
-            : ≈ {{ recipe.price }}€ · {{ ((recipe.pricePerServing || 0) * servings).toFixed(2) }}€ ({{ servings }} {{ 'servings' | tr }})
+            : ≈ {{ money(totalPrice) }} ({{ servings }} {{ 'servings' | tr }}) · {{ money(recipe.pricePerServing) }}/{{ 'serving' | tr }}
           </p>
         </section>
         <section class="recipe_information--card--description">

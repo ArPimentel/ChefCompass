@@ -264,7 +264,7 @@ export const FR: Record<string, string> = {
   'Italian kitchen': 'Cuisine italienne', 'French & Belgian classics': 'Classiques français et belges',
   'Desserts & baking': 'Desserts et pâtisserie', 'Fresh sides & salads': 'Accompagnements frais et salades',
   'World flavours': 'Saveurs du monde', 'Appetizers & sharing': 'Entrées à partager',
-  'Various': 'Divers', 'Unknown': 'Inconnu', 'You': 'Toi', 'Your recipes from this browser': 'Tes recettes de ce navigateur',
+  'Various': 'International', 'Unknown': 'Inconnu', 'You': 'Toi', 'Your recipes from this browser': 'Tes recettes de ce navigateur',
   'Recipe creator': 'Créateur de la recette', 'Recipe': 'Recette', 'Recipes': 'Recettes',
   'High': 'Élevé', 'Medium': 'Moyen', 'Low': 'Faible', 'Undefined': 'Non défini',
   // Community / profil / discussion
@@ -898,4 +898,13 @@ export const DESCRIPTIONS_FR: Record<string, string> = {
   'Send my feedback': 'Envoyer mon avis',
   'Answer questions 1 and 3, then check your name and email. Nothing was sent.': 'Réponds aux questions 1 et 3, puis vérifie ton nom et ton e-mail. Rien n’a été envoyé.',
   'I designed and developed Chefs’ Compass myself.': 'J’ai conçu et développé Chefs’ Compass moi-même.',
+  "The great classic of northern France: tender beef slowly simmered in beer with onions and gingerbread, served with fries.": "Le grand classique du Nord : bœuf fondant mijoté à la bière, oignons et pain d’épices, servi avec des frites.",
+  "A much-loved dish in Lille: cheddar melted in beer over bread and ham, browned in the oven and topped with a fried egg.": "Un plat adoré à Lille : du cheddar fondu à la bière sur du pain et du jambon, gratiné au four et servi avec un œuf au plat.",
+  "The sweet tart of northern France: a soft brioche base covered with brown sugar, butter and cream.": "La tarte du Nord par excellence : une pâte briochée moelleuse, couverte de vergeoise, de beurre et de crème.",
+  "Northern cuisine": "Cuisine du Nord",
+  "Price paid (€)": "Prix payé (€)",
+  "What the ingredients really cost you, for all the servings.": "Ce que les ingrédients t’ont vraiment coûté, pour toutes les portions.",
+  "Price: 1 to 500 €, for example 12.50.": "Prix : de 1 à 500 €, par exemple 12,50.",
+  "Challenge: €10 for 4": "Défi : 10 € pour 4",
+  "Share your recipe and the price you paid": "Partage ta recette et le prix payé",
 };

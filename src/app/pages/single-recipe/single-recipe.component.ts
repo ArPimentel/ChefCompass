@@ -26,6 +26,9 @@ export class SingleRecipeComponent implements OnInit, OnDestroy {
   get baseServings(): number { return Math.max(1, Number(this.recipe?.servings) || 4); }
   get servings(): number { return this.servingsChoice || this.baseServings; }
   get checkedCount(): number { return this.checkedIngredients.size; }
+  /** Prix lisible dans la langue choisie : 5,50 € ou €5.50. */
+  money(value: number | undefined): string { return new Intl.NumberFormat(this.language.lang, { style: 'currency', currency: 'EUR' }).format(Number(value) || 0); }
+  get totalPrice(): number { return (Number(this.recipe?.price) || 0) / this.baseServings * this.servings; }
   changeServings(delta: number): void { this.servingsChoice = Math.min(48, Math.max(1, this.servings + delta)); }
   toggleIngredient(i: number, checked: boolean): void {
     checked ? this.checkedIngredients.add(i) : this.checkedIngredients.delete(i);
