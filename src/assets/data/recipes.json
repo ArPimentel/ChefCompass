@@ -1885,7 +1885,7 @@
     "country_of_origin": "France",
     "prep_time": "25 minutes",
     "cook_time": "180 minutes",
-    "price": 22,
+    "price": 26.46,
     "ingredients": [
       "Braising beef: 1 kg",
       "Brown beer: 75 cl",
@@ -1918,7 +1918,7 @@
     "imgUrl": "assets/recipes-img/carbonade-flamande.webp",
     "description": "The great classic of northern France: tender beef slowly simmered in beer with onions and gingerbread, served with fries.",
     "servings": 4,
-    "price_per_serving": 5.5,
+    "price_per_serving": 6.62,
     "author": "Chefs’ Compass",
     "tags": [
       "north"
@@ -1931,7 +1931,7 @@
     "country_of_origin": "France",
     "prep_time": "10 minutes",
     "cook_time": "15 minutes",
-    "price": 16,
+    "price": 14.45,
     "ingredients": [
       "Cheddar cheese: 600 g",
       "Amber beer: 25 cl",
@@ -1957,7 +1957,7 @@
     "imgUrl": "assets/chefcompass-logo.svg",
     "description": "A much-loved dish in Lille: cheddar melted in beer over bread and ham, browned in the oven and topped with a fried egg.",
     "servings": 4,
-    "price_per_serving": 4.0,
+    "price_per_serving": 3.61,
     "author": "Chefs’ Compass",
     "tags": [
       "north"
@@ -1970,7 +1970,7 @@
     "country_of_origin": "France",
     "prep_time": "30 minutes",
     "cook_time": "25 minutes",
-    "price": 6,
+    "price": 3.0,
     "ingredients": [
       "All-Purpose Flour: 250 g",
       "Baker’s yeast: 10 g",
@@ -1997,7 +1997,7 @@
     "imgUrl": "assets/chefcompass-logo.svg",
     "description": "The sweet tart of northern France: a soft brioche base covered with brown sugar, butter and cream.",
     "servings": 4,
-    "price_per_serving": 1.5,
+    "price_per_serving": 0.75,
     "author": "Chefs’ Compass",
     "tags": [
       "north"

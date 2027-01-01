@@ -247,7 +247,7 @@ function parseMinutes(value: unknown): number {
 export class RecipesService {
   // Version du seed dans l'URL : force les navigateurs qui ont une
   // ancienne copie en cache HTTP à recharger recipes.json (photo arepa).
-  private recipesUrl = 'assets/data/recipes.json?v=2027-01-01-nord';
+  private recipesUrl = 'assets/data/recipes.json?v=2027-01-01-nord-prix';
 
   public recipes: Recipes = {
     desserts: [],
