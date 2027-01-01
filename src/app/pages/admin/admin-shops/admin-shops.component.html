@@ -1,7 +1,6 @@
 <h2>{{ 'Shops' | tr }}</h2>
 <ul class="rules">
-  <li><b>{{ 'Hidden' | tr }}</b> : {{ 'only you can see it.' | tr }}</li>
-  <li><b>{{ 'Address shown' | tr }}</b> : {{ 'name, type and address, with no agreement needed. Never a logo, a photo or the word partner.' | tr }}</li>
+  <li><b>{{ 'To contact' | tr }}</b> : {{ 'only you can see it.' | tr }}</li>
   <li><b>{{ 'Partner' | tr }}</b> : {{ 'after the shop has agreed. Adds the prices, opening hours, phone and website it gives you.' | tr }}</li>
 </ul>
 <p class="msg msg--error" *ngIf="error" role="alert">{{ error | tr }}</p>
@@ -10,7 +9,7 @@
 <ng-container *ngIf="!draft">
   <button type="button" class="main" (click)="edit()">{{ 'Add a shop' | tr }}</button>
   <article *ngFor="let shop of shops">
-    <div><strong>{{ shop.name }}</strong><span class="state" [class.state--listed]="shop.status === 'listed'" [class.state--partner]="shop.status === 'partner'">{{ statusLabel(shop.status) | tr }}</span></div>
+    <div><strong>{{ shop.name }}</strong><span class="state" [class.state--partner]="shop.status === 'partner'">{{ statusLabel(shop.status) | tr }}</span></div>
     <p>{{ shop.address }}, {{ shop.postalCode }} {{ shop.city }}</p>
     <button type="button" (click)="edit(shop)">{{ 'Edit' | tr }}</button>
   </article>

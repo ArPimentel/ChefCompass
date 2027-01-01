@@ -18,7 +18,7 @@ const { checkCommentLanguage } = require('./profanity');
 const { validateCommentContent } = require('./comment-quality');
 const { anonymizeDeletionRequest, anonymizeHistoryEntry, cleanupRetention } = require('./retention');
 const { CLIENT_EVENT_TYPES, PARTNER_ACTIONS, cleanId, classifyAudienceClient, createAudienceGuard, makeEvent, summarize: summarizeAudience, isExcludedUser, markExcluded } = require('./audience');
-const { DEFAULT_SHOPS, validateShop, isPublic, publicShop } = require('./partner-shops');
+const { DEFAULT_SHOPS, validateShop, isPublic, located, publicShop } = require('./partner-shops');
 const port = process.env.PORT || 3000;
 const allowedOrigins = new Set([process.env.FRONTEND_URL, 'https://chef-compass.fr', 'https://www.chef-compass.fr', 'https://chef-compass-lille.web.app', 'https://chefcompass.fr', 'https://www.chefcompass.fr', 'https://chef-compass-admin.web.app', 'https://chef-compass-admin.firebaseapp.com', 'https://arpimentel.github.io', 'http://localhost:4200', 'http://localhost:4201'].filter(Boolean));
 const users = new Map(), recipes = [], favorites = new Map(), reviews = [], conversations = [], messages = [], moderationQueue = [], notifications = [], translations = [], audienceEvents = [];
@@ -1225,7 +1225,7 @@ const server = http.createServer(async (req, res) => { currentReq = req; try { a
     }
     return send(res, 201, { ok: true, emailSent: entry.emailSent, stored: persisted || store.mode !== 'postgres' });
   }
-  if (url.pathname === '/shops' && req.method === 'GET') return send(res, 200, { shops: partnerShops().filter(isPublic).map(publicShop) });
+  if (url.pathname === '/shops' && req.method === 'GET') return send(res, 200, { shops: partnerShops().filter(isAdminViewer(auth(req)) ? located : isPublic).map(publicShop) });
   if (url.pathname === '/site-content' && req.method === 'GET') return send(res, 200, { content: siteContent(), customized: Boolean(state.siteContent) });
   if (url.pathname === '/auth/config' && req.method === 'GET') return send(res, 200, { ...getAuthConfig(), persistence: store.mode });
   if (url.pathname === '/auth/register' && req.method === 'POST') {

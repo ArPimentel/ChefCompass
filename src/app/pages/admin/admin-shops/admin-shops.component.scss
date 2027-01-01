@@ -15,7 +15,6 @@ button:disabled { opacity: .5; }
 .main { border-color: #1c6b3a; background: #1c6b3a; color: $cc-white; }
 .danger { border-color: $cc-error; background: $cc-error; color: $cc-white; }
 .state { padding: 3px 12px; border-radius: 999px; background: #5f5a55; color: $cc-white; font-size: .88rem; font-weight: 800; }
-.state--listed { background: #2456a6; }
 .state--partner { background: #1c6b3a; }
 .basket { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .msg { padding: 14px; border-radius: 14px; font-weight: 700; }

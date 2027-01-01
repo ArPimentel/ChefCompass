@@ -8,7 +8,7 @@ export const FAMILY_LABELS: Record<Family, string> = {
 export interface ShopBasket { recipe: string; price: number; servings: number; date: string; }
 export interface Shop {
   id: string; name: string; kind: string; address: string; postalCode: string; city: string; families: Family[];
-  lat: number; lng: number; partner: boolean; phone: string; website: string; hours: string; baskets: ShopBasket[];
+  lat: number; lng: number; partner: boolean; preview: boolean; phone: string; website: string; hours: string; baskets: ShopBasket[];
 }
 export interface Position { lat: number; lng: number; }
 

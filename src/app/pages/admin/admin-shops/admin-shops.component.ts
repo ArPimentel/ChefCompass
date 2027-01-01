@@ -7,13 +7,13 @@ const FIELD_LABELS: Record<string, string> = {
   name: 'Shop name', address: 'Address', postalCode: 'Postcode', city: 'City', families: 'What it sells', position: 'Position on the map',
   phone: 'Phone', website: 'Website (https)', agreementDate: 'Date of the agreement', agreementName: 'Who agreed?', baskets: 'Basket prices',
 };
-/** Fiches boutiques : cachée, adresse affichée, ou partenaire avec accord. */
+/** Fiches boutiques : à démarcher (admin seul) ou partenaire avec accord. */
 @Component({ selector: 'app-admin-shops', templateUrl: './admin-shops.component.html', styleUrls: ['./admin-shops.component.scss'] })
 export class AdminShopsComponent implements OnInit {
   shops: any[] = []; draft: any = null; busy = false; error = ''; success = ''; confirmDelete = false;
   families = FAMILIES; labels = FAMILY_LABELS;
   readonly statuses = [
-    { id: 'hidden', label: 'Hidden' }, { id: 'listed', label: 'Address shown' }, { id: 'partner', label: 'Partner' },
+    { id: 'hidden', label: 'To contact' }, { id: 'partner', label: 'Partner' },
   ];
   constructor(private api: ApiService, private language: LanguageService) {}
   ngOnInit(): void { void this.load(); }
@@ -21,7 +21,7 @@ export class AdminShopsComponent implements OnInit {
     this.error = '';
     try { this.shops = (await this.api.adminShops()).shops || []; } catch { this.error = 'Shops could not be loaded. Please try again.'; }
   }
-  statusLabel(id: string): string { return this.statuses.find((s) => s.id === id)?.label || 'Hidden'; }
+  statusLabel(id: string): string { return this.statuses.find((s) => s.id === id)?.label || 'To contact'; }
   edit(shop?: any): void {
     this.error = ''; this.success = ''; this.confirmDelete = false;
     this.draft = shop ? JSON.parse(JSON.stringify(shop)) : { name: '', kind: '', address: '', postalCode: '', city: 'Lille', families: [], lat: null, lng: null, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: 'hidden' };

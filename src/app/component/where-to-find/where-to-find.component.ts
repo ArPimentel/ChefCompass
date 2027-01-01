@@ -1,15 +1,16 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, DoCheck, Input, OnChanges } from '@angular/core';
 import { ApiService } from '../../services/api/api.service';
 import { LanguageService } from '../../services/language/language.service';
 import { Recipe } from '../../models/recipe/recipe.model';
 import { directionsUrl, distance, Family, FAMILY_LABELS, inCity, Position, recipeFamilies, Shop, ShopBasket } from '../../services/shops/shop-match';
 
 /** Bouton « Où trouver ? » : boutiques proches qui vendent les rayons de
- *  la recette. Invisible tant qu'aucune boutique n'est affichée. */
+ *  la recette. Le public voit seulement les partenaires ; l'admin reçoit
+ *  aussi, en aperçu, les boutiques à démarcher. */
 @Component({ selector: 'app-where-to-find', templateUrl: './where-to-find.component.html', styleUrls: ['./where-to-find.component.scss'] })
-export class WhereToFindComponent implements OnChanges {
+export class WhereToFindComponent implements OnChanges, DoCheck {
   @Input() recipe!: Recipe;
-  private static shops: Promise<Shop[]> | null = null;
+  private static shops: Promise<Shop[]> | null = null; private static viewer = '';
   matching: Shop[] = []; results: { shop: Shop; meters: number | null }[] = [];
   families: Family[] = []; labels = FAMILY_LABELS;
   open = false; city = ''; locating = false; message = ''; showAll = false;
@@ -17,7 +18,13 @@ export class WhereToFindComponent implements OnChanges {
   private position: Position | null = null; private token = 0;
   constructor(private api: ApiService, public language: LanguageService) {}
 
+  private get viewer(): string { return String(this.api.currentUser?.id || ''); }
+  /** Connexion ou déconnexion : la liste change, on la redemande. */
+  ngDoCheck(): void { if (this.loadedFor !== null && this.loadedFor !== this.viewer) void this.ngOnChanges(); }
+  private loadedFor: string | null = null;
   async ngOnChanges(): Promise<void> {
+    this.loadedFor = this.viewer;
+    if (WhereToFindComponent.viewer !== this.loadedFor) { WhereToFindComponent.viewer = this.loadedFor; WhereToFindComponent.shops = null; }
     const run = ++this.token;
     this.open = false; this.matching = []; this.showAll = false; this.message = '';
     if (!this.recipe) return;
@@ -33,6 +40,7 @@ export class WhereToFindComponent implements OnChanges {
   }
   get visible() { return this.showAll ? this.results : this.results.slice(0, 5); }
   get sorted(): boolean { return !!this.position; }
+  get preview(): boolean { return this.matching.some((shop) => shop.preview); }
   toggle(): void { this.open = !this.open; if (this.open) this.track(); }
   refresh(): void {
     this.results = this.matching.filter((shop) => inCity(shop, this.city))
@@ -63,13 +71,12 @@ export class WhereToFindComponent implements OnChanges {
   }
   directions(shop: Shop): string { return directionsUrl(shop); }
   tel(shop: Shop): string { return 'tel:' + shop.phone.replace(/[^\d+]/g, ''); }
-  claim(shop: Shop): string { return 'mailto:contact@chef-compass.fr?subject=' + encodeURIComponent(this.language.t('My shop on Chefs’ Compass:') + ' ' + shop.name); }
   click(shop: Shop, action: 'directions' | 'call' | 'website'): void {
-    void this.api.trackAudience('partner_click', { partnerId: shop.id, action, source: action, subjectId: this.subject });
+    if (!shop.preview) void this.api.trackAudience('partner_click', { partnerId: shop.id, action, source: action, subjectId: this.subject });
   }
   private get subject(): string { return String(this.recipe.apiId || this.recipe.id); }
   private track(): void {
-    const partnerIds = this.visible.map((r) => r.shop.id).slice(0, 20);
+    const partnerIds = this.visible.filter((r) => !r.shop.preview).map((r) => r.shop.id).slice(0, 20);
     if (partnerIds.length) void this.api.trackAudience('where_to_find_viewed', { partnerIds, subjectId: this.subject });
   }
 }

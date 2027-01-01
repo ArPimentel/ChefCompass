@@ -1,16 +1,14 @@
-// Boutiques « Où trouver ? », trois états :
-// - hidden  : visible par l'admin seulement ;
-// - listed  : simple adresse publique, sans accord, sans logo, sans prix
-//             et jamais présentée comme partenaire ;
-// - partner : accord enregistré (date + personne qui a dit oui).
-const STATUSES = ['hidden', 'listed', 'partner'];
+// Boutiques « Où trouver ? » (décision d'Arturo, 1er janvier 2027) :
+// - hidden  : boutique à démarcher, aperçu réservé à l'admin ;
+// - partner : accord enregistré (date + personne qui a dit oui), seule
+//             situation où le public voit la boutique.
+const STATUSES = ['hidden', 'partner'];
 const FAMILIES = ['meat', 'fish', 'produce', 'dairy', 'bakery', 'drinks', 'grocery'];
-// Fiches de départ, aucune boutique contactée : adresse publique affichée
-// (accord d'Arturo, 1er janvier 2027), jamais « partenaire ».
+// Fiches à démarcher, aucune contactée : invisibles pour le public.
 // Coordonnées : Base Adresse Nationale (Géoplateforme), 1er janvier 2027.
 // Vides quand le service ne trouve que la rue : à relever devant la boutique.
 const draft = (id, name, kind, address, postalCode, city, families, lat = null, lng = null) => ({ id, name, kind, address, postalCode, city, families,
-  lat, lng, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: lat === null ? 'hidden' : 'listed' });
+  lat, lng, phone: '', website: '', hours: '', baskets: [], agreementDate: '', agreementName: '', status: 'hidden' });
 const DEFAULT_SHOPS = [
   draft('comment-ca-vrac', 'Comment ça vrac ? L’épicerie d’antan', 'Épicerie locale et vrac', '5 place Désiré Bouchée', '59800', 'Lille', ['grocery', 'produce', 'bakery', 'drinks'], 50.640458, 3.081702),
   draft('epicerie-equitable', 'L’Épicerie Équitable', 'Commerce équitable', 'Halles de Wazemmes, 25 place de la Nouvelle Aventure', '59000', 'Lille', ['grocery'], 50.626359, 3.049297),
@@ -65,7 +63,7 @@ function validateShop(input = {}, now = Date.now()) {
     seen.add(basket.recipe);
     shop.baskets.push({ ...basket, price: Math.round(basket.price * 100) / 100 });
   }
-  if (shop.status !== 'hidden' && noPlace) errors.push('position');
+  if (shop.status === 'partner' && noPlace) errors.push('position');
   if (shop.status === 'partner') {
     if (!shop.agreementDate && !errors.includes('agreementDate')) errors.push('agreementDate');
     if (shop.agreementName.length < 2) errors.push('agreementName');
@@ -73,12 +71,13 @@ function validateShop(input = {}, now = Date.now()) {
   return { ok: errors.length === 0, errors, shop };
 }
 const isPartner = (shop) => shop?.status === 'partner' && Boolean(shop.agreementDate) && Boolean(shop.agreementName);
-const isPublic = (shop) => (shop?.status === 'listed' || isPartner(shop)) && Number.isFinite(shop.lat) && Number.isFinite(shop.lng);
-/** Vue publique : jamais le nom ni la date de l'accord ; prix, horaires
- *  et coordonnées de contact seulement s'ils sont donnés par la boutique. */
+const located = (shop) => Number.isFinite(shop?.lat) && Number.isFinite(shop?.lng);
+const isPublic = (shop) => isPartner(shop) && located(shop);
+/** Vue envoyée au site : jamais le nom ni la date de l'accord. Sans accord,
+ *  `preview` signale un aperçu que seul l'admin reçoit. */
 function publicShop(s) {
   const partner = isPartner(s);
   return { id: s.id, name: s.name, kind: s.kind, address: s.address, postalCode: s.postalCode, city: s.city, families: s.families,
-    lat: s.lat, lng: s.lng, partner, phone: partner ? s.phone : '', website: partner ? s.website : '', hours: partner ? s.hours : '', baskets: partner ? s.baskets : [] };
+    lat: s.lat, lng: s.lng, partner, preview: !partner, phone: s.phone, website: s.website, hours: s.hours, baskets: s.baskets };
 }
-module.exports = { FAMILIES, STATUSES, DEFAULT_SHOPS, validateShop, isPublic, publicShop };
+module.exports = { FAMILIES, STATUSES, DEFAULT_SHOPS, validateShop, isPublic, located, publicShop };

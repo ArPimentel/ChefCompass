@@ -3,15 +3,15 @@
 :host-context(body.dark-mode) { --ink: #{$cc-cream-200}; --soft: #{$cc-sand-dark}; --card: #{$cc-brown-900}; --line: #543d28; --link: #{$cc-peach-300}; }
 .wtf { margin: 0 0 16px; color: var(--ink); text-align: left; }
 button, .wtf_actions a {
-  min-height: 48px; padding: 10px 18px; border-radius: 999px; box-sizing: border-box;
-  font: inherit; font-weight: 700; cursor: pointer; text-align: center;
+  min-height: 44px; padding: 8px 18px; border-radius: 999px; box-sizing: border-box;
+  font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: center;
 }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid $cc-orange; outline-offset: 2px; }
-.wtf_main { display: block; width: min(100%, 320px); min-height: 52px; margin: 0 auto; border: 0; background: #c6530a; color: $cc-white; }
+.wtf_main { display: block; width: fit-content; min-width: 150px; margin: 0 auto; border: 0; background: #c6530a; color: $cc-white; }
 .wtf_panel { margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 h3 { margin: 0 0 12px; font-size: 1.15rem; }
 .wtf_search { display: grid; gap: 12px; }
-.wtf_gps, .wtf_more { width: 100%; border: 2px solid var(--link); background: transparent; color: var(--link); }
+.wtf_gps, .wtf_more { width: fit-content; border: 1.5px solid var(--link); background: transparent; color: var(--link); }
 label { display: block; margin-bottom: 6px; font-weight: 700; }
 input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--soft); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
 p { margin: 4px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
@@ -23,6 +23,7 @@ li { padding: 16px 0; border-top: 1px solid var(--line); }
 .wtf_head span { white-space: nowrap; font-weight: 700; }
 .wtf_partner { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #1c6b3a; color: $cc-white; font-size: .82rem; }
 .wtf_families { color: var(--soft); }
-.wtf_actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.wtf_actions a { flex: 1 1 120px; display: grid; place-items: center; border: 2px solid var(--link); color: var(--link); text-decoration: none; }
-.wtf_claim { display: inline-block; padding: 12px 0 0; font-size: .88rem; color: var(--soft); text-decoration: underline; }
+.wtf_actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wtf_actions a { display: grid; place-items: center; border: 1.5px solid var(--link); color: var(--link); text-decoration: none; }
+.wtf_todo { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #5f5a55; color: $cc-white; font-size: .82rem; }
+.wtf_preview { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--link); font-weight: 700; }
