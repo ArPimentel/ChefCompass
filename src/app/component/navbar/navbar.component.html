@@ -169,7 +169,7 @@
   <a routerLink="/favourites" (click)="closeLogin()" class="nav-fav" [class.nav-fav--active]="isActiveTab('favourites')" [attr.aria-label]="'Favourites' | tr" [attr.title]="'Favourites' | tr"><lucide-icon name="star"></lucide-icon></a>
   <a *ngIf="authUserService.currentUser?.role === 'admin'" href="https://chefcompass.fr/" class="nav-admin-gear" aria-label="Admin" title="Admin"><lucide-icon name="settings"></lucide-icon></a>
   <nav class="nav-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
-    <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+    <a *ngIf="instagramUrl" [href]="instagramUrl" target="_blank" rel="noopener noreferrer"
        [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr" [attr.title]="'Follow Chefs’ Compass on Instagram' | tr">
       <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
     </a>

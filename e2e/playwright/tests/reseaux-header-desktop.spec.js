@@ -27,17 +27,12 @@ test('réseaux header desktop 1025/1440/2560, clair/sombre, aucun chevauchement'
         await open(page, path, width, height, dark);
         const social = page.locator('header .nav-social');
         await expect(social).toBeVisible();
-        const insta = social.locator('a[href="https://www.instagram.com/chefscompass.lille"]');
+        await expect(social.locator('a[href*="instagram.com"]')).toHaveCount(0);
         const fb = social.locator('a[href="https://www.facebook.com/profile.php?id=61598260462452"]');
-        await expect(insta).toBeVisible();
         await expect(fb).toBeVisible();
-        await expect(insta).toHaveAttribute('target', '_blank');
-        await expect(insta).toHaveAttribute('rel', /noopener/);
-        await expect(insta).toHaveAttribute('rel', /noreferrer/);
         await expect(fb).toHaveAttribute('target', '_blank');
         await expect(fb).toHaveAttribute('rel', /noopener/);
         await expect(fb).toHaveAttribute('rel', /noreferrer/);
-        await expect(insta).toHaveAttribute('aria-label', 'Suivre Chefs’ Compass sur Instagram');
         await expect(fb).toHaveAttribute('aria-label', 'Suivre Chefs’ Compass sur Facebook');
 
         const selectors = {
@@ -56,7 +51,7 @@ test('réseaux header desktop 1025/1440/2560, clair/sombre, aucun chevauchement'
           const el = page.locator(selector).first();
           if (await el.isVisible().catch(() => false)) boxes[name] = await el.boundingBox();
         }
-        expect(boxes.social.width).toBeGreaterThanOrEqual(80);
+        expect(boxes.social.width).toBeGreaterThanOrEqual(38);
         expect(boxes.social.x + boxes.social.width).toBeLessThanOrEqual(width);
         expect(boxes.social.x).toBeLessThan(boxes.bell.x);
         expect(boxes.bell.x).toBeLessThan(boxes.lang.x);

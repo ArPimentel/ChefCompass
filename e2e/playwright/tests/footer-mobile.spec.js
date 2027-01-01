@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-// Footer mobile : cinq pictogrammes en file, copyright dessous.
+// Footer mobile : quatre pictogrammes en file, copyright dessous.
 async function open(page, path, width, dark) {
   await page.setViewportSize({ width, height: 844 });
   await page.addInitScript((d) => {
@@ -13,14 +13,13 @@ async function open(page, path, width, dark) {
   await page.locator('app-footer .footer-mobile').scrollIntoViewIfNeeded();
 }
 
-test('footer mobile cinq pictogrammes et copyright', async ({ page }, testInfo) => {
+test('footer mobile quatre pictogrammes et copyright', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   const expected = [
     ['/about', 'À propos'],
     ['/confidentialite', 'Confidentialité'],
     ['/contact', 'Contactez-nous'],
-    ['https://www.instagram.com/chefscompass.lille', 'Suivre Chefs’ Compass sur Instagram'],
     ['https://www.facebook.com/profile.php?id=61598260462452', 'Suivre Chefs’ Compass sur Facebook'],
   ];
 
@@ -37,7 +36,7 @@ test('footer mobile cinq pictogrammes et copyright', async ({ page }, testInfo) 
         expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
 
         const links = mobile.locator('.footer-mobile-icons > a');
-        await expect(links).toHaveCount(5);
+        await expect(links).toHaveCount(4);
         const boxes = [];
         for (let i = 0; i < expected.length; i++) {
           const link = links.nth(i);
@@ -52,7 +51,7 @@ test('footer mobile cinq pictogrammes et copyright', async ({ page }, testInfo) 
           if (i) expect(linkBox.x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width - 1);
           boxes.push(linkBox);
         }
-        const rowCenter = (boxes[0].x + boxes[4].x + boxes[4].width) / 2;
+        const rowCenter = (boxes[0].x + boxes[3].x + boxes[3].width) / 2;
         expect(Math.abs(rowCenter - (box.x + box.width / 2))).toBeLessThanOrEqual(2);
 
         const copyright = mobile.locator('.footer-mobile-copyright');

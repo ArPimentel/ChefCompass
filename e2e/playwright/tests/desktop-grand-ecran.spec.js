@@ -83,7 +83,7 @@ test('grand écran 2560/1440 clair/sombre + mobile 390 intact', async ({ page },
   await open(page, '/recipes', 390, 844, true);
   await expect(page.locator('app-all-recipes .creation-filters__open')).toBeVisible();
   await page.locator('footer .footer-mobile-icons').scrollIntoViewIfNeeded();
-  await expect(page.locator('footer .footer-mobile-icons a[href*="instagram.com/chefscompass.lille"]')).toBeVisible();
+  await expect(page.locator('footer .footer-mobile-icons a[href*="instagram.com"]')).toHaveCount(0);
   await expect(page.locator('footer .footer-mobile-icons a[href*="facebook.com/profile.php?id=61598260462452"]')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -93,15 +93,11 @@ test('réseaux sociaux footer + À propos, nouvel onglet', async ({ page }, test
   test.skip(testInfo.project.name !== 'chromium-desktop', 'viewport piloté par le test');
   await open(page, '/about', 2560, 1080, true);
   for (const scope of ['footer .content .footer-social', '.about-social']) {
-    const insta = page.locator(`${scope} a[href="https://www.instagram.com/chefscompass.lille"]`);
+    await expect(page.locator(`${scope} a[href*="instagram.com"]`)).toHaveCount(0);
     const fb = page.locator(`${scope} a[href="https://www.facebook.com/profile.php?id=61598260462452"]`);
-    await expect(insta).toBeVisible();
     await expect(fb).toBeVisible();
-    await expect(insta).toHaveAttribute('target', '_blank');
-    await expect(insta).toHaveAttribute('rel', /noopener/);
     await expect(fb).toHaveAttribute('target', '_blank');
     await expect(fb).toHaveAttribute('rel', /noopener/);
-    await expect(insta).toContainText('@chefscompass.lille');
   }
   await expect(page.locator('.about-social h2')).toContainText('Suivre Chefs’ Compass');
   await page.screenshot({ path: 'test-results/grand-ecran-a-propos-sombre.png', fullPage: true });

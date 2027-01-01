@@ -1,3 +1,4 @@
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../../services/social';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { faEnvelope, faMoon, faPeopleGroup, faShieldHalved, faSun} from "@fortawesome/free-solid-svg-icons";
 import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
@@ -8,6 +9,8 @@ import {faFacebook, faInstagram} from "@fortawesome/free-brands-svg-icons";
   styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent implements OnInit, OnDestroy {
+  readonly instagramUrl = INSTAGRAM_URL;
+  readonly instagramHandle = INSTAGRAM_HANDLE;
     faMoon = faMoon;
     faSun = faSun;
     faPeopleGroup = faPeopleGroup;

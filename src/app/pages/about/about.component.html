@@ -34,10 +34,10 @@
   <section class="about-social" [attr.aria-label]="'Chefs’ Compass on social media' | tr">
     <h2>{{ 'Follow Chefs’ Compass' | tr }}</h2>
     <div class="about-social__links">
-      <a href="https://www.instagram.com/chefscompass.lille" target="_blank" rel="noopener noreferrer"
+      <a *ngIf="instagramUrl" [href]="instagramUrl" target="_blank" rel="noopener noreferrer"
          [attr.aria-label]="'Follow Chefs’ Compass on Instagram' | tr">
         <fa-icon [icon]="faInstagram" aria-hidden="true"></fa-icon>
-        <span>Instagram <small>@chefscompass.lille</small></span>
+        <span>Instagram <small>{{ instagramHandle }}</small></span>
       </a>
       <a href="https://www.facebook.com/profile.php?id=61598260462452" target="_blank" rel="noopener noreferrer"
          [attr.aria-label]="'Follow Chefs’ Compass on Facebook' | tr">

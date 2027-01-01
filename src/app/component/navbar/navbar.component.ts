@@ -1,3 +1,4 @@
+import { INSTAGRAM_URL } from '../../services/social';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { faMagnifyingGlass, faSliders, faUser } from '@fortawesome/free-solid-svg-icons';
 import { faFacebook, faInstagram } from '@fortawesome/free-brands-svg-icons';
@@ -23,6 +24,7 @@ import { FilterSelectOption } from '../filter-select/filter-select.component';
   styleUrls: ['./navbar.component.scss'],
 })
 export class NavbarComponent implements OnInit, OnDestroy {
+  readonly instagramUrl = INSTAGRAM_URL;
   isLoggedIn = false;
   email = '';
   password = '';
