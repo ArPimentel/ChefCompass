@@ -47,7 +47,7 @@
           <button type="button" class="modal-action" [disabled]="busy || googleBusy" (click)="continueWithGoogle()">{{ t('google') }}</button>
           <button type="button" class="modal-action modal-action--ghost" [disabled]="busy" (click)="definePassword()">{{ t('definePassword') }}</button>
         </ng-container>
-        <button type="submit" class="modal-action" [disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
+        <button type="submit" class="modal-action" [class.modal-action--incomplete]="!formValid && !busy" [disabled]="busy" [attr.aria-disabled]="!formValid || busy">{{ busy ? t('working') : ('Login' | tr) }}</button>
         <button type="button" class="modal-forgot" (click)="switchMode('forgot')">{{ t('forgot') }}</button>
         <a href="#" class="modal-continue" (click)="close(); $event.preventDefault()">{{ 'Continue without logging in' | tr }}</a>
       </form>
