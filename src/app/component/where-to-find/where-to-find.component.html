@@ -33,6 +33,6 @@
       </li>
     </ul>
     <button type="button" class="wtf_more" *ngIf="results.length > visible.length" (click)="more()">{{ 'Show all shops' | tr }} ({{ results.length }})</button>
-    <p class="wtf_note">{{ (sorted ? 'Sorted by distance in a straight line.' : 'Sorted by name.') | tr }} {{ 'Every shop shown agreed to work with us. None can pay to come first.' | tr }}</p>
+    <p class="wtf_note" *ngIf="results.length">{{ (sorted ? 'Sorted by distance in a straight line.' : 'Sorted by name.') | tr }} {{ 'Every shop shown agreed to work with us. None can pay to come first.' | tr }}</p>
   </div>
 </section>
