@@ -762,6 +762,9 @@ app-profile .profile_favorite-body{padding-right:48px!important}
 /* Bandeaux sous le header : jamais coupés/recouverts. */
 .maintenance-banner,.demo-banner{position:static!important;transform:none!important}
 .demo-banner{margin:0!important}
+/* Ordinateur : margin:0 écrasait le margin-inline:auto de _accueil.scss,
+   le bandeau restait collé au bord gauche. Mobile inchangé. */
+@media(min-width:1024px){.demo-banner{margin-inline:auto!important}}
 @media(max-width:1023px){
   .demo-banner{margin-top:0!important}
   body:has(app-navbar header:not(.header--no-search)) .demo-banner{margin-top:0!important}

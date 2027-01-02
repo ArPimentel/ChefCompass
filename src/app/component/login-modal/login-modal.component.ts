@@ -590,7 +590,19 @@ export class LoginModalComponent implements OnInit, OnDestroy {
     } finally { this.busy = false; }
   }
 
+  /** Remplissage automatique (gestionnaire de mots de passe, surtout sur
+   *  ordinateur) : le champ affiche la valeur mais ngModel ne l'a pas reçue.
+   *  Le bouton restait grisé et le clic ne faisait rien : on relit les champs. */
+  private readAutofill(): void {
+    const form = document.querySelector('app-login-modal');
+    const email = form?.querySelector<HTMLInputElement>('#email')?.value;
+    const password = form?.querySelector<HTMLInputElement>('#password')?.value;
+    if (email) this.email = email;
+    if (password) this.password = password;
+  }
+
   async onSubmit(): Promise<void> {
+    if (this.mode === 'login') this.readAutofill();
     ['firstName', 'lastName', 'email', 'password', 'confirm'].forEach((f) => this.mark(f));
     if (this.mode === 'signup') {
       this.signupAttempted = true;
