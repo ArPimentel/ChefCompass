@@ -2,7 +2,7 @@ import { Component, DoCheck, Input, OnChanges } from '@angular/core';
 import { ApiService } from '../../services/api/api.service';
 import { LanguageService } from '../../services/language/language.service';
 import { Recipe } from '../../models/recipe/recipe.model';
-import { directionsUrl, distance, Family, FAMILY_LABELS, findStreet, inCity, Position, recipeFamilies, Shop, ShopBasket } from '../../services/shops/shop-match';
+import { directionsUrl, distance, Family, FAMILY_LABELS, findPlace, inCity, nearbyShops, Position, recipeFamilies, Shop, ShopBasket } from '../../services/shops/shop-match';
 
 /** Bouton « Où trouver ? » : boutiques proches qui vendent les rayons de
  *  la recette. Le public voit seulement les partenaires ; l'admin reçoit
@@ -14,7 +14,7 @@ export class WhereToFindComponent implements OnChanges, DoCheck {
   matching: Shop[] = []; results: { shop: Shop; meters: number | null }[] = [];
   families: Family[] = []; labels = FAMILY_LABELS;
   open = false; city = ''; locating = false; message = ''; showAll = false;
-  from = '';
+  from = ''; private searchedCity = ''; notFound = false;
   /* Position gardée en mémoire seulement : jamais envoyée ni enregistrée. */
   private position: Position | null = null; private token = 0;
   constructor(private api: ApiService, public language: LanguageService) {}
@@ -47,41 +47,48 @@ export class WhereToFindComponent implements OnChanges, DoCheck {
   get preview(): boolean { return this.matching.some((shop) => shop.preview); }
   toggle(): void { this.open = !this.open; if (this.open) this.track(); }
   refresh(): void {
+    if (this.notFound) { this.results = []; return; }
+    if (this.position) { this.results = nearbyShops(this.matching, this.position, this.searchedCity); return; }
     // Une rue n'est pas une ville : tant qu'on la tape, la liste reste entière.
     const byCity = this.matching.some((shop) => inCity(shop, this.city)) || /^\d+$/.test(this.city.trim());
-    this.results = this.matching.filter((shop) => !byCity || this.from || inCity(shop, this.city))
-      .map((shop) => ({ shop, meters: this.position ? distance(this.position, shop) : null }))
-      .sort((a, b) => (a.meters ?? 0) - (b.meters ?? 0) || a.shop.name.localeCompare(b.shop.name));
+    this.results = this.matching.filter((shop) => !byCity || inCity(shop, this.city))
+      .map((shop) => ({ shop, meters: null })).sort((a, b) => a.shop.name.localeCompare(b.shop.name));
   }
-  /** Nouveau texte : les distances de l'ancienne rue ne valent plus. */
-  typing(): void { if (this.from) { this.from = ''; this.position = null; } this.message = ''; this.refresh(); }
+  private forget(): void { this.position = null; this.from = ''; this.searchedCity = ''; this.notFound = false; this.message = ''; this.showAll = false; }
+  /** Nouveau texte : les distances de l'ancien endroit ne valent plus. */
+  typing(): void { this.forget(); this.refresh(); }
   async search(): Promise<void> {
+    if (this.locating) return;
     const query = this.city.trim();
-    this.message = '';
-    if (query.length < 3 || this.locating || this.matching.some((shop) => inCity(shop, query))) { this.refresh(); this.track(); return; }
+    this.forget();
+    if (query.length < 3) { this.refresh(); this.track(); return; }
     this.locating = true;
     const near = { lat: this.matching.reduce((s, x) => s + x.lat, 0) / this.matching.length, lng: this.matching.reduce((s, x) => s + x.lng, 0) / this.matching.length };
     try {
-      const place = await findStreet(query, near);
+      const place = await findPlace(query, near);
       if (query !== this.city.trim()) return;
-      if (place) { this.position = place; this.from = place.label; }
-      else this.message = 'Street not found. Add the city, for example: rue Gambetta, Lille.';
-    } catch { this.message = 'The address search is not available. Type your city instead.'; }
-    finally { this.locating = false; }
+      if (place) { this.position = place; this.from = place.label; this.searchedCity = place.isCity ? place.city : ''; }
+      else { this.notFound = true; this.message = 'Address not found. Check the street and the city, for example: rue Gambetta, Lille.'; }
+    } catch {
+      if (query === this.city.trim()) this.message = 'The address search is not available. Type your city instead.';
+    } finally { this.locating = false; }
     this.refresh(); this.track();
   }
   more(): void { this.showAll = true; this.track(); }
   locate(): void {
     if (this.locating) return;
-    this.message = '';
+    this.forget(); this.city = ''; this.refresh();
     if (typeof navigator === 'undefined' || !navigator.geolocation) { this.message = 'Your position is not available. Type your city instead.'; return; }
     this.locating = true;
     navigator.geolocation.getCurrentPosition((p) => {
-      this.locating = false; this.city = ''; this.from = '';
+      this.locating = false;
+      if (this.city.trim()) return; // Une adresse a été tapée entre-temps.
       this.position = { lat: p.coords.latitude, lng: p.coords.longitude };
+      // Sans GPS, un ordinateur se situe parfois à des kilomètres près.
+      if (p.coords.accuracy > 1000) this.message = 'Your position is not precise. For better distances, type your street.';
       this.refresh(); this.track();
     }, () => { this.locating = false; this.message = 'Your position is not available. Type your city instead.'; },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
   useful(shop: Shop): Family[] { return shop.families.filter((f) => this.families.includes(f)); }
   basket(shop: Shop): ShopBasket | undefined { return shop.baskets.find((b) => b.recipe === (this.recipe.recipeSlug || '').toLowerCase()); }
