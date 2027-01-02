@@ -13,10 +13,10 @@
         </div>
       </form>
     </div>
-    <p class="wtf_note">{{ 'Your GPS position stays on your phone. A street you type is sent to the French public address service, and is not saved.' | tr }}</p>
+    <p class="wtf_note">{{ 'Your GPS position stays on your phone. A street or a city you type is sent to the French public address service, and is not saved.' | tr }}</p>
     <p class="wtf_note" *ngIf="from" role="status">{{ 'Distances from:' | tr }} <b>{{ from }}</b></p>
     <p class="wtf_alert" *ngIf="message" role="status">{{ message | tr }}</p>
-    <p class="wtf_alert" *ngIf="!results.length" role="status">{{ 'No shop listed for this place yet.' | tr }}</p>
+    <p class="wtf_alert" *ngIf="!results.length && !notFound" role="status">{{ (sorted ? 'No shop near you yet.' : 'No shop listed for this place yet.') | tr }}</p>
     <ul *ngIf="results.length">
       <li *ngFor="let r of visible">
         <div class="wtf_head"><strong>{{ r.shop.name }}</strong><span *ngIf="r.meters !== null">{{ far(r.meters) }}</span></div>
@@ -33,6 +33,6 @@
       </li>
     </ul>
     <button type="button" class="wtf_more" *ngIf="results.length > visible.length" (click)="more()">{{ 'Show all shops' | tr }} ({{ results.length }})</button>
-    <p class="wtf_note">{{ (sorted ? 'Sorted by distance in a straight line.' : 'Sorted by name.') | tr }} {{ 'Every shop shown agreed to work with us. None can pay to come first.' | tr }}</p>
+    <p class="wtf_note" *ngIf="results.length">{{ (sorted ? 'Sorted by distance in a straight line.' : 'Sorted by name.') | tr }} {{ 'Every shop shown agreed to work with us. None can pay to come first.' | tr }}</p>
   </div>
 </section>
